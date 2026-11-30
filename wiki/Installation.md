@@ -87,7 +87,7 @@ A non-dry-run install writes `.agents/.toolbelt-stamp.json` in the target. The s
 A later install merges its harnesses, packs, and files into the existing stamp, so an
 incremental install keeps the full record. A rerun with the same inputs changes only
 `installed_at`. Files that the installer skipped because they already existed are not recorded.
-`--dry-run` writes no stamp and prints that it would.
+`--dry-run` writes no stamp and prints the stamp path that a real run writes.
 
 The public stamp is safe to commit. It holds no machine paths and no private pack names.
 

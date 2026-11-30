@@ -233,6 +233,8 @@ install_into_target() {
   SEEN_PATHS=""
   HOOKS_NOT_WIRED=0
   INSTALLED_SHARED_CONTRACTS=()
+  STAMP_PUBLIC_FILES=""; STAMP_PRIVATE_FILES=""
+  CURRENT_PACK=""
 
   if [ ! -d "$TARGET" ]; then
     if [ "$DRY_RUN" = "1" ]; then
@@ -265,9 +267,11 @@ install_into_target() {
       echo "  note: $p skipped $((gated - pre_g)) file(s) not owned by the selected harness/scope"
     fi
   done
+  CURRENT_PACK=""
   write_cursor_router_rule
   write_agents_md
   write_claude_md
+  write_stamps "${selected[@]}"
 
   if [ "$HOOKS_NOT_WIRED" = "1" ]; then
     echo "  cursor-hooks: Not wired. Merge the entries printed above into .cursor/hooks.json."

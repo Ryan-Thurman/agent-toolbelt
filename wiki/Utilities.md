@@ -20,6 +20,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Papercuts](#papercuts): codebase friction reports for a shared team log.
 - [Plan simplify](#plan-simplify): cut or defer plan parts that no requirement needs.
 - [Doc drift](#doc-drift): detect-only report of docs that no longer match the code.
+- [Experiment loop](#experiment-loop): bounded metric tuning on a dedicated branch.
 - [Ticket Sync](#ticket-sync): publish tickets to a tracker.
 
 ## Style guide init
@@ -301,6 +302,21 @@ Run `/doc-drift README.md docs/`. The skill saves a table under `.atb-work/doc-d
 Each row has a claim, code evidence, a kind (`missing`, `renamed`, `changed`, or `unimplemented`), and a suggested fix.
 It edits no doc and no code. The helper needs Python 3 and Git. Without them, the skill reads the doc and uses `git grep`.
 The [rct](https://github.com/Ryan-Thurman/RyansContextToolbelt) tools speed up rename lookups when they are in the session.
+
+## Experiment loop
+
+The `experiment-loop` skill tunes one number by trial: test time, bundle size, a benchmark score.
+Each round has one hypothesis, one change, one run of a fixed metric command, and a keep or revert decision.
+The agent logs every round and shows a confidence score that compares the gain with the noise of the runs.
+
+```sh
+./install.sh --harness all experiment-loop /path/to/project
+```
+
+Run `/experiment-loop <goal and metric command>`. The metric command prints a line `METRIC <name>=<number>`.
+The loop needs a clean working tree and works on a branch named `experiment/<goal>`. A helper script refuses `main`, the default branch, `release/*`, a detached HEAD, and a dirty tree.
+It reverts only to commits made in the session. The agent does not edit the metric command, and the loop stops at the condition that you give (default: 20 experiments).
+The session files are under `.atb-work/experiments/` and stay out of the diff. The skill pushes and merges nothing.
 
 ## Ticket sync
 

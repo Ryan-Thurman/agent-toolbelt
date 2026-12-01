@@ -2308,6 +2308,50 @@ window.AGENT_TOOLBELT_DATA = {
       "recommended_changes": [],
       "source_path": "skills/doc-drift/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/doc-drift/SKILL.md"
+    },
+    {
+      "id": "experiment-loop",
+      "display_name": "Experiment Loop",
+      "short_description": "Tune one metric by trial on a dedicated branch. Keep gains, revert the rest.",
+      "default_prompt": "Run a bounded experiment loop to improve this metric on a new experiment branch.",
+      "description": "Run a bounded experiment loop that tunes one metric on its own branch. Each round changes, measures with a fixed command, and keeps or reverts the change, with a log. Use for speed, size, or score tuning. Not for bug fixes or refactors.",
+      "category": "Codebase Improvement",
+      "tags": [
+        "automation",
+        "refactor"
+      ],
+      "primary_purpose": "Tune one metric by trial on a dedicated experiment branch. Each round changes the code, measures with a fixed command, keeps or reverts the change, and logs the result.",
+      "use_when": [
+        "A number such as test time, bundle size, latency, or a benchmark score must improve, and a command measures it.",
+        "The user wants many small trials with a record of what worked and what did not."
+      ],
+      "avoid_when": [
+        "The work is a bug fix or a behavior-preserving cleanup. Use bug-to-fix or simplify.",
+        "No command measures the target, or the working tree has uncommitted changes."
+      ],
+      "preferred_context": "The metric command, the files that may change, the constraints, a stop condition, and a clean working tree.",
+      "expected_outputs": [
+        "Experiment branch with one commit for each kept change",
+        "Log of every round with status, metric, and confidence",
+        "Result table with baseline, best value, and change in percent"
+      ],
+      "example_prompts": [
+        "Run an experiment loop to cut the test suite time. The metric command is `npm test`, and the target is the test runtime.",
+        "Tune the bundle size on an experiment branch. Stop after 15 experiments."
+      ],
+      "related_skills": [
+        "worktree",
+        "simplify",
+        "crap-analysis"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/experiment-loop/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/experiment-loop/SKILL.md"
     }
   ],
   "workflows": [

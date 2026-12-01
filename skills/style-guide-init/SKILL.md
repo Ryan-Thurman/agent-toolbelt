@@ -73,6 +73,11 @@ When naming or TypeScript/React guidance needs a fallback, consult
 `shared/contracts/references/anti-slop-naming.md` or
 `shared/contracts/references/typescript-react-baseline.md` as applicable. Label
 fallbacks as proposals unless the repository has adopted them.
+Look for conventions that review keeps repeating. A review finding that appears in three or more
+review threads, reverts, or saved review reports is a candidate for a mechanical check. For each
+one, propose a lint rule or repo check with `templates/check-proposal.md` (rationale, incorrect,
+correct, where it runs), and list it as `proposed`. Do not write or enable the check. Skip a finding
+that a current lint rule already covers. In that case, propose turning that rule on.
 For a React repository, compare its lint and budget tools with the Tooling table in
 `shared/contracts/references/react-acceptance.md`. List each gap as a proposal.
 

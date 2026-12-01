@@ -152,6 +152,14 @@ class InstallLayoutTests(unittest.TestCase):
         self.assert_compact_instructions((self.target / "AGENTS.md").read_text())
         self.assert_writing_paths((self.target / ".cursor/rules/agent-toolbelt-router.mdc").read_text())
 
+    def test_ready_gate_is_opt_in_and_installs_both_scripts(self):
+        self.install("all")
+        self.assertFalse((self.target / ".agents/hooks").exists())
+        result = self.install("ready-gate")
+        for name in ("ready-gate.sh", "ready-evidence.sh"):
+            self.assertTrue((self.target / ".agents/hooks/ready-gate" / name).is_file())
+        self.assertIn("Not wired", result.stdout)
+
     def test_existing_cursor_rules_are_preserved_without_force(self):
         old_rule = b"---\nalwaysApply: true\n---\nKeep local routing instructions.\n"
         self.write(".cursor/rules/agent-toolbelt-router.mdc", old_rule)

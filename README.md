@@ -233,6 +233,8 @@ agent-toolbelt/
                     Optional private Auto Agent plugin and compatibility pack
   optional/cursor-hooks/
                     Opt-in Cursor hook scripts + hooks.json (cursor-hooks pack)
+  optional/ready-gate/
+                    Opt-in hook that blocks a non-draft PR open without readiness evidence (ready-gate pack)
   workflows/        multi-step workflow playbooks
   templates/        reusable starting files and Cursor rules
   examples/         worked reference material

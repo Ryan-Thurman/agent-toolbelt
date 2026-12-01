@@ -16,6 +16,7 @@ conditional and never override repository policy or measured evidence.
 - [Review Queue](#review-queue): local push-queue trigger.
 - [Phase Gate](#phase-gate): in-loop trigger at phase boundaries.
 - [Cursor Hooks](#cursor-hooks): commit/push advisory gates.
+- [Ready gate](#ready-gate): opt-in hook that blocks a non-draft PR open without readiness evidence.
 
 ## PR review
 
@@ -314,3 +315,36 @@ The pack is opt-in: `install.sh ... all` does not install it. The files that it 
 [Installation](Installation.md#optional-project-scoped-compatibility-install). The doc-sync guard reads the staged files when the hook
 runs. A chained command such as `git add -A && git commit -m "..."` stages nothing before the hook
 runs, so the guard allows it. Stage the files in a separate command first to get the check.
+
+## Ready gate
+
+The `ready-gate` pack installs an opt-in hook for Claude Code and Cursor.
+The hook blocks `gh pr create` and `gh pr ready` until the agent has recorded a passing check for the current commit.
+It stops an agent from opening a PR for review before it ran the checks. Draft PRs and `gh pr ready --undo` always pass.
+The idea comes from the ready gate in the woodshed project. This version is written from scratch.
+
+```sh
+./install.sh ready-gate /path/to/project
+```
+
+The pack is opt-in: `install.sh ... all` does not install it. It writes two scripts under `.agents/hooks/ready-gate/` and edits no settings file.
+Wire the hook yourself:
+
+| Agent | Wiring |
+|---|---|
+| Claude Code | Merge `optional/ready-gate/claude-settings.json` into `.claude/settings.json`. It adds a `PreToolUse` hook on `Bash`. |
+| Cursor | Merge `optional/ready-gate/cursor-hooks.json` into `.cursor/hooks.json`. It adds a `beforeShellExecution` entry. |
+
+How it works:
+
+1. The agent runs each check through the recorder: `bash .agents/hooks/ready-gate/ready-evidence.sh run npm test`.
+   The recorder runs the command, keeps its exit code, and appends one line to `.atb-work/ready-gate/evidence.tsv`. Git ignores that folder.
+2. The agent runs `gh pr create`. The hook looks for a passing check recorded for the commit at `HEAD`.
+   With none, it blocks the command and prints how to record one, or to open a draft. A new commit makes older evidence stale.
+3. To require named checks, add a `.ready-gate` file at the repository root. Each line is a text that a passing record must contain, for example `npm test` or `pr-ready-check`.
+   Use `ready-evidence.sh note "pr-ready-check: Ready"` to record the result of a check that is not a command.
+   Without this file, one passing `run` record is enough, and a note alone does not count.
+
+The hook is a guardrail, not a security boundary. An agent can still record a note that a config accepts, or open a draft PR.
+It fails open: an error inside the hook lets the command go ahead. A person can disable it for a session with `TOOLBELT_READY_GATE=0` in the agent's environment.
+The command text cannot disable it, so the agent cannot bypass it with a marker.

@@ -3723,6 +3723,18 @@ window.AGENT_TOOLBELT_DATA = {
       "recommendation": "Keep opt-in and project-installer-managed; do not make it a default plugin component."
     },
     {
+      "id": "ready-gate",
+      "label": "optional/ready-gate/",
+      "kind": "hooks",
+      "lifecycle": "optional-compatibility",
+      "native_skill_surface": false,
+      "paths": [
+        "optional/ready-gate"
+      ],
+      "purpose": "Offer an opt-in hook that blocks a non-draft PR open or ready command until readiness evidence is recorded for the current commit.",
+      "recommendation": "Keep opt-in and project-installer-managed; do not make it a default plugin component."
+    },
+    {
       "id": "cursor-build",
       "label": "build-cursor-plugin.sh and scripts/check-cursor-plugin-build.sh",
       "kind": "build-helper",

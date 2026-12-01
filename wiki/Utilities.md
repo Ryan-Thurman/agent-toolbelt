@@ -19,6 +19,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Handoff](#handoff): resumable handoffs.
 - [Papercuts](#papercuts): codebase friction reports for a shared team log.
 - [Plan simplify](#plan-simplify): cut or defer plan parts that no requirement needs.
+- [Doc drift](#doc-drift): detect-only report of docs that no longer match the code.
 - [Ticket Sync](#ticket-sync): publish tickets to a tracker.
 
 ## Style guide init
@@ -285,6 +286,21 @@ It keeps every safeguard that the shared right-sizing check lists.
 
 Run `/plan-simplify <plan-file>`. The reply holds the revised plan and a table of parts, grounds, and results.
 The skill does not edit the plan file unless you ask. Use `plan-review` to check plan coverage and `simplify` for code.
+
+## Doc drift
+
+The `doc-drift` skill finds docs that no longer match the code they name.
+A helper script lists the paths, commands, flags, and symbols that a doc mentions and checks that each one still exists.
+The skill then triages each missing name, looks for a rename, and compares stated behavior such as defaults and option lists with the code.
+
+```sh
+./install.sh --harness all doc-drift /path/to/project
+```
+
+Run `/doc-drift README.md docs/`. The skill saves a table under `.atb-work/doc-drift/`.
+Each row has a claim, code evidence, a kind (`missing`, `renamed`, `changed`, or `unimplemented`), and a suggested fix.
+It edits no doc and no code. The helper needs Python 3 and Git. Without them, the skill reads the doc and uses `git grep`.
+The [rct](https://github.com/Ryan-Thurman/RyansContextToolbelt) tools speed up rename lookups when they are in the session.
 
 ## Ticket sync
 

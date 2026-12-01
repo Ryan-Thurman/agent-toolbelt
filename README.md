@@ -188,6 +188,7 @@ The [First repository setup](wiki/Installation.md#first-repository-setup) guide 
 | Write a resumable handoff | `handoff` |
 | Review the delivery process after completed work | `workflows/delivery-retrospective-workflow.md` |
 | Report the codebase friction that slowed a task or a feature | `papercuts` |
+| Check docs against the code they name and report what no longer matches | `doc-drift` |
 <!-- END routing table -->
 
 To install the standard commands and workflows, use the pack `all`.

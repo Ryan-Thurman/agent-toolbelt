@@ -2220,6 +2220,50 @@ window.AGENT_TOOLBELT_DATA = {
       "recommended_changes": [],
       "source_path": "skills/papercuts/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/papercuts/SKILL.md"
+    },
+    {
+      "id": "plan-simplify",
+      "display_name": "Plan Simplify",
+      "short_description": "Cut or defer plan parts that serve no requirement, failure, or constraint.",
+      "default_prompt": "Simplify this plan: link each part to a ground and defer the rest with a trigger.",
+      "description": "Simplify a plan, design, or workflow so that each moving part serves a requirement, an observed failure, or a constraint. Cut or defer the rest with a trigger. Use before you build. Not for code cleanup (use simplify) or plan coverage review (use /plan-review).",
+      "category": "Discovery & Planning",
+      "tags": [
+        "planning",
+        "review"
+      ],
+      "primary_purpose": "Simplify a plan or design so that each moving part serves a requirement, an observed failure, or a constraint, and defer the rest with a trigger.",
+      "use_when": [
+        "A plan or design is drafted and may hold services, queues, phases, or abstractions that no requirement needs.",
+        "A plan is about to be approved and the team wants the smallest design that meets the current requirements."
+      ],
+      "avoid_when": [
+        "The target is code. Use simplify.",
+        "The question is whether the plan covers its requirements. Use the plan-review command of phased-delivery."
+      ],
+      "preferred_context": "The plan or design, and the source requirements, acceptance criteria, and records of observed failures.",
+      "expected_outputs": [
+        "Revised plan",
+        "Table that links each part to a ground and a result",
+        "Deferred parts with a measurable trigger"
+      ],
+      "example_prompts": [
+        "Simplify this plan: what in it has no requirement behind it?",
+        "Run plan-simplify on the design in docs/export-plan.md."
+      ],
+      "related_skills": [
+        "phased-delivery",
+        "simplify",
+        "system-design"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/plan-simplify/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/plan-simplify/SKILL.md"
     }
   ],
   "workflows": [

@@ -18,7 +18,7 @@ pack_pr_review() {
     facets/maintainability.md facets/performance.md facets/security.md \
     facets/reliability.md facets/spec-alignment.md facets/standards.md facets/tests.md \
     references/auto-tier.md references/benchmarking.md references/config-init.md \
-    references/deep-tier.md \
+    references/deep-tier.md references/dropped-recheck.md \
     references/dual-judge.md references/fan-out.md references/finding-schema.md \
     references/lang-checklists.md references/output-format.md references/posting.md \
     references/providers.md references/rejection-memory.md references/repo-config.md \

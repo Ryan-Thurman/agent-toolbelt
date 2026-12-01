@@ -132,6 +132,14 @@ with its tag inline. It is already downranked one bucket:
 _memory: 2 findings downranked (previously rejected) · store: .git/pr-review-rejections.jsonl_
 ```
 
+Candidate ledger. Add this line at standard and deep tier when the critic or the judges dropped or
+merged any candidate (`dropped-recheck.md`). Each dropped candidate needs its counter-evidence in the
+working record. If the recheck did not run, write `recheck: not run`:
+
+```markdown
+_candidates: 14 raised · 8 kept · 3 merged · 3 dropped (1 restored by recheck)_
+```
+
 Repo config. Add this line when `.pr-review.md` (`repo-config.md`) forced facets, matched a risk area, re-rated, or suppressed findings.
 Name the file that the config came from. When the risk-area list came from another file, name that file in the risk-area segment, for example `risk areas (AGENTS.md): Data export`:
 

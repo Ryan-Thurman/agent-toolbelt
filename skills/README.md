@@ -59,6 +59,10 @@ Use this checklist when creating or updating a skill:
 - Keep runtime skills agent-invoked with a model-facing `description`. Human
   entry points belong in `commands/`. Do not add `disable-model-invocation` for
   runtime skills unless a future support-only artifact explicitly needs it.
+- State in the description what the skill is for ("Use when ...") and what it is
+  not for ("Not for ..." or "Use <other-skill> for ..."). Overlapping skills
+  make routing matter. `scripts/check-skill-shape.sh` warns when either is
+  missing (set `SKILL_SHAPE_STRICT_ROUTING=1` to fail instead).
 - Make the description pay for its context load. Use leading words users and
   agents actually say, and keep distinct trigger branches rather than repeated
   synonyms.

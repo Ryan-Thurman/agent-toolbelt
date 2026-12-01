@@ -6,6 +6,10 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 status=0
 description_limit=45
+# Routing check: a description should say what the skill is for and what it is
+# not for. It only warns, so existing skills can be fixed over time.
+# Set SKILL_SHAPE_STRICT_ROUTING=1 to make a warning fail the check.
+routing_warnings=0
 
 for skill_md in "$ROOT"/skills/*/SKILL.md; do
   skill_rel="${skill_md#"$ROOT"/}"
@@ -51,6 +55,18 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
     if [ "$word_count" -gt "$description_limit" ]; then
       echo "! $skill_rel: description has $word_count words, limit is $description_limit" >&2
       status=1
+    fi
+  fi
+
+  if [ -n "$description" ]; then
+    lower_description="$(printf '%s' "$description" | tr '[:upper:]' '[:lower:]')"
+    if ! printf '%s' "$lower_description" | grep -Eq '(^|[^a-z])(use|used|run|apply|plan|write|review|produce)[^.]*(when|before|after|for|to)([^a-z]|$)|(^|[^a-z])when([^a-z]|$)'; then
+      echo "~ $skill_rel: description does not say what the skill is for (add \"Use when ...\")" >&2
+      routing_warnings=$((routing_warnings + 1))
+    fi
+    if ! printf '%s' "$lower_description" | grep -Eq '(^|[^a-z])(not for|not a|not to|never|detect-only|read-only|analysis only|plan output only|only for|only when|only for|use [a-z][a-z-]* (for|to|when|instead|directly)|without |does not|do not|no code)'; then
+      echo "~ $skill_rel: description does not say what the skill is NOT for (add \"Not for ...\" or \"Use <other-skill> for ...\")" >&2
+      routing_warnings=$((routing_warnings + 1))
     fi
   fi
 
@@ -149,6 +165,13 @@ for ref in "$ROOT"/shared/contracts/references/*.md; do
     status=1
   fi
 done
+
+if [ "$routing_warnings" -gt 0 ]; then
+  echo "warning: $routing_warnings routing finding(s): descriptions should state what a skill is for and not for" >&2
+  if [ "${SKILL_SHAPE_STRICT_ROUTING:-0}" = "1" ]; then
+    status=1
+  fi
+fi
 
 if [ "$status" -eq 0 ]; then
   echo "ok: skill frontmatter, descriptions, metadata, references, shared contracts, and top-level wording are valid"

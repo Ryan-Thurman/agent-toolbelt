@@ -73,6 +73,31 @@ On macOS, non-developer pilot users can double-click `install.command`, which
 asks which pack(s) to install, which harness(es), whether to sweep child repos,
 and then the target folder (drag it into the Terminal prompt and press Enter).
 
+### Install stamp
+
+A non-dry-run install writes `.agents/.toolbelt-stamp.json` in the target. The stamp records:
+
+- the Toolbelt `version`, `tag`, `commit`, and `dirty` state, with `origin` set to `public`
+- the sorted `harnesses` and the sorted, resolved `packs`, including `# DEPENDS:` additions
+- `installed_at`, in UTC
+- `files`: each file the installer wrote or found identical under `--force`, mapped to its
+  `sha256:` hash. Each maintained pointer block is keyed `<file>#agent-toolbelt`. Its hash covers
+  only the lines between the markers.
+
+A later install merges its harnesses, packs, and files into the existing stamp, so an
+incremental install keeps the full record. A rerun with the same inputs changes only
+`installed_at`. Files that the installer skipped because they already existed are not recorded.
+`--dry-run` writes no stamp and prints the stamp path that a real run writes.
+
+The public stamp is safe to commit. It holds no machine paths and no private pack names.
+
+A private pack, such as `auto-agent-contract`, is recorded in
+`.agents/.toolbelt-private-stamp.json` instead, with `origin` set to `private`. The installer prints a
+warning when it writes this file. Keep it untracked, for example in `.git/info/exclude`.
+
+The stamp is written by `install/stamp.py`, so the installer needs `python3` (standard library only)
+for this step. Without `python3`, the install succeeds, prints a warning, and writes no stamp.
+
 ### Installed files in a team repository
 
 An `all` install adds several hundred files to each target. Git lists them as

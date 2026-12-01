@@ -121,6 +121,9 @@ explicitly only when needed:
 ```
 
 The installer stores one copy of skills and support files under `.agents/`.
+It also writes a version stamp, `.agents/.toolbelt-stamp.json`, that is safe to commit.
+Private packs go to an untracked `.agents/.toolbelt-private-stamp.json`
+(see [Install stamp](wiki/Installation.md#install-stamp)).
 It migrates existing `.atb/` installs and stops if duplicate copies contain different edits.
 Use `--dry-run` to preview the migration.
 

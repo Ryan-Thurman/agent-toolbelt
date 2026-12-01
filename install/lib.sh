@@ -33,6 +33,80 @@ harness_enabled() {
   esac
 }
 
+# ---- Install stamp ------------------------------------------------------------
+# Records every file the installer wrote (or found identical under --force) in
+# <target>/.agents/.toolbelt-stamp.json. Packs marked "# PRIVATE: true" go to
+# .toolbelt-private-stamp.json instead, because the public stamp may be committed.
+
+STAMP_PUBLIC_FILES=""
+STAMP_PRIVATE_FILES=""
+STAMP_FILE_REL=".agents/.toolbelt-stamp.json"
+PRIVATE_STAMP_FILE_REL=".agents/.toolbelt-private-stamp.json"
+
+# pack_is_private <pack> — true when install/<pack>.sh carries "# PRIVATE: true".
+pack_is_private() {
+  [ -n "${1:-}" ] && [ -f "$REPO_ROOT/install/$1.sh" ] &&
+    grep -Eq '^# PRIVATE: true$' "$REPO_ROOT/install/$1.sh"
+}
+
+# stamp_record <abs-path-or-key> — remember a written file (path under TARGET) for the stamp.
+stamp_record() {
+  [ "$DRY_RUN" = "1" ] && return 0
+  local rel="${1#"$TARGET"/}"
+  if pack_is_private "${CURRENT_PACK:-}"; then
+    STAMP_PRIVATE_FILES="$STAMP_PRIVATE_FILES$rel"$'\n'
+  else
+    STAMP_PUBLIC_FILES="$STAMP_PUBLIC_FILES$rel"$'\n'
+  fi
+}
+
+# _stamp_write <origin> <stamp-rel> <packs> <files> — one stamp via install/stamp.py.
+_stamp_write() {
+  local origin="$1" rel="$2" packs="$3" files="$4" tag="" commit="" dirty="" version
+  version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
+    "$REPO_ROOT/.cursor-plugin/plugin.json")" || return 1
+  if git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    tag="$(git -C "$REPO_ROOT" describe --tags --exact-match 2>/dev/null || true)"
+    commit="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || true)"
+    if [ -n "$(git -C "$REPO_ROOT" status --porcelain 2>/dev/null)" ]; then dirty=true; else dirty=false; fi
+  fi
+  printf '%s' "$files" | python3 "$REPO_ROOT/install/stamp.py" \
+    --target "$TARGET" --stamp "$TARGET/$rel" --origin "$origin" --version "$version" \
+    --tag "$tag" --commit "$commit" --dirty "$dirty" \
+    --harnesses "${HARNESS_ENABLED# }" --packs "$packs"
+}
+
+# write_stamps <selected packs...> — write the public stamp, and the private stamp when a
+# private pack was selected. A failure warns but does not fail the install.
+write_stamps() {
+  local pub="" priv="" p
+  for p in "$@"; do
+    if pack_is_private "$p"; then priv="$priv $p"; else pub="$pub $p"; fi
+  done
+  if [ "$DRY_RUN" = "1" ]; then
+    echo "  (dry run) would write stamp: $TARGET/$STAMP_FILE_REL"
+    [ -n "$priv" ] && echo "  (dry run) would write private stamp: $TARGET/$PRIVATE_STAMP_FILE_REL (keep untracked)"
+    return 0
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "  warning: python3 not found, so no install stamp was written." >&2
+    return 0
+  fi
+  if _stamp_write public "$STAMP_FILE_REL" "$pub" "$STAMP_PUBLIC_FILES"; then
+    echo "+ stamp: $TARGET/$STAMP_FILE_REL"
+  else
+    echo "  warning: could not write $TARGET/$STAMP_FILE_REL" >&2
+  fi
+  if [ -n "$priv" ]; then
+    if _stamp_write private "$PRIVATE_STAMP_FILE_REL" "$priv" "$STAMP_PRIVATE_FILES"; then
+      echo "+ private stamp: $TARGET/$PRIVATE_STAMP_FILE_REL"
+      echo "  warning: $PRIVATE_STAMP_FILE_REL names private packs. Keep it untracked (do not commit it)." >&2
+    else
+      echo "  warning: could not write $TARGET/$PRIVATE_STAMP_FILE_REL" >&2
+    fi
+  fi
+}
+
 # DRY_DIRS: newline-separated directories that a dry run already reported. A directory
 # prints once, not once per file inside it.
 DRY_DIRS=""
@@ -95,6 +169,7 @@ install_file() {
   esac
 
   if [ -e "$dest" ] && [ "$FORCE" != "1" ]; then
+    # Skipped files are not ours to vouch for, so they stay out of the stamp.
     if [ "$repeat" = "0" ]; then
       echo "skip existing: $dest"
       skipped=$((skipped + 1))
@@ -110,6 +185,7 @@ install_file() {
   fi
 
   if [ "$state" = "same" ]; then
+    stamp_record "$dest"
     if [ "$repeat" = "0" ]; then
       echo "= same: $dest"
       unchanged=$((unchanged + 1))
@@ -130,6 +206,7 @@ install_file() {
   fi
 
   install_copy "$src" "$dest" || exit 1
+  stamp_record "$dest"
   [ "$repeat" = "1" ] && return 0
   if [ "$state" = "changed" ]; then
     echo "~ updated: $dest"
@@ -282,6 +359,7 @@ write_marked_pointer_file() {
     fi
     ensure_dir "$(dirname "$f")"
     printf '%s' "$block" > "$f" || exit 1
+    stamp_record "$f#agent-toolbelt"
     echo "+ installed: $f"; created=$((created + 1)); return 0
   fi
   if ! grep -q "^$AGENTS_BEGIN\$" "$f"; then
@@ -289,6 +367,7 @@ write_marked_pointer_file() {
       echo "~ would update $display block: $f"; updated=$((updated + 1)); return 0
     fi
     { printf '\n'; printf '%s' "$block"; } >> "$f" || exit 1
+    stamp_record "$f#agent-toolbelt"
     echo "~ updated: $f"; updated=$((updated + 1)); return 0
   fi
   # Splice the block in place. The block is read from a temp file rather than an
@@ -308,6 +387,7 @@ write_marked_pointer_file() {
   # A rerun with the same block text changes nothing, so it does not count as an update.
   if cmp -s "$tmp" "$f"; then
     rm -f "$tmp" "$blkfile"
+    stamp_record "$f#agent-toolbelt"
     echo "= unchanged: $display block in $f"; skipped=$((skipped + 1)); return 0
   fi
   if [ "$DRY_RUN" = "1" ]; then
@@ -316,6 +396,7 @@ write_marked_pointer_file() {
   fi
   cat "$tmp" > "$f" || { rm -f "$tmp" "$blkfile"; exit 1; }
   rm -f "$tmp" "$blkfile"
+  stamp_record "$f#agent-toolbelt"
   echo "~ updated: $f"; updated=$((updated + 1)); return 0
 }
 

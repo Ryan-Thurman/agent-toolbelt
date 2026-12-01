@@ -33,8 +33,13 @@ class InstallLayoutTests(unittest.TestCase):
         return file
 
     def snapshot(self):
+        # The stamp's installed_at changes on every run; everything else must not.
+        stamp = re.compile(rb'"installed_at": "[^"]*"')
         return {
-            str(file.relative_to(self.target)): (file.read_bytes(), file.stat().st_mode)
+            str(file.relative_to(self.target)): (
+                stamp.sub(b"", file.read_bytes()) if file.name.endswith("-stamp.json") else file.read_bytes(),
+                file.stat().st_mode,
+            )
             for file in self.target.rglob("*") if file.is_file()
         }
 

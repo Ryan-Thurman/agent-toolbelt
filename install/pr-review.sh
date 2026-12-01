@@ -44,6 +44,7 @@ pack_pr_review() {
   shared_contract references/review-example-attribution.md
 
   template pr-review.md
+  template check-proposal.md
 
   local e
   for e in \

@@ -62,7 +62,7 @@ is a no-op. Output:
 Atomically reap any stale-leased jobs, then claim the **oldest pending** job and return it (consumer).
 Output is the claimed job, or `[]` when nothing is pending:
 ```json
-[{"id":1,"repo":"/Users/me/src/api","target":"142","head_sha":"9c1f…","tier":"standard","attempts":1}]
+[{"id":1,"repo":"/home/user/src/api","target":"142","head_sha":"9c1f…","tier":"standard","attempts":1}]
 []
 ```
 `tier` is `""` when the job had none (-> let `/pr-review` auto-tier). `--worker` labels the holder

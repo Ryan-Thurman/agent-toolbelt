@@ -11,6 +11,7 @@
 ### Changed
 
 - The deep tier of `pr-review` audits each merged or dropped finding that the judges did not refute. The audit covers merges, Do-not-flag suppressions, out-of-scope findings, and coordinator downgrades that remove a finding. A drop needs code counter-evidence, except that a Do-not-flag suppression stands when its rule matches the finding. An out-of-scope drop stands unless the diff makes its pre-existing path reachable or worse. The report lists the audited drops in a `drop audit` footer.
+- `scripts/check-skill-shape.sh` now fails on a YAML block scalar (`|` or `>`, with or without a comment), an empty `description:`, or a description that continues on an indented line. It also fails on a personal home path, such as `/Users/<name>/`, in `skills/`, `shared/`, `commands/`, `templates/`, or `workflows/`. Placeholders such as `/Users/<you>/`, `$USER`, and `/home/user/` pass, and URLs are skipped. `scripts/test-skill-shape.py` tests both rules, and CI runs it. The `review-queue` CLI reference now uses `/home/user/` in its example.
 
 ### Removed
 

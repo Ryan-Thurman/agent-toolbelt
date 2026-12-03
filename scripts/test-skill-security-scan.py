@@ -12,6 +12,7 @@ import importlib.util
 import json
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,6 +132,49 @@ class CompareTests(unittest.TestCase):
         new, removed = checker.compare(doubled, self.base)
         self.assertEqual(len(new), 1)
         self.assertEqual(removed, [])
+
+
+class ScanReportTests(unittest.TestCase):
+    def setUp(self):
+        detail = {"execution_successful": True, "is_complete": True}
+        self.skill = {**skill("demo"), "analysis_completeness": detail.copy()}
+        self.result = {
+            **report(self.skill),
+            "analysis_completeness": detail,
+            "skills_omitted": 0,
+            "skills_output_omitted": 0,
+        }
+
+    def test_returns_partial_skill_names(self):
+        self.skill["analysis_completeness"]["is_complete"] = False
+        self.assertEqual(checker.validate_scan_report(self.result, {"demo"}), ["demo"])
+
+    def test_rejects_omitted_output(self):
+        for field in ("skills_omitted", "skills_output_omitted"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                checker.validate_scan_report({**self.result, field: 1}, {"demo"})
+
+    def test_rejects_missing_skill_result(self):
+        with self.assertRaisesRegex(ValueError, "do not match"):
+            checker.validate_scan_report(self.result, {"demo", "another-skill"})
+
+    def test_rejects_duplicate_skill_result(self):
+        with self.assertRaisesRegex(ValueError, "do not match"):
+            checker.validate_scan_report({**self.result, **report(self.skill, self.skill)}, {"demo"})
+
+    def test_rejects_result_without_issues(self):
+        del self.skill["issues"]
+        with self.assertRaisesRegex(ValueError, "no findings list"):
+            checker.validate_scan_report(self.result, {"demo"})
+
+    def test_rejects_baseline_update_with_wrong_version(self):
+        with (
+            patch.object(checker.shutil, "which", return_value="skillspector"),
+            patch.object(checker, "installed_version", return_value="2.13.8"),
+            patch.object(checker, "run_scan") as scan,
+        ):
+            self.assertEqual(checker.main(["--update-baseline"]), 2)
+            scan.assert_not_called()
 
 
 class BaselineTests(unittest.TestCase):

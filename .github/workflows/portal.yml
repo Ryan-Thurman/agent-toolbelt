@@ -52,7 +52,9 @@ jobs:
           python-version: '3.12'
 
       - name: Install SkillSpector
-        run: python -m pip install "skillspector==2.13.7"
+        run: >-
+          python -m pip --isolated install --require-hashes --only-binary=:all:
+          -r scripts/skill-security-requirements.txt
 
       - name: Scan the skills with SkillSpector in static mode
         env:

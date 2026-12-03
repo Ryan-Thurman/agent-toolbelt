@@ -5,15 +5,15 @@ The scan runs `skillspector scan skills --recursive --no-llm` from the repositor
 root. No LLM provider or API key is used. Each finding becomes an entry with a
 repo-relative path, a rule (category and pattern), and a fingerprint of the
 matched text. Line numbers are not part of the identity, so moving code does not
-create a finding. The check fails only for findings that are not in the committed
-baseline, `scripts/skill-security-baseline.json`. Baseline findings pass, and
-removed findings are reported but do not fail.
+create a finding. The check fails if a finding is absent from the committed
+baseline, `scripts/skill-security-baseline.json`, or a skill result is missing.
+It reports partial analysis and findings that disappear.
 
 Usage:
   check-skill-security.py                    compare the scan with the baseline
   check-skill-security.py --update-baseline  rewrite the baseline from the scan
 
-Exit codes: 0 pass or skipped, 1 new findings or a failed scan, 2 usage or setup error.
+Exit codes: 0 pass or skipped, 1 new findings, 2 usage, setup, or scan error.
 SkillSpector is skipped when it is not on PATH, with a message. Set
 ATB_REQUIRE_SKILL_SECURITY=1 to fail instead (CI does this).
 """
@@ -136,6 +136,37 @@ def installed_version(binary: str) -> str:
     return match.group(1) if match else "unknown"
 
 
+def validate_scan_report(report: dict, expected_paths: set[str]) -> list[str]:
+    if not isinstance(report, dict):
+        raise ValueError("skillspector did not return a recursive scan report")
+    completeness = report.get("analysis_completeness", {})
+    if completeness.get("execution_successful") is not True:
+        raise ValueError("skillspector did not complete the scan")
+    for key in ("skills_omitted", "skills_output_omitted"):
+        if report.get(key) != 0:
+            raise ValueError(f"skillspector returned {key}={report.get(key)!r}")
+    skills = report.get("skills")
+    if not isinstance(skills, list) or not skills:
+        raise ValueError("skillspector returned no skill results")
+    paths = []
+    partial = []
+    for skill in skills:
+        if not isinstance(skill, dict) or not isinstance(skill.get("path"), str):
+            raise ValueError("skillspector returned a result without a skill path")
+        path = skill["path"]
+        if not isinstance(skill.get("issues"), list):
+            raise ValueError(f"skillspector returned no findings list for {path}")
+        detail = skill.get("analysis_completeness", {})
+        if detail.get("execution_successful") is not True:
+            raise ValueError(f"skillspector did not complete the scan for {path}")
+        paths.append(path)
+        if detail.get("is_complete") is not True:
+            partial.append(path)
+    if len(paths) != len(set(paths)) or set(paths) != expected_paths:
+        raise ValueError("skillspector results do not match the repository's skill directories")
+    return sorted(partial)
+
+
 def run_scan(binary: str, out_path: Path) -> dict:
     command = [
         binary, "scan", SCAN_ROOT, "--recursive", "--max-skills", str(MAX_SKILLS),
@@ -147,12 +178,7 @@ def run_scan(binary: str, out_path: Path) -> dict:
     if result.returncode not in (0, 1):
         sys.stderr.write(result.stdout + result.stderr)
         raise RuntimeError(f"skillspector scan failed with exit code {result.returncode}")
-    report = json.loads(out_path.read_text(encoding="utf-8"))
-    if not report.get("analysis_completeness", {}).get("execution_successful", False):
-        raise RuntimeError("skillspector did not complete the scan")
-    if report.get("skills_omitted", 0):
-        raise RuntimeError(f"skillspector omitted {report['skills_omitted']} skill(s) from the scan")
-    return report
+    return json.loads(out_path.read_text(encoding="utf-8"))
 
 
 def main(argv: list[str]) -> int:
@@ -177,7 +203,7 @@ def main(argv: list[str]) -> int:
     version = installed_version(binary)
     if version != SCANNER_VERSION:
         message = f"skillspector {version} is installed. The baseline is for {SCANNER_VERSION}."
-        if require:
+        if require or update:
             print(f"error: {message}", file=sys.stderr)
             return 2
         print(f"warning: {message}", file=sys.stderr)
@@ -186,9 +212,18 @@ def main(argv: list[str]) -> int:
         out_path = Path(tmp) / "report.json"
         try:
             report = run_scan(binary, out_path)
-        except (RuntimeError, ValueError) as exc:
+            scan_dir = ROOT / SCAN_ROOT
+            expected_paths = {
+                path.parent.relative_to(scan_dir).as_posix()
+                for path in scan_dir.rglob("SKILL.md")
+            }
+            partial = validate_scan_report(report, expected_paths)
+        except (OSError, RuntimeError, ValueError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
+
+    if partial:
+        print(f"warning: SkillSpector reported partial analysis for {', '.join(partial)}.", file=sys.stderr)
 
     current = finding_entries(report)
     if update:

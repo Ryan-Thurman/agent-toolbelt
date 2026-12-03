@@ -6,7 +6,7 @@
 
 - `scripts/check-public-content.js` now rejects the names of private repositories and tools in tracked files and in the plugin package. CI runs this check on each pull request.
 - Added a sized reasoning ladder to `phased-delivery` (`references/reasoning-ladder.md`). It has 18 rungs in four stages: scope, implications, stress test, and deliverables. It adapts a public 19-rung gist and links each rung to the skill that covers it. A Light change answers the scope rungs, the changed files, and the docs check. A Standard change adds adjacency, downstream implications, blast radius, and reuse. A Deep change answers all rungs. The plan gets a "Reasoning ladder" section, and plan readiness checks it.
-- Added a static security scan of the skills with NVIDIA SkillSpector 2.13.7 (Apache-2.0) in no-LLM mode. CI runs `scripts/check-skill-security.py`. It fails only on findings that are not in `scripts/skill-security-baseline.json`. The plugin package does not change. CI installs one Python package for the scan.
+- Added a static security scan of the skills with NVIDIA SkillSpector 2.13.7 (Apache-2.0) in no-LLM mode. CI runs `scripts/check-skill-security.py`. The check fails on new findings or missing scan results. CI installs the scanner from a requirements file with pinned versions and hashes.
 
 ### Removed
 

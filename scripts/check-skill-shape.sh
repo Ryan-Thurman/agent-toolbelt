@@ -50,6 +50,17 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
   fi
 
   description="$(printf '%s\n' "$frontmatter" | sed -n 's/^description:[[:space:]]*//p')"
+  # The description must be one line, plain or quoted. A YAML block scalar (| or >,
+  # with optional chomping or indent indicators) or an empty value starts a
+  # multi-line value, which hosts parse differently.
+  if [ -z "$description" ]; then
+    echo "! $skill_rel: description must be a single line on the description: line" >&2
+    status=1
+  elif printf '%s\n' "$description" | grep -Eq '^[|>][-+0-9]*[[:space:]]*$'; then
+    echo "! $skill_rel: description uses a YAML block scalar (| or >); write one plain or quoted line" >&2
+    status=1
+  fi
+
   if [ -n "$description" ]; then
     word_count="$(printf '%s\n' "$description" | wc -w | tr -d ' ')"
     if [ "$word_count" -gt "$description_limit" ]; then
@@ -165,6 +176,32 @@ for ref in "$ROOT"/shared/contracts/references/*.md; do
     status=1
   fi
 done
+
+# Personal home paths leak one machine's layout into public text. A match is a
+# home path that names a real user: /Users/<name>/, /home/<name>/, or C:\Users\<name>\.
+# These do not match, so they pass: placeholders in angle brackets such as
+# /Users/<you>/, the names user, username, you, yourname, and example (such as
+# /home/user/), and the forms ~/ and $HOME, which the pattern never matches.
+personal_dirs=()
+for dir in skills shared commands templates workflows; do
+  if [ -d "$ROOT/$dir" ]; then
+    personal_dirs+=("$ROOT/$dir")
+  fi
+done
+if [ "${#personal_dirs[@]}" -gt 0 ]; then
+  personal_pattern='/Users/[^/\\[:space:]<>"`]+/|/home/[^/\\[:space:]<>"`]+/|C:\\Users\\[^/\\[:space:]<>"`]+\\'
+  while IFS= read -r hit; do
+    [ -n "$hit" ] || continue
+    match="${hit#*:}"
+    match="${match#*:}"
+    segment="$(printf '%s' "$match" | sed -E 's#^(/Users/|/home/|C:\\Users\\)##; s#[/\\]$##')"
+    case "$segment" in
+      user|username|you|yourname|example) continue ;;
+    esac
+    echo "! ${hit%%:*}: personal home path $match; use a placeholder such as /Users/<you>/ or /home/user/" >&2
+    status=1
+  done < <(grep -RIEno "$personal_pattern" "${personal_dirs[@]}" 2>/dev/null || true)
+fi
 
 if [ "$routing_warnings" -gt 0 ]; then
   echo "warning: $routing_warnings routing finding(s): descriptions should state what a skill is for and not for" >&2

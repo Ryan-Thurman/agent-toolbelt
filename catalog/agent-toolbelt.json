@@ -2041,6 +2041,44 @@
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": []
+    },
+    {
+      "category": "Codebase Improvement",
+      "tags": [
+        "automation",
+        "refactor"
+      ],
+      "primary_purpose": "Tune one metric by trial on a dedicated experiment branch. Each round changes the code, measures with a fixed command, keeps or reverts the change, and logs the result.",
+      "use_when": [
+        "A number such as test time, bundle size, latency, or a benchmark score must improve, and a command measures it.",
+        "The user wants many small trials with a record of what worked and what did not."
+      ],
+      "avoid_when": [
+        "The work is a bug fix or a behavior-preserving cleanup. Use bug-to-fix or simplify.",
+        "No command measures the target, or the working tree has uncommitted changes."
+      ],
+      "preferred_context": "The metric command, the files that may change, the constraints, a stop condition, and a clean working tree.",
+      "expected_outputs": [
+        "Experiment branch with one commit for each kept change",
+        "Log of every round with status, metric, and confidence",
+        "Result table with baseline, best value, and change in percent"
+      ],
+      "example_prompts": [
+        "Run an experiment loop to cut the test suite time. The metric command is `npm test`, and the target is the test runtime.",
+        "Tune the bundle size on an experiment branch. Stop after 15 experiments."
+      ],
+      "related_skills": [
+        "worktree",
+        "simplify",
+        "crap-analysis"
+      ],
+      "id": "experiment-loop",
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": []
     }
   ],
   "workflows": [

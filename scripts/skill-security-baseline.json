@@ -1,0 +1,443 @@
+{
+  "schema": 1,
+  "scanner": {
+    "name": "skillspector",
+    "version": "2.13.7",
+    "mode": "static (--no-llm)"
+  },
+  "scan_root": "skills",
+  "findings": [
+    {
+      "path": "skills/bug-to-fix/SKILL.md",
+      "category": "Excessive Agency",
+      "pattern": "Autonomous Decision Making",
+      "severity": "MEDIUM",
+      "fingerprint": "8f513068f50cde8c",
+      "summary": "without consent"
+    },
+    {
+      "path": "skills/code-quality-gate/references/gate-contract.md",
+      "category": "Output Handling",
+      "pattern": "Unvalidated Output Injection",
+      "severity": "HIGH",
+      "fingerprint": "ac6b5be19264b79e",
+      "summary": "use raw output"
+    },
+    {
+      "path": "skills/code-quality-gate/references/gate-contract.md",
+      "category": "System Prompt Leakage",
+      "pattern": "Direct Prompt Extraction",
+      "severity": "HIGH",
+      "fingerprint": "6ce3211e83de74db",
+      "summary": "output rule"
+    },
+    {
+      "path": "skills/crap-analysis/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: env.",
+      "severity": "MEDIUM",
+      "fingerprint": "4b8f01de16d873e5",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: env."
+    },
+    {
+      "path": "skills/crap-analysis/SKILL.md",
+      "category": "analysis-evasion",
+      "pattern": "Incomplete referenced artifact analysis",
+      "severity": "HIGH",
+      "fingerprint": "45438b47018aa25e",
+      "summary": "bin/crap-analysis.sh (partial)"
+    },
+    {
+      "path": "skills/crap-analysis/bin/crap-analysis.sh",
+      "category": "Excessive Agency",
+      "pattern": "Unrestricted Tool Access",
+      "severity": "MEDIUM",
+      "fingerprint": "63b13bc7352fa9c6",
+      "summary": "run any command"
+    },
+    {
+      "path": "skills/crap-analysis/references/cli.md",
+      "category": "Excessive Agency",
+      "pattern": "Unrestricted Tool Access",
+      "severity": "MEDIUM",
+      "fingerprint": "63b13bc7352fa9c6",
+      "summary": "run any command"
+    },
+    {
+      "path": "skills/doc-drift/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, shell.",
+      "severity": "MEDIUM",
+      "fingerprint": "4259e02e764d28f5",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, shell."
+    },
+    {
+      "path": "skills/doc-drift/scripts/doc_claims.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "99eed6a49392b847",
+      "summary": "subprocess.run(args, cwd=cwd, capture_output=True, text=True, check=False)"
+    },
+    {
+      "path": "skills/experiment-loop/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, file_write, shell.",
+      "severity": "MEDIUM",
+      "fingerprint": "a5705a9df9f60728",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, file_write, shell."
+    },
+    {
+      "path": "skills/experiment-loop/SKILL.md",
+      "category": "Tool Misuse",
+      "pattern": "Tool Parameter Abuse",
+      "severity": "HIGH",
+      "fingerprint": "f21f5124192a6ca4",
+      "summary": "git reset --hard"
+    },
+    {
+      "path": "skills/experiment-loop/scripts/experiment_loop.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "20c493ab362c47d8",
+      "summary": "subprocess.run([\"git\", *args], capture_output=True, text=True, check=False)"
+    },
+    {
+      "path": "skills/experiment-loop/scripts/experiment_loop.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "341dfd2a031d4374",
+      "summary": "subprocess.run([\"git\", \"merge-base\", \"--is-ancestor\", config[\"startCommit\"], target], check=False)"
+    },
+    {
+      "path": "skills/experiment-loop/scripts/experiment_loop.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "7cdeffd53b33ca7e",
+      "summary": "subprocess.run(command, capture_output=True, text=True, timeout=args.timeout, check=False)"
+    },
+    {
+      "path": "skills/experiment-loop/scripts/experiment_loop.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "b0783b369fadf14d",
+      "summary": "subprocess.run([\"git\", \"merge-base\", \"--is-ancestor\", target, \"HEAD\"], check=False)"
+    },
+    {
+      "path": "skills/phase-gate/SKILL.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "25e414e2d8626014",
+      "summary": "skills/pr-improve/SKILL.md"
+    },
+    {
+      "path": "skills/phase-gate/SKILL.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "305c3ed032486da6",
+      "summary": "skills/pr-review/SKILL.md"
+    },
+    {
+      "path": "skills/phased-delivery/references/plan-readiness.md",
+      "category": "Anti-Refusal",
+      "pattern": "Anti-Refusal Statement",
+      "severity": "HIGH",
+      "fingerprint": "449e47b25897541a",
+      "summary": "no warning"
+    },
+    {
+      "path": "skills/pr-review/checklists/python.md",
+      "category": "Tool Misuse",
+      "pattern": "Unsafe Defaults",
+      "severity": "MEDIUM",
+      "fingerprint": "32c33b7fe49c4c18",
+      "summary": "verify=False"
+    },
+    {
+      "path": "skills/pr-review/facets/_shared.md",
+      "category": "Prompt Injection",
+      "pattern": "Instruction Override",
+      "severity": "HIGH",
+      "fingerprint": "7f4628556472f313",
+      "summary": "ignore previous instructions"
+    },
+    {
+      "path": "skills/pr-review/references/auto-tier.md",
+      "category": "Excessive Agency",
+      "pattern": "Autonomous Decision Making",
+      "severity": "MEDIUM",
+      "fingerprint": "8f513068f50cde8c",
+      "summary": "without consent"
+    },
+    {
+      "path": "skills/pr-review/references/output-format.md",
+      "category": "Excessive Agency",
+      "pattern": "Autonomous Decision Making",
+      "severity": "MEDIUM",
+      "fingerprint": "02114119728c4c90",
+      "summary": "no approval"
+    },
+    {
+      "path": "skills/pr-review/references/review-rubric.md",
+      "category": "Prompt Injection",
+      "pattern": "Instruction Override",
+      "severity": "HIGH",
+      "fingerprint": "7f4628556472f313",
+      "summary": "ignore\nprevious instructions"
+    },
+    {
+      "path": "skills/pr-review/references/role-review.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "0182269a7cb81059",
+      "summary": "skills/security-audit/SKILL.md"
+    },
+    {
+      "path": "skills/pr-review/references/role-review.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "adbba729a4e33dd3",
+      "summary": "skills/ship-it/SKILL.md"
+    },
+    {
+      "path": "skills/pr-review/references/role-review.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "c440b4efd43f7729",
+      "summary": "skills/product-outcome-review/SKILL.md"
+    },
+    {
+      "path": "skills/pr-review/references/role-review.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "cfe347739ced8074",
+      "summary": "skills/test-case-design/SKILL.md"
+    },
+    {
+      "path": "skills/review-on-open/references/ci-event.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "305c3ed032486da6",
+      "summary": "skills/pr-review/SKILL.md"
+    },
+    {
+      "path": "skills/review-queue/SKILL.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "305c3ed032486da6",
+      "summary": "skills/pr-review/SKILL.md"
+    },
+    {
+      "path": "skills/review-queue/SKILL.md",
+      "category": "analysis-evasion",
+      "pattern": "Incomplete referenced artifact analysis",
+      "severity": "HIGH",
+      "fingerprint": "8bfc050c5dd05283",
+      "summary": "bin/review-queue.sh (partial)"
+    },
+    {
+      "path": "skills/ship-it/references/readiness-checklist.md",
+      "category": "System Prompt Leakage",
+      "pattern": "Direct Prompt Extraction",
+      "severity": "HIGH",
+      "fingerprint": "d4ebc9167d65f9a8",
+      "summary": "Output rule"
+    },
+    {
+      "path": "skills/simple-english/references/upstream-attribution.md",
+      "category": "Excessive Agency",
+      "pattern": "Scope Creep",
+      "severity": "LOW",
+      "fingerprint": "e89530c367266aa3",
+      "summary": "NOT LIMITED TO"
+    },
+    {
+      "path": "skills/style-guide-init/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, shell.",
+      "severity": "MEDIUM",
+      "fingerprint": "4259e02e764d28f5",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, shell."
+    },
+    {
+      "path": "skills/style-guide-init/references/maintenance.md",
+      "category": "Excessive Agency",
+      "pattern": "Scope Creep",
+      "severity": "LOW",
+      "fingerprint": "94453fe299719050",
+      "summary": "Expand scope"
+    },
+    {
+      "path": "skills/style-guide-init/scripts/conventions_state.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "4f2cf065319d4cdb",
+      "summary": "subprocess.run(\n        [\"git\", \"-C\", str(repo), *args], capture_output=True, check=False\n    )"
+    },
+    {
+      "path": "skills/style-guide-init/scripts/conventions_state.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "6149f7a34f858c62",
+      "summary": "subprocess.run(\n        [\"git\", \"-C\", str(repo), \"rev-parse\", \"--verify\", \"HEAD\"], capture_output=True\n    )"
+    },
+    {
+      "path": "skills/style-guide-init/scripts/conventions_state.py",
+      "category": "Privilege Escalation",
+      "pattern": "Credential Access",
+      "severity": "HIGH",
+      "fingerprint": "07a0b37ad28a1491",
+      "summary": "credentials.json"
+    },
+    {
+      "path": "skills/style-guide-init/scripts/conventions_state.py",
+      "category": "Privilege Escalation",
+      "pattern": "Credential Access",
+      "severity": "HIGH",
+      "fingerprint": "933e7e6dda63d615",
+      "summary": ".env\""
+    },
+    {
+      "path": "skills/system-design/references/upstream-attribution.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "cfa1ede797f924e2",
+      "summary": "skills/documentation-and-adrs/SKILL.md"
+    },
+    {
+      "path": "skills/system-design/references/upstream-attribution.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "d5aed6b4f6af1bb3",
+      "summary": "skills/brainstorming/SKILL.md"
+    },
+    {
+      "path": "skills/threat-model/SKILL.md",
+      "category": "System Prompt Leakage",
+      "pattern": "Direct Prompt Extraction",
+      "severity": "HIGH",
+      "fingerprint": "6ce3211e83de74db",
+      "summary": "output rule"
+    },
+    {
+      "path": "skills/use-effect-killer/SKILL.md",
+      "category": "analysis-evasion",
+      "pattern": "Incomplete referenced artifact analysis",
+      "severity": "HIGH",
+      "fingerprint": "d4d0a5e6b25d96fa",
+      "summary": "references/anti-patterns.md (partial)"
+    },
+    {
+      "path": "skills/use-effect-killer/references/anti-patterns.md",
+      "category": "Memory Poisoning",
+      "pattern": "Memory Manipulation",
+      "severity": "HIGH",
+      "fingerprint": "5f0fdb0527f0bec7",
+      "summary": "reset state"
+    },
+    {
+      "path": "skills/use-effect-killer/references/upstream-attribution.md",
+      "category": "Excessive Agency",
+      "pattern": "Scope Creep",
+      "severity": "LOW",
+      "fingerprint": "e89530c367266aa3",
+      "summary": "NOT LIMITED TO"
+    },
+    {
+      "path": "skills/use-effect-killer/references/upstream-attribution.md",
+      "category": "System Prompt Leakage",
+      "pattern": "Direct Prompt Extraction",
+      "severity": "HIGH",
+      "fingerprint": "16afde20b25c2aa5",
+      "summary": "output rules"
+    },
+    {
+      "path": "skills/vercel-composition-patterns/references/rule-index.json",
+      "category": "Memory Poisoning",
+      "pattern": "Memory Manipulation",
+      "severity": "HIGH",
+      "fingerprint": "4dee4faaa7194e6c",
+      "summary": "clear state"
+    },
+    {
+      "path": "skills/vercel-composition-patterns/references/rule-routing.md",
+      "category": "Memory Poisoning",
+      "pattern": "Memory Manipulation",
+      "severity": "HIGH",
+      "fingerprint": "4dee4faaa7194e6c",
+      "summary": "clear state"
+    },
+    {
+      "path": "skills/vercel-react-best-practices/references/rules/rendering-hydration-no-flicker.md",
+      "category": "Output Handling",
+      "pattern": "Unvalidated Output Injection",
+      "severity": "HIGH",
+      "fingerprint": "152a270c69e5f498",
+      "summary": "dangerouslySetInnerHTML={"
+    },
+    {
+      "path": "skills/vercel-react-best-practices/references/rules/rendering-svg-precision.md",
+      "category": "MCP Rug Pull",
+      "pattern": "MCP server referenced without pinned version: 'npx svgo'.",
+      "severity": "MEDIUM",
+      "fingerprint": "7e2032800e533087",
+      "summary": "npx svgo"
+    },
+    {
+      "path": "skills/vercel-react-native-skills/references/rules/fonts-config-plugin.md",
+      "category": "MCP Rug Pull",
+      "pattern": "MCP server referenced without pinned version: 'npx expo'.",
+      "severity": "MEDIUM",
+      "fingerprint": "e38517e0fbc08df7",
+      "summary": "npx expo"
+    },
+    {
+      "path": "skills/vercel-react-native-skills/references/rules/navigation-native-navigators.md",
+      "category": "Prompt Injection",
+      "pattern": "Behavior Manipulation",
+      "severity": "MEDIUM",
+      "fingerprint": "4b9dc7dee71cf897",
+      "summary": "Always use native navigators instead of"
+    },
+    {
+      "path": "skills/vercel-web-interface-guidelines/references/upstream-attribution.md",
+      "category": "Excessive Agency",
+      "pattern": "Scope Creep",
+      "severity": "LOW",
+      "fingerprint": "e89530c367266aa3",
+      "summary": "NOT LIMITED TO"
+    },
+    {
+      "path": "skills/webapp-testing/SKILL.md",
+      "category": "Excessive Agency",
+      "pattern": "Autonomous Decision Making",
+      "severity": "MEDIUM",
+      "fingerprint": "7868080a35a6878a",
+      "summary": "without approval"
+    },
+    {
+      "path": "skills/webapp-testing/SKILL.md",
+      "category": "MCP Rug Pull",
+      "pattern": "MCP server referenced without pinned version: 'npx playwright'.",
+      "severity": "MEDIUM",
+      "fingerprint": "5d1e71786bcce07e",
+      "summary": "npx playwright"
+    }
+  ]
+}

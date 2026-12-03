@@ -299,6 +299,28 @@ than relying on an installation-specific validator path.
 The steps run in parallel, and the script prints the time of each step. A failed
 step prints its full log. Set `ATB_CHECK_SERIAL=1` to run the steps one at a time.
 
+### Skill security scan
+
+CI runs a static security scan of the skills with NVIDIA SkillSpector (Apache-2.0).
+The scan runs in no-LLM mode. It sends no skill content to a model provider and
+needs no API key. The CI workflow installs `skillspector==2.13.7` from PyPI and runs:
+
+```sh
+ATB_REQUIRE_SKILL_SECURITY=1 python3 scripts/check-skill-security.py
+```
+
+The committed baseline, `scripts/skill-security-baseline.json`, lists the findings
+that a maintainer reviewed and accepted. The check fails only for a finding that
+is not in the baseline. Line numbers do not affect the match, so moving code does
+not create a finding. Findings that disappear are reported but do not fail.
+
+To accept a new finding after review, run `scripts/check-skill-security.py --update-baseline`
+and commit the baseline change with the reason in the pull request.
+
+Without SkillSpector, the script prints a skip message and exits 0. The package check
+still passes. The fixture tests for the comparison logic run in the package check and
+need no scanner.
+
 ### Optional auto-agent package
 
 The unattended runner contract and its legacy Dev Lite adapter live in the separate

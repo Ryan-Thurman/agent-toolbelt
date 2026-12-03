@@ -39,6 +39,7 @@ step crap-analysis       "$ROOT/scripts/test-crap-analysis.sh"
 step react-rule-scan     python3 "$ROOT/scripts/test-react-rule-scan.py"
 step react-rule-routing  python3 "$ROOT/scripts/build-react-rule-routing.py" --check
 step writing-rules       python3 "$ROOT/scripts/check-writing-rules.py"
+step skill-security-test python3 "$ROOT/scripts/test-skill-security-scan.py"
 step catalog             "$ROOT/scripts/check-catalog.sh"
 step portal              "$ROOT/scripts/check-portal.sh"
 # Claude's installed validator checks plugin and marketplace schemas.

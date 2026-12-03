@@ -10,6 +10,7 @@
 
 ### Changed
 
+- `system-design` architecture diagram reference (`references/architecture-diagrams.md`) now sets a budget of 9 nodes and 12 arrows for structural views, with ways to split an over-budget view and counting rules for sequence, state, and entity-relationship diagrams. It adds a test for when a table or paragraph works better, connector rules, and a note on when the model outgrows Mermaid. It adapts the readability rules of diagram-design (MIT).
 - The deep tier of `pr-review` audits each merged or dropped finding that the judges did not refute. The audit covers merges, Do-not-flag suppressions, out-of-scope findings, and coordinator downgrades that remove a finding. A drop needs code counter-evidence, except that a Do-not-flag suppression stands when its rule matches the finding. An out-of-scope drop stands unless the diff makes its pre-existing path reachable or worse. The report lists the audited drops in a `drop audit` footer.
 - `scripts/check-skill-shape.sh` now fails on a YAML block scalar (`|` or `>`, with or without a comment), an empty `description:`, or a description that continues on an indented line. It also fails on a personal home path, such as `/Users/<name>/`, in `skills/`, `shared/`, `commands/`, `templates/`, or `workflows/`. Placeholders such as `/Users/<you>/`, `$USER`, and `/home/user/` pass, and URLs are skipped. `scripts/test-skill-shape.py` tests both rules, and CI runs it. The `review-queue` CLI reference now uses `/home/user/` in its example.
 

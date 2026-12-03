@@ -23,6 +23,46 @@ A C4 container means an application or data store. It does not imply a Docker co
 Keep structural views separate from deployment placement when their meanings differ.
 Avoid class-level diagrams unless the decision needs that detail.
 
+## Limit the diagram size
+
+A structural view must show at most 9 nodes and 12 arrows.
+Structural views are the context, container, component, and deployment views.
+A node is one named element, such as a service, data store, person, or external system.
+An arrow is one directed relation between two nodes.
+Boundary boxes and legend entries do not count as nodes or arrows.
+Count the nodes and arrows before you publish a diagram.
+
+Sequence, state, and entity-relationship diagrams use their own counts.
+A sequence diagram counts each participant as a node. It does not count each message as an arrow.
+Keep one flow in each sequence diagram. Show the success path and each failure path in separate diagrams, or in separate alt blocks.
+A state diagram counts each state as a node and each transition as an arrow.
+An entity-relationship diagram counts each entity as a node and each relationship as an arrow.
+It does not count attributes, which belong in a table.
+
+When a structural view exceeds a limit, change its scope with one of these methods:
+
+1. Split the diagram by boundary. Draw one view for each trust boundary, team, or deployment unit.
+2. Split the diagram by level. Draw an overview of the containers, then one component view for each container that needs detail.
+3. Move detail into a table. Put field lists, interface parameters, and configuration values in the table, and keep the diagram for the relations.
+
+Merge two nodes only when they have the same role at the chosen level.
+Remove duplicate arrows. Keep each distinct relationship that the view needs.
+Keep the names that the design uses for the merged node, or update the design document to the new name.
+Put a cross-reference line under each split diagram that names the overview, for example "Overview: system context".
+
+## Use text when a diagram adds nothing
+
+A diagram must show a structure that prose or a table cannot show clearly.
+Use a table or a paragraph instead when the content has one of these shapes:
+
+- A linear list of steps with no branch. Use numbered steps.
+- One hub with spokes that have the same meaning. Use a table with one row for each spoke.
+- Attributes of one element, such as its owner, technology, or data classes. Use a table.
+
+Keep the diagram when a reader must trace a path across several nodes.
+Keep it also when the reader must compare fan-in, cycles, or trust boundaries.
+If the diagram shows no such structure, write the table or the paragraph.
+
 ## Make the relationships reviewable
 
 State the scope and source or design revision beside each diagram.
@@ -38,6 +78,33 @@ Explain the mechanism a reader needs to understand rather than drawing unlabeled
 For a critical flow, connect input, processing, durable changes, and the caller's observable result.
 Cross-check that flow against the written success and failure scenarios.
 
+## Route the connectors
+
+Make each connector show one meaning.
+State the arrow direction in the legend or the caption, such as the direction of a call, a data flow, or a dependency.
+Label each arrow with a short verb phrase of three words or fewer, such as "calls", "publishes to", or "reads from".
+Use a consistent line style for each meaning.
+If a diagram uses dashed lines, give them one meaning in its legend.
+Use the notation's standard line styles when it defines them.
+Include a legend when shape or line style carries meaning, as described above.
+
+Do not draw an unlabeled arrow.
+Do not draw a two-way arrow. Draw two one-way arrows, each with its own label.
+Keep arrows from crossing. Mermaid lays out the lines itself, so control the layout from the source:
+
+- Reorder the node declarations so that connected nodes sit next to each other.
+- Change the flow direction, for example from top-to-bottom (TB) to left-to-right (LR).
+- Group related nodes in a subgraph.
+- Split the diagram when none of these changes removes the crossing.
+
+In a hand-drawn diagram, mark a crossing that you cannot avoid with a bridge or hop, which draws a small arc over the other line.
+Do not let a line pass behind a node that is not its source or target.
+In Mermaid, reorder the nodes or split the diagram.
+In a hand-drawn diagram, reroute the line or split the diagram.
+Place each label beside its arrow, so that the label does not hide the line.
+Check the render. Shorten the label or split the diagram when a label covers a line.
+A reader must trace each arrow from its start to its end without help.
+
 ## Verify and maintain
 
 Check current-state paths and relationships against source evidence.
@@ -46,3 +113,12 @@ Render with an available project renderer and inspect layout, labels, syntax, an
 If rendering is unavailable, report that limit and retain the diagram source.
 Recheck affected views when responsibilities, interfaces, deployment, data ownership, or trust boundaries change.
 Do not claim a diagram proves runtime behavior.
+
+## When the model outgrows Mermaid
+
+Mermaid remains the default for sequence, state, and entity-relationship diagrams.
+Use Mermaid for diagrams in a README or pull request when the host renders Mermaid.
+A system model needs more support when one system has several views, such as context, containers, and deployment.
+Drawing each view by hand makes the views drift apart.
+[LikeC4](https://likec4.dev) defines the system model once and renders several views from that one source.
+Adopt LikeC4 only when the project accepts its toolchain, and keep the existing Mermaid sources until the new views replace them.

@@ -50,6 +50,28 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
   fi
 
   description="$(printf '%s\n' "$frontmatter" | sed -n 's/^description:[[:space:]]*//p')"
+  # The description must be one line, plain or quoted. A YAML block scalar (| or >,
+  # with optional chomping or indent indicators and an optional comment), an empty
+  # value, or an indented continuation line starts a multi-line value, which hosts
+  # parse differently. Quoted "|" and '|' are plain values and pass.
+  if printf '%s\n' "$description" | grep -Eiq "^[[:space:]]*(#.*)?$|^(''|\"\"|null|~)([[:space:]]+#.*)?[[:space:]]*$"; then
+    echo "! $skill_rel: description must be a single line on the description: line" >&2
+    status=1
+  elif printf '%s\n' "$description" | grep -Eq '^[|>][-+0-9]*([[:space:]]+#.*)?[[:space:]]*$'; then
+    echo "! $skill_rel: description uses a YAML block scalar (| or >); write one plain or quoted line" >&2
+    status=1
+  fi
+  continuation="$(printf '%s\n' "$frontmatter" | awk '
+    /^description:/ { in_description = 1; next }
+    /^[[:space:]]*#/ { next }
+    /^[^[:space:]]/ { in_description = 0 }
+    in_description && /^[[:space:]]+[^[:space:]]/ { print; exit }
+  ')"
+  if [ -n "$continuation" ]; then
+    echo "! $skill_rel: description continues on an indented line; write one plain or quoted line" >&2
+    status=1
+  fi
+
   if [ -n "$description" ]; then
     word_count="$(printf '%s\n' "$description" | wc -w | tr -d ' ')"
     if [ "$word_count" -gt "$description_limit" ]; then
@@ -165,6 +187,58 @@ for ref in "$ROOT"/shared/contracts/references/*.md; do
     status=1
   fi
 done
+
+# Personal home paths leak one machine's layout into public text. A match is a
+# home path that names a real user: /Users/<name>/, /home/<name>/, or
+# <drive>:\Users\<name>\ (drive letter in either case).
+# - Boundary: the path must start a line or follow a character outside
+#   [A-Za-z0-9._~:/-]. This skips URLs such as https://host/home/x, because the
+#   host text sits before the slash.
+# - Passes: placeholders in angle brackets (never matched), [you] brackets, $VAR,
+#   ${VAR}, %VAR%, and the names user, username, you, yourname, example, me, name,
+#   runner, ubuntu, and Shared (case-insensitive). Under /home/, the route names
+#   dashboard, index, login, logout, settings, and api also pass.
+# - Never matched: ~/ and $HOME.
+personal_dirs=()
+for dir in skills shared commands templates workflows; do
+  if [ -d "$ROOT/$dir" ]; then
+    personal_dirs+=("$ROOT/$dir")
+  fi
+done
+if [ "${#personal_dirs[@]}" -gt 0 ]; then
+  boundary='(^|[^A-Za-z0-9._~:/-])'
+  name_class='[^/\\[:space:]<>"`'"'"']+'
+  personal_pattern="${boundary}/(Users|home)/${name_class}|${boundary}[A-Za-z]:\\\\[Uu]sers\\\\${name_class}"
+  while IFS= read -r hit; do
+    [ -n "$hit" ] || continue
+    match="${hit#*:}"
+    match="${match#*:}"
+    # Drop the one boundary character that grep matched before the path.
+    path="$(printf '%s' "$match" | sed -E 's#^[^/A-Za-z]##')"
+    segment="$(printf '%s' "$path" | sed -E 's#^(/Users/|/home/|[A-Za-z]:\\[Uu]sers\\)##')"
+    case "$segment" in
+      \$*) continue ;;
+    esac
+    lower="$(printf '%s' "$segment" | sed -E 's/[]).,;:!?}]+$//' | LC_ALL=C tr '[:upper:]' '[:lower:]')"
+    case "$lower" in
+      user|username|you|yourname|example|me|name|runner|ubuntu|shared) continue ;;
+      %*|\[*)
+        if printf '%s' "$segment" | grep -Eq '^(%[^%]+%|\[[^]]+\])[]).,;:!?}]*$'; then
+          continue
+        fi
+        ;;
+    esac
+    case "$path" in
+      /home/*)
+        case "$lower" in
+          dashboard|index|login|logout|settings|api) continue ;;
+        esac
+        ;;
+    esac
+    echo "! ${hit%%:*}: personal home path $path; use a placeholder such as /Users/<you>/ or /home/user/" >&2
+    status=1
+  done < <(grep -rIEno "$personal_pattern" "${personal_dirs[@]}" 2>/dev/null || true)
+fi
 
 if [ "$routing_warnings" -gt 0 ]; then
   echo "warning: $routing_warnings routing finding(s): descriptions should state what a skill is for and not for" >&2

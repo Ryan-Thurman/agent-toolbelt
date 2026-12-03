@@ -54,6 +54,15 @@ Use this checklist when creating or updating a skill:
   not for ("Not for ..." or "Use <other-skill> for ..."). Overlapping skills
   make routing matter. `scripts/check-skill-shape.sh` warns when either is
   missing (set `SKILL_SHAPE_STRICT_ROUTING=1` to fail instead).
+- Write the `description` on one line, plain or quoted. Do not use a YAML block
+  scalar such as `|` or `>`, even with a trailing comment. Do not continue the
+  value on an indented line. `scripts/check-skill-shape.sh` fails on each.
+- Use a placeholder for a home path, such as `/Users/<you>/` or `/home/user/`,
+  in `skills/`, `shared/`, `commands/`, `templates/`, and `workflows/`. The check
+  fails on a path that contains a real user name. It passes `$VAR`, `${VAR}`,
+  `%VAR%`, and common placeholder names such as `you` and `example`. It skips
+  URLs. Use `~/` or `$HOME` for a path that the reader resolves.
+  `scripts/test-skill-shape.py` tests both rules.
 - Make the description pay for its context load. Use leading words users and
   agents actually say, and keep distinct trigger branches rather than repeated
   synonyms.

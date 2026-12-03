@@ -20,6 +20,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Papercuts](#papercuts): codebase friction reports for a shared team log.
 - [Plan simplify](#plan-simplify): cut or defer plan parts that no requirement needs.
 - [Doc drift](#doc-drift): detect-only report of docs that no longer match the code.
+- [UI design direction](#ui-design-direction): a design contract before UI work, and state, polish, and accessibility checks after.
 - [Experiment loop](#experiment-loop): bounded metric tuning on a dedicated branch.
 - [Ticket Sync](#ticket-sync): publish tickets to a tracker.
 
@@ -316,6 +317,21 @@ Run `/experiment-loop <goal and metric command>`. The metric command prints a li
 The loop needs a clean working tree and works on a branch named `experiment/<goal>`. A helper script refuses `main`, the default branch, `release/*`, a detached HEAD, and a dirty tree.
 It reverts only to commits made in the session. The agent does not edit the metric command, and the loop stops at the condition that you give (default: 20 experiments).
 The session files are under `.atb-work/experiments/` and stay out of the diff. The skill pushes and merges nothing.
+
+## UI design direction
+
+The `ui-design-direction` skill sets the design direction for a UI change before you build it.
+It writes a contract with the surface, the user job, the target viewports, and the evidence behind each choice.
+It adds a state table for loading, empty, error, partial, success, and permission.
+After the build, it checks the rendered UI for accessibility and, on request, for polish and design-system fit.
+
+```sh
+./install.sh --harness all ui-design-direction /path/to/project
+```
+
+The skill has no command. Ask for it by name, or describe the UI change.
+Use `vercel-web-interface-guidelines` to review UI code against a fixed rule list and `webapp-testing` to run browser flows.
+A check that did not run, such as a missing permission state, is reported as `untested`, not as passed.
 
 ## Ticket sync
 

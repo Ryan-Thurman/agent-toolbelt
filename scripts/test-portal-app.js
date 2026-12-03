@@ -10,7 +10,7 @@ const { categoryBucketState, categorySkillIds, filterSkills, invocationFor, pars
 
 const payload = normalizePortalPayload();
 
-assert.strictEqual(payload.skills.length, 47, 'app fixture must contain 47 standard skills');
+assert.strictEqual(payload.skills.length, 48, 'app fixture must contain 48 standard skills');
 assert.deepStrictEqual(payload.discovery_tags, ['planning', 'bug-debugging', 'review', 'testing', 'security', 'refactor', 'documentation', 'release', 'automation', 'react-frontend'], 'discovery tags should be curated by the catalog');
 payload.discovery_tags.forEach((tag) => assert(payload.skills.some((skill) => skill.tags.includes(tag)), `discovery tag should be used: ${tag}`));
 assert.deepStrictEqual(Object.keys(payload.category_guidance), payload.categories, 'each catalog category should have one guidance summary');

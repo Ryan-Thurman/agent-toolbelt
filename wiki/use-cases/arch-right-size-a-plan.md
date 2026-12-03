@@ -50,7 +50,7 @@ The obvious alternative is to read the plan and cut what looks large. That check
 
 The sibling path is [`system-design`](../../skills/system-design/SKILL.md) (`/system-design`). It runs the same right-sizing check before the coverage sweep of a full design proposal. At the Deep level, when a person or the project asks for it, its design review checks the result in the Architecture row. Use it when you have no plan or design yet, or when you want the design reconsidered. The page [Design a new capability](arch-design-a-new-capability.md) shows that path. It has Light, Standard, and Deep levels. For each design proposal it also runs the threat review. It runs the reliability review when the design adds a queue, a job, or a store. A new design run redoes the requirements and the threat review, and a plan that already exists does not need that work.
 
-The order is fixed by what each step needs. The readiness check comes first, because it finds missing requirements that the size check cannot see. The size check comes second, because it needs the requirement list as its source of grounds. The revision comes last, and a second readiness check confirms it. The plan-readiness reference allows at most two revision passes. Then it reports the open findings and stops.
+The order is fixed by what each step needs. The readiness check comes first, because it finds missing requirements that the size check cannot see. The size check comes second, because it needs the requirement list as its source of grounds. The revision comes last, and a second readiness check confirms it. The plan-readiness reference ends the loop after two clean rounds in a row, or after 5 rounds. Then it reports the open findings and stops.
 
 ## Steps
 
@@ -74,13 +74,13 @@ The order is fixed by what each step needs. The readiness check comes first, bec
 - If a deferred part protects a named failure domain or a recovery requirement, keep it. Send the recovery question to [`reliability-review`](../../skills/reliability-review/SKILL.md) and `system-design`.
 - If the verdict is `Ready with warnings`, read each warning. The Right size row is a warning that does not block the plan, unless the project instructions make it a gate. Make it a gate in the project instructions if you want a block.
 - If the verdict is `Not verified`, supply the missing scope or evidence and run the check again. If the plan comes from tickets, the Scope row applies, so list the tickets with the plan.
-- Stop when the revised plan passes the readiness rows and each open decision has an owner. Each deferred part must also have a trigger with a confirmed number. Stop after two revision passes and report what is open.
+- Stop when the revised plan passes the readiness rows and each open decision has an owner. Each deferred part must also have a trigger with a confirmed number. Stop after 5 rounds without two clean rounds in a row and report what is open.
 - Choose [Design a new capability](arch-design-a-new-capability.md) when you have no plan or design yet, or want the design reconsidered.
 - Choose [Decide whether to build](product-decide-whether-to-build.md) when the question is whether to build the feature at all.
 
 ## What you get
 
-The run was headless, so no person answered. It ran each check as a Self-review (the agent reviews its own text, with no independent reviewer). A real run can use a fresh reviewer when the scope and the risk justify one.
+The run was headless, so no person answered. It ran each check as a Self-review (the agent reviews its own text, with no independent reviewer). A real run uses a fresh reviewer for plan review.
 
 The first result is the verdict on the original plan. The verdict is `Needs revision`, and the size check did not cause it. Four rows failed, and four warning rows had gaps.
 

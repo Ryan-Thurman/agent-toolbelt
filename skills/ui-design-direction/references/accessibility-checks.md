@@ -1,6 +1,7 @@
 # Accessibility checks
 
-Read this file in step 5. The checks follow WCAG 2.2 Level AA for web UI.
+Read this file in step 5. Use these checks as a first pass for web UI.
+For a conformance claim, evaluate the applicable criteria in [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/).
 The repository's accessibility policy wins when it is stricter.
 Run the checks on the rendered UI. Source reading finds causes. It cannot show that the checks pass.
 
@@ -11,16 +12,16 @@ Run the checks on the rendered UI. Source reading finds causes. It cannot show t
 | Structure | Use a native element before a custom role. A clickable `div` or `span` needs a role, a name, and key support. Prefer a `button` or a link. |
 | Names | Each control has a name. An icon-only button has a text label. Decorative icons are hidden from assistive technology. |
 | Alt text | Meaningful images have text that says what they show. Do not start it with "image of". |
-| Contrast | Text has a 4.5:1 ratio. Large text and UI parts have 3:1. |
+| Contrast | Apply [text contrast](https://www.w3.org/TR/WCAG22/#contrast-minimum) and [non-text contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast) to the applicable content. |
 | Color | Color is never the only signal. An error needs text or an icon as well as a red border. |
 | Keyboard | Every control is reachable and usable by keyboard. Tab order follows the visual order. |
 | Focus | Focus is visible and has strong contrast. A sticky header or banner does not hide it. |
-| Dialogs and menus | A dialog keeps focus inside while open. `Escape` or a close button leaves it. Focus goes back to the trigger on close. |
-| Target size | Web controls are at least 24x24 CSS px. Native controls are at least 44x44 pt. |
+| Dialogs and menus | Keep focus inside an open modal dialog. Follow the [modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) for closing it and restoring focus. |
+| Target size | On the web, check the 24 by 24 CSS pixel minimum and its [target-size exceptions](https://www.w3.org/TR/WCAG22/#target-size-minimum). For native controls, use the platform's target size. |
 | Dragging | A drag action has a single-pointer alternative. |
 | Forms | Each field has a visible label. Errors say what is wrong and how to fix it. Do not ask for the same data twice in one flow. |
 | Status | A status change that is not focused, such as a save result, uses a live region and stays visible. |
-| Reflow | Content works at 400% zoom and with larger text, without loss of function or a two-way scroll. |
+| Reflow | Check content at 400% zoom from a 1280 CSS pixel viewport. Preserve content and function without two-way scrolling, except for content that [needs a two-dimensional layout](https://www.w3.org/TR/WCAG22/#reflow). |
 | Motion | Reduced-motion users get no large movement or auto-playing animation. |
 
 ## Native apps

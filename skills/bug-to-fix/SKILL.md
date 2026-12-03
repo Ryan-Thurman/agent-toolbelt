@@ -90,8 +90,3 @@ and verify it. Keep the investigation state in one durable file, so another sess
   The knowledge base has the new entry.
 - With `--diagnose`, the work is complete when **Resolution** has the root cause, evidence,
   fix direction, and prevention.
-
-## References
-
-- `references/rct-acceleration.md`: read it when rct graph tools such as `search_text` or
-  `impact_of` are in the tool list.

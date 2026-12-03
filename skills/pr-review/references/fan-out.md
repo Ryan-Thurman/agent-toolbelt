@@ -42,8 +42,6 @@ this file.
 > deep's blast-radius map: one-hop context only, capped and summarized. Pass the sketch to
 > correctness, security, tests, and standards facets. If the cap is hit or no caller is found, say so
 > explicitly. Unknown reachability is a grading input, not proof of safety.
-> When rct graph tools (`affected`, `impact_of`) are in the tool list, build the sketch with
-> `rct-acceleration.md`.
 
 ## 1. Select facets
 

@@ -96,7 +96,7 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
     status=1
   fi
 
-  sediment_terms="$(grep -En 'Credits|Lifts concepts|future .*CLI|optional.*rct' "$skill_md" || true)"
+  sediment_terms="$(grep -En 'Credits|Lifts concepts|future .*CLI' "$skill_md" || true)"
   if [ -n "$sediment_terms" ]; then
     echo "! $skill_rel: top-level sediment should move to references or docs:" >&2
     printf '%s\n' "$sediment_terms" >&2

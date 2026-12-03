@@ -2019,7 +2019,7 @@
         "The task is to fix the docs or the code. Report first, then fix as a separate step.",
         "The question is about contribution style or conventions. Use style-guide-init."
       ],
-      "preferred_context": "The docs to check and the repository they describe. The rct graph tools are optional.",
+      "preferred_context": "The docs to check and the repository they describe.",
       "expected_outputs": [
         "Drift table with a claim, code evidence, kind, and suggested fix for each row",
         "Saved report under .atb-work/doc-drift/",

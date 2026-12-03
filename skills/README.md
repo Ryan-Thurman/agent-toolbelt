@@ -31,15 +31,6 @@ instructions, configuration, versions, runtime boundaries, and measured impact
 remain authoritative. Install them individually. The `react-quality` convenience pack covers the
 web specialists, and `vercel-react-native-skills` is a separate install.
 
-## Optional rct acceleration
-
-`pr-review`, `bug-to-fix`, `simplify`, and `shape-up` each ship a
-`references/rct-acceleration.md`. If the [rct](https://github.com/Ryan-Thurman/RyansContextToolbelt)
-MCP tools are available in the session, the skill uses the code graph for the
-retrieval-heavy steps (blast radius, callers, scope, localization) at a fraction
-of the tokens. It is strictly optional. Every skill works by reading files
-directly when rct is not present.
-
 ## Canonical copies
 
 `skills/phased-delivery/` is the **canonical** source. The repo also ships

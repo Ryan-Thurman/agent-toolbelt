@@ -22,8 +22,7 @@ pack_bug_to_fix() {
     SKILL.md \
     references/durable-state.md references/rca-strategies.md \
     references/adversarial-confirmation.md references/severity.md \
-    references/reproduction.md references/fix-contract.md \
-    references/rct-acceleration.md
+    references/reproduction.md references/fix-contract.md
   do
     skill bug-to-fix "$f"
   done

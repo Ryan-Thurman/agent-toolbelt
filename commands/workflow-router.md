@@ -40,6 +40,7 @@ Choose from workflows that are actually installed.
 | Fix accepted review findings, or answer a human reviewer's threads | `pr-improve` or `pr-review-reply` |
 | Run a policy- or risk-driven pre-PR maintainability gate | `code-quality-gate` |
 | Clean up code with small behavior-preserving changes | `simplify` |
+| Tune one measurable number (runtime, size, score) by trial on a separate branch | `experiment-loop` |
 | Apply one defined change across many sites | `retrofit` |
 | Review a phase PR at a phase boundary | `phase-gate` |
 | Review PRs automatically when they open or from a queue | `review-on-open` or `review-queue` |

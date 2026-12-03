@@ -1,0 +1,4 @@
+interface:
+  display_name: "Experiment Loop"
+  short_description: "Tune one metric by trial on a dedicated branch. Keep gains, revert the rest."
+  default_prompt: "Run a bounded experiment loop to improve this metric on a new experiment branch."

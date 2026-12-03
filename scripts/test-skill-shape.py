@@ -14,6 +14,8 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parent
 CHECKER = SCRIPTS / "check-skill-shape.sh"
 
+PLAIN = "description: Use when demo runs. Not for other tasks."
+
 OPENAI_YAML = (
     'display_name: "Demo"\n'
     'short_description: "Demo skill"\n'
@@ -31,7 +33,7 @@ class SkillShapeTests(unittest.TestCase):
 
     def write_skill(self, description_lines, extra=None):
         skill = self.root / "skills" / "demo"
-        (skill / "agents").mkdir(parents=True)
+        (skill / "agents").mkdir(parents=True, exist_ok=True)
         (skill / "agents" / "openai.yaml").write_text(OPENAI_YAML)
         frontmatter = "---\nname: demo\n" + "\n".join(description_lines) + "\n---\n\n# Demo\n"
         (skill / "SKILL.md").write_text(frontmatter)
@@ -114,6 +116,61 @@ class SkillShapeTests(unittest.TestCase):
             {"templates/paths.md": text},
         )
         self.assert_passes(self.check())
+
+    def test_url_with_home_segment_passes(self):
+        self.write_skill(
+            [PLAIN],
+            {"shared/contracts/links.md": "See https://example.com/home/x/page for details.\n"},
+        )
+        self.assert_passes(self.check())
+
+    def test_web_route_passes(self):
+        self.write_skill([PLAIN], {"commands/route.md": "Open /home/dashboard/ in the app.\n"})
+        self.assert_passes(self.check())
+
+    def test_shell_variables_pass(self):
+        text = "/Users/$USER/src, /home/${USER}/x, C:\\Users\\%USERNAME%\\repo\n"
+        self.write_skill([PLAIN], {"templates/vars.md": text})
+        self.assert_passes(self.check())
+
+    def test_placeholder_names_pass(self):
+        text = "/home/runner/ /Users/Shared/ /home/Example/ /Users/me/ /home/ubuntu/ /Users/[you]/ /home/name/\n"
+        self.write_skill([PLAIN], {"templates/names.md": text})
+        self.assert_passes(self.check())
+
+    def test_two_matches_on_one_line_both_fail(self):
+        self.write_skill([PLAIN], {"skills/demo/notes.md": "/Users/alice/a and /home/bob/b\n"})
+        result = self.check()
+        self.assert_fails(result, "personal home path")
+        self.assertEqual(result.stderr.count("personal home path"), 2, result.stderr)
+
+    def test_workflows_path_fails(self):
+        self.write_skill([PLAIN], {"workflows/flow.md": "Run from /Users/alice/src.\n"})
+        self.assert_fails(self.check(), "personal home path")
+
+    def test_end_of_line_path_fails(self):
+        self.write_skill([PLAIN], {"shared/contracts/cd.md": "Run cd /Users/alice\n"})
+        self.assert_fails(self.check(), "personal home path")
+
+    def test_lowercase_windows_drive_path_fails(self):
+        self.write_skill([PLAIN], {"commands/win.md": "Open c:\\users\\alice\\repo first.\n"})
+        self.assert_fails(self.check(), "personal home path")
+
+    # Block scalars and continuation lines
+
+    def test_quoted_pipe_passes(self):
+        for value in ('"|"', "'|'"):
+            with self.subTest(value=value):
+                self.write_skill([f"description: {value}"])
+                self.assert_passes(self.check())
+
+    def test_block_indicator_with_comment_fails(self):
+        self.write_skill(["description: | # comment", "  Use when demo runs."])
+        self.assert_fails(self.check(), "YAML block scalar")
+
+    def test_indented_continuation_fails(self):
+        self.write_skill(["description: Use when demo runs.", "  Not for other tasks."])
+        self.assert_fails(self.check(), "continues on an indented line")
 
 
 if __name__ == "__main__":

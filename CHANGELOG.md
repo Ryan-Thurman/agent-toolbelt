@@ -9,7 +9,7 @@
 
 ### Changed
 
-- `scripts/check-skill-shape.sh` now fails on a YAML block scalar (`|` or `>`) or an empty `description:` in a skill. It also fails on a personal home path, such as `/Users/<name>/`, in `skills/`, `shared/`, `commands/`, `templates/`, or `workflows/`. Placeholders such as `/Users/<you>/` and `/home/user/` pass. `scripts/test-skill-shape.py` tests both rules, and CI runs it. The `review-queue` CLI reference now uses `/home/user/` in its example.
+- `scripts/check-skill-shape.sh` now fails on a YAML block scalar (`|` or `>`, with or without a comment), an empty `description:`, or a description that continues on an indented line. It also fails on a personal home path, such as `/Users/<name>/`, in `skills/`, `shared/`, `commands/`, `templates/`, or `workflows/`. Placeholders such as `/Users/<you>/`, `$USER`, and `/home/user/` pass, and URLs are skipped. `scripts/test-skill-shape.py` tests both rules, and CI runs it. The `review-queue` CLI reference now uses `/home/user/` in its example.
 
 ### Removed
 

@@ -51,13 +51,19 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
 
   description="$(printf '%s\n' "$frontmatter" | sed -n 's/^description:[[:space:]]*//p')"
   # The description must be one line, plain or quoted. A YAML block scalar (| or >,
-  # with optional chomping or indent indicators) or an empty value starts a
-  # multi-line value, which hosts parse differently.
+  # with optional chomping or indent indicators and an optional comment), an empty
+  # value, or an indented continuation line starts a multi-line value, which hosts
+  # parse differently. Quoted "|" and '|' are plain values and pass.
   if [ -z "$description" ]; then
     echo "! $skill_rel: description must be a single line on the description: line" >&2
     status=1
-  elif printf '%s\n' "$description" | grep -Eq '^[|>][-+0-9]*[[:space:]]*$'; then
+  elif printf '%s\n' "$description" | grep -Eq '^[|>][-+0-9]*([[:space:]]+#.*)?[[:space:]]*$'; then
     echo "! $skill_rel: description uses a YAML block scalar (| or >); write one plain or quoted line" >&2
+    status=1
+  fi
+  continuation="$(printf '%s\n' "$frontmatter" | awk '/^description:/ { f = 1; next } /^[^[:space:]]/ { f = 0 } f && /^[[:space:]]+[^[:space:]]/ { print; exit }')"
+  if [ -n "$continuation" ]; then
+    echo "! $skill_rel: description continues on an indented line; write one plain or quoted line" >&2
     status=1
   fi
 
@@ -178,10 +184,16 @@ for ref in "$ROOT"/shared/contracts/references/*.md; do
 done
 
 # Personal home paths leak one machine's layout into public text. A match is a
-# home path that names a real user: /Users/<name>/, /home/<name>/, or C:\Users\<name>\.
-# These do not match, so they pass: placeholders in angle brackets such as
-# /Users/<you>/, the names user, username, you, yourname, and example (such as
-# /home/user/), and the forms ~/ and $HOME, which the pattern never matches.
+# home path that names a real user: /Users/<name>/, /home/<name>/, or
+# <drive>:\Users\<name>\ (drive letter in either case).
+# - Boundary: the path must start a line or follow a character outside
+#   [A-Za-z0-9._~:/-]. This skips URLs such as https://host/home/x, because the
+#   host text sits before the slash.
+# - Passes: placeholders in angle brackets (never matched), [you] brackets, $VAR,
+#   ${VAR}, %VAR%, and the names user, username, you, yourname, example, me, name,
+#   runner, ubuntu, and Shared (case-insensitive). Under /home/, the route names
+#   dashboard, index, login, logout, settings, and api also pass.
+# - Never matched: ~/ and $HOME.
 personal_dirs=()
 for dir in skills shared commands templates workflows; do
   if [ -d "$ROOT/$dir" ]; then
@@ -189,18 +201,31 @@ for dir in skills shared commands templates workflows; do
   fi
 done
 if [ "${#personal_dirs[@]}" -gt 0 ]; then
-  personal_pattern='/Users/[^/\\[:space:]<>"`]+/|/home/[^/\\[:space:]<>"`]+/|C:\\Users\\[^/\\[:space:]<>"`]+\\'
+  boundary='(^|[^A-Za-z0-9._~:/-])'
+  name_class='[^/\\[:space:]<>"`'"'"']+'
+  personal_pattern="${boundary}/(Users|home)/${name_class}|${boundary}[A-Za-z]:\\\\[Uu]sers\\\\${name_class}"
   while IFS= read -r hit; do
     [ -n "$hit" ] || continue
     match="${hit#*:}"
     match="${match#*:}"
-    segment="$(printf '%s' "$match" | sed -E 's#^(/Users/|/home/|C:\\Users\\)##; s#[/\\]$##')"
-    case "$segment" in
-      user|username|you|yourname|example) continue ;;
+    # Drop the one boundary character that grep matched before the path.
+    path="$(printf '%s' "$match" | sed -E 's#^[^/A-Za-z]##')"
+    segment="$(printf '%s' "$path" | sed -E 's#^(/Users/|/home/|[A-Za-z]:\\[Uu]sers\\)##')"
+    lower="$(printf '%s' "$segment" | tr '[:upper:]' '[:lower:]')"
+    case "$lower" in
+      user|username|you|yourname|example|me|name|runner|ubuntu|shared) continue ;;
+      \$*|%*%|\[*\]) continue ;;
     esac
-    echo "! ${hit%%:*}: personal home path $match; use a placeholder such as /Users/<you>/ or /home/user/" >&2
+    case "$path" in
+      /home/*)
+        case "$lower" in
+          dashboard|index|login|logout|settings|api) continue ;;
+        esac
+        ;;
+    esac
+    echo "! ${hit%%:*}: personal home path $path; use a placeholder such as /Users/<you>/ or /home/user/" >&2
     status=1
-  done < <(grep -RIEno "$personal_pattern" "${personal_dirs[@]}" 2>/dev/null || true)
+  done < <(grep -rIEno "$personal_pattern" "${personal_dirs[@]}" 2>/dev/null || true)
 fi
 
 if [ "$routing_warnings" -gt 0 ]; then

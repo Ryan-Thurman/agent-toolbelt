@@ -56,7 +56,7 @@ Publish generated documents only when the project authorizes it.
    If a consequential decision is unclear, use `references/design-conversation.md` to resolve it.
 2. Describe components, interfaces, data ownership, deployment, failure behavior, and important alternatives.
    Include views that explain the scoped structure, connected behavior, and trust boundaries.
-   Use `references/architecture-diagrams.md` to select, limit, and check those views, including its readability rules.
+   Use `references/architecture-diagrams.md` to select, size, and check those views.
 3. Produce a design draft using the existing project record or `templates/system-design.md`.
    Label current behavior, proposed behavior, assumptions, and unsupported estimates.
    Use `references/decision-records.md` for significant decisions that need a durable explanation.

@@ -9,7 +9,7 @@
 
 ### Changed
 
-- `system-design` architecture diagram reference (`references/architecture-diagrams.md`) now sets a budget of 9 nodes and 12 arrows per diagram, with ways to split an over-budget diagram. It adds a test for when a table or paragraph works better, connector rules, and a note on when the model outgrows Mermaid. It adapts the readability rules of diagram-design (MIT).
+- `system-design` architecture diagram reference (`references/architecture-diagrams.md`) now sets a budget of 9 nodes and 12 arrows for structural views, with ways to split an over-budget view and counting rules for sequence, state, and entity-relationship diagrams. It adds a test for when a table or paragraph works better, connector rules, and a note on when the model outgrows Mermaid. It adapts the readability rules of diagram-design (MIT).
 
 ### Removed
 

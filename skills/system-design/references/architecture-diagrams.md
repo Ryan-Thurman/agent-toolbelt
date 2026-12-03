@@ -25,19 +25,29 @@ Avoid class-level diagrams unless the decision needs that detail.
 
 ## Limit the diagram size
 
-A diagram must show at most 9 nodes and 12 arrows.
+A structural view must show at most 9 nodes and 12 arrows.
+Structural views are the context, container, component, and deployment views.
 A node is one named element, such as a service, data store, person, or external system.
 An arrow is one directed relation between two nodes.
-Count both before you publish a diagram.
+Boundary boxes and legend entries do not count as nodes or arrows.
+Count the nodes and arrows before you publish a diagram.
 
-When a diagram exceeds a limit, change its scope with one of these methods:
+Sequence, state, and entity-relationship diagrams use their own counts.
+A sequence diagram counts each participant as a node. It does not count each message as an arrow.
+Keep one flow in each sequence diagram. Show the success path and each failure path in separate diagrams, or in separate alt blocks.
+A state diagram counts each state as a node and each transition as an arrow.
+An entity-relationship diagram counts each entity as a node and each relationship as an arrow.
+It does not count attributes, which belong in a table.
+
+When a structural view exceeds a limit, change its scope with one of these methods:
 
 1. Split the diagram by boundary. Draw one view for each trust boundary, team, or deployment unit.
 2. Split the diagram by level. Draw an overview of the containers, then one component view for each container that needs detail.
 3. Move detail into a table. Put field lists, interface parameters, and configuration values in the table, and keep the diagram for the relations.
 
 Merge two nodes that always move together, and remove an arrow that the layout already shows.
-Link each split view to the overview by its name.
+Keep the names that the design uses for the merged node, or update the design document to the new name.
+Put a cross-reference line under each split diagram that names the overview, for example "Overview: system context".
 
 ## Use text when a diagram adds nothing
 
@@ -70,18 +80,26 @@ Cross-check that flow against the written success and failure scenarios.
 ## Route the connectors
 
 Make each connector show one meaning.
-Give each arrow a direction that the legend defines, such as the direction of a call, a data flow, or a dependency.
+State the arrow direction in the legend or the caption, such as the direction of a call, a data flow, or a dependency.
 Label each arrow with a short verb phrase of three words or fewer, such as "calls", "publishes to", or "reads from".
 Use one line style for each meaning, and use a dashed line for an optional, asynchronous, or return path.
-Add the legend when the line styles differ.
+Include a legend when shape or line style carries meaning, as described above.
 
 Do not draw an unlabeled arrow.
-Do not draw a two-way arrow without a label that names both directions.
-When the two directions carry different meanings, draw two labeled arrows instead.
-Move nodes so that arrows do not cross.
-When a crossing cannot be avoided, mark it clearly or split the diagram.
-Do not let a line pass behind a node that is not its source or target. Reroute the line or split the diagram.
+Do not draw a two-way arrow. Draw two one-way arrows, each with its own label.
+Keep arrows from crossing. Mermaid lays out the lines itself, so control the layout from the source:
+
+- Reorder the node declarations so that connected nodes sit next to each other.
+- Change the flow direction, for example from top-to-bottom (TB) to left-to-right (LR).
+- Group related nodes in a subgraph.
+- Split the diagram when none of these changes removes the crossing.
+
+In a hand-drawn diagram, mark a crossing that you cannot avoid with a bridge or hop, which draws a small arc over the other line.
+Do not let a line pass behind a node that is not its source or target.
+In Mermaid, reorder the nodes or split the diagram.
+In a hand-drawn diagram, reroute the line or split the diagram.
 Place each label beside its arrow, so that the label does not hide the line.
+Check the render. Shorten the label or split the diagram when a label covers a line.
 A reader must trace each arrow from its start to its end without help.
 
 ## Verify and maintain

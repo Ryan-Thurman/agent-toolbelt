@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan Simplify"
+  short_description: "Cut or defer plan parts that serve no requirement, failure, or constraint."
+  default_prompt: "Simplify this plan: link each part to a ground and defer the rest with a trigger."

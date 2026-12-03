@@ -17,6 +17,7 @@
         "phase-context-workflow",
         "phase-gate",
         "phased-delivery",
+        "plan-simplify",
         "pr-improve",
         "pr-review",
         "pr-review-reply",
@@ -67,6 +68,7 @@
         "phase-context-workflow",
         "phase-gate",
         "phased-delivery",
+        "plan-simplify",
         "pr-improve",
         "pr-review",
         "pr-review-reply",
@@ -380,6 +382,7 @@
       "owner": "shared/contracts",
       "consumers": [
         "phased-delivery",
+        "plan-simplify",
         "system-design"
       ]
     },

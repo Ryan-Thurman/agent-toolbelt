@@ -52,6 +52,7 @@ Choose from workflows that are actually installed.
 | Write a resumable handoff | `handoff` |
 | Review the delivery process after completed work | `workflows/delivery-retrospective-workflow.md` |
 | Report the codebase friction that slowed a task or a feature | `papercuts` |
+| Check docs against the code they name and report what no longer matches | `doc-drift` |
 <!-- END routing table -->
 
 A clear small change can proceed directly with relevant checks.

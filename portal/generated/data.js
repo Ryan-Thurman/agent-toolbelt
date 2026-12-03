@@ -2264,6 +2264,50 @@ window.AGENT_TOOLBELT_DATA = {
       "recommended_changes": [],
       "source_path": "skills/plan-simplify/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/plan-simplify/SKILL.md"
+    },
+    {
+      "id": "doc-drift",
+      "display_name": "Doc Drift",
+      "short_description": "Report where docs no longer match the code they name. Detect-only.",
+      "default_prompt": "Check these docs against the code and report what no longer matches.",
+      "description": "Find where docs no longer match the code they name, such as renamed symbols, moved paths, removed commands and flags, and changed behavior. Report only. Use after a refactor or before a release. Not for style review (use style-guide-init) or code fixes.",
+      "category": "Review & Quality",
+      "tags": [
+        "documentation",
+        "review"
+      ],
+      "primary_purpose": "Find where docs no longer match the code they name, such as renamed symbols, moved paths, removed commands and flags, and changed behavior. Report only.",
+      "use_when": [
+        "A refactor, rename, or release may have left README, design, runbook, or AGENTS.md text out of date.",
+        "A design document must be checked against what the code now does."
+      ],
+      "avoid_when": [
+        "The task is to fix the docs or the code. Report first, then fix as a separate step.",
+        "The question is about contribution style or conventions. Use style-guide-init."
+      ],
+      "preferred_context": "The docs to check and the repository they describe. The code-graph graph tools are optional.",
+      "expected_outputs": [
+        "Drift table with a claim, code evidence, kind, and suggested fix for each row",
+        "Saved report under .atb-work/doc-drift/",
+        "Names set aside as not drift"
+      ],
+      "example_prompts": [
+        "Check docs/ against the code and report what no longer matches.",
+        "Run doc-drift on README.md and docs/architecture.md before the release."
+      ],
+      "related_skills": [
+        "papercuts",
+        "style-guide-init",
+        "simplify"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/doc-drift/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/doc-drift/SKILL.md"
     }
   ],
   "workflows": [

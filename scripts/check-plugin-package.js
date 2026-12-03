@@ -101,8 +101,8 @@ if (codex && codex.interface && (!Array.isArray(codex.interface.capabilities) ||
 const skillCount = fs.readdirSync(path.join(root, "skills"), { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(root, "skills", entry.name, "SKILL.md")))
   .length;
-if (skillCount !== 45) {
-  errors.push(`expected 45 standard skills, found ${skillCount}`);
+if (skillCount !== 46) {
+  errors.push(`expected 46 standard skills, found ${skillCount}`);
 }
 for (const id of ["auto-agent-contract", "auto-agent-dev-lite"]) {
   if (fs.existsSync(path.join(root, "skills", id))) {

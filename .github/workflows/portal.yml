@@ -46,6 +46,21 @@ jobs:
       - name: Validate the release package and portal
         run: ./scripts/check-plugin-package.sh
 
+      - name: Set up Python for the skill security scan
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install SkillSpector
+        run: >-
+          python -m pip --isolated install --require-hashes --only-binary=:all:
+          -r scripts/skill-security-requirements.txt
+
+      - name: Scan the skills with SkillSpector in static mode
+        env:
+          ATB_REQUIRE_SKILL_SECURITY: '1'
+        run: python3 scripts/check-skill-security.py
+
       - name: Upload the checked portal
         if: github.event_name == 'push' && steps.version.outputs.version_increased == 'true'
         uses: actions/upload-pages-artifact@v4

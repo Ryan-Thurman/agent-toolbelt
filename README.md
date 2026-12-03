@@ -52,6 +52,11 @@ npx playwright install chromium
 ./scripts/check-plugin-package.sh
 ```
 
+The package check runs the fixture tests for the skill security scan. The SkillSpector
+scan itself runs in CI. To run it locally, install `skillspector==2.13.7` and run
+`python3 scripts/check-skill-security.py`. The script prints a skip message when SkillSpector
+is not installed. See the [installation guide](wiki/Installation.md#skill-security-scan).
+
 To rebuild or open the offline portal:
 
 ```sh

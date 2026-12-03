@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Design Direction"
+  short_description: "Set the design direction for a UI change and check states, polish, and accessibility."
+  default_prompt: "Use $ui-design-direction to set the design direction for this UI change and check it before I finish."

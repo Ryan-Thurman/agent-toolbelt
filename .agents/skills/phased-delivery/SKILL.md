@@ -69,6 +69,8 @@ Continue through ordinary code, file, and test discovery without a stop.
    has a BDD runner. Without a runner, map each criterion to a named test. Record
    decisions the implementer cannot infer, and exact values that the source
    fixes. Give each step a checkable result, not a transcript of future edits.
+   Read `references/reasoning-ladder.md`. Choose the level, and add its
+   "Reasoning ladder" section to the plan before you ask for approval.
    Present steps as **Do / Why / Done when**. Flag missing or cyclic
    dependencies for a human decision. Use `templates/phased-delivery-plan.md`
    only when no suitable plan exists.

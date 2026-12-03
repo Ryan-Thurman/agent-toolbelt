@@ -29,6 +29,10 @@ the critic rule in `fan-out.md`: never falsify from reasoning alone).
    moved), the judge that re-read the file supplies the corrected line numbers. Never drop a real
    finding solely for line drift. Repair it.
 
+4. **Recheck the refuted.** The findings that both judges refuted, or that the tiebreaker refuted
+   (not stale), go to the dropped-findings recheck (`dropped-recheck.md`). A refutation needs a
+   concrete code fact. "Pre-existing pattern" and "not reproduced" do not count.
+
 ## Output
 
 The verified finding set (with repaired line numbers and any re-bucketing), ready for verdict

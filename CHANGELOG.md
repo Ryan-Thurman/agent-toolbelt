@@ -4,9 +4,14 @@
 
 ### Added
 
+- Added the `ui-design-direction` skill. It sets the design direction for a UI change before you build it: a contract with evidence, and a state table for loading, empty, error, partial, success, and permission. It then checks the result for polish, design-system fit, and accessibility. It adapts four public MIT-licensed skills from Everything Claude Code. Install it with `./install.sh --harness all ui-design-direction /path/to/project`.
 - `scripts/check-public-content.js` now rejects the names of private repositories and tools in tracked files and in the plugin package. CI runs this check on each pull request.
 - Added a sized reasoning ladder to `phased-delivery` (`references/reasoning-ladder.md`). It has 18 rungs in four stages: scope, implications, stress test, and deliverables. It adapts a public 19-rung gist and links each rung to the skill that covers it. A Light change answers the scope rungs, the changed files, and the docs check. A Standard change adds adjacency, downstream implications, blast radius, and reuse. A Deep change answers all rungs. The plan gets a "Reasoning ladder" section, and plan readiness checks it.
 - Added a static security scan of the skills with NVIDIA SkillSpector 2.13.7 (Apache-2.0) in no-LLM mode. CI runs `scripts/check-skill-security.py`. The check fails on new findings or missing scan results. CI installs the scanner from a requirements file with pinned versions and hashes.
+
+### Changed
+
+- The deep tier of `pr-review` audits each merged or dropped finding that the judges did not refute. The audit covers merges, Do-not-flag suppressions, out-of-scope findings, and coordinator downgrades that remove a finding. A drop needs code counter-evidence, except that a Do-not-flag suppression stands when its rule matches the finding. An out-of-scope drop stands unless the diff makes its pre-existing path reachable or worse. The report lists the audited drops in a `drop audit` footer.
 
 ### Removed
 

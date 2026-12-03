@@ -2352,6 +2352,52 @@ window.AGENT_TOOLBELT_DATA = {
       "recommended_changes": [],
       "source_path": "skills/experiment-loop/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/experiment-loop/SKILL.md"
+    },
+    {
+      "id": "ui-design-direction",
+      "display_name": "UI Design Direction",
+      "short_description": "Set the design direction for a UI change and check states, polish, and accessibility.",
+      "default_prompt": "Use $ui-design-direction to set the design direction for this UI change and check it before I finish.",
+      "description": "Set the design direction for a UI change before you build it, then check states, polish, design-system fit, and accessibility. Use when a screen, component, or dashboard must look intentional. Not for fixed-rule code review (use vercel-web-interface-guidelines) or browser test runs (use webapp-testing).",
+      "category": "Feature Delivery",
+      "tags": [
+        "ui",
+        "accessibility",
+        "review",
+        "react-frontend"
+      ],
+      "primary_purpose": "Set the design direction for a UI change before it is built, then check the result for states, polish, design-system fit, and accessibility.",
+      "use_when": [
+        "A screen, component, or dashboard must look intentional and work in every state.",
+        "A UI feels flat, generic, or off, or a styling change needs a design-system audit."
+      ],
+      "avoid_when": [
+        "The task is a review of UI code against a fixed rule list. Use vercel-web-interface-guidelines.",
+        "The task is to run browser flows and record test evidence. Use webapp-testing."
+      ],
+      "preferred_context": "The surface to change, the design tokens and shared components, target viewports, and a running app for the rendered checks.",
+      "expected_outputs": [
+        "Design contract with evidence for each important choice",
+        "State table with a result for loading, empty, error, partial, success, and permission",
+        "Failures with file and property, and a list of untested checks"
+      ],
+      "example_prompts": [
+        "Set the design direction for the new billing dashboard before I build it.",
+        "Check this settings page for missing states, polish problems, and accessibility gaps."
+      ],
+      "related_skills": [
+        "vercel-web-interface-guidelines",
+        "webapp-testing",
+        "vercel-react-view-transitions"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/ui-design-direction/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/ui-design-direction/SKILL.md"
     }
   ],
   "workflows": [

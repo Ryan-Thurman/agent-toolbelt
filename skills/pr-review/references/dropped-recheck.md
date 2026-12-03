@@ -29,13 +29,15 @@ rules on it.
 
 ## When to run
 
-Run once, after verification, when at least one candidate was dropped as false or no real
+Run after verification, when at least one candidate was dropped as false or no real
 consequence. A stale drop (the cited code changed) is not rechecked. If nothing was dropped, skip
 the step.
 
-- **Standard:** run it after the critic (`fan-out.md` section 4).
-- **Deep:** run it after the dual-judge (`dual-judge.md`). The candidates are the findings that both
-  judges refuted, and the findings that the tiebreaker refuted.
+- **Standard:** run it once, after the critic (`fan-out.md` section 4).
+- **Deep:** run it once after the dual-judge (`dual-judge.md`). The candidates are the findings that
+  both judges refuted, and the findings that the tiebreaker refuted. At deep tier, the same
+  procedure also runs for the drop audit in `deep-tier.md` section 4, which covers the other merged
+  and dropped candidates.
 
 ## Procedure
 

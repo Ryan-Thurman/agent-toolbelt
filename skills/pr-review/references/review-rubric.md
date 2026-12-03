@@ -56,7 +56,7 @@ Emphasis follows the change signals in `fan-out.md` section 1.
 ## Anti-noise / anti-hallucination rules (mandatory)
 
 - **Changed lines only.** Flag added/modified lines, and read full files for context but do not comment
-  outside the diff.
+  outside the diff. The deep-tier drop audit makes one exception: see `deep-tier.md` section 4.
 - **Evidence required.** Cite `file:line` and a concrete reason. No "could/might", and no phantom
   knowledge of code you did not read.
 - **Make the case.** `rootIssue → consequence → benefit`. If you cannot name a real consequence,

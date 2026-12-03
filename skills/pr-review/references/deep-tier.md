@@ -29,7 +29,12 @@ As standard, and add the blast-radius map to each prompt.
 
 After aggregate and dedup (`fan-out.md` §3), run the procedure in `dual-judge.md`. When the judges
 **refute** a finding (false or no real consequence, not stale), record it in the rejection memory
-(`rejection-memory.md`), as the standard critic does.
+(`rejection-memory.md`), as the standard critic does, but only after the recheck in section 3.5.
+
+## 3.5. Recheck of dropped findings
+
+Run `dropped-recheck.md` on the findings that the judges refuted (not stale) before you record any
+rejection.
 
 Without a sub-agent tool, use the self-review path in `fan-out.md`. The two judges then run in one
 session and are not blind to each other. Label the report `Self-review: facets not independent`.

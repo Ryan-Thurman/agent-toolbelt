@@ -31,8 +31,6 @@ Send architecture-structure questions to `system-design` when it is available.
 - **Separate facts from proposals.** Cite current behavior.
   Label each inference as `inferred`, and name each area that was not inspected. Show contradictions.
 - **Stay in discovery.** Edit no code, and start no implementation from Shape Up.
-- **Use code-graph when present.** If `scope_feature` or `build_context_pack` is in the tool list,
-  read `references/code-graph-acceleration.md`.
 
 ## Interactive shaping flow
 

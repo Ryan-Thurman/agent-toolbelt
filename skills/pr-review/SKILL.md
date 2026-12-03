@@ -100,6 +100,5 @@ dropped-findings recheck.
 
 - Read `references/providers.md` for host-specific PR metadata and Azure details.
 - Read `references/benchmarking.md` only with `--benchmark` or when you compare review cost.
-- Read `references/code-graph-acceleration.md` when code-graph graph tools (`affected`, `impact_of`) are in the tool list.
 - Read `references/ready-check.md` for a `/pr-ready-check` readiness assessment.
 - Read `references/role-review.md` for a `/role-review` single-role review.

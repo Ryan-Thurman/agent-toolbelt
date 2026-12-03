@@ -31,15 +31,6 @@ instructions, configuration, versions, runtime boundaries, and measured impact
 remain authoritative. Install them individually. The `react-quality` convenience pack covers the
 web specialists, and `vercel-react-native-skills` is a separate install.
 
-## Optional code-graph acceleration
-
-`pr-review`, `bug-to-fix`, `simplify`, and `shape-up` each ship a
-`references/code-graph-acceleration.md`. If the code-graph
-MCP tools are available in the session, the skill uses the code graph for the
-retrieval-heavy steps (blast radius, callers, scope, localization) at a fraction
-of the tokens. It is strictly optional. Every skill works by reading files
-directly when code-graph is not present.
-
 ## Canonical copies
 
 `skills/phased-delivery/` is the **canonical** source. The repo also ships

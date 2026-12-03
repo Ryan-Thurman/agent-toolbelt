@@ -29,7 +29,6 @@ Process one doc at a time so that the output of a large folder stays readable.
 1. **Collect the names.** Run `scripts/doc_claims.py --root <repo> <doc>...` from this skill folder.
    It lists the paths, commands, flags, and symbols that each doc names, and checks that each one exists.
    The default output lists only names that are missing or cannot be checked.
-   Read `references/code-graph-acceleration.md` when the code-graph tools are in the session and a name needs a graph lookup.
    If Python is not available, read the doc and use `git grep` for each name.
 2. **Triage each missing name.** The script gives candidates, not verdicts.
    - Search for a rename: a close name, the same signature, or a `git log -S<name>` hit.
@@ -69,5 +68,4 @@ The reply says that no doc or code file changed.
 ## Reference map
 
 - `scripts/doc_claims.py`: lists and checks the names that docs mention. Run it with `--help` for options.
-- `references/code-graph-acceleration.md`: read it when code-graph graph tools are in the session.
 - `references/upstream-attribution.md`: source. No step loads it.

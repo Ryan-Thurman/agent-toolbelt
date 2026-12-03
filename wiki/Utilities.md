@@ -184,8 +184,8 @@ replacement. It is *not* a database migration and does *not* decide what the cha
 ./install.sh --harness all retrofit /path/to/project
 ```
 
-`/retrofit` runs **discover -> transform -> verify**: enumerate every site (grep / AST / the code-graph graph
-when available), classify mechanical vs. judgment, transform each in worktree isolation (a codemod
+`/retrofit` runs **discover -> transform -> verify**: enumerate every site (grep / AST),
+classify mechanical vs. judgment, transform each in worktree isolation (a codemod
 for the mechanical bulk), and verify exhaustively: full suite green, the judgment sites
 adversarially checked, zero references to the old path before it is removed. Every site ends
 `done` or `skipped (reason)`, with no silent truncation.
@@ -301,7 +301,6 @@ The skill then triages each missing name, looks for a rename, and compares state
 Run `/doc-drift README.md docs/`. The skill saves a table under `.atb-work/doc-drift/`.
 Each row has a claim, code evidence, a kind (`missing`, `renamed`, `changed`, or `unimplemented`), and a suggested fix.
 It edits no doc and no code. The helper needs Python 3 and Git. Without them, the skill reads the doc and uses `git grep`.
-The code-graph tools speed up rename lookups when they are in the session.
 
 ## Experiment loop
 

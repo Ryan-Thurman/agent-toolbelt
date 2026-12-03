@@ -19,7 +19,7 @@ ends `done` or `skipped (reason)`.
 
 ## Discovery
 
-- **How sites were found:** grep/AST/`code-graph impact_of` (and the queries used)
+- **How sites were found:** grep/AST (and the queries used)
 - **Cross-check:** <count via method A vs. method B, which must match>
 - **Codemod:** yes/no: <script/tool, or why hand-edited>
 

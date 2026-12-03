@@ -78,8 +78,3 @@ Read `shared/contracts/references/execution.md#Durable report location`.
 
 The report lists each surviving finding with its risk and action.
 After apply, the relevant tests pass, and the cleanup stays separate from feature or fix changes.
-
-## Reference map
-
-- `references/code-graph-acceleration.md`: read it when code-graph graph tools such as `impact_of` or
-  `build_context_pack` are in the tool list.

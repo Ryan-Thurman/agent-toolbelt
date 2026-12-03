@@ -10,7 +10,6 @@ verification. It costs about 8× a light review.
 - **Blast-radius map.** For each exported/public symbol the diff changes, grep importers and
   matching test files, and produce a short impact map (changed symbol -> who depends on it -> which tests
   cover it). Pass this to every facet so they reason about ripple effects, not just the hunk.
-  When code-graph graph tools are in the tool list, build the map with `code-graph-acceleration.md`.
 
 ## 1. Select facets (deep = everything)
 

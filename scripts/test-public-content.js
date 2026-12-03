@@ -6,7 +6,9 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { privatePaths, trackedPrivatePaths, checkPackage } = require('./check-public-content');
+const {
+  sha256, privatePaths, privateReferences, trackedPrivatePaths, trackedPrivateReferences, checkPackage,
+} = require('./check-public-content');
 
 const root = path.resolve(__dirname, '..');
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-toolbelt-public-content-'));
@@ -54,6 +56,16 @@ try {
   assert.deepStrictEqual(trackedPrivatePaths(source), ['nested/.env.local']);
   run('git', ['rm', '--cached', '--', 'nested/.env.local'], source);
 
+  // Synthetic names stand in for the real private names, which the check stores only as hashes.
+  const synthetic = new Set(['zqx', 'secret-kit'].map(sha256));
+  assert.deepStrictEqual(privateReferences([
+    { name: 'a.md', text: 'See [zqx](https://github.com/example/zqx-dist).\n' },
+    { name: 'b.md', text: 'ok\nCopy from Secret-Kit.\n' },
+    { name: 'c.md', text: 'The zqx-acceleration.md file.\n' },
+    { name: 'd.md', text: 'Unrelated words such as zqxa, secret, and kit are fine.\n' },
+  ], synthetic), ['a.md:1', 'b.md:2', 'c.md:1']);
+  assert.deepStrictEqual(trackedPrivateReferences(source), [], 'the real names are absent from the sample');
+
   const output = path.join(temp, 'package');
   run('bash', [path.join(source, 'build-cursor-plugin.sh'), output], source);
   checkPackage(output);
@@ -70,7 +82,10 @@ try {
   fs.rmSync(path.join(output, 'docs'), { recursive: true });
   fs.mkdirSync(path.join(output, 'evals'));
   assert.throws(() => checkPackage(output), /private content/);
-  console.log('Public content tests passed: ignored files, forced additions, index removal, and actual package exclusion.');
+  fs.rmSync(path.join(output, 'evals'), { recursive: true });
+  write(output, 'skills/sample/references/extra.md', 'Link: https://github.com/example/zqx-dist\n');
+  assert.throws(() => checkPackage(output, synthetic), /private content references/);
+  console.log('Public content tests passed: ignored files, forced additions, index removal, private repository names, and actual package exclusion.');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

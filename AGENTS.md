@@ -11,5 +11,6 @@ Keep maintainer reports, project handoff documents, and evaluation material outs
 Do not add `docs/` or `evals/` to commits or plugin packages.
 Keep project benchmark reports and evaluation ledgers private, regardless of their directory.
 Exclude credential files, authentication state, and execution logs from published source and packages.
+Do not name or link private repositories or private tools. `scripts/check-public-content.js` rejects known private names.
 Use ignored `.atb-work/` only for disposable local output.
 Preserve durable private documents outside the repository and report their local paths to the user.

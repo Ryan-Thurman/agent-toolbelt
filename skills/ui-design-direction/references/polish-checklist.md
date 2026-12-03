@@ -2,6 +2,7 @@
 
 Read this file in step 6 when the UI feels off or the user asks for polish.
 Each item is a small detail. Fix the ones that the UI actually gets wrong. Omit the ones that you checked and left alone.
+Some items are also in the `vercel-web-interface-guidelines` rule list, which reviews UI code. Keep the two lists aligned when you change an item.
 
 ## Shape and depth
 
@@ -35,6 +36,7 @@ Each item is a small detail. Fix the ones that the UI actually gets wrong. Omit 
 ## Hit areas
 
 - Make each control at least 40x40 px, and 44x44 px when the layout allows.
+  This is a polish target. It is above the accessibility minimum in `accessibility-checks.md`.
 - When the visible icon is smaller, grow the hit area with padding or a pseudo-element.
   Do not let two grown hit areas overlap.
 

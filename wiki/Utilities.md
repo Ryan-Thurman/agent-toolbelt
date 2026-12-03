@@ -301,7 +301,7 @@ The skill then triages each missing name, looks for a rename, and compares state
 Run `/doc-drift README.md docs/`. The skill saves a table under `.atb-work/doc-drift/`.
 Each row has a claim, code evidence, a kind (`missing`, `renamed`, `changed`, or `unimplemented`), and a suggested fix.
 It edits no doc and no code. The helper needs Python 3 and Git. Without them, the skill reads the doc and uses `git grep`.
-The [rct](https://github.com/Ryan-Thurman/RyansContextToolbelt) tools speed up rename lookups when they are in the session.
+The [rct](https://github.com/Ryan-Thurman/rct-dist) tools speed up rename lookups when they are in the session.
 
 ## Experiment loop
 

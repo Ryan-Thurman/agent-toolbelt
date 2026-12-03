@@ -7,7 +7,7 @@ semantics and how each is applied live in `repo-config.md`. This file only cover
 
 **Output is a draft for human review.** Write it to `.pr-review.md` at the repo root (or print it
 with `--print`) and tell the user to prune and commit. Never commit it yourself: the config only
-takes effect once it exists on the base branch, and that promotion is a policy decision.
+takes effect once it exists on the default branch, and that promotion is a policy decision.
 
 **Order with risk areas.** `/risk-areas --apply <file>` and `/pr-review-init` both write `.pr-review.md`.
 Run `/risk-areas --apply <file>` first. It writes the approved `## Risk areas` section to `.pr-review.md`,

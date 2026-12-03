@@ -18,7 +18,6 @@ Commands and hooks are optional project-scoped compatibility surfaces.
 | [Workflows](Workflows.md) | Phased Delivery, Phase Context, Bug to Fix, System Design, Production Readiness, Incident Follow-Up, Product Discovery, Threat Model, Shape Up, Story Refinement, Risk-Based Testing |
 | [Code Review](Code-Review.md) | PR Review, Code Quality Gate, PR Improve, and the triggers: Review Reply, Review on Open, Review Queue, Phase Gate, Cursor Hooks |
 | [Utilities](Utilities.md) | Style Guide Init, Test Case Design, BDD Scenarios, Security Audit, Simplify, React quality specialists, Cover, Ship It, Retrofit, Worktree, CRAP Analysis, Handoff, Ticket Sync |
-| [Prior art](Prior-Art.md) | Public projects that informed review and planning changes, the verdict for each, and what the Toolbelt took |
 
 ## What is included
 

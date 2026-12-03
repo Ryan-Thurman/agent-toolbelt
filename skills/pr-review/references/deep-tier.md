@@ -50,14 +50,17 @@ the set. The posting threshold only hides nits from the report, so it is not a d
 Each candidate in the set falls under exactly one case:
 
 - **Merged** (`fan-out.md` §3). Upheld when the duplicate and its target name the same file,
-  overlapping lines, and the same root issue. Otherwise restore the duplicate as its own finding.
+  overlapping lines, and the same root issue, and the target remains a kept finding.
+  Resolve the target's audit outcome before you finalize the merge.
+  If no kept target remains, evaluate the candidate against the applicable drop rule.
+  Restore the candidate if that rule does not justify a drop.
 - **Suppressed** by a `.pr-review.md` Do-not-flag rule (`repo-config.md`). Repo policy wins, so
   the judge does not need code counter-evidence. It checks only that the rule's text matches the
   finding. A matching rule stands. A rule that does not match restores the finding.
 - **Out of scope** (the cited lines are not changed lines). This is a deliberate deep-tier
   exception to the changed-lines rule in `review-rubric.md`. The drop stands unless the judge
   names the changed line that makes the pre-existing path reachable or makes its effect worse.
-  Then the finding is restored.
+  Then restore the finding and anchor it to that changed line. Cite the pre-existing code as evidence.
 - **Downgraded to nothing**: a coordinator downgrade that removes the finding from the report.
   It needs code counter-evidence, as in the other cases.
 
@@ -83,13 +86,14 @@ Outcomes:
 - **Upheld:** the drop or merge stands. Only an upheld drop that the judge refuted as false or
   without consequence follows the rejection-memory write rule in `dropped-recheck.md`.
 - **Restored:** the finding returns to the final list. Its bucket and severity come from the code
-  evidence and can be lower than the first grade. Then the rubric applies as usual.
+  evidence and can be lower than the first grade. Keep it as a question if the judge finds
+  insufficient evidence. Apply any repo-config severity override to the restored finding.
 
-A failed or unparseable audit leaves the drops in place, and the output says
-`drop audit: not run` (`output-format.md`).
+If the audit fails or returns output that you cannot use, record a required review gap.
+Keep the working record and report `drop audit: not run` in the coverage line (`output-format.md`).
 
 ## 5. Remaining steps
 
-Run `fan-out.md` §5 and §6, then section 4 of this file, then `fan-out.md` §7–8 and its failure
-handling, all unchanged. With `--benchmark`, the token footer includes facet, dual-judge, tiebreaker,
+Run `fan-out.md` §6, then section 4 of this file. Write re-entry notes (§5) from the audited set.
+Then run `fan-out.md` §7–8 and apply its failure rules. With `--benchmark`, the token footer includes facet, dual-judge, tiebreaker,
 and audit tokens.

@@ -146,8 +146,9 @@ are a subset of the kept count. The example above has 2 restores.
 
 Drop audit. Add this block at deep tier when the audit in `deep-tier.md` section 4 examined at least
 one candidate. If no candidate was audited, omit the block. If the audit failed, write
-`drop audit: not run`. Otherwise, list each audited candidate on one line with its outcome and its
-counter-evidence, or the reason that the counter-evidence failed:
+`drop audit: not run` in the coverage line. Otherwise, list each audited candidate on one line.
+Record the outcome and its evidence. For a suppression, name the matching repo-config rule.
+For a merge, name the kept target and the evidence that the findings match.
 
 ```markdown
 _drop audit: 4 audited · 3 upheld · 1 restored_

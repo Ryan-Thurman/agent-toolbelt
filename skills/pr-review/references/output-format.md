@@ -137,7 +137,23 @@ merged any candidate (`dropped-recheck.md`). Each dropped candidate needs its co
 working record. If the recheck did not run, write `recheck: not run`:
 
 ```markdown
-_candidates: 14 raised · 8 kept · 3 merged · 3 dropped (1 restored by recheck)_
+_candidates: 14 raised · 9 kept · 3 merged · 2 dropped (1 restored by recheck, 1 restored by audit)_
+```
+
+At deep tier, the counts are final after the drop audit (`deep-tier.md` section 4). A restored
+candidate is a kept finding. The parentheses show how many restores came from each step, and they
+are a subset of the kept count. The example above has 2 restores.
+
+Drop audit. Add this block at deep tier when the audit in `deep-tier.md` section 4 examined at least
+one candidate. If no candidate was audited, omit the block. If the audit failed, write
+`drop audit: not run` in the coverage line. Otherwise, list each audited candidate on one line.
+Record the outcome and its evidence. For a suppression, name the matching repo-config rule.
+For a merge, name the kept target and the evidence that the findings match.
+
+```markdown
+_drop audit: 4 audited · 3 upheld · 1 restored_
+- **<file>:<line>** — <title>: upheld, <counter-evidence with file:line>.
+- **<file>:<line>** — <title>: restored, <why the counter-evidence failed>.
 ```
 
 Repo config. Add this line when `.pr-review.md` (`repo-config.md`) forced facets, matched a risk area, re-rated, or suppressed findings.

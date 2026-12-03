@@ -7,6 +7,10 @@
 - `scripts/check-public-content.js` now rejects the names of private repositories and tools in tracked files and in the plugin package. CI runs this check on each pull request.
 - Added a sized reasoning ladder to `phased-delivery` (`references/reasoning-ladder.md`). It has 18 rungs in four stages: scope, implications, stress test, and deliverables. It adapts a public 19-rung gist and links each rung to the skill that covers it. A Light change answers the scope rungs, the changed files, and the docs check. A Standard change adds adjacency, downstream implications, blast radius, and reuse. A Deep change answers all rungs. The plan gets a "Reasoning ladder" section, and plan readiness checks it.
 
+### Changed
+
+- The deep tier of `pr-review` audits every finding that the coordinator drops or merges outside the judge refutes. The audit covers merges, Do-not-flag suppressions, out-of-scope findings, and drops that remove a downgraded finding. Each drop needs counter-evidence from the code. A pre-existing bug that the diff makes reachable or worse stays. The report lists the audited drops in a `drop audit` footer.
+
 ### Removed
 
 - Removed the optional code-graph acceleration references from `pr-review`, `bug-to-fix`, `simplify`, `shape-up`, and `doc-drift`, and the links to the private repository of that tool. The skills read the repository directly, as before.

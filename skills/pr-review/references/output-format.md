@@ -140,6 +140,16 @@ working record. If the recheck did not run, write `recheck: not run`:
 _candidates: 14 raised · 8 kept · 3 merged · 3 dropped (1 restored by recheck)_
 ```
 
+Drop audit. Add this block at deep tier when the audit in `deep-tier.md` section 4 examined at least one
+drop. List each audited drop on one line with its outcome and its counter-evidence, or the reason
+that the counter-evidence failed. If the audit did not run, write `drop audit: not run`:
+
+```markdown
+_drop audit: 4 audited · 3 upheld · 1 restored_
+- **<file>:<line>** — <title>: upheld, <counter-evidence with file:line>.
+- **<file>:<line>** — <title>: restored, <why the counter-evidence failed>.
+```
+
 Repo config. Add this line when `.pr-review.md` (`repo-config.md`) forced facets, matched a risk area, re-rated, or suppressed findings.
 Name the file that the config came from. When the risk-area list came from another file, name that file in the risk-area segment, for example `risk areas (AGENTS.md): Data export`:
 

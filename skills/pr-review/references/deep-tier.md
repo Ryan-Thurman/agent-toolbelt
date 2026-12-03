@@ -38,7 +38,48 @@ rejection.
 Without a sub-agent tool, use the self-review path in `fan-out.md`. The two judges then run in one
 session and are not blind to each other. Label the report `Self-review: facets not independent`.
 
-## 4. Remaining steps
+## 4. Drop audit (every drop source)
 
-Run `fan-out.md` §5–8 and its failure handling unchanged. With `--benchmark`, the token footer
-includes facet, dual-judge, and tiebreaker tokens.
+Run this audit after `fan-out.md` §6 (repo-config overrides) and before `fan-out.md` §7 (rejection
+memory). It re-examines the candidates that the coordinator dropped or merged from the other sources.
+Section 3.5 already audited the judge refutes, so skip those candidates.
+
+Audit each candidate from these sources:
+
+- **Merged** (`fan-out.md` §3): the target must name the same file, overlapping lines, and the same
+  root issue. If the duplicate has a different consequence, restore it as its own finding.
+- **Suppressed** by a `.pr-review.md` Do-not-flag rule (`fan-out.md` §6).
+- **Out of scope**: the cited lines are not changed lines, or the finding does not concern them.
+- **Downgraded to nothing**: a bucket or severity change that removes the finding from the report.
+- **Any other drop** by the coordinator that this list does not name.
+
+The posting threshold (`output-format.md`) only hides nits from the report. It is not a drop, so the
+audit does not cover it.
+
+Run the procedure in `dropped-recheck.md` on the audited candidates. The judge gets each finding,
+its drop reason, and the recorded counter-evidence. A drop stands only when the counter-evidence
+names a fact from the code, such as a guard at `file:line`, a test at `file:line` that covers the
+case, a caller check that makes the path unreachable, or a diff hunk that leaves the code
+unchanged and the behavior unreachable. The judge also applies these rules:
+
+- A pre-existing bug stays a finding when the diff makes its path reachable or makes its effect
+  worse. The judge names the changed line that does this, for example a new caller, a wider input,
+  or a removed guard.
+- "Not reproduced" is valid only when the record shows the attempted reproduction and why that
+  attempt is conclusive. Otherwise the judge restores the finding.
+
+Outcomes:
+
+- **Upheld:** the drop stands. Upheld drops follow the rejection-memory write rule in
+  `dropped-recheck.md`.
+- **Restored:** the finding returns to the final list. The judge gives its bucket and severity
+  from the code evidence, which can be lower than the first grade. Then the rubric applies as usual.
+
+Stale drops (the cited code changed) are not audited. A failed or unparseable audit leaves the drops
+in place, and the ledger line in `output-format.md` says `drop audit: not run`.
+
+## 5. Remaining steps
+
+Run `fan-out.md` §5 and §6, then section 4 of this file, then `fan-out.md` §7–8 and its failure
+handling, all unchanged. With `--benchmark`, the token footer includes facet, dual-judge, tiebreaker,
+and audit tokens.

@@ -380,6 +380,7 @@
       "owner": "shared/contracts",
       "consumers": [
         "failure-scenario-design",
+        "phased-delivery",
         "reliability-review",
         "story-refinement",
         "system-design"

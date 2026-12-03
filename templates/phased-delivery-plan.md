@@ -34,6 +34,11 @@ branch and PR target explicitly, including the parent branch for a stack.
 |---|---|---|---|---|
 | 1 / <source ID> |  |  |  |  |
 
+## Reasoning ladder
+
+Fill this section as `reasoning-ladder.md` in the `phased-delivery` skill says. State the level
+and the reason, then give one line for each rung of that level and `n/a: reason` for each other rung.
+
 ## Deferred parts
 
 List each part that the plan defers under Right size. Put each trigger in a

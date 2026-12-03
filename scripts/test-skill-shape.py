@@ -75,6 +75,20 @@ class SkillShapeTests(unittest.TestCase):
         self.write_skill(["description:"])
         self.assert_fails(self.check(), "single line")
 
+    def test_null_or_empty_yaml_description_fails(self):
+        for value in ("# comment only", "''", '"" # empty', "null", "~"):
+            with self.subTest(value=value):
+                self.write_skill([f"description: {value}"])
+                self.assert_fails(self.check(), "single line")
+
+    def test_indented_yaml_comment_passes(self):
+        self.write_skill([PLAIN, "  # comment"])
+        self.assert_passes(self.check())
+
+    def test_yaml_comment_does_not_hide_continuation(self):
+        self.write_skill(["description: Use when demo runs.", "# note", "  Not for other tasks."])
+        self.assert_fails(self.check(), "continues on an indented line")
+
     def test_plain_description_passes(self):
         self.write_skill(["description: Use when demo runs. Not for other tasks."])
         self.assert_passes(self.check())
@@ -136,6 +150,11 @@ class SkillShapeTests(unittest.TestCase):
     def test_placeholder_names_pass(self):
         text = "/home/runner/ /Users/Shared/ /home/Example/ /Users/me/ /home/ubuntu/ /Users/[you]/ /home/name/\n"
         self.write_skill([PLAIN], {"templates/names.md": text})
+        self.assert_passes(self.check())
+
+    def test_placeholder_paths_with_prose_punctuation_pass(self):
+        text = "Use /home/user. See [/home/user], or use (C:\\Users\\[you]).\n"
+        self.write_skill([PLAIN], {"templates/paths.md": text})
         self.assert_passes(self.check())
 
     def test_two_matches_on_one_line_both_fail(self):

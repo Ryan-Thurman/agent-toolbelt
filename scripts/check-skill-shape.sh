@@ -54,14 +54,19 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
   # with optional chomping or indent indicators and an optional comment), an empty
   # value, or an indented continuation line starts a multi-line value, which hosts
   # parse differently. Quoted "|" and '|' are plain values and pass.
-  if [ -z "$description" ]; then
+  if printf '%s\n' "$description" | grep -Eiq "^[[:space:]]*(#.*)?$|^(''|\"\"|null|~)([[:space:]]+#.*)?[[:space:]]*$"; then
     echo "! $skill_rel: description must be a single line on the description: line" >&2
     status=1
   elif printf '%s\n' "$description" | grep -Eq '^[|>][-+0-9]*([[:space:]]+#.*)?[[:space:]]*$'; then
     echo "! $skill_rel: description uses a YAML block scalar (| or >); write one plain or quoted line" >&2
     status=1
   fi
-  continuation="$(printf '%s\n' "$frontmatter" | awk '/^description:/ { f = 1; next } /^[^[:space:]]/ { f = 0 } f && /^[[:space:]]+[^[:space:]]/ { print; exit }')"
+  continuation="$(printf '%s\n' "$frontmatter" | awk '
+    /^description:/ { in_description = 1; next }
+    /^[[:space:]]*#/ { next }
+    /^[^[:space:]]/ { in_description = 0 }
+    in_description && /^[[:space:]]+[^[:space:]]/ { print; exit }
+  ')"
   if [ -n "$continuation" ]; then
     echo "! $skill_rel: description continues on an indented line; write one plain or quoted line" >&2
     status=1
@@ -211,10 +216,17 @@ if [ "${#personal_dirs[@]}" -gt 0 ]; then
     # Drop the one boundary character that grep matched before the path.
     path="$(printf '%s' "$match" | sed -E 's#^[^/A-Za-z]##')"
     segment="$(printf '%s' "$path" | sed -E 's#^(/Users/|/home/|[A-Za-z]:\\[Uu]sers\\)##')"
-    lower="$(printf '%s' "$segment" | tr '[:upper:]' '[:lower:]')"
+    case "$segment" in
+      \$*) continue ;;
+    esac
+    lower="$(printf '%s' "$segment" | sed -E 's/[]).,;:!?}]+$//' | LC_ALL=C tr '[:upper:]' '[:lower:]')"
     case "$lower" in
       user|username|you|yourname|example|me|name|runner|ubuntu|shared) continue ;;
-      \$*|%*%|\[*\]) continue ;;
+      %*|\[*)
+        if printf '%s' "$segment" | grep -Eq '^(%[^%]+%|\[[^]]+\])[]).,;:!?}]*$'; then
+          continue
+        fi
+        ;;
     esac
     case "$path" in
       /home/*)

@@ -271,6 +271,14 @@
       ]
     },
     {
+      "path": "references/review-loop.md",
+      "owner": "shared/contracts",
+      "consumers": [
+        "phased-delivery",
+        "pr-improve"
+      ]
+    },
+    {
       "path": "references/execution-lessons.md",
       "owner": "shared/contracts",
       "consumers": [

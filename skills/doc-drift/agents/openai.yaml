@@ -1,0 +1,4 @@
+interface:
+  display_name: "Doc Drift"
+  short_description: "Report where docs no longer match the code they name. Detect-only."
+  default_prompt: "Check these docs against the code and report what no longer matches."

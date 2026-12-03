@@ -6,6 +6,7 @@ pack_pr_improve() {
   shared_contract references/docs-writing.md
   shared_contract references/test-driven-development.md
   shared_contract references/failure-recovery.md
+  shared_contract references/review-loop.md
   shared_contract references/execution-lessons.md
   cmd pr-improve
   skill pr-improve SKILL.md

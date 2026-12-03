@@ -62,7 +62,7 @@ function check(outputDirectory, root = ROOT) {
   const payload = readPayload(output);
   assert(payload && payload.skills && payload.workflows, 'generated data payload is incomplete');
   const canonical = discoverCanonicalSkills(root).skills;
-  assert.strictEqual(payload.skills.length, 44, 'generated portal must contain 44 standard skills');
+  assert.strictEqual(payload.skills.length, 47, 'generated portal must contain 47 standard skills');
   assert.strictEqual(JSON.stringify(Array.from(payload.skills, (skill) => skill.id).sort()), JSON.stringify(canonical.map((skill) => skill.id).sort()), 'generated skill IDs must match canonical IDs');
   assert.strictEqual(payload.workflows.length, 11, 'generated portal must contain eleven workflows');
   assert(Array.isArray(payload.use_cases) && payload.use_cases.length > 0, 'generated portal must list the use-case pages');

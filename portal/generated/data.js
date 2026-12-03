@@ -2220,6 +2220,138 @@ window.AGENT_TOOLBELT_DATA = {
       "recommended_changes": [],
       "source_path": "skills/papercuts/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/papercuts/SKILL.md"
+    },
+    {
+      "id": "plan-simplify",
+      "display_name": "Plan Simplify",
+      "short_description": "Cut or defer plan parts that serve no requirement, failure, or constraint.",
+      "default_prompt": "Simplify this plan: link each part to a ground and defer the rest with a trigger.",
+      "description": "Simplify a plan, design, or workflow so that each moving part serves a requirement, an observed failure, or a constraint. Cut or defer the rest with a trigger. Use before you build. Not for code cleanup (use simplify) or plan coverage review (use /plan-review).",
+      "category": "Discovery & Planning",
+      "tags": [
+        "planning",
+        "review"
+      ],
+      "primary_purpose": "Simplify a plan or design so that each moving part serves a requirement, an observed failure, or a constraint, and defer the rest with a trigger.",
+      "use_when": [
+        "A plan or design is drafted and may hold services, queues, phases, or abstractions that no requirement needs.",
+        "A plan is about to be approved and the team wants the smallest design that meets the current requirements."
+      ],
+      "avoid_when": [
+        "The target is code. Use simplify.",
+        "The question is whether the plan covers its requirements. Use the plan-review command of phased-delivery."
+      ],
+      "preferred_context": "The plan or design, and the source requirements, acceptance criteria, and records of observed failures.",
+      "expected_outputs": [
+        "Revised plan",
+        "Table that links each part to a ground and a result",
+        "Deferred parts with a measurable trigger"
+      ],
+      "example_prompts": [
+        "Simplify this plan: what in it has no requirement behind it?",
+        "Run plan-simplify on the design in docs/export-plan.md."
+      ],
+      "related_skills": [
+        "phased-delivery",
+        "simplify",
+        "system-design"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/plan-simplify/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/plan-simplify/SKILL.md"
+    },
+    {
+      "id": "doc-drift",
+      "display_name": "Doc Drift",
+      "short_description": "Report where docs no longer match the code they name. Detect-only.",
+      "default_prompt": "Check these docs against the code and report what no longer matches.",
+      "description": "Find where docs no longer match the code they name, such as renamed symbols, moved paths, removed commands and flags, and changed behavior. Report only. Use after a refactor or before a release. Not for style review (use style-guide-init) or code fixes.",
+      "category": "Review & Quality",
+      "tags": [
+        "documentation",
+        "review"
+      ],
+      "primary_purpose": "Find where docs no longer match the code they name, such as renamed symbols, moved paths, removed commands and flags, and changed behavior. Report only.",
+      "use_when": [
+        "A refactor, rename, or release may have left README, design, runbook, or AGENTS.md text out of date.",
+        "A design document must be checked against what the code now does."
+      ],
+      "avoid_when": [
+        "The task is to fix the docs or the code. Report first, then fix as a separate step.",
+        "The question is about contribution style or conventions. Use style-guide-init."
+      ],
+      "preferred_context": "The docs to check and the repository they describe. The rct graph tools are optional.",
+      "expected_outputs": [
+        "Drift table with a claim, code evidence, kind, and suggested fix for each row",
+        "Saved report under .atb-work/doc-drift/",
+        "Names set aside as not drift"
+      ],
+      "example_prompts": [
+        "Check docs/ against the code and report what no longer matches.",
+        "Run doc-drift on README.md and docs/architecture.md before the release."
+      ],
+      "related_skills": [
+        "papercuts",
+        "style-guide-init",
+        "simplify"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/doc-drift/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/doc-drift/SKILL.md"
+    },
+    {
+      "id": "experiment-loop",
+      "display_name": "Experiment Loop",
+      "short_description": "Tune one metric by trial on a dedicated branch. Keep gains, revert the rest.",
+      "default_prompt": "Run a bounded experiment loop to improve this metric on a new experiment branch.",
+      "description": "Run a bounded experiment loop that tunes one metric on its own branch. Each round changes, measures with a fixed command, and keeps or reverts the change, with a log. Use for speed, size, or score tuning. Not for bug fixes or refactors.",
+      "category": "Codebase Improvement",
+      "tags": [
+        "automation",
+        "refactor"
+      ],
+      "primary_purpose": "Tune one metric by trial on a dedicated experiment branch. Each round changes the code, measures with a fixed command, keeps or reverts the change, and logs the result.",
+      "use_when": [
+        "A number such as test time, bundle size, latency, or a benchmark score must improve, and a command measures it.",
+        "The user wants many small trials with a record of what worked and what did not."
+      ],
+      "avoid_when": [
+        "The work is a bug fix or a behavior-preserving cleanup. Use bug-to-fix or simplify.",
+        "No command measures the target, or the working tree has uncommitted changes."
+      ],
+      "preferred_context": "The metric command, the files that may change, the constraints, a stop condition, and a clean working tree.",
+      "expected_outputs": [
+        "Experiment branch with one commit for each kept change",
+        "Log of every round with status, metric, and confidence",
+        "Result table with baseline, best value, and change in percent"
+      ],
+      "example_prompts": [
+        "Run an experiment loop to cut the test suite time. The metric command is `npm test`, and the target is the test runtime.",
+        "Tune the bundle size on an experiment branch. Stop after 15 experiments."
+      ],
+      "related_skills": [
+        "worktree",
+        "simplify",
+        "crap-analysis"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/experiment-loop/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/experiment-loop/SKILL.md"
     }
   ],
   "workflows": [
@@ -3588,6 +3720,18 @@ window.AGENT_TOOLBELT_DATA = {
         "optional/cursor-hooks"
       ],
       "purpose": "Preserve opt-in Cursor hook behavior without enabling hooks through native plugin discovery.",
+      "recommendation": "Keep opt-in and project-installer-managed; do not make it a default plugin component."
+    },
+    {
+      "id": "ready-gate",
+      "label": "optional/ready-gate/",
+      "kind": "hooks",
+      "lifecycle": "optional-compatibility",
+      "native_skill_surface": false,
+      "paths": [
+        "optional/ready-gate"
+      ],
+      "purpose": "Offer an opt-in hook that blocks a non-draft PR open or ready command until readiness evidence is recorded for the current commit.",
       "recommendation": "Keep opt-in and project-installer-managed; do not make it a default plugin component."
     },
     {

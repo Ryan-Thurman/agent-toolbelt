@@ -4,7 +4,7 @@ This page is for a developer whose pull request has open reviewer comments. You 
 
 | Roles | Skills and commands | Depth | You need |
 | --- | --- | --- | --- |
-| Developer | [`pr-improve`](../../skills/pr-improve/SKILL.md) (`/pr-improve`), then [`pr-review-reply`](../../skills/pr-review-reply/SKILL.md) (`/pr-review-reply`) | No levels. `pr-improve` limits the work with a round bound (`--rounds`, default 3). | A branch with open reviewer threads, and a test command that runs without the full environment. `gh` or `az` signed in, to fetch host threads (without it, paste the comments). A PR number is optional. |
+| Developer | [`pr-improve`](../../skills/pr-improve/SKILL.md) (`/pr-improve`), then [`pr-review-reply`](../../skills/pr-review-reply/SKILL.md) (`/pr-review-reply`) | No levels. `pr-improve` limits the work with a round bound (`--rounds`, default 5). | A branch with open reviewer threads, and a test command that runs without the full environment. `gh` or `az` signed in, to fetch host threads (without it, paste the comments). A PR number is optional. |
 
 ## Quick path
 
@@ -84,7 +84,7 @@ The two-skill path costs more than either alternative. You run two commands, rea
 - If a fix covers only part of what the thread asks, write the gap in the reply. Thread T-2 asked for tests of the service paths. The run covered 4 of 7 paths and said so. The run predates the `partial` status. The current skill uses `partial` for the part that is done and names the open part. Use `needs-follow-up` when the reviewer wants all of them first.
 - If the report says `capped-not-converged`, read the remaining ledger rows. Raise `--rounds` only when each round still lowered the open count. Otherwise stop and decide by hand. This rule is practice, not stated by the skill.
 - If an edit leaves the scope, the loop must stop. Widen the scope only with a recorded reason.
-- If the same issue returns, severity changes back and forth, or a fix only moves the defect, stop editing. `pr-improve` escalates the design question to you. A cap of three rounds is not convergence.
+- If the same issue returns, severity changes back and forth, or a fix only moves the defect, stop editing. `pr-improve` escalates the design question to you. A cap of five rounds is not convergence. Two clean rounds in a row are convergence.
 - If the host CLI is missing or the branch has no open PR, `pr-review-reply` runs report-only and says why. Paste the comments, and give the reviewed commit with `--since`.
 - Stop when each accepted ledger row is `verified` and each open thread has a reply block that you read.
 - Choose [Turn test cases into tests](qa-turn-test-cases-into-tests.md) when the reviewer asks for new tests and you need the cases first.

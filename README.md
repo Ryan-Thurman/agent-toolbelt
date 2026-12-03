@@ -164,6 +164,7 @@ The [First repository setup](wiki/Installation.md#first-repository-setup) guide 
 | Refine a ticket or story, write Given/When/Then criteria, or check story readiness | `story-refinement` |
 | Write or review Gherkin feature files, or set up a BDD runner | `bdd-scenarios` |
 | Plan, review, or deliver approved requirements or tickets as human-reviewed PRs | `phased-delivery` |
+| Cut or defer the parts of a plan or design that no requirement, failure, or constraint needs | `plan-simplify` |
 | Take one feature from a raw idea to an accepted release, with gates and human approvals | `workflows/idea-to-release-workflow.md` |
 | Reproduce and repair a defect | `bug-to-fix` |
 | Decide whether to do one technical backlog item, or assess a dependency | `tech-backlog-assessment` |
@@ -175,6 +176,7 @@ The [First repository setup](wiki/Installation.md#first-repository-setup) guide 
 | Fix accepted review findings, or answer a human reviewer's threads | `pr-improve` or `pr-review-reply` |
 | Run a policy- or risk-driven pre-PR maintainability gate | `code-quality-gate` |
 | Clean up code with small behavior-preserving changes | `simplify` |
+| Tune one measurable number (runtime, size, score) by trial on a separate branch | `experiment-loop` |
 | Apply one defined change across many sites | `retrofit` |
 | Review a phase PR at a phase boundary | `phase-gate` |
 | Review PRs automatically when they open or from a queue | `review-on-open` or `review-queue` |
@@ -187,6 +189,7 @@ The [First repository setup](wiki/Installation.md#first-repository-setup) guide 
 | Write a resumable handoff | `handoff` |
 | Review the delivery process after completed work | `workflows/delivery-retrospective-workflow.md` |
 | Report the codebase friction that slowed a task or a feature | `papercuts` |
+| Check docs against the code they name and report what no longer matches | `doc-drift` |
 <!-- END routing table -->
 
 To install the standard commands and workflows, use the pack `all`.
@@ -230,6 +233,8 @@ agent-toolbelt/
                     Optional private Auto Agent plugin and compatibility pack
   optional/cursor-hooks/
                     Opt-in Cursor hook scripts + hooks.json (cursor-hooks pack)
+  optional/ready-gate/
+                    Opt-in hook that blocks a non-draft PR open without readiness evidence (ready-gate pack)
   workflows/        multi-step workflow playbooks
   templates/        reusable starting files and Cursor rules
   examples/         worked reference material

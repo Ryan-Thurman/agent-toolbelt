@@ -126,11 +126,20 @@ finding, the critic asks: *can I show this is wrong or unreachable from the diff
   - `QUESTION`: finding is real enough to ask about but too uncertain to assert. Include the
     missing fact that settles it.
   Do not silently remove or reword a finding without one of these decisions.
+- **Disproof needs counter-evidence.** A `DROP` must cite a fact from the code. "Pre-existing
+  pattern", "not reproduced", "low confidence", and "another facet was silent" are not disproof.
 - **Record adjudicated drops.** When the critic drops a finding because it is *demonstrably false* or
-  has *no real consequence*, append it to the rejection memory (`rejection-memory.md`). Do **not**
+  has *no real consequence*, run the dropped-findings recheck (section 4.5). Then append each drop
+  that the recheck upheld to the rejection memory (`rejection-memory.md`). Do **not**
   record **stale** drops. Stale code can legitimately recur. This feeds the cross-run anti-noise loop.
 
 (Deep tier replaces this single pass with a blind dual-judge re-judge loop.)
+
+## 4.5. Recheck of dropped findings
+
+Follow `dropped-recheck.md`. A judge re-examines only the dropped candidates. It distrusts drop
+reasons that carry no code evidence, and it restores a finding when the counter-evidence is missing.
+Every candidate must end kept, merged (with its target), or dropped (with counter-evidence).
 
 ## 5. Re-entry notes
 

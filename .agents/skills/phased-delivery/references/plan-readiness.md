@@ -37,6 +37,10 @@ Record an unanswered owner question as `Decision needed`. Use a default only whe
 This assessment does not grant plan approval or authorize implementation.
 
 During authorized planning, correct technical gaps within existing scope and recheck the affected requirements.
-Run at most 2 revision passes. Then report the open findings and stop.
-Plan review changes nothing. To get the revised plan, run the planning step (`/dev-plan`, or step 1 of the delivery loop) with this readiness report as input. Only that step runs the revision passes.
-Use a fresh reviewer when scope, risk, and authorized delegation justify it. Otherwise perform a focused self-review.
+Apply `shared/contracts/references/review-loop.md` to the revision loop. A round is clean when the review finds nothing new. Two clean rounds in a row mean the plan converged. Run at most 5 rounds, then report the open findings and stop.
+Stop early and report the structural choice when a revision causes a new finding at the same part of the plan twice.
+Plan review changes nothing. To get the revised plan, run the planning step (`/dev-plan`, or step 1 of the delivery loop) with this readiness report as input. Only that step runs the revision rounds.
+
+Run the review with a fresh reviewer: a sub-agent that gets the plan, the source requirements, and a reading list, and no history of the author. A review in the same context as the author is not a plan review.
+If the reviewer fails or returns nothing that you can parse, the review did not run. Retry once. If it still fails, report `Not verified`. Never report zero findings.
+Use a self-review only when the host has no sub-agent tool or the user does not authorize delegation. Label it `Self-review: not independent` and report `Ready` only when you name that limit.

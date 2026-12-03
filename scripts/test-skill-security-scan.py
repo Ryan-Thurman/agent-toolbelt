@@ -9,9 +9,11 @@ Usage: test-skill-security-scan.py
 """
 
 import importlib.util
+import io
 import json
 import sys
 import unittest
+from contextlib import redirect_stderr
 from unittest.mock import patch
 from pathlib import Path
 
@@ -169,12 +171,14 @@ class ScanReportTests(unittest.TestCase):
 
     def test_rejects_baseline_update_with_wrong_version(self):
         with (
+            redirect_stderr(io.StringIO()) as stderr,
             patch.object(checker.shutil, "which", return_value="skillspector"),
             patch.object(checker, "installed_version", return_value="2.13.8"),
             patch.object(checker, "run_scan") as scan,
         ):
             self.assertEqual(checker.main(["--update-baseline"]), 2)
             scan.assert_not_called()
+            self.assertIn("The baseline is for 2.13.7.", stderr.getvalue())
 
 
 class BaselineTests(unittest.TestCase):

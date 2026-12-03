@@ -137,10 +137,11 @@ def installed_version(binary: str) -> str:
 
 
 def validate_scan_report(report: dict, expected_paths: set[str]) -> list[str]:
+    """Check skill coverage and return the names of partially inspected skills."""
     if not isinstance(report, dict):
         raise ValueError("skillspector did not return a recursive scan report")
-    completeness = report.get("analysis_completeness", {})
-    if completeness.get("execution_successful") is not True:
+    completeness = report.get("analysis_completeness")
+    if not isinstance(completeness, dict) or completeness.get("execution_successful") is not True:
         raise ValueError("skillspector did not complete the scan")
     for key in ("skills_omitted", "skills_output_omitted"):
         if report.get(key) != 0:
@@ -156,8 +157,8 @@ def validate_scan_report(report: dict, expected_paths: set[str]) -> list[str]:
         path = skill["path"]
         if not isinstance(skill.get("issues"), list):
             raise ValueError(f"skillspector returned no findings list for {path}")
-        detail = skill.get("analysis_completeness", {})
-        if detail.get("execution_successful") is not True:
+        detail = skill.get("analysis_completeness")
+        if not isinstance(detail, dict) or detail.get("execution_successful") is not True:
             raise ValueError(f"skillspector did not complete the scan for {path}")
         paths.append(path)
         if detail.get("is_complete") is not True:

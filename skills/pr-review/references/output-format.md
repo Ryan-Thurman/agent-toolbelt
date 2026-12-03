@@ -137,12 +137,17 @@ merged any candidate (`dropped-recheck.md`). Each dropped candidate needs its co
 working record. If the recheck did not run, write `recheck: not run`:
 
 ```markdown
-_candidates: 14 raised · 8 kept · 3 merged · 3 dropped (1 restored by recheck)_
+_candidates: 14 raised · 9 kept · 3 merged · 2 dropped (1 restored by recheck, 1 restored by audit)_
 ```
 
-Drop audit. Add this block at deep tier when the audit in `deep-tier.md` section 4 examined at least one
-drop. List each audited drop on one line with its outcome and its counter-evidence, or the reason
-that the counter-evidence failed. If the audit did not run, write `drop audit: not run`:
+At deep tier, the counts are final after the drop audit (`deep-tier.md` section 4). A restored
+candidate is a kept finding. The parentheses show how many restores came from each step, and they
+are a subset of the kept count. The example above has 2 restores.
+
+Drop audit. Add this block at deep tier when the audit in `deep-tier.md` section 4 examined at least
+one candidate. If no candidate was audited, omit the block. If the audit failed, write
+`drop audit: not run`. Otherwise, list each audited candidate on one line with its outcome and its
+counter-evidence, or the reason that the counter-evidence failed:
 
 ```markdown
 _drop audit: 4 audited · 3 upheld · 1 restored_

@@ -9,7 +9,7 @@
 
 ### Changed
 
-- The deep tier of `pr-review` audits every finding that the coordinator drops or merges outside the judge refutes. The audit covers merges, Do-not-flag suppressions, out-of-scope findings, and drops that remove a downgraded finding. Each drop needs counter-evidence from the code. A pre-existing bug that the diff makes reachable or worse stays. The report lists the audited drops in a `drop audit` footer.
+- The deep tier of `pr-review` audits each merged or dropped finding that the judges did not refute. The audit covers merges, Do-not-flag suppressions, out-of-scope findings, and coordinator downgrades that remove a finding. A drop needs code counter-evidence, except that a Do-not-flag suppression stands when its rule matches the finding. An out-of-scope drop stands unless the diff makes its pre-existing path reachable or worse. The report lists the audited drops in a `drop audit` footer.
 
 ### Removed
 

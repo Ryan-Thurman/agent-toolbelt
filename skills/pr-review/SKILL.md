@@ -28,8 +28,8 @@ Post inline PR comments only with `--comment`. The confirmation rule is in `refe
 - **Make review limits visible.** Account for unavailable files, unfinished facets,
   and failed verification using `references/output-format.md`. Derive the verdict
   from both findings and approval-blocking gaps.
-- **Respect project standards.** Load the repo's `CLAUDE.md` / `AGENTS.md` from the base branch
-  (`references/repo-config.md`) and hold the diff to them.
+- **Respect project standards.** Load the repo's `CLAUDE.md` / `AGENTS.md` from the default or base branch,
+  never the PR head (`references/repo-config.md`) and hold the diff to them.
 - **Run the React rule scan.** When the diff changes JavaScript or TypeScript, run the scan in
   `shared/contracts/references/typescript-react-baseline.md` once, with the frozen merge base.
   Give performance rules to the performance facet and composition and effect rules to the
@@ -88,11 +88,13 @@ A single generalist pass for fast gut-checks.
 ## Standard tier
 
 Multi-agent fan-out for normal production code review. Follow `references/fan-out.md`.
+It includes a recheck of the dropped findings (`references/dropped-recheck.md`).
 
 ## Deep tier
 
 Maximum-coverage review for large, risky, hot-path, or high-blast-radius changes. Follow
-`references/fan-out.md` with the changes in `references/deep-tier.md`.
+`references/fan-out.md` with the changes in `references/deep-tier.md`. Deep also runs the
+dropped-findings recheck.
 
 ## On-demand references
 

@@ -38,7 +38,62 @@ rejection.
 Without a sub-agent tool, use the self-review path in `fan-out.md`. The two judges then run in one
 session and are not blind to each other. Label the report `Self-review: facets not independent`.
 
-## 4. Remaining steps
+## 4. Drop audit (runs after fan-out.md §6)
 
-Run `fan-out.md` §5–8 and its failure handling unchanged. With `--benchmark`, the token footer
-includes facet, dual-judge, and tiebreaker tokens.
+Run this audit after `fan-out.md` §6 (repo-config overrides) and before `fan-out.md` §7 (rejection
+memory). It runs on the audit set below, so the counts in the report are final after it.
+
+**Audit set:** every candidate in the working record whose state is merged or dropped, minus the
+judge refutes that section 3.5 already rechecked. Stale drops (the cited code changed) are not in
+the set. The posting threshold only hides nits from the report, so it is not a drop.
+
+Each candidate in the set falls under exactly one case:
+
+- **Merged** (`fan-out.md` §3). Upheld when the duplicate and its target name the same file,
+  overlapping lines, and the same root issue, and the target remains a kept finding.
+  Resolve the target's audit outcome before you finalize the merge.
+  If no kept target remains, evaluate the candidate against the applicable drop rule.
+  Restore the candidate if that rule does not justify a drop.
+- **Suppressed** by a `.pr-review.md` Do-not-flag rule (`repo-config.md`). Repo policy wins, so
+  the judge does not need code counter-evidence. It checks only that the rule's text matches the
+  finding. A matching rule stands. A rule that does not match restores the finding.
+- **Out of scope** (the cited lines are not changed lines). This is a deliberate deep-tier
+  exception to the changed-lines rule in `review-rubric.md`. The drop stands unless the judge
+  names the changed line that makes the pre-existing path reachable or makes its effect worse.
+  Then restore the finding and anchor it to that changed line. Cite the pre-existing code as evidence.
+- **Downgraded to nothing**: a coordinator downgrade that removes the finding from the report.
+  It needs code counter-evidence, as in the other cases.
+
+Any drop that fits none of these cases is a coordinator defect, so restore it.
+
+For the cases that need code counter-evidence, run the procedure in `dropped-recheck.md` on the
+candidates. The judge gets each finding, its drop reason, and the recorded counter-evidence. A drop
+stands only when the counter-evidence names a fact from the code, such as a guard at `file:line`, a
+test at `file:line` that covers the case, a caller check that makes the path unreachable, or a diff
+hunk that leaves the code unchanged and the behavior unreachable. The judge also applies these rules:
+
+- A pre-existing bug stays a finding when the diff makes its path reachable or makes its effect
+  worse. The judge names the changed line that does this, for example a new caller, a wider input,
+  or a removed guard.
+- "Not reproduced" is valid only when the record shows the attempted reproduction and why that
+  attempt is conclusive. Otherwise the judge restores the finding.
+
+Without a sub-agent tool, run the same steps as the self-review path in `dropped-recheck.md` and
+`fan-out.md`, in a separate pass, and name the limit in the coverage line.
+
+Outcomes:
+
+- **Upheld:** the drop or merge stands. Only an upheld drop that the judge refuted as false or
+  without consequence follows the rejection-memory write rule in `dropped-recheck.md`.
+- **Restored:** the finding returns to the final list. Its bucket and severity come from the code
+  evidence and can be lower than the first grade. Keep it as a question if the judge finds
+  insufficient evidence. Apply any repo-config severity override to the restored finding.
+
+If the audit fails or returns output that you cannot use, record a required review gap.
+Keep the working record and report `drop audit: not run` in the coverage line (`output-format.md`).
+
+## 5. Remaining steps
+
+Run `fan-out.md` §6, then section 4 of this file. Write re-entry notes (§5) from the audited set.
+Then run `fan-out.md` §7–8 and apply its failure rules. With `--benchmark`, the token footer includes facet, dual-judge, tiebreaker,
+and audit tokens.

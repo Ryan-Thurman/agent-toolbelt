@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const {
-  privatePaths, privateReferences, trackedPrivatePaths, trackedPrivateReferences, checkPackage,
+  sha256, privatePaths, privateReferences, trackedPrivatePaths, trackedPrivateReferences, checkPackage,
 } = require('./check-public-content');
 
 const root = path.resolve(__dirname, '..');
@@ -56,18 +56,15 @@ try {
   assert.deepStrictEqual(trackedPrivatePaths(source), ['nested/.env.local']);
   run('git', ['rm', '--cached', '--', 'nested/.env.local'], source);
 
+  // Synthetic names stand in for the real private names, which the check stores only as hashes.
+  const synthetic = new Set(['zqx', 'secret-kit'].map(sha256));
   assert.deepStrictEqual(privateReferences([
-    { name: 'a.md', text: 'See [rct](https://github.com/example/RyansContextToolbelt).\n' },
-    { name: 'b.md', text: 'ok\nuse rct-dist here\n' },
-    { name: 'c.md', text: 'Copy from agent-toolbelt-private.\n' },
-    { name: 'd.md', text: 'Direct, correct, and structured text is fine.\n' },
-    { name: 'scripts/check-public-content.js', text: 'rct\n' },
-  ]), ['a.md:1', 'b.md:2', 'c.md:1']);
-  write(source, 'skills/sample/references/extra.md', 'Use the rct tools.\n');
-  run('git', ['add', 'skills/sample/references/extra.md'], source);
-  assert.deepStrictEqual(trackedPrivateReferences(source), ['skills/sample/references/extra.md:1']);
-  run('git', ['rm', '-q', '--cached', '--', 'skills/sample/references/extra.md'], source);
-  fs.rmSync(path.join(source, 'skills/sample/references/extra.md'));
+    { name: 'a.md', text: 'See [zqx](https://github.com/example/zqx-dist).\n' },
+    { name: 'b.md', text: 'ok\nCopy from Secret-Kit.\n' },
+    { name: 'c.md', text: 'The zqx-acceleration.md file.\n' },
+    { name: 'd.md', text: 'Unrelated words such as zqxa, secret, and kit are fine.\n' },
+  ], synthetic), ['a.md:1', 'b.md:2', 'c.md:1']);
+  assert.deepStrictEqual(trackedPrivateReferences(source), [], 'the real names are absent from the sample');
 
   const output = path.join(temp, 'package');
   run('bash', [path.join(source, 'build-cursor-plugin.sh'), output], source);
@@ -86,8 +83,8 @@ try {
   fs.mkdirSync(path.join(output, 'evals'));
   assert.throws(() => checkPackage(output), /private content/);
   fs.rmSync(path.join(output, 'evals'), { recursive: true });
-  write(output, 'skills/sample/references/extra.md', 'Link: https://github.com/example/rct-dist\n');
-  assert.throws(() => checkPackage(output), /private content references/);
+  write(output, 'skills/sample/references/extra.md', 'Link: https://github.com/example/zqx-dist\n');
+  assert.throws(() => checkPackage(output, synthetic), /private content references/);
   console.log('Public content tests passed: ignored files, forced additions, index removal, private repository names, and actual package exclusion.');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -15,17 +16,37 @@ function isPrivatePath(name) {
   return /\.(pem|key|p12|pfx|log|sqlite|sqlite3|db)$/.test(base) || /^id_(rsa|ed25519|ecdsa)$/.test(base);
 }
 
-// Names of private repositories and tools. Public files must not link to them or name them.
-const PRIVATE_REFERENCE = /\b(?:rct|rct-dist|RyansContextToolbelt|agent-toolbelt-private)\b/i;
-// These files hold the pattern itself.
-const REFERENCE_CHECK_FILES = new Set(['scripts/check-public-content.js', 'scripts/test-public-content.js']);
+// SHA-256 hashes of lowercase private repository and tool names. Public files must not name them.
+// The hashes keep the names out of this public file. To add a name, run:
+//   printf %s 'name' | shasum -a 256
+const PRIVATE_NAME_HASHES = new Set([
+  '275abf1991ffd15489e28a280c84dce495e79462ad36f7a606aac90bb98275c7',
+  'fd90fd4de0346132283387e64fb5aa125489cc5b45e2261e5811999e35760853',
+  '4d52b50e08d5814bc954ef309b54774ec246e9928cacd3575689de5d3dca4c99',
+  '561e89042146eeec61ffba5bc9fcc680bd8eb8ae3c330af0fdd1ef218c20cf2c',
+]);
 
-function privateReferences(files) {
+function sha256(text) {
+  return crypto.createHash('sha256').update(text).digest('hex');
+}
+
+// Words split at hyphens, and also whole hyphenated words, so both 'a' and 'a-b' match.
+function lineWords(line) {
+  const lower = line.toLowerCase();
+  return new Set([...lower.split(/[^a-z0-9]+/), ...lower.split(/[^a-z0-9-]+/)].filter(Boolean));
+}
+
+function privateReferences(files, hashes = PRIVATE_NAME_HASHES) {
   const found = [];
   for (const { name, text } of files) {
-    if (REFERENCE_CHECK_FILES.has(name) || text.includes('\0')) continue;
+    if (text.includes('\0')) continue;
     text.split('\n').forEach((line, index) => {
-      if (PRIVATE_REFERENCE.test(line)) found.push(`${name}:${index + 1}`);
+      for (const word of lineWords(line)) {
+        if (hashes.has(sha256(word))) {
+          found.push(`${name}:${index + 1}`);
+          break;
+        }
+      }
     });
   }
   return found;
@@ -52,7 +73,7 @@ function trackedPrivateReferences(root) {
   return privateReferences(files);
 }
 
-function checkPackage(root) {
+function checkPackage(root, hashes = PRIVATE_NAME_HASHES) {
   const leaked = [];
   const files = [];
   function visit(directory, prefix = '') {
@@ -65,7 +86,7 @@ function checkPackage(root) {
   }
   visit(root);
   if (leaked.length) throw new Error(`Package contains private content: ${leaked.join(', ')}`);
-  const references = privateReferences(files);
+  const references = privateReferences(files, hashes);
   if (references.length) throw new Error(`Package contains private content references: ${references.join(', ')}`);
 }
 
@@ -91,4 +112,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { privatePaths, privateReferences, trackedPrivatePaths, trackedPrivateReferences, checkPackage };
+module.exports = { sha256, privatePaths, privateReferences, trackedPrivatePaths, trackedPrivateReferences, checkPackage };

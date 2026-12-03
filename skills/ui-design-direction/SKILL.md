@@ -29,7 +29,7 @@ Use a neighbor skill for work that this skill does not own:
    For a small change, write only the rows that the change can affect.
 3. **Choose a direction that fits the product.** State five things in one line each:
    purpose, audience, tone, one memorable detail, and constraints.
-   A tool that people use every day should be dense, quiet, and easy to scan.
+   Make a tool that people use every day dense, quiet, and easy to scan.
    A launch page or an editorial piece can be more expressive.
    Put the real workflow on the first screen, not marketing copy, unless the user asks for it.
 4. **Build against the contract.** Use the existing tokens and components.

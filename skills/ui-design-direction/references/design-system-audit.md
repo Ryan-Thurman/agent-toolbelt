@@ -35,10 +35,10 @@ Report these patterns when they have no purpose in the product:
 
 - Gradients on every surface, or a purple-to-blue default.
 - Glass cards with no job.
-- Rounded corners on shapes that should be sharp.
+- Rounded corners where the design system uses sharp corners.
 - Cards inside cards.
 - Heavy scroll animation.
-- A centered hero over a stock gradient, when the workflow should be on the first screen.
+- A centered hero over a stock gradient, when the first screen must show the workflow.
 - A default font stack with no chosen type scale.
 
 Ask whether each pattern serves the user. If it does, it is not a finding.

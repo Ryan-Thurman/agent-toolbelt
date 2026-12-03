@@ -33,5 +33,10 @@ append the result to the round log. Stop if edits escape scope. For behavior fix
 write a failing test first. Use another decisive behavior pin only when a test is not feasible.
 Record why in the ledger. Do not substitute a superficial implementation assertion. Re-review after every round. If the same issue recurs,
 severity oscillates, or fixing it shifts the defect without progress, stop editing
-and escalate the structural choice. Default to three rounds unless the user sets
-another bound. A cap is not convergence.
+and escalate the structural choice. Default to five rounds unless the user sets
+a lower bound. No bound goes above five. A cap is not convergence.
+
+Judge each round with `shared/contracts/references/review-loop.md`. Add one line per round to the
+round log: `clean`, `dirty`, or `not run`, and whether any new finding sits in the scope of the
+previous round's fix (churn). The loop is `converged` only after two clean rounds in a row.
+A re-review that failed or returned nothing parseable is `not run`. Retry it once.

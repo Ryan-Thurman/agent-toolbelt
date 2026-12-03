@@ -27,6 +27,7 @@ pack_phased_delivery() {
   shared_contract references/execution.md
   shared_contract references/execution-schema.md
   shared_contract references/failure-recovery.md
+  shared_contract references/review-loop.md
   shared_contract references/execution-lessons.md
   shared_contract references/operation-retries.md
   shared_contract references/posting.md

@@ -11,12 +11,15 @@
         "code-quality-gate",
         "cover",
         "crap-analysis",
+        "doc-drift",
+        "experiment-loop",
         "failure-scenario-design",
         "handoff",
         "papercuts",
         "phase-context-workflow",
         "phase-gate",
         "phased-delivery",
+        "plan-simplify",
         "pr-improve",
         "pr-review",
         "pr-review-reply",
@@ -61,12 +64,15 @@
         "code-quality-gate",
         "cover",
         "crap-analysis",
+        "doc-drift",
+        "experiment-loop",
         "failure-scenario-design",
         "handoff",
         "papercuts",
         "phase-context-workflow",
         "phase-gate",
         "phased-delivery",
+        "plan-simplify",
         "pr-improve",
         "pr-review",
         "pr-review-reply",
@@ -265,6 +271,14 @@
       ]
     },
     {
+      "path": "references/review-loop.md",
+      "owner": "shared/contracts",
+      "consumers": [
+        "phased-delivery",
+        "pr-improve"
+      ]
+    },
+    {
       "path": "references/execution-lessons.md",
       "owner": "shared/contracts",
       "consumers": [
@@ -372,6 +386,7 @@
       "owner": "shared/contracts",
       "consumers": [
         "phased-delivery",
+        "plan-simplify",
         "system-design"
       ]
     },

@@ -18,6 +18,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [CRAP Analysis](#crap-analysis): complexity + coverage risk via repo-configured commands.
 - [Handoff](#handoff): resumable handoffs.
 - [Papercuts](#papercuts): codebase friction reports for a shared team log.
+- [Plan simplify](#plan-simplify): cut or defer plan parts that no requirement needs.
 - [Ticket Sync](#ticket-sync): publish tickets to a tracker.
 
 ## Style guide init
@@ -269,6 +270,21 @@ Each row names the file that its fix changes, and has a key such as `tooling:pac
 To build a team log, add `--post` with a Markdown file, a GitHub issue URL, or an Azure Boards work item URL.
 The skill shows a preview first. It marks each row whose key is already in the log as a repeat, so the team can see which friction recurs.
 For Jira, paste the saved report, or turn selected rows into tickets with `ticket-sync`.
+
+## Plan simplify
+
+The `plan-simplify` skill checks a plan or a design before you build from it.
+It lists each moving part, such as a service, queue, scheduled job, abstraction, or rollout phase.
+Each part must have a ground: a current requirement, an observed failure, or a constraint.
+The skill removes, merges, or defers a part without a ground, and gives each deferred part a trigger.
+It keeps every safeguard that the shared right-sizing check lists.
+
+```sh
+./install.sh --harness all plan-simplify /path/to/project
+```
+
+Run `/plan-simplify <plan-file>`. The reply holds the revised plan and a table of parts, grounds, and results.
+The skill does not edit the plan file unless you ask. Use `plan-review` to check plan coverage and `simplify` for code.
 
 ## Ticket sync
 

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      { "command": "bash .agents/hooks/ready-gate/ready-gate.sh", "matcher": "gh pr" }
+    ]
+  }
+}

@@ -195,9 +195,9 @@ for (const relativePath of ["hooks/hooks.json", "rules", ".cursor/hooks.json"]) 
     errors.push(`default root plugin must not expose opt-in payload: ${relativePath}`);
   }
 }
-for (const relativePath of ["optional/cursor-hooks/hooks.json", "optional/cursor-hooks/doc-sync-guard.sh", "optional/cursor-hooks/review-nudge.sh"]) {
+for (const relativePath of ["optional/cursor-hooks/hooks.json", "optional/cursor-hooks/doc-sync-guard.sh", "optional/cursor-hooks/review-nudge.sh", "optional/ready-gate/ready-gate.sh", "optional/ready-gate/ready-evidence.sh", "optional/ready-gate/claude-settings.json", "optional/ready-gate/cursor-hooks.json"]) {
   if (!fs.existsSync(path.join(root, relativePath))) {
-    errors.push(`missing opt-in Cursor hook payload: ${relativePath}`);
+    errors.push(`missing opt-in hook payload: ${relativePath}`);
   }
 }
 

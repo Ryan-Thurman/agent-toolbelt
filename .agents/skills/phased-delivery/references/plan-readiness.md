@@ -16,6 +16,7 @@ Assess whether planned work covers them without adding product scope.
 | Reliability | Work that adds a trigger in `shared/contracts/references/reliability-checklist.md` answers its story tier. Failure scenarios map to tests. |
 | Execution | Steps identify important files, owners, interfaces, source constraints, and checkable results. |
 | Scope | Each supplied ticket retains its approved phase and PR boundary. |
+| Reasoning ladder | The plan has a "Reasoning ladder" section for its level, as `reasoning-ladder.md` defines. It has one line for each rung of that level, and `n/a: reason` for each other rung. It names the invariant and, at Standard and Deep, the downstream implications. At Deep it also names the blind-spot answer and the cold-user simulation. |
 | Right size | Each service, store, queue, job, abstraction, or rollout phase that the plan adds has a ground from `shared/contracts/references/right-sizing.md`. Deferred parts have a trigger. |
 
 Return one result with evidence and material gaps:

@@ -1,7 +1,7 @@
 # Accelerate with rct (optional)
 
 This skill works with `scripts/doc_claims.py` and `git grep`. That is the default and always applies.
-If the [rct](https://github.com/Ryan-Thurman/RyansContextToolbelt) tools are in the session
+If the [rct](https://github.com/Ryan-Thurman/rct-dist) tools are in the session
 (a graph of this repository is indexed), use them for the lookups that text search does badly.
 Nothing here is required. If the tools are not present, ignore this file.
 

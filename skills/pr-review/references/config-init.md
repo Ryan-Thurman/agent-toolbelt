@@ -7,7 +7,7 @@ semantics and how each is applied live in `repo-config.md`. This file only cover
 
 **Output is a draft for human review.** Write it to `.pr-review.md` at the repo root (or print it
 with `--print`) and tell the user to prune and commit. Never commit it yourself: the config only
-takes effect once it exists on the base branch, and that promotion is a policy decision.
+takes effect once it exists on the default branch, and that promotion is a policy decision.
 
 **Order with risk areas.** `/risk-areas --apply <file>` and `/pr-review-init` both write `.pr-review.md`.
 Run `/risk-areas --apply <file>` first. It writes the approved `## Risk areas` section to `.pr-review.md`,
@@ -57,6 +57,19 @@ generic one.
 7. **Tier floor** -> `## Minimum tier`
    Mostly production logic, hot paths, or a security-sensitive surface -> `standard`. A docs/config
    repo can do without a floor.
+8. **Which findings keep coming back?** -> check proposals (a separate output, not a `.pr-review.md` section)
+   Count the same finding across the sources in step 4 and any saved `pr-review` reports: the same
+   root issue in three or more reviews, reverts, or review threads. Review prose is the weakest
+   guard against a pattern that a tool can detect. For each such finding, propose a lint rule or
+   repo check instead of one more priority line. Fill `templates/check-proposal.md`
+   (rationale, incorrect, correct, where it runs). Rules for this step:
+   - **Suggest only.** Never write or enable a rule, and never edit lint config.
+   - Skip a finding that an existing lint rule already covers. Propose turning that rule on.
+   - Skip a finding that no tool can detect from code, such as a design judgment.
+   - A rejection-memory entry is noise that the reviewer wrongly raised. It is a `## Do not flag`
+     candidate (step 5), never a rule candidate.
+   - Once the user adopts a check, offer to remove the matching `## Severity overrides` line,
+     because the check now enforces it.
 
 ## Rules
 
@@ -71,5 +84,7 @@ generic one.
   additions/removals as a diff against the current file. Typical cases are new rejection-memory entries ->
   Do-not-flag candidates, or a new burn (revert/hotfix) -> a severity-override candidate. The human
   applies what they accept.
+- **Check proposals are separate.** Print them after the draft or write them under the path that the
+  user names. They are not part of `.pr-review.md`.
 - **Skeleton and tone**: follow `templates/pr-review.md`: same headings, lenient markdown, every
   section optional.

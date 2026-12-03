@@ -88,11 +88,13 @@ A single generalist pass for fast gut-checks.
 ## Standard tier
 
 Multi-agent fan-out for normal production code review. Follow `references/fan-out.md`.
+It includes a recheck of the dropped findings (`references/dropped-recheck.md`).
 
 ## Deep tier
 
 Maximum-coverage review for large, risky, hot-path, or high-blast-radius changes. Follow
-`references/fan-out.md` with the changes in `references/deep-tier.md`.
+`references/fan-out.md` with the changes in `references/deep-tier.md`. Deep also runs the
+dropped-findings recheck.
 
 ## On-demand references
 

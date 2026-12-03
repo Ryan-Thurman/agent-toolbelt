@@ -45,7 +45,8 @@ When a structural view exceeds a limit, change its scope with one of these metho
 2. Split the diagram by level. Draw an overview of the containers, then one component view for each container that needs detail.
 3. Move detail into a table. Put field lists, interface parameters, and configuration values in the table, and keep the diagram for the relations.
 
-Merge two nodes that always move together, and remove an arrow that the layout already shows.
+Merge two nodes only when they have the same role at the chosen level.
+Remove duplicate arrows. Keep each distinct relationship that the view needs.
 Keep the names that the design uses for the merged node, or update the design document to the new name.
 Put a cross-reference line under each split diagram that names the overview, for example "Overview: system context".
 
@@ -82,7 +83,9 @@ Cross-check that flow against the written success and failure scenarios.
 Make each connector show one meaning.
 State the arrow direction in the legend or the caption, such as the direction of a call, a data flow, or a dependency.
 Label each arrow with a short verb phrase of three words or fewer, such as "calls", "publishes to", or "reads from".
-Use one line style for each meaning, and use a dashed line for an optional, asynchronous, or return path.
+Use a consistent line style for each meaning.
+If a diagram uses dashed lines, give them one meaning in its legend.
+Use the notation's standard line styles when it defines them.
 Include a legend when shape or line style carries meaning, as described above.
 
 Do not draw an unlabeled arrow.
@@ -114,7 +117,7 @@ Do not claim a diagram proves runtime behavior.
 ## When the model outgrows Mermaid
 
 Mermaid remains the default for sequence, state, and entity-relationship diagrams.
-It also remains the default for diagrams in a README or a pull request, because those places render Mermaid.
+Use Mermaid for diagrams in a README or pull request when the host renders Mermaid.
 A system model needs more support when one system has several views, such as context, containers, and deployment.
 Drawing each view by hand makes the views drift apart.
 [LikeC4](https://likec4.dev) defines the system model once and renders several views from that one source.

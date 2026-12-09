@@ -20,7 +20,7 @@ smell. Every finding still needs concrete evidence and a consequence.
 - **State**: redundant derived state, mutable globals, caches without invalidation, multiple
   sources of truth.
 - **Errors**: swallowed errors, empty catch blocks, broad catch that hides failures, inconsistent
-  error mapping.
+  error mapping. For the full hunt list, read `skills/simplify/references/silent-failure-hunt.md`.
 - **Performance**: N+1 loops, repeated I/O, sequential awaits for independent work, hot-path
   blocking work.
 - **Maintainability**: debug remnants, commented-out code, TODO/HACK hiding required design,

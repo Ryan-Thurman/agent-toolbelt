@@ -288,6 +288,11 @@ wraps `pr-review`'s provider and posting layers, and pairs with
 `phase-context-workflow` when each phase opens its own PR. All three triggers end in
 `/pr-review --comment`.
 
+The gate puts test evidence in the reviewer packet. The commands come from the project instructions.
+The checks run again on each fix head.
+A criterion that a user or host sees needs an evidence chain or an acceptance gap.
+The chain has four parts: host, workspace, loaded artifact, and outcome.
+
 ## Cursor hooks
 
 `cursor-hooks` installs project-level [Cursor hooks](https://cursor.com/docs/hooks)

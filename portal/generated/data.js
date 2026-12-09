@@ -2404,7 +2404,7 @@ window.AGENT_TOOLBELT_DATA = {
       "display_name": "Loop Design Check",
       "short_description": "Decide if a task needs an agent loop, then design or review the loop.",
       "default_prompt": "Use $loop-design-check to decide if this task needs an agent loop and to check the design before I build it.",
-      "description": "Decide whether a task needs an autonomous agent loop, then design the loop or review one. Checks the goal, the judge, the stop rules, and the human gates. Use before you build a loop that runs without a person. Not for a one-off task or a metric-tuning run (use experiment-loop).",
+      "description": "Decide whether a task needs an autonomous agent loop, then design the loop or review one. Checks the goal, the judge, the stop rules, and the human gate. Use before you build a loop. Not for one-off tasks or metric tuning (use experiment-loop).",
       "category": "Codebase Improvement",
       "tags": [
         "automation",

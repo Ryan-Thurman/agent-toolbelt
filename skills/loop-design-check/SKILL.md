@@ -1,6 +1,6 @@
 ---
 name: loop-design-check
-description: Decide whether a task needs an autonomous agent loop, then design the loop or review one. Checks the goal, the judge, the stop rules, and the human gates. Use before you build a loop that runs without a person. Not for a one-off task or a metric-tuning run (use experiment-loop).
+description: Decide whether a task needs an autonomous agent loop, then design the loop or review one. Checks the goal, the judge, the stop rules, and the human gate. Use before you build a loop. Not for one-off tasks or metric tuning (use experiment-loop).
 ---
 
 # loop-design-check

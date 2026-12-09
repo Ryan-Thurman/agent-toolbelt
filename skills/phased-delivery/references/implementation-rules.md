@@ -19,7 +19,9 @@
 4. Verify declared external preconditions using read-only checks. Stop if a
    prerequisite fails or cannot be checked safely. Do not partially implement
    behind an unverified dependency.
-5. Implement within this phase's scope. For behavior changes, follow
+5. Before you write a new helper, adapter, or integration, or add a dependency, read
+   `references/reuse-check.md` and record its decision.
+   Implement within this phase's scope. For behavior changes, follow
    `shared/contracts/references/test-driven-development.md`.
    When the phase has feature-file scenarios, run the acceptance loop in that contract:
    outer red first, unit cycles inside, and outer green last.

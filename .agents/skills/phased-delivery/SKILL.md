@@ -84,7 +84,8 @@ Continue through ordinary code, file, and test discovery without a stop.
    record that this default was used, start no implementation, and name the approval
    request as the next action.
 3. **Start and implement one phase.** Read `references/implementation-rules.md`
-   before the first edit. When the user asks only to start a phase, prepare the
+   before the first edit. It points to `references/reuse-check.md` for new helpers and
+   dependencies. When the user asks only to start a phase, prepare the
    branch and context. Implement only when implementation is requested or approved.
 4. **Review and open that phase's PR.** Read `references/review-rules.md`.
    Fix blocking findings, then open one PR for the phase when authorized.

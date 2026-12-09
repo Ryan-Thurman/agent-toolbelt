@@ -47,7 +47,7 @@ Use a neighbor skill for work that this skill does not own:
 - Mark a finding `Suspected` when the trace depends on runtime order that you did not run.
   Mark it `Confirmed` only with a test or a browser run.
 - Do not trace a touchpoint outside the scope. List it as `Not traced`.
-- Each confirmed bug needs a regression test. Name the test that fails today. Write it only when the user asks.
+- Name the regression test that each confirmed bug needs. Do not write the test unless the user asks.
 
 ## Done when
 

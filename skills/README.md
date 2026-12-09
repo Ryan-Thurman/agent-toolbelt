@@ -76,6 +76,8 @@ Use this checklist when creating or updating a skill:
 - Keep `agents/openai.yaml` concise and generated from the cleaned description:
   exactly `display_name`, `short_description`, and `default_prompt`, with no
   optional icon/color fields unless the repo standardizes them.
+- When a skill step runs a fixed command sequence, or chains three or more tool calls,
+  read `shared/contracts/references/code-mode-sorting.md` to decide whether to script it.
 - Keep `SKILL.md` focused on steps and always-needed rules. Move branch-only
   reference behind a clearly worded pointer in `references/`.
 - Use progressive disclosure by branch: inline what every successful invocation

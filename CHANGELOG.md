@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added shared rules that sort a repeated agent task into four buckets: stay MCP, wrap as a code API, skill to script, or mini app (`shared/contracts/references/code-mode-sorting.md`). Each bucket has a test, an example, and a counter-example. The rules give an order of evaluation, say that code runs on the harness side, and tell skills to name their servers and methods. `phased-delivery` loads them when a phase builds a repeated task.
 - Added the `click-path-audit` skill. It traces each UI handler through its state changes, with a map of the store actions that reset state. It finds buttons that do nothing because a later call undoes an earlier one, and five other patterns. It is a read-only audit. It adapts a public MIT-licensed skill from Everything Claude Code. Install it with `./install.sh --harness all click-path-audit /path/to/project`.
 - Added the `ui-design-direction` skill. It sets the design direction for a UI change before you build it: a contract with evidence, and a state table for loading, empty, error, partial, success, and permission. It then checks the result for polish, design-system fit, and accessibility. It adapts four public MIT-licensed skills from Everything Claude Code. Install it with `./install.sh --harness all ui-design-direction /path/to/project`.
 - `scripts/check-public-content.js` now rejects the names of private repositories and tools in tracked files and in the plugin package. CI runs this check on each pull request.

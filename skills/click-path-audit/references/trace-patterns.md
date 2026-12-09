@@ -7,13 +7,14 @@ Load this file at step 2 of the audit, and again for steps 4 and 6.
 Write one block for each store. List each action with the fields it sets and the fields it resets.
 
 ```
-STORE: emailStore
-  setComposeMode(bool)   sets: {composeMode}
-  selectThread(thread)   sets: {selectedThread, messages}   resets: {composeMode, composeData}
+STORE: editorStore
+  openEditor(doc)        sets: {doc, isEditing}
+  setDraftDirty(bool)    sets: {isDirty}
+  loadDocument(id)       sets: {doc}   resets: {isDirty, saveError}
   reset()                resets: everything
 
 DANGEROUS RESETS
-  selectThread resets composeMode, which setComposeMode owns.
+  loadDocument resets isDirty, which setDraftDirty owns.
 ```
 
 An action that clears a field it does not own is a `dangerous reset`. Every later trace uses this list.
@@ -21,12 +22,12 @@ An action that clears a field it does not own is a `dangerous reset`. Every late
 ## Touchpoint trace format
 
 ```
-TOUCHPOINT: "New email" button, ThreadList:42
+TOUCHPOINT: "Save draft" button, Toolbar:42
   onClick:
-    1. setComposeMode(true)   sets {composeMode: true}
-    2. selectThread(null)     resets {composeMode: false}   <- conflict
-  EXPECTED: the compose form opens
-  ACTUAL: composeMode is false after the handler
+    1. setDraftDirty(true)    sets {isDirty: true}
+    2. loadDocument(doc.id)   resets {isDirty: false}   <- conflict
+  EXPECTED: the unsaved-changes marker shows
+  ACTUAL: isDirty is false after the handler
   VERDICT: finding, sequential undo
 ```
 
@@ -67,16 +68,16 @@ resets it. The user sees nothing happen. Search the component for each effect th
 
 ```
 CLICK-PATH-001: High
-  Touchpoint: "New email" button in ThreadList.tsx:42
+  Touchpoint: "Save draft" button in Toolbar.tsx:42
   Pattern: sequential undo
   Status: Confirmed | Suspected
   Trace:
-    1. setComposeMode(true)   sets {composeMode: true}
-    2. selectThread(null)     resets {composeMode: false}
-  Expected: the compose form opens.
-  Actual: the form stays closed.
-  Fix: reorder the calls, or remove the reset from selectThread and give composeMode one owner.
-  Test: a test that clicks the button and expects the compose form.
+    1. setDraftDirty(true)    sets {isDirty: true}
+    2. loadDocument(doc.id)   resets {isDirty: false}
+  Expected: the unsaved-changes marker shows.
+  Actual: the marker stays hidden.
+  Fix: reorder the calls, or remove the reset from loadDocument and give isDirty one owner.
+  Test: a test that clicks the button and expects the marker.
 ```
 
 Number the findings in report order. Put the findings first, then the table of traced touchpoints with their verdicts.

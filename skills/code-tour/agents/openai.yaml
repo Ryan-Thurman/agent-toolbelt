@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Tour"
+  short_description: "Write a CodeTour walkthrough with verified file and line anchors."
+  default_prompt: "Use $code-tour to write an onboarding tour of this repository for a new engineer."

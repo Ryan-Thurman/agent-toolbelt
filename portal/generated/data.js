@@ -2398,6 +2398,52 @@ window.AGENT_TOOLBELT_DATA = {
       "recommended_changes": [],
       "source_path": "skills/ui-design-direction/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/ui-design-direction/SKILL.md"
+    },
+    {
+      "id": "code-tour",
+      "display_name": "Code Tour",
+      "short_description": "Write a CodeTour walkthrough with verified file and line anchors.",
+      "default_prompt": "Use $code-tour to write an onboarding tour of this repository for a new engineer.",
+      "description": "Write a CodeTour walkthrough (.tour file) with verified file and line anchors for one reader, such as onboarding or a PR. Use when the user asks for a code tour. Not for chat explanations, handoffs (use handoff), or architecture documents (use system-design).",
+      "category": "Discovery & Planning",
+      "tags": [
+        "documentation",
+        "onboarding",
+        "review"
+      ],
+      "primary_purpose": "Write a CodeTour walkthrough with verified file and line anchors for one reader, such as a new engineer, a PR reviewer, or an incident investigator.",
+      "use_when": [
+        "A new engineer, a reviewer, or an investigator needs a guided path through real code that opens in the editor.",
+        "The user asks for a code tour, an onboarding walkthrough, or a PR tour."
+      ],
+      "avoid_when": [
+        "The user needs a one-time explanation in chat. Answer directly.",
+        "The task is a resumable work record. Use handoff.",
+        "The task is an architecture document or diagram. Use system-design."
+      ],
+      "preferred_context": "The repository, the reader and the goal, and for a PR tour the PR branch and the changed files.",
+      "expected_outputs": [
+        "A .tours/<persona>-<focus>.tour file in the CodeTour format",
+        "Validation result for each path, line, and ref",
+        "List of checks that did not run"
+      ],
+      "example_prompts": [
+        "Write an onboarding tour of this repository for a new engineer.",
+        "Make a tour of this PR that starts with the changed files."
+      ],
+      "related_skills": [
+        "handoff",
+        "system-design",
+        "retrofit"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/code-tour/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/code-tour/SKILL.md"
     }
   ],
   "workflows": [

@@ -52,6 +52,7 @@ Choose from workflows that are actually installed.
 | Isolate parallel agents in one repository | `worktree` |
 | Prepare a release | `ship-it` |
 | Write a resumable handoff | `handoff` |
+| Write a guided walkthrough of code for a new engineer, a PR reviewer, or an investigator | `code-tour` |
 | Review the delivery process after completed work | `workflows/delivery-retrospective-workflow.md` |
 | Report the codebase friction that slowed a task or a feature | `papercuts` |
 | Check docs against the code they name and report what no longer matches | `doc-drift` |

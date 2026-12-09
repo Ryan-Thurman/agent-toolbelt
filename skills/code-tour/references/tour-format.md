@@ -57,4 +57,4 @@ Make sure that each of these is true before you report:
 - The file parses as JSON.
 - The tour reads as a story, not as a list of files.
 
-If you cannot run a check, say which one in the report.
+If a check did not run, say which one in the report.

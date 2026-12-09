@@ -34,7 +34,7 @@ Use a neighbor skill for work that this skill does not own:
 5. **Save the file.** Write `.tours/<persona>-<focus>.tour`. Keep the name readable and stable.
 6. **Validate.** Run the checks in `references/tour-format.md`, section "Validation".
    Open each referenced path, check each line range, and check each file at the `ref`.
-7. **Report.** Give the path of the tour, the reader, the step count, and each check that you could not run.
+7. **Report.** Give the path of the tour, the reader, the step count, and each check that did not run.
 
 ## Rules
 

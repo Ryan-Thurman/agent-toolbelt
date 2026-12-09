@@ -18,7 +18,7 @@ Measure the task before and after the change.
 ### Stay MCP
 
 Test: the task needs one call, or a few independent calls, and each result is small enough to read in full.
-A result under about 5 KB is a good default. The service can also use OAuth, because the harness or
+A result under about 5 KB is an example default, not a fact. Set the limit that fits the model and the task. The service can also use OAuth, because the harness or
 the server already holds the token.
 
 - Example: "Create one issue in the tracker." One call, a short result.
@@ -29,7 +29,7 @@ the server already holds the token.
 Test: any one of these is true.
 
 - The task chains three or more calls, and each call uses the result of the one before.
-- A call returns a large result, for example about 500 KB from a design-search tool, and the task needs a small part of it.
+- A call returns a large result, for example about 500 KB from a design-search tool (an example size, not a measured one), and the task needs a small part of it.
 - The task pages through results, or repeats one call for each item in a list.
 
 The agent imports a typed wrapper module for the server. It runs the calls and filters or counts the results
@@ -53,8 +53,8 @@ The skill keeps the steps that need judgment.
 
 ### Mini app
 
-Test: the agent wrote the same ad-hoc script in three or more sessions, or in two sessions with more than 30 lines each,
-and the script is not part of one skill.
+Test: the agent wrote the same ad-hoc script in three or more sessions,
+because one repeat can be chance and three show a pattern, and the script is not part of one skill.
 
 Save it as a small tool with a name, a usage line, and input and output examples. Put it where the next session
 finds it, for example the `scripts/` folder of the project. A mini app is for a task that many workflows share.

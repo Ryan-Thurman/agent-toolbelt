@@ -7,7 +7,7 @@ Set `"facet": "correctness"` on every finding.
 
 - null/undefined handling, off-by-one, wrong operator or boundary condition, inverted logic.
 - incorrect or missing error handling, swallowed errors, wrong error path.
-  For a hunt list of silent failures, read `skills/simplify/references/silent-failure-hunt.md`.
+  If the `simplify` skill is installed, read its `references/silent-failure-hunt.md` for a hunt list of silent failures.
 - concurrency: races, TOCTOU, stale closure/variable capture, shared mutable state, await/async bugs.
 - data integrity: unbounded growth, lost updates, non-atomic multi-step writes,
   partial state on failure.

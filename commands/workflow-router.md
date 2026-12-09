@@ -35,6 +35,7 @@ Choose from workflows that are actually installed.
 | Adapt a pattern that a ticket names to a new area | `ticket-discovery` |
 | Find the high-impact paths of a repository or a folder of repositories for risk-based testing | `risk-area-mapping` |
 | Design test cases, write tests, or verify a browser flow | `test-case-design`, `cover`, or `webapp-testing` |
+| Trace UI handlers through their state changes to find a button that does nothing | `click-path-audit` |
 | Set the design direction for a UI change, or check its states, polish, design-system fit, and accessibility | `ui-design-direction` |
 | Review a pull request or a local diff | `pr-review` |
 | Check that a branch is ready to open as a PR | `pr-review` (`/pr-ready-check`) |

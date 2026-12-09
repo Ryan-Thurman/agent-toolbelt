@@ -8,6 +8,7 @@
       "consumers": [
         "bdd-scenarios",
         "bug-to-fix",
+        "click-path-audit",
         "code-quality-gate",
         "cover",
         "crap-analysis",
@@ -62,6 +63,7 @@
       "consumers": [
         "bdd-scenarios",
         "bug-to-fix",
+        "click-path-audit",
         "code-quality-gate",
         "cover",
         "crap-analysis",

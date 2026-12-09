@@ -21,6 +21,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Plan simplify](#plan-simplify): cut or defer plan parts that no requirement needs.
 - [Doc drift](#doc-drift): detect-only report of docs that no longer match the code.
 - [UI design direction](#ui-design-direction): a design contract before UI work, and state, polish, and accessibility checks after.
+- [Click path audit](#click-path-audit): read-only trace of UI handlers to find buttons that do nothing.
 - [Experiment loop](#experiment-loop): bounded metric tuning on a dedicated branch.
 - [Ticket Sync](#ticket-sync): publish tickets to a tracker.
 
@@ -333,6 +334,19 @@ After the build, it checks the rendered UI for accessibility and, on request, fo
 The skill has no command. Ask for it by name, or describe the UI change.
 Use `vercel-web-interface-guidelines` to review UI code against a fixed rule list and `webapp-testing` to run browser flows.
 A check that did not run, such as a missing permission state, is reported as `untested`, not as passed.
+
+## Click path audit
+
+The `click-path-audit` skill finds buttons that do nothing although each function that they call works.
+It maps the store actions that reset state, then traces each handler in order and compares the final state to the button label.
+It checks six patterns: sequential undo, async race, stale closure, missing transition, dead path, and effect interference.
+
+```sh
+./install.sh --harness all click-path-audit /path/to/project
+```
+
+The skill has no command and changes no code unless you ask for fixes. Use `webapp-testing` to confirm a finding in a browser.
+A finding that depends on runtime order is reported as `Suspected`.
 
 ## Ticket sync
 

@@ -13,7 +13,7 @@ This is a readiness check. Use the review process in `SKILL.md` for code finding
    | Branch and PR | The branch, base, dependencies, and review scope follow project policy. | The branch, base, or dependencies break project policy. |
    | Handoff | The summary, risks, remaining issues, and reviewer notes are current. | Not blocking. Report a gap as a note. |
 
-   If the `system-design` skill is installed, then for the Documentation row, when the change adds, removes, renames, or changes an interface, schema, flow, dependency, trust boundary, or configuration value, run the sync check in `skills/system-design/references/change-to-artifact.md`.
+   Table note for the Documentation row: when `system-design` is in the installed skills, read `skills/system-design/references/change-to-artifact.md` and run the sync check when the change adds, removes, renames, or changes an interface, schema, flow, dependency, trust boundary, or configuration value. Record the result as `Sync: Pass` or `Sync: Gap` in the Documentation evidence.
 
 2. Run the required checks yourself. Do not collect results from another agent.
    Record each check with its command, exit code, and run date. Keep the

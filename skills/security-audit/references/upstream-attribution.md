@@ -2,14 +2,12 @@
 
 This file is not loaded by any step. It records the source of `references/mcp-config-review.md`.
 
-The review method comes from the `mcp-dependency-review` skill in Everything Claude Code
-(https://github.com/affaan-m/ECC, MIT License, copyright Affaan Mustafa): classify the package
-selector of each MCP server in repository configuration as exact, mutable, or range, and never
-run what the configuration names. The text here is rewritten. The Toolbelt added the report
-mapping to the audit template.
+The reference adapts one skill in Everything Claude Code (https://github.com/affaan-m/ECC), which is MIT licensed,
+copyright 2026 Affaan Mustafa:
 
-MIT License notice for the source: Permission is hereby granted, free of charge, to any person
-obtaining a copy of the software and associated documentation files, to deal in the software
-without restriction, subject to the inclusion of the copyright notice and this permission notice
-in all copies or substantial portions of the software. The software is provided "as is", without
-warranty of any kind.
+- `mcp-dependency-review`: the static boundary, the way to find the package selector for each runner, and the
+  exact, mutable, range, and review classes.
+
+The text is rewritten in the Toolbelt's own words. The mapping to the audit severity scale and the report rows are Toolbelt additions.
+
+Left out: the optional link to an external drift-check project and the anti-pattern sections.

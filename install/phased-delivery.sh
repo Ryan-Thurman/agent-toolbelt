@@ -16,6 +16,7 @@ pack_phased_delivery() {
   skill phased-delivery references/standalone-use.md
   skill phased-delivery references/plan-readiness.md
   skill phased-delivery references/reasoning-ladder.md
+  skill phased-delivery references/reuse-check.md
   shared_contract references/human-readable-output.md
   shared_contract references/docs-writing.md
   shared_contract references/test-driven-development.md
@@ -23,6 +24,7 @@ pack_phased_delivery() {
   shared_contract references/negative-testing.md
   shared_contract references/reliability-checklist.md
   shared_contract references/right-sizing.md
+  shared_contract references/code-mode-sorting.md
   shared_contract references/depth-levels.md
   shared_contract references/execution.md
   shared_contract references/execution-schema.md

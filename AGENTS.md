@@ -14,3 +14,8 @@ Exclude credential files, authentication state, and execution logs from publishe
 Do not name or link private repositories or private tools. `scripts/check-public-content.js` rejects known private names.
 Use ignored `.atb-work/` only for disposable local output.
 Preserve durable private documents outside the repository and report their local paths to the user.
+
+## Code context and verification
+
+Use available MCP tools for code context and verification. Follow installed
+skills when their descriptions match the task.

@@ -22,6 +22,7 @@ Scan each requirement and the whole item.
 | Integration | Which systems, contract, and direction? What happens when the other side fails? | An external system named without a contract. |
 | Rollout and migration | Is there a feature flag, a staged release, a backfill, a compatibility need, or a rollback? | A change to stored data or a public API. |
 | Measurement | Which events or metrics show the outcome? | An outcome claim with no measure. |
+| Risk tolerance | Which tradeoff is acceptable: speed or quality, tech debt, a breaking change? | A deadline or a "quick" request with no stated tradeoff. |
 | UI states | What are the loading, empty, error, overflow, and small-screen states? | A user-facing flow with no states. |
 
 ## Axis B: edges for each requirement
@@ -30,6 +31,14 @@ Classify the data or behavior of each requirement. Raise only the edges that fit
 boundary, adjacency, empty, encoding, ordering, precision, idempotency, and concurrency.
 Use the families in `shared/contracts/references/negative-testing.md` for authorization, limits,
 dependency failure, and abuse.
+
+## Knowledge that nobody can reach
+
+For each requirement, ask where the knowledge to build it lives: the repository, the item and its
+sources, or common practice that you know well. If it lives nowhere that you can reach, for example
+a partner API contract or an unwritten business rule, do not fill the gap with a guess.
+Raise it as an open item with an owner, and ask for the document or an example.
+If the gap stays, the builder check treats the item as blocked.
 
 ## Resolution states
 

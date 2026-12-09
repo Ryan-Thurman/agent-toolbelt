@@ -14,3 +14,8 @@ Exclude credential files, authentication state, and execution logs from publishe
 Do not name or link private repositories or private tools. `scripts/check-public-content.js` rejects known private names.
 Use ignored `.atb-work/` only for disposable local output.
 Preserve durable private documents outside the repository and report their local paths to the user.
+
+<!-- rct-agent-pack:codex-instructions -->
+## RCT Agent Pack
+
+Use the RCT MCP tools for code-grounded context and verification when they apply. Follow the installed RCT skills when their descriptions match the task.

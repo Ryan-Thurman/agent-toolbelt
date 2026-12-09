@@ -50,11 +50,11 @@ Read only the draft, not your notes. A self-run check is not independent, so sta
 
 ## Repeat passes
 
+At the Light level, run one pass.
 After you fix findings, run a fresh pass on the changed draft. Read the item, the settled decisions,
 and the draft again before you edit. Do not remove agreed behavior to make the spec shorter,
 unless the owner approves the cut in a `Decision:` line. Write a one-line summary of each pass: what changed and why.
 Stop when two passes in a row find no material change, or when the findings are only wording.
-At the Light level, run one pass.
 
 ## Merge and sort
 

@@ -22,10 +22,12 @@ Neighbors:
 ## Steps
 
 1. **Run the gate.** A loop needs all four conditions. If one is missing, do not build the loop. Say which one and stop.
+
    - The task repeats at least once a week.
    - A machine can check the result.
    - The token and time cost is acceptable.
    - The agent has tools that run the work and show the result.
+
    A repository with no tests, no reference data, and no lint check is not ready. A loop there makes its errors larger.
 2. **Write the goal.** The goal must be a yes or no check that a machine can run.
    Read `references/goal-contract.md` and fill in all five parts: done check, boundaries, failure rule, layers, and a reference to outside fact.

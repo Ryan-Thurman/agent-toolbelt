@@ -11,7 +11,7 @@ read it before you write for the user.
 Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is relative to the Toolbelt root, `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`.
 
 Improve one measurable number by trial. Each round is one hypothesis, one change, one measurement, and one decision.
-Before you build a new agent loop of any kind, use `loop-design-check` to decide if it is worth building and to check its goal and stop rules.
+If the `loop-design-check` skill is installed, use it before you build a new agent loop of any kind. It decides if the loop is worth building and checks its goal and stop rules.
 The loop runs on its own branch in a clean working tree. It never touches `main` or any other protected branch.
 
 ## Safety rules

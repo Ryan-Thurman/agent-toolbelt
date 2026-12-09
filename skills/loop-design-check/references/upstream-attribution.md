@@ -10,9 +10,6 @@ the five failure checks, the three red lines, and the nightly-fix example.
 
 Left out: the references to ECC's own loop skills and commands, the control-theory lineage notes, and the Chinese trigger phrases.
 
-The upstream skill credits two public sources for the ideas of two-level feedback and of the plan, build, and judge pattern:
-Norbert Wiener's "The Human Use of Human Beings" (1950) and writing on loop engineering by Anatoli and Addy.
-
 The MIT License notice of the upstream project:
 
 > MIT License

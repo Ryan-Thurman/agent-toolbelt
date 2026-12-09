@@ -19,12 +19,14 @@
 4. Verify declared external preconditions using read-only checks. Stop if a
    prerequisite fails or cannot be checked safely. Do not partially implement
    behind an unverified dependency.
-5. Implement within this phase's scope. For behavior changes, follow
+5. Before you write a new helper, adapter, or integration, or add a dependency, read
+   `references/reuse-check.md` and record its decision.
+6. Implement within this phase's scope. For behavior changes, follow
    `shared/contracts/references/test-driven-development.md`.
    When the phase has feature-file scenarios, run the acceptance loop in that contract:
    outer red first, unit cycles inside, and outer green last.
    Run focused checks during the edit loop and proportionate broader checks before PR review.
-6. Inspect the diff for unrelated changes, premature next-ticket work, and
+7. Inspect the diff for unrelated changes, premature next-ticket work, and
    generated noise. Run the React rule scan in
    `shared/contracts/references/typescript-react-baseline.md`. Skip the scan when the
    phase changes no React, TSX, or JSX file, and record the skip. Fix each applied rule

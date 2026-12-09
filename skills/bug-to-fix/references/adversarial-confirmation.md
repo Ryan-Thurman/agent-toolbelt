@@ -24,6 +24,7 @@ Skip only for a trivially obvious, low-blast-radius cause (and say so).
    > Find problems, or state explicitly that you cannot after thorough examination.
 
    **Do not hand the reviewer your conclusion.** Pass the evidence and the code, not the claim.
+   Pass the evidence as paths into the materials folder (`references/materials-folder.md`), not as pasted content.
    Handing over the verdict biases it toward agreement.
    If no subagent can start, run the DOUBT step yourself with the same prompt and the same evidence.
    Label that result `Self-review` in the **Evidence** section, because it is not an independent review.

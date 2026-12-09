@@ -4,6 +4,7 @@
 
 ### Added
 
+- `bug-to-fix` keeps a bug's inputs in a materials folder, `.atb-work/bug-to-fix/<slug>/`, instead of in the chat. It holds the report, comments, attachments, logs, and repro output, with an `index.md` manifest. Sub-agent briefs give the folder path and the files to read. The folder is git-ignored, and cleanup asks first after the fix merges (`references/materials-folder.md`).
 - Added a silent-failure hunt list to `simplify` (`references/silent-failure-hunt.md`). `/code-smell` loads it when the scan covers the errors family. It lists 17 patterns, such as empty catch blocks, `.catch(() => [])`, dangerous defaults, floating promises, and lost causes. Each pattern has a reason, a safer form, and a severity. It adapts the silent-failure-hunter agent of Everything Claude Code (MIT). The `pr-review` correctness facet points to it.
 - Added `references/mcp-config-review.md` to `security-audit`. It statically classifies the package selector of each MCP server in repository configuration (exact, mutable tag, range, or review) and never runs or installs a server. It adapts the MIT-licensed `mcp-dependency-review` skill from Everything Claude Code.
 - Added a reuse check to `phased-delivery` (`references/reuse-check.md`). Before a phase adds a helper, adapter, integration, or dependency, the agent searches the repository and installed dependencies first, then outside sources. It records one decision: reuse, extend, compose, or build. It adapts the `search-first` skill from Everything Claude Code (MIT).

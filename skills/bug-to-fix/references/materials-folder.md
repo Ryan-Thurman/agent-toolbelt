@@ -61,6 +61,9 @@ Sub-agents read this table first. It is the only list of what exists.
 - Attachments and logs can hold secrets or personal data even when their text looks harmless. Copy them with
   `Redaction: raw`. Tell the user before you open one. Do not paste one into the investigation file, a chat
   message, or a brief.
+- Sub-agent reports, `rca-report.md`, and `fix-brief.md` must not quote raw attachments or logs.
+  Redact the quoted lines first. The folder is ignored, but these outputs reach the pull request body,
+  so their content counts as shared.
 - The materials folder never goes into a commit, a pull request, an issue, or a comment. Do not quote its
   content in a PR body or a commit message. Run `git status --short` before each commit. If `.atb-work/`
   appears, stop and fix the ignore rule.
@@ -89,6 +92,7 @@ The folder survives a context reset. A new session finds it by slug.
   unrun check runs.
 - Before you delete, list what goes and what stays. Delete only after the user confirms.
 - Delete: `index.md`, `ticket.md`, `comments.md`, `attachments/`, `logs/`, and `repro/`.
-- Keep: `rca-report.md`, `fix-brief.md`, and every file that is not listed for deletion. The investigation
+- Keep: every file that is not listed for deletion. The user decides whether to keep `rca-report.md` and
+  `fix-brief.md`. Both must be redacted before the user keeps or shares them. The investigation
   file and the knowledge-base entry are outside this folder, so they stay.
 - Keep the materials when the user asks to keep them for an audit.

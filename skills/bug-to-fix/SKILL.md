@@ -70,6 +70,7 @@ and verify it. Keep the investigation state in one durable file, so another sess
    When the regression test passes but an end-to-end check cannot run here, set `resolved-unverified` instead.
    Record the check as `Not verified`, with the command that runs it.
    Append the knowledge-base entry from `references/durable-state.md`.
+   Before you offer cleanup of the materials folder after the fix merges, read `references/materials-folder.md`.
 
 ## Escalation
 

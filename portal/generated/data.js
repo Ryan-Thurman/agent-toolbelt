@@ -2404,7 +2404,7 @@ window.AGENT_TOOLBELT_DATA = {
       "display_name": "Click Path Audit",
       "short_description": "Trace UI handlers through their state changes to find buttons that do nothing.",
       "default_prompt": "Use $click-path-audit to trace the handlers in this page and find buttons whose final state does not match their label.",
-      "description": "Trace each button and form handler through its state changes to find handlers that undo each other or leave the wrong final state. Use when a button does nothing but the code looks correct. Not for API bugs (use bug-to-fix) or browser test runs (use webapp-testing).",
+      "description": "Trace each button and form handler through its state changes to find handlers that undo each other or leave a wrong state. Use when a button does nothing but the code looks right. Not for API bugs (use bug-to-fix) or browser test runs (use webapp-testing).",
       "category": "Debugging & Repair",
       "tags": [
         "bug-debugging",

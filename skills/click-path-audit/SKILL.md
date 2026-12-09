@@ -1,6 +1,6 @@
 ---
 name: click-path-audit
-description: Trace each button and form handler through its state changes to find handlers that undo each other or leave the wrong final state. Use when a button does nothing but the code looks correct. Not for API bugs (use bug-to-fix) or browser test runs (use webapp-testing).
+description: Trace each button and form handler through its state changes to find handlers that undo each other or leave a wrong state. Use when a button does nothing but the code looks right. Not for API bugs (use bug-to-fix) or browser test runs (use webapp-testing).
 ---
 
 # Click-path audit
@@ -47,7 +47,7 @@ Use a neighbor skill for work that this skill does not own:
 - Mark a finding `Suspected` when the trace depends on runtime order that you did not run.
   Mark it `Confirmed` only with a test or a browser run.
 - Do not trace a touchpoint outside the scope. List it as `Not traced`.
-- Each confirmed bug needs a regression test. Name the test that would fail today. Write it only when the user asks.
+- Each confirmed bug needs a regression test. Name the test that fails today. Write it only when the user asks.
 
 ## Done when
 

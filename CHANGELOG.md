@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added the `click-path-audit` skill. It traces each UI handler through its state changes, with a map of the store actions that reset state. It finds buttons that do nothing because a later call undoes an earlier one, and five other patterns. It is a read-only audit. It adapts a public MIT-licensed skill from Everything Claude Code. Install it with `./install.sh --harness all click-path-audit /path/to/project`.
 - Added the `ui-design-direction` skill. It sets the design direction for a UI change before you build it: a contract with evidence, and a state table for loading, empty, error, partial, success, and permission. It then checks the result for polish, design-system fit, and accessibility. It adapts four public MIT-licensed skills from Everything Claude Code. Install it with `./install.sh --harness all ui-design-direction /path/to/project`.
 - `scripts/check-public-content.js` now rejects the names of private repositories and tools in tracked files and in the plugin package. CI runs this check on each pull request.
 - Added a sized reasoning ladder to `phased-delivery` (`references/reasoning-ladder.md`). It has 18 rungs in four stages: scope, implications, stress test, and deliverables. It adapts a public 19-rung gist and links each rung to the skill that covers it. A Light change answers the scope rungs, the changed files, and the docs check. A Standard change adds adjacency, downstream implications, blast radius, and reuse. A Deep change answers all rungs. The plan gets a "Reasoning ladder" section, and plan readiness checks it.

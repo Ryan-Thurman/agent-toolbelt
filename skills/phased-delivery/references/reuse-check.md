@@ -15,7 +15,7 @@ Skip this check for a change that only edits existing code.
    dependency that the project already has costs less than a new one.
 4. **Search outside only when steps 2 and 3 find no fit.** Use the package registry for the
    project's ecosystem, the official documentation, and public source hosting. Use only the
-   channels that you can reach. Name each channel that you could not reach. Do not report
+   channels that you can reach. Name each channel that was not reachable. Do not report
    "nothing found" for a channel that you skipped.
 5. **Compare at most three candidates.** Check each one for fit to the need, maintenance
    activity, documentation, license, and the number of new transitive dependencies.

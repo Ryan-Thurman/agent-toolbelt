@@ -2398,6 +2398,50 @@ window.AGENT_TOOLBELT_DATA = {
       "recommended_changes": [],
       "source_path": "skills/ui-design-direction/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/ui-design-direction/SKILL.md"
+    },
+    {
+      "id": "loop-design-check",
+      "display_name": "Loop Design Check",
+      "short_description": "Decide if a task needs an agent loop, then design or review the loop.",
+      "default_prompt": "Use $loop-design-check to decide if this task needs an agent loop and to check the design before I build it.",
+      "description": "Decide whether a task needs an autonomous agent loop, then design the loop or review one. Checks the goal, the judge, the stop rules, and the human gates. Use before you build a loop that runs without a person. Not for a one-off task or a metric-tuning run (use experiment-loop).",
+      "category": "Codebase Improvement",
+      "tags": [
+        "automation",
+        "planning"
+      ],
+      "primary_purpose": "Decide if a task needs an autonomous agent loop. Then set a machine-checkable goal, an independent judge, stop rules, and a human gate, or review an existing loop.",
+      "use_when": [
+        "A repeating task is a candidate for an agent loop that runs without a person.",
+        "An existing loop spins, games its check, or might finish a wrong answer."
+      ],
+      "avoid_when": [
+        "The task is a one-off. Do it directly.",
+        "The loop tunes one metric on a branch. Use experiment-loop."
+      ],
+      "preferred_context": "The task, how often it repeats, how the result is checked, the tools the agent has, and the loop design if one exists.",
+      "expected_outputs": [
+        "Gate result for the four conditions",
+        "Goal with a done check, boundaries, a retry cap, and an escalation",
+        "List of failure checks and red lines that the design hits"
+      ],
+      "example_prompts": [
+        "Do I need a nightly agent loop that fixes failing tests? Check the design first.",
+        "Review this agent loop for ways it could spin or game its own check."
+      ],
+      "related_skills": [
+        "experiment-loop",
+        "phase-gate",
+        "phased-delivery"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/loop-design-check/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/loop-design-check/SKILL.md"
     }
   ],
   "workflows": [

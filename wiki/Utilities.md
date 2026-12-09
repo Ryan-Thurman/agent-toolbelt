@@ -22,6 +22,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Doc drift](#doc-drift): detect-only report of docs that no longer match the code.
 - [UI design direction](#ui-design-direction): a design contract before UI work, and state, polish, and accessibility checks after.
 - [Experiment loop](#experiment-loop): bounded metric tuning on a dedicated branch.
+- [Loop design check](#loop-design-check): decide if a task needs an agent loop, then check its goal and stop rules.
 - [Ticket Sync](#ticket-sync): publish tickets to a tracker.
 
 ## Style guide init
@@ -317,6 +318,20 @@ Run `/experiment-loop <goal and metric command>`. The metric command prints a li
 The loop needs a clean working tree and works on a branch named `experiment/<goal>`. A helper script refuses `main`, the default branch, `release/*`, a detached HEAD, and a dirty tree.
 It reverts only to commits made in the session. The agent does not edit the metric command, and the loop stops at the condition that you give (default: 20 experiments).
 The session files are under `.atb-work/experiments/` and stay out of the diff. The skill pushes and merges nothing.
+
+## Loop design check
+
+The `loop-design-check` skill decides if a repeating task needs an autonomous agent loop, before you build it.
+It runs a four-condition gate: the task repeats, a machine can check the result, the cost is acceptable, and the agent can run the work and see the result.
+It then sets a goal that a machine can decide, with boundaries, an independent judge, a retry cap, and a person who accepts the result.
+You can also give it an existing loop. It runs five failure checks and three red lines and reports each hit.
+
+```sh
+./install.sh --harness all loop-design-check /path/to/project
+```
+
+The skill has no command. Ask for it by name, or describe the loop that you plan.
+It does not wire the loop. Use `experiment-loop` to run a bounded loop that tunes one metric.
 
 ## UI design direction
 

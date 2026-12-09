@@ -36,6 +36,7 @@ Choose from workflows that are actually installed.
 | Find the high-impact paths of a repository or a folder of repositories for risk-based testing | `risk-area-mapping` |
 | Design test cases, write tests, or verify a browser flow | `test-case-design`, `cover`, or `webapp-testing` |
 | Set the design direction for a UI change, or check its states, polish, design-system fit, and accessibility | `ui-design-direction` |
+| Decide if a repeating task needs an agent loop, or check the goal and stop rules of a loop | `loop-design-check` |
 | Review a pull request or a local diff | `pr-review` |
 | Check that a branch is ready to open as a PR | `pr-review` (`/pr-ready-check`) |
 | Fix accepted review findings, or answer a human reviewer's threads | `pr-improve` or `pr-review-reply` |

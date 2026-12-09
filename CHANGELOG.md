@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added `references/mcp-config-review.md` to `security-audit`. It statically classifies the package selector of each MCP server in repository configuration (exact, mutable tag, range, or review) and never runs or installs a server. It adapts the MIT-licensed `mcp-dependency-review` skill from Everything Claude Code.
 - Added a reuse check to `phased-delivery` (`references/reuse-check.md`). Before a phase adds a helper, adapter, integration, or dependency, the agent searches the repository and installed dependencies first, then outside sources. It records one decision: reuse, extend, compose, or build. It adapts the `search-first` skill from Everything Claude Code (MIT).
 - Added shared rules that sort a repeated agent task into four buckets: stay MCP, wrap as a code API, skill to script, or mini app (`shared/contracts/references/code-mode-sorting.md`). Each bucket has a test, an example, and a counter-example. The rules give an order of evaluation, say that code runs on the harness side, and tell skills to name their servers and methods. `phased-delivery` loads them when a phase builds a repeated task.
 - Added the `ui-design-direction` skill. It sets the design direction for a UI change before you build it: a contract with evidence, and a state table for loading, empty, error, partial, success, and permission. It then checks the result for polish, design-system fit, and accessibility. It adapts four public MIT-licensed skills from Everything Claude Code. Install it with `./install.sh --harness all ui-design-direction /path/to/project`.

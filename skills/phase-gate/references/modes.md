@@ -27,6 +27,13 @@ path. Host detection follows `shared/contracts/references/providers.md`.
   review starts. Team mode: the author runs them. The reviewer is read-only and does not run tests.
   Put each result in the reviewer packet with its command, exit code, and run date. A failed check or a
   check that did not run is a scope gap in the review. Team mode reports it. Solo mode stops and reports it.
+  Find the commands in the project instructions first, then in the package scripts or the build file.
+  If you find none, ask the user once. Do not invent a command. Run the cheapest check first (compile or type check,
+  then tests, then lint) and stop at the first failing group.
+  A custom project check counts only if it fails on input that breaks its stated rule.
+  After each fix commit in solo mode, run the checks again on the new head before the next review.
+- **Acceptance evidence.** If a phase criterion describes behavior that a user or a host sees,
+  read `references/acceptance-evidence.md` and add its result to the packet.
 - **Branch with no PR.** Team and solo flows need a PR to post to. For a branch target with no open PR,
   run as `--no-post`, print the verdict, and stop. Solo mode never merges a branch.
 - **No sub-agent tool.** The main agent runs the review in its own session, labeled

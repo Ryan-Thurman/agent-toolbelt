@@ -17,6 +17,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Worktree](#worktree): isolated worktrees for parallel agents.
 - [CRAP Analysis](#crap-analysis): complexity + coverage risk via repo-configured commands.
 - [Handoff](#handoff): resumable handoffs.
+- [Code tour](#code-tour): a CodeTour walkthrough with verified file and line anchors.
 - [Papercuts](#papercuts): codebase friction reports for a shared team log.
 - [Plan simplify](#plan-simplify): cut or defer plan parts that no requirement needs.
 - [Doc drift](#doc-drift): detect-only report of docs that no longer match the code.
@@ -334,6 +335,20 @@ After the build, it checks the rendered UI for accessibility and, on request, fo
 The skill has no command. Ask for it by name, or describe the UI change.
 Use `vercel-web-interface-guidelines` to review UI code against a fixed rule list and `webapp-testing` to run browser flows.
 A check that did not run, such as a missing permission state, is reported as `untested`, not as passed.
+
+## Code tour
+
+The `code-tour` skill writes a guided walkthrough of code as a `.tour` file in `.tours/`.
+The format is CodeTour, an open format that the CodeTour editor extension reads.
+The skill picks one reader (for example a new engineer, a PR reviewer, or an incident investigator), then writes steps that tell a story.
+It checks each path, each line, and the `ref` field, so that every step opens.
+
+```sh
+./install.sh --harness all code-tour /path/to/project
+```
+
+The skill has no command. Ask for it by name, or ask for a code tour.
+It changes no source code. Use `handoff` for a resumable work record and `system-design` for architecture documents.
 
 ## Click path audit
 

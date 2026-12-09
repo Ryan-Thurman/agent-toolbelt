@@ -5,7 +5,8 @@ much process the bug warrants. The intake schema is the minimum information need
 
 ## Intake steps
 
-1. Capture the intake schema below. Mark a missing field `TBD`, and record it as a question.
+1. Save the report, comments, attachments, and logs in the materials folder (`references/materials-folder.md`).
+   Then capture the intake schema below from `ticket.md`. Mark a missing field `TBD`, and record it as a question.
 2. Classify severity with the criteria and auto-upgrade triggers below.
 3. Dedup against prior bugs (see below).
 4. Seed the durable file from `templates/bug-investigation.md`. Fill **Symptoms**, which become

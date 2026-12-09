@@ -137,6 +137,9 @@ Key ideas:
 - **Reproduction uses an automated failing test when a harness exists**: `/reproduce` asks whether you
   or QA reproduced the bug before dev. Without a harness, it confirms a manual reproduction.
 - `/rca --diagnose` runs a read-only root-cause analysis that never edits files.
+- The report, its comments, attachments, logs, and repro output are saved in a local, git-ignored
+  materials folder (`.atb-work/bug-to-fix/<slug>/`). Sub-agents get its path, not its content. Cleanup
+  asks first, after the fix merges.
 
 ## System design
 
@@ -247,6 +250,7 @@ It also writes Given/When/Then criteria with failure paths and checks the negati
 When the story adds a dependency, a job, or a data change, it answers the reliability checklist.
 Every mode ends with a readiness verdict. `--check` gives the verdict without changing the item. The depth level sets the reviewers. Every level runs the builder check and a QA review. The SRE lens runs when the reliability story tier applies, and a security lens runs for authentication, personal data, or money. Deep runs the product, developer, QA, and SRE lenses.
 The verdict is a warning, and a project can make it a gate.
+It also raises knowledge that nobody can reach (for example a partner API contract) as an open item, and it repeats the review on a fixed draft until two passes in a row find no material change.
 Hand the criteria to `bdd-scenarios` for feature files.
 The [workflow](../workflows/feature-refinement-workflow.md) gives the stage order.
 

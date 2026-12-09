@@ -33,7 +33,8 @@ Use automated reproduction when a harness exists. Otherwise confirm a manual rep
 ### Manual path
 
 1. Record the exact steps, expected and actual behavior, and who confirmed it in the
-   durable file's **Reproduction** section.
+   durable file's **Reproduction** section. Save any output the person sends in `repro/` of the
+   materials folder (`references/materials-folder.md`).
 2. Set `Reproduction status: confirmed-manual` and `Reproduced by: <QA/reporter/you>`.
 3. Add this follow-up to **Resolution -> prevention / follow-ups**:
    "Add an automated regression test when a harness exists."
@@ -47,7 +48,8 @@ Capture a **red-capable** repro. Try these in order, and stop at the first that 
 7. a property or fuzz loop · 8. a bisection harness · 9. a differential loop ·
 10. a hand-run bash script (last resort).
 
-Then tighten the loop. Make it faster, make the signal sharper, and make it deterministic:
+Save the command in `repro/` of the materials folder, with its output, so that a sub-agent can
+re-run it by path. Then tighten the loop. Make it faster, make the signal sharper, and make it deterministic:
 pin time, seed RNG, isolate the filesystem, and freeze the network.
 For async behavior, wait on the actual condition, not a fixed sleep.
 For a flaky bug, raise the reproduction rate. A 50% repro is debuggable. A 1% repro is not.

@@ -1,7 +1,7 @@
 # skills/
 
 Agent **skills** live in one canonical folder per skill, each with a `SKILL.md`.
-The native plugin exposes the 49 canonical skills across Cursor, Claude Code,
+The native plugin exposes the 50 canonical skills across Cursor, Claude Code,
 and Codex. Use the [offline portal](../portal/generated/index.html) for the
 complete searchable catalog, taxonomy, examples, and workflow map.
 This page documents authoring and copy ownership,
@@ -76,6 +76,8 @@ Use this checklist when creating or updating a skill:
 - Keep `agents/openai.yaml` concise and generated from the cleaned description:
   exactly `display_name`, `short_description`, and `default_prompt`, with no
   optional icon/color fields unless the repo standardizes them.
+- When a skill step runs a fixed command sequence, or chains three or more tool calls,
+  read `shared/contracts/references/code-mode-sorting.md` to decide whether to script it.
 - Keep `SKILL.md` focused on steps and always-needed rules. Move branch-only
   reference behind a clearly worded pointer in `references/`.
 - Use progressive disclosure by branch: inline what every successful invocation

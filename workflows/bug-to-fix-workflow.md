@@ -6,7 +6,8 @@ The `bug-to-fix` skill (`skills/bug-to-fix/SKILL.md`) owns the gates, escalation
 
 ## Steps
 
-1. **`/bug-intake <report>`**: triage the report and seed the durable investigation file.
+1. **`/bug-intake <report>`**: save the report, comments, attachments, and logs in the materials folder
+   (`.atb-work/bug-to-fix/<slug>/`), triage the report, and seed the durable investigation file.
 2. **`/reproduce`**: establish a manual or automated reproduction.
 3. **`/rca`**: confirm the root cause. Use `--diagnose` for a read-only analysis.
 4. **`/fix-plan`**: write the fix brief and the verification plan.

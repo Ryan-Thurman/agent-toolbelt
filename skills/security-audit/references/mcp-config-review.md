@@ -66,7 +66,7 @@ Add one row for each server to the audit report:
 | Config file | Server | Package or image | Result | Reason | Next step |
 | --- | --- | --- | --- | --- | --- |
 
-Map HIGH and MEDIUM results to the finding severity scale of the audit template.
+Map the results to the severity scale of the audit template. A mutable selector needs a precondition, because a new release must be harmful. A HIGH result is `Medium` severity. A MEDIUM result is `Low` severity. Raise the severity only when the evidence shows more, for example a server that holds credentials. A REVIEW result is not a finding until the reviewer resolves it. A SAFE result is not a finding.
 Add these lines to the residual risk section:
 
 - No MCP server ran during this review.

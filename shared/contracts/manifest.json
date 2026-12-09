@@ -393,6 +393,13 @@
       ]
     },
     {
+      "path": "references/code-mode-sorting.md",
+      "owner": "shared/contracts",
+      "consumers": [
+        "phased-delivery"
+      ]
+    },
+    {
       "path": "references/depth-levels.md",
       "owner": "shared/contracts",
       "consumers": [

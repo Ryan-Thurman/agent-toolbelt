@@ -69,6 +69,7 @@ Continue through ordinary code, file, and test discovery without a stop.
    has a BDD runner. Without a runner, map each criterion to a named test. Record
    decisions the implementer cannot infer, and exact values that the source
    fixes. Give each step a checkable result, not a transcript of future edits.
+   When a phase builds a task that agents repeat, read `shared/contracts/references/code-mode-sorting.md` and name the bucket.
    Read `references/reasoning-ladder.md`. Choose the level, and add its
    "Reasoning ladder" section to the plan before you ask for approval.
    Present steps as **Do / Why / Done when**. Flag missing or cyclic

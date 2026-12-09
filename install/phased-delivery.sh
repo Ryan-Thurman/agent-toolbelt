@@ -24,6 +24,7 @@ pack_phased_delivery() {
   shared_contract references/negative-testing.md
   shared_contract references/reliability-checklist.md
   shared_contract references/right-sizing.md
+  shared_contract references/code-mode-sorting.md
   shared_contract references/depth-levels.md
   shared_contract references/execution.md
   shared_contract references/execution-schema.md

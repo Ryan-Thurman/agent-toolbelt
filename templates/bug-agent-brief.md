@@ -7,6 +7,7 @@ implementer works from.
 - **Category:** bug fix
 - **Severity:**            # SEV1 | SEV2 | SEV3 | SEV4
 - **Investigation file:**  # path to the durable bug-investigation file
+- **Materials folder:**    # absolute path to .atb-work/bug-to-fix/<slug>/ (references/materials-folder.md). Read index.md first.
 - **Confirmed root cause:**  # one line, from the RCA
 
 ## Current behavior

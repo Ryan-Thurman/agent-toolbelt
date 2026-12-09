@@ -75,4 +75,5 @@ Write an entry in the close-out step, when the investigation resolves.
 
 For a long run, keep the orchestrating context lean: hold only this file + project metadata, and
 pass file *paths* (never inlined file contents) to any sub-agent you spawn. The investigation
-state lives in the file, not in the agent, so a fresh agent can always pick it up.
+state lives in the file, not in the agent, so a fresh agent can always pick it up. The inputs live in
+the materials folder (`references/materials-folder.md`), and a brief names that folder by path.

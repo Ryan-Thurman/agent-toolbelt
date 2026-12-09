@@ -137,6 +137,9 @@ Key ideas:
 - **Reproduction uses an automated failing test when a harness exists**: `/reproduce` asks whether you
   or QA reproduced the bug before dev. Without a harness, it confirms a manual reproduction.
 - `/rca --diagnose` runs a read-only root-cause analysis that never edits files.
+- The report, its comments, attachments, logs, and repro output are saved in a local, git-ignored
+  materials folder (`.atb-work/bug-to-fix/<slug>/`). Sub-agents get its path, not its content. Cleanup
+  asks first, after the fix merges.
 
 ## System design
 

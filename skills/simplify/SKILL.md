@@ -31,6 +31,8 @@ Never change behavior or edit tests to make cleanup pass.
   smell families, `/simplify` axes, the risk and action vocabulary, thin-wrapper rules, and detection cues.
   Load `shared/contracts/references/anti-slop-naming.md` for concrete misleading-name,
   narration-comment, and speculative-abstraction cues. Never turn generic-name cues into regex bans.
+- **Hunt silent failures.** In `/code-smell` mode, when the scan covers the errors family, read
+  `references/silent-failure-hunt.md` before you detect. Skip it in other scans.
 - **Run the React rule scan** in `shared/contracts/references/typescript-react-baseline.md`.
   Require concrete impact before you apply a performance cleanup.
 - **Respect fences and boundaries.** Skip blocks between `simplify-ignore-start: <reason>` and

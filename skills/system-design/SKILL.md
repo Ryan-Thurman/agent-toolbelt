@@ -34,6 +34,8 @@ At the Standard level, follow the full procedure and load each topic reference o
 | Scale or cost decides the design (also every Deep design). | `references/estimation.md` |
 | Deep level only: a person asks for a design review, or the project requires one. | `references/design-review.md` |
 
+At any depth, when a change adds, removes, renames, or changes a component, interface, data store, flow, dependency, trust boundary, or configuration value, read `references/change-to-artifact.md`. It maps the change to the diagram or document to update, and it defines the sync check for a pull request.
+
 At the Deep level, also do estimation (`references/estimation.md`), design it twice (`references/design-conversation.md`),
 and the design review (`references/design-review.md`) when a person or the project asks for it.
 

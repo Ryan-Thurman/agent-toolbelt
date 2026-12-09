@@ -10,5 +10,7 @@ pack_security_audit() {
   cmd security-audit
   skill security-audit SKILL.md
   skill security-audit references/audit-boundaries.md
+  skill security-audit references/mcp-config-review.md
+  skill security-audit references/upstream-attribution.md
   template security-audit.md
 }

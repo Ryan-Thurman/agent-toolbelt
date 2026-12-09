@@ -8,7 +8,9 @@
       "consumers": [
         "bdd-scenarios",
         "bug-to-fix",
+        "click-path-audit",
         "code-quality-gate",
+        "code-tour",
         "cover",
         "crap-analysis",
         "doc-drift",
@@ -63,7 +65,9 @@
       "consumers": [
         "bdd-scenarios",
         "bug-to-fix",
+        "click-path-audit",
         "code-quality-gate",
+        "code-tour",
         "cover",
         "crap-analysis",
         "doc-drift",
@@ -237,6 +241,7 @@
         "bdd-scenarios",
         "bug-to-fix",
         "code-quality-gate",
+        "code-tour",
         "cover",
         "failure-scenario-design",
         "handoff",
@@ -392,6 +397,13 @@
         "phased-delivery",
         "plan-simplify",
         "system-design"
+      ]
+    },
+    {
+      "path": "references/code-mode-sorting.md",
+      "owner": "shared/contracts",
+      "consumers": [
+        "phased-delivery"
       ]
     },
     {

@@ -2400,6 +2400,97 @@ window.AGENT_TOOLBELT_DATA = {
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/ui-design-direction/SKILL.md"
     },
     {
+      "id": "click-path-audit",
+      "display_name": "Click Path Audit",
+      "short_description": "Trace UI handlers through their state changes to find buttons that do nothing.",
+      "default_prompt": "Use $click-path-audit to trace the handlers in this page and find buttons whose final state does not match their label.",
+      "description": "Trace each button and form handler through its state changes to find handlers that undo each other or leave a wrong state. Use when a button does nothing but the code looks right. Not for API bugs (use bug-to-fix) or browser test runs (use webapp-testing).",
+      "category": "Debugging & Repair",
+      "tags": [
+        "bug-debugging",
+        "react-frontend",
+        "review"
+      ],
+      "primary_purpose": "Trace each UI handler through its state changes to find buttons whose final state does not match their label.",
+      "use_when": [
+        "A button does nothing or leaves the UI in a wrong state, and the code looks correct.",
+        "A shared store action changed and its callers need a check."
+      ],
+      "avoid_when": [
+        "The defect is an API or data bug. Use bug-to-fix.",
+        "The task is to run browser flows and record test evidence. Use webapp-testing."
+      ],
+      "preferred_context": "The page or component folder, the store or context files that the handlers use, and the user's description of the broken touchpoint.",
+      "expected_outputs": [
+        "Store map with the dangerous resets",
+        "Trace and verdict for each touchpoint",
+        "Findings with file and line, pattern, expected and actual state, and a fix"
+      ],
+      "example_prompts": [
+        "The new email button does nothing. Trace its handler and find out why.",
+        "I changed the store actions. Audit all callers for handlers that undo each other."
+      ],
+      "related_skills": [
+        "bug-to-fix",
+        "webapp-testing",
+        "use-effect-killer"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/click-path-audit/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/click-path-audit/SKILL.md"
+    },
+    {
+      "id": "code-tour",
+      "display_name": "Code Tour",
+      "short_description": "Write a CodeTour walkthrough with verified file and line anchors.",
+      "default_prompt": "Use $code-tour to write an onboarding tour of this repository for a new engineer.",
+      "description": "Write a CodeTour walkthrough (.tour file) with verified file and line anchors for one reader. Use when the user asks for a code tour, an onboarding walkthrough, or a PR tour. Not for chat answers, handoffs (use handoff), or architecture documents (use system-design).",
+      "category": "Discovery & Planning",
+      "tags": [
+        "documentation",
+        "onboarding",
+        "review"
+      ],
+      "primary_purpose": "Write a CodeTour walkthrough with verified file and line anchors for one reader, such as a new engineer, a PR reviewer, or an incident investigator.",
+      "use_when": [
+        "A new engineer, a reviewer, or an investigator needs a guided path through real code that opens in the editor.",
+        "The user asks for a code tour, an onboarding walkthrough, or a PR tour."
+      ],
+      "avoid_when": [
+        "The user needs a one-time explanation in chat. Answer directly.",
+        "The task is a resumable work record. Use handoff.",
+        "The task is an architecture document or diagram. Use system-design."
+      ],
+      "preferred_context": "The repository, the reader and the goal, and for a PR tour the PR branch and the changed files.",
+      "expected_outputs": [
+        "A .tours/<persona>-<focus>.tour file in the CodeTour format",
+        "Validation result for each path, line, and ref",
+        "List of checks that did not run"
+      ],
+      "example_prompts": [
+        "Write an onboarding tour of this repository for a new engineer.",
+        "Make a tour of this PR that starts with the changed files."
+      ],
+      "related_skills": [
+        "handoff",
+        "system-design",
+        "retrofit"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/code-tour/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/code-tour/SKILL.md"
+    },
+    {
       "id": "loop-design-check",
       "display_name": "Loop Design Check",
       "short_description": "Decide if a task needs an agent loop, then design or review the loop.",

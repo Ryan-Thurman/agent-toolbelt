@@ -35,6 +35,7 @@ Choose from workflows that are actually installed.
 | Adapt a pattern that a ticket names to a new area | `ticket-discovery` |
 | Find the high-impact paths of a repository or a folder of repositories for risk-based testing | `risk-area-mapping` |
 | Design test cases, write tests, or verify a browser flow | `test-case-design`, `cover`, or `webapp-testing` |
+| Trace UI handlers through their state changes to find a button that does nothing | `click-path-audit` |
 | Set the design direction for a UI change, or check its states, polish, design-system fit, and accessibility | `ui-design-direction` |
 | Decide if a repeating task needs an agent loop, or check the goal and stop rules of a loop | `loop-design-check` |
 | Review a pull request or a local diff | `pr-review` |
@@ -53,6 +54,7 @@ Choose from workflows that are actually installed.
 | Isolate parallel agents in one repository | `worktree` |
 | Prepare a release | `ship-it` |
 | Write a resumable handoff | `handoff` |
+| Write a guided walkthrough of code for a new engineer, a PR reviewer, or an investigator | `code-tour` |
 | Review the delivery process after completed work | `workflows/delivery-retrospective-workflow.md` |
 | Report the codebase friction that slowed a task or a feature | `papercuts` |
 | Check docs against the code they name and report what no longer matches | `doc-drift` |

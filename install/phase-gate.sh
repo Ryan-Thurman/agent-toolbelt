@@ -8,6 +8,8 @@ pack_phase_gate() {
   skill phase-gate SKILL.md
   skill phase-gate references/modes.md
   skill phase-gate references/merge.md
+  skill phase-gate references/acceptance-evidence.md
+  skill phase-gate references/upstream-attribution.md
   shared_contract references/providers.md
 
   workflow phase-gate-solo-workflow.md

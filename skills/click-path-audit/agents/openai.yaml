@@ -1,0 +1,4 @@
+interface:
+  display_name: "Click Path Audit"
+  short_description: "Trace UI handlers through their state changes to find buttons that do nothing."
+  default_prompt: "Use $click-path-audit to trace the handlers in this page and find buttons whose final state does not match their label."

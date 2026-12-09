@@ -12,7 +12,7 @@ run the lenses yourself one after another, and label the result `Self-review`.
 | Lens | Checks |
 | --- | --- |
 | Product | The outcome is observable. Scope and exclusions are clear. The item solves the stated problem. Each term has one meaning. |
-| Developer | The code supports the item. Integration points, data changes, and migrations are named. Source conflicts are settled. The item fits one PR or is sliced. |
+| Developer | The code supports the item. Integration points, data changes, and migrations are named. Source conflicts are settled. The item fits one PR or is sliced. Code that makes the change hard is named, and a preparatory refactor is a separate first slice. |
 | QA | Each criterion is testable and has its failure path. Each family in `shared/contracts/references/negative-testing.md` is covered or marked `Not applicable` with a reason. Criteria do not conflict. |
 | SRE | The story tier of `shared/contracts/references/reliability-checklist.md` is answered when it applies. Non-functional requirements have units and sources, or `Unknown` with an owner. Rollout and rollback are stated. |
 
@@ -47,6 +47,14 @@ It lists the questions where a wrong guess changes what gets built, most importa
 Run it once for each review.
 If the host has no subagents, run the builder check yourself and label it `Self-review`.
 Read only the draft, not your notes. A self-run check is not independent, so state the label next to check 11 in the verdict.
+
+## Repeat passes
+
+At the Light level, run one pass.
+After you fix findings, run a fresh pass on the changed draft. Read the item, the settled decisions,
+and the draft again before you edit. Do not remove agreed behavior to make the spec shorter,
+unless the owner approves the cut in a `Decision:` line. Write a one-line summary of each pass: what changed and why.
+Stop when two passes in a row find no material change, or when the findings are only wording.
 
 ## Merge and sort
 

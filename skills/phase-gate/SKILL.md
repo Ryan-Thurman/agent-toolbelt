@@ -56,6 +56,7 @@ Read `references/modes.md` before you run either flow. It owns the steps and the
 ## References
 
 - `references/modes.md`: team and solo steps, the fix-round count, `--no-post`, and tier guidance.
+- `references/acceptance-evidence.md`: read it when a phase criterion describes behavior that a user or a host sees. It sets the evidence chain and the acceptance gap.
 - `references/merge.md`: the merge precondition, the merge-only-what-was-reviewed checks, and the
   provider-aware merge.
 - `skills/pr-improve/SKILL.md`: the bounded fix loop that solo mode uses for blocker fixes.

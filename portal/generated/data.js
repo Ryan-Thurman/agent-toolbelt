@@ -2404,7 +2404,7 @@ window.AGENT_TOOLBELT_DATA = {
       "display_name": "Code Tour",
       "short_description": "Write a CodeTour walkthrough with verified file and line anchors.",
       "default_prompt": "Use $code-tour to write an onboarding tour of this repository for a new engineer.",
-      "description": "Write a CodeTour walkthrough (.tour file) with verified file and line anchors for one reader, such as onboarding or a PR. Use when the user asks for a code tour. Not for chat explanations, handoffs (use handoff), or architecture documents (use system-design).",
+      "description": "Write a CodeTour walkthrough (.tour file) with verified file and line anchors for one reader. Use when the user asks for a code tour, an onboarding walkthrough, or a PR tour. Not for chat answers, handoffs (use handoff), or architecture documents (use system-design).",
       "category": "Discovery & Planning",
       "tags": [
         "documentation",

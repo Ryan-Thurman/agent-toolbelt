@@ -1,6 +1,6 @@
 ---
 name: code-tour
-description: Write a CodeTour walkthrough (.tour file) with verified file and line anchors for one reader, such as onboarding or a PR. Use when the user asks for a code tour. Not for chat explanations, handoffs (use handoff), or architecture documents (use system-design).
+description: Write a CodeTour walkthrough (.tour file) with verified file and line anchors for one reader. Use when the user asks for a code tour, an onboarding walkthrough, or a PR tour. Not for chat answers, handoffs (use handoff), or architecture documents (use system-design).
 ---
 
 # Code tour

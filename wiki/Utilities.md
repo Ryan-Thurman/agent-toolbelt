@@ -93,7 +93,8 @@ and applies nothing, simplify *drives the cleanup* and applies it on opt-in.
   behavior-preserving (existing tests must pass unmodified).
 - `/code-smell`: detect-only scan of an area, ranked by severity × confidence. It applies
   nothing. Use `/code-smell <path> --architecture` for no-code architecture/deepening
-  candidates.
+  candidates. Its errors family uses a silent-failure hunt list: empty catch blocks, fallbacks
+  that hide failures, floating promises, and lost causes.
 
 ## React quality specialists
 

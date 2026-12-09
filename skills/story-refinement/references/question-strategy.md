@@ -19,6 +19,18 @@ The goal is the fewest questions and the fewest rounds that settle every item th
    in `templates/refinement-questions.md`.
 6. **Stop on a rule.** Stop when no open item can change the scope, the plan, or the acceptance criteria.
 
+## Host question tool
+
+If the host has a structured question tool, use it for a round. If the tool takes one question
+for each call, ask the questions of the round one after another. Without such a tool, ask in chat and wait for the answer.
+
+## Pivot and resume
+
+- If the user changes the direction of the item, discard the open questions and the defaults that depended on it.
+  Run the scan again on the new direction. Keep the decisions that the new direction does not touch.
+- If a draft, a decision log, or a register already exists, summarize its state first.
+  Ask whether to continue from it or to start again.
+
 ## Question format
 
 Number each question. Give one idea in each question.

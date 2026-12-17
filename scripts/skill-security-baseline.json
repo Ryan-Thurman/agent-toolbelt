@@ -312,6 +312,14 @@
       "summary": ".env\""
     },
     {
+      "path": "skills/system-design/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read.",
+      "severity": "MEDIUM",
+      "fingerprint": "acad694a07c08faf",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read."
+    },
+    {
       "path": "skills/system-design/references/upstream-attribution.md",
       "category": "Agent Snooping",
       "pattern": "Skill Enumeration",

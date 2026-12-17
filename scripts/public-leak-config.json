@@ -1,0 +1,30 @@
+{
+  "_note": "Public rules for scripts/sanitize-public-content.js. Do not put private names here. The sanitizer reads them from ATB_PRIVATE_TERMS or ATB_PRIVATE_TERMS_FILE.",
+  "allowedEmailDomains": [
+    "example.com",
+    "example.org",
+    "example.net",
+    "example.test",
+    "example.invalid",
+    "users.noreply.github.com"
+  ],
+  "allowedEmailSuffixes": [".example", ".test", ".invalid", ".localhost"],
+  "placeholderHomeNames": [
+    "user",
+    "username",
+    "you",
+    "your-name",
+    "yourname",
+    "me",
+    "name",
+    "runner",
+    "shared",
+    "ubuntu",
+    "example",
+    "x"
+  ],
+  "warningExemptPaths": [
+    "scripts/test-",
+    "scripts/check-skill-shape.sh"
+  ]
+}

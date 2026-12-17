@@ -11,6 +11,8 @@ pack_phase_gate() {
   skill phase-gate references/acceptance-evidence.md
   skill phase-gate references/upstream-attribution.md
   shared_contract references/providers.md
+  shared_contract references/evidence-packet.md
+  shared_contract scripts/evidence-packet.py
 
   workflow phase-gate-solo-workflow.md
   workflow phase-gate-team-workflow.md

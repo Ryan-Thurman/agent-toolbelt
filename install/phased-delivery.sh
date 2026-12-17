@@ -37,6 +37,8 @@ pack_phased_delivery() {
   shared_contract scripts/validate-execution.py
   shared_contract references/typescript-react-baseline.md
   shared_contract scripts/react-rule-scan.py
+  shared_contract references/evidence-packet.md
+  shared_contract scripts/evidence-packet.py
   shared_contract references/react-acceptance.md
 
   template dev-feature-brief.md

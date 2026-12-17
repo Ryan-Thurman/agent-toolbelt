@@ -1,6 +1,6 @@
 ---
 description: Tiered multi-agent PR/code review (light/standard/deep) — bugs, security, perf, tests, maintainability, standards
-argument-hint: "[target] [--tier=light|standard|deep] [--intent=path|url] [--focus=performance,…] [--focus-note=\"area to inspect\"] [--comment] [--repost] [--show-nits] [--benchmark]"
+argument-hint: "[target] [--tier=light|standard|deep] [--intent=path|url] [--evidence=path] [--focus=performance,…] [--focus-note=\"area to inspect\"] [--comment] [--repost] [--show-nits] [--benchmark]"
 ---
 
 # /pr-review

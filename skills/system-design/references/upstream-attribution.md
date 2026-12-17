@@ -17,6 +17,7 @@ Method sources by file:
 - `references/design-conversation.md`: method adapted from [Superpowers brainstorming](https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md).
 - `references/decision-records.md`: method adapted from [Addy Osmani's documentation and ADR guidance](https://github.com/addyosmani/agent-skills/blob/main/skills/documentation-and-adrs/SKILL.md).
 - `references/architecture-diagrams.md`: sources are [C4 diagram guidance](https://c4model.com/diagrams), [C4 container views](https://c4model.com/diagrams/container), and [Visual Explainer](https://github.com/nicobailon/visual-explainer/blob/main/plugins/visual-explainer/SKILL.md). The readability budget and connector rules are adapted from [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT).
+- `scripts/svg_check.py`: the list of checks, their tolerances, and the style of fixable messages are adapted from the geometry and self-check scripts of [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT). The code is new and no source code is copied.
 - `references/change-to-artifact.md`: adapted from the agent instructions in [UIGraph's `.uigraph/AGENTS.md`](https://github.com/uigraph-oss/uigraph/blob/main/.uigraph/AGENTS.md)
   (repository: https://github.com/uigraph-oss/uigraph). Copyright 2026 UIGraph, licensed under the
   [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0). The source has no NOTICE file, so none is copied.

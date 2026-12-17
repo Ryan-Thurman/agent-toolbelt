@@ -26,6 +26,8 @@ step() {
 step release-version     node "$ROOT/scripts/test-release-version.js"
 step public-content      node "$ROOT/scripts/check-public-content.js" "$ROOT"
 step public-content-test node "$ROOT/scripts/test-public-content.js"
+step leak-sanitizer      node "$ROOT/scripts/sanitize-public-content.js" "$ROOT"
+step leak-sanitizer-test node "$ROOT/scripts/test-sanitize-public-content.js"
 step plugin-package      node "$ROOT/scripts/check-plugin-package.js" "$ROOT"
 step execution-contract  python3 "$ROOT/scripts/test-execution-contract.py"
 step install-layout      python3 "$ROOT/scripts/test-install-layout.py"

@@ -118,4 +118,6 @@ if (require.main === module) {
   }
 }
 
-module.exports = { sha256, privatePaths, privateReferences, trackedPrivatePaths, trackedPrivateReferences, checkPackage };
+module.exports = {
+  sha256, lineWords, isPrivatePath, PRIVATE_NAME_HASHES, privatePaths, privateReferences, trackedPrivatePaths, trackedPrivateReferences, checkPackage,
+};

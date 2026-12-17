@@ -25,13 +25,16 @@ path. Host detection follows `shared/contracts/references/providers.md`.
 
 - **Test evidence.** The main agent runs the project's required checks on the phase head before the
   review starts. Team mode: the author runs them. The reviewer is read-only and does not run tests.
-  Put each result in the reviewer packet with its command, exit code, and run date. A failed check or a
+  Run each check through the recorder in `shared/contracts/references/evidence-packet.md`, then build
+  the session evidence packet for the phase base and head. Pass the commands that the PR body or the
+  handoff says passed as `--claims`, and the files that the session wrote as `--written`. The packet
+  holds each command, exit code, run date, and freshness. A failed check, a stale check, or a
   check that did not run is a scope gap in the review. Team mode reports it. Solo mode stops and reports it.
   Find the commands in the project instructions first, then in the package scripts or the build file.
   If you find none, ask the user once. Do not invent a command. Run the cheapest check first (compile or type check,
   then tests, then lint) and stop at the first failing group.
   A custom project check counts only if it fails on input that breaks its stated rule.
-  After each fix commit in solo mode, run the checks again on the new head before the next review.
+  After each fix commit in solo mode, run the checks again on the new head and build a new packet before the next review.
 - **Acceptance evidence.** If a phase criterion describes behavior that a user or a host sees,
   read `references/acceptance-evidence.md` and add its result to the packet.
 - **Branch with no PR.** Team and solo flows need a PR to post to. For a branch target with no open PR,
@@ -55,7 +58,7 @@ single source of tier advice for phase gates.
 ## Team flow
 
 1. Spawn one review-only subagent and instruct it to run
-   `/pr-review <pr> --comment --tier=<t> --intent=<source>`.
+   `/pr-review <pr> --comment --tier=<t> --intent=<source> --evidence=<packet>`.
    With `--no-post`, drop `--comment`.
 2. The subagent reviews the phase diff, posts findings inline, and returns a
    verdict summary.

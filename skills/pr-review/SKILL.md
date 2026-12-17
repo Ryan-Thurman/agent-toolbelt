@@ -49,6 +49,9 @@ Post inline PR comments only with `--comment`. The confirmation rule is in `refe
   warns before spending deep on a trivial change.
 - **`--intent=<path|url>`**: the source of requirements: a spec, ticket, issue, or plan file.
   If omitted, use the PR body and its linked issues. Acquire it with `references/targets-and-diff.md`.
+- **`--evidence=<path>`**: a session evidence packet from the implementer's checkout
+  (`shared/contracts/references/evidence-packet.md`). It is mechanical facts about checks,
+  claims, and written files. Apply it with `references/output-format.md` -> "Review coverage and limits".
 - **`--comment`** *(PR targets only)*: post findings as inline PR review comments
   (`references/posting.md`).
 - **`--repost`**: with `--comment`, post a new summary even when this head SHA already has a

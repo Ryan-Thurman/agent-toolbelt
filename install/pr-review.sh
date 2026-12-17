@@ -34,6 +34,8 @@ pack_pr_review() {
   shared_contract references/anti-slop-naming.md
   shared_contract references/typescript-react-baseline.md
   shared_contract scripts/react-rule-scan.py
+  shared_contract references/evidence-packet.md
+  shared_contract scripts/evidence-packet.py
   shared_contract references/react-acceptance.md
   shared_contract references/providers.md
   shared_contract references/posting.md

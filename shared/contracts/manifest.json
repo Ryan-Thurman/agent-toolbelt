@@ -416,6 +416,15 @@
         "story-refinement",
         "system-design"
       ]
+    },
+    {
+      "path": "references/evidence-packet.md",
+      "owner": "shared/contracts",
+      "consumers": [
+        "phase-gate",
+        "phased-delivery",
+        "pr-review"
+      ]
     }
   ],
   "artifacts": [
@@ -445,6 +454,15 @@
         "vercel-react-native-skills",
         "vercel-react-view-transitions",
         "vercel-web-interface-guidelines"
+      ]
+    },
+    {
+      "path": "scripts/evidence-packet.py",
+      "owner": "shared/contracts",
+      "consumers": [
+        "phase-gate",
+        "phased-delivery",
+        "pr-review"
       ]
     }
   ]

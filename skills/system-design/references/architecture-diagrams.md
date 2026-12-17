@@ -110,6 +110,14 @@ A reader must trace each arrow from its start to its end without help.
 Check current-state paths and relationships against source evidence.
 Check proposed views against the requirements, decision records, and design narrative.
 Render with an available project renderer and inspect layout, labels, syntax, and edge direction.
+
+When you draw an SVG by hand, run `python3 scripts/svg_check.py <file>` from this skill folder before you render it.
+The script also checks each inline `<svg>` element in an HTML or Markdown file.
+It reports clipped content, text that does not fit its node, overlapping nodes, connectors that pass through a node, diagonal or stacked connectors, crowded connector ends, the node and arrow budget, and the accessible SVG contract.
+The accessible SVG contract is `role="img"`, a `<title>` as the first child, a `<desc>`, unique ids, and `aria-labelledby` that names the title id and then the desc id.
+Each message names the part and gives a fix, so correct the SVG and run the script again until it reports no errors.
+Use `--no-budget` for a sequence, state, or entity-relationship diagram, and `--json` for a list that a tool reads.
+The script estimates text width and does not render, so render the diagram after it passes.
 If rendering is unavailable, report that limit and retain the diagram source.
 Recheck affected views when responsibilities, interfaces, deployment, data ownership, or trust boundaries change.
 Do not claim a diagram proves runtime behavior.

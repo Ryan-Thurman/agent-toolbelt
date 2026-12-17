@@ -28,7 +28,8 @@ Read `references/modes.md` before you run either flow. It owns the steps and the
 - **The reviewer never edits.** The review subagent only produces and posts findings. The main
   agent (solo) or a human (team) applies fixes.
 - **Give the reviewer an independent packet.** Pass the source acceptance criteria as
-  `--intent=<path|url>`. Add the scoped plan section, base/head, and test evidence to the prompt.
+  `--intent=<path|url>` and the session evidence packet as `--evidence=<path>`
+  (`shared/contracts/references/evidence-packet.md`). Add the scoped plan section and base/head to the prompt.
   Do not pass the coding agent's private reasoning or self-summary. For a Phased Delivery PR, when `phased-delivery` is installed, use the
   reviewer packet in `skills/phased-delivery/references/review-rules.md` -> "Independent reviewer".
 - **Every fix gets a re-review.** A fix commit changes the head SHA. Run a fresh review on the new
@@ -44,6 +45,8 @@ Read `references/modes.md` before you run either flow. It owns the steps and the
 - **`--no-post`**: report-only. Posting is otherwise on, and degrades to report-only without a host CLI.
 - **`--tier=light|standard|deep`**: review depth passed to `pr-review`. See `references/modes.md`.
 - **`--intent=<path|url>`**: the phase's acceptance criteria, passed to `pr-review`.
+- **`--evidence=<path>`**: a session evidence packet that exists. Without it, the main agent builds
+  one (`references/modes.md` -> "Inputs before the review").
 - **`--rereview`**: run one confirming review before merge even when no fix commit was made.
   It passes `--repost` to `pr-review` (`references/modes.md` -> "Solo flow").
 

@@ -58,5 +58,8 @@ Keep next-phase work out of the fix.
 ## Independent reviewer
 
 Give an independent reviewer the source acceptance criteria, phase plan,
-base/head, diff, and test/check evidence. Do not give the implementer's private
+base/head, diff, and the session evidence packet. Build the packet with
+`shared/contracts/references/evidence-packet.md` after the last commit of the phase.
+It holds the recorded checks, their freshness, the claims compared with the runs,
+and the written files compared with the PR files. Do not give the implementer's private
 transcript or self-assessment as evidence.

@@ -46,6 +46,13 @@ block approval when equivalent review evidence covers the agreed scope.
 When the React rule scan ran, add `React rules: N listed · N applied · N not applicable`
 to the coverage line. Name any missing specialist that the scan reported.
 
+When `--evidence` supplies a session evidence packet, read it with the reviewer rules in
+`shared/contracts/references/evidence-packet.md`. First confirm that its `revision.head` is the
+frozen review head. If it is not, treat the whole packet as stale. Add
+`Evidence: N current passes · N stale or failed · N unverified claims · N capture gaps` to the
+coverage line. A check is test evidence in the "Acceptance coverage" table only when the packet
+shows it `passed` and `current`.
+
 Include a compact coverage/limits line in every report and posting summary.
 Name unresolved gaps and the next check that closes them. When coverage
 is incomplete and no findings remain, say "No issues found in the inspected

@@ -44,6 +44,9 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Validate the release package and portal
+        env:
+          # Private names for the public-leak sanitizer. A repository secret keeps them out of the source.
+          ATB_PRIVATE_TERMS: ${{ secrets.ATB_PRIVATE_TERMS }}
         run: ./scripts/check-plugin-package.sh
 
       - name: Set up Python for the skill security scan

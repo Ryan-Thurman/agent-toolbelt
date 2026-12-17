@@ -56,6 +56,10 @@ Useful options:
 - Add `--intent=<path|url>` to check the diff against acceptance criteria. The
   default source is the PR body and linked issues. The report then has an
   acceptance coverage table.
+- Add `--evidence=<path>` to pass a session evidence packet. The packet lists
+  the recorded checks, if each check ran on the reviewed tree or went stale, the
+  claimed checks that did not run, and the written files compared with the PR
+  files. The review counts only current passing checks as test evidence.
 - Add `--benchmark` to print the token-usage footer. Posted PR summaries never
   include it.
 
@@ -267,8 +271,13 @@ build reasoning) that runs `/pr-review --comment` and posts inline findings to t
 Run it at a phase boundary with:
 
 ```text
-/phase-gate [target] [--merge] [--tier=light|standard|deep] [--intent=path|url] [--rereview] [--no-post]
+/phase-gate [target] [--merge] [--tier=light|standard|deep] [--intent=path|url] [--evidence=path] [--rereview] [--no-post]
 ```
+
+Before the review, the main agent runs the checks through the evidence recorder
+and builds the session evidence packet
+(`shared/contracts/scripts/evidence-packet.py`). The reviewer reads the packet,
+not the coding agent's summary.
 
 **Both flows post the review to the PR**, and they differ only in what happens *after*:
 

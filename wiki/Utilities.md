@@ -214,7 +214,8 @@ Omit the branch and it auto-names `agent/<repo|task>-<n>` so concurrent agents n
 explicit name errors if taken). Worktrees live **outside** the repos at
 `<parent>/.worktrees/<repo>/<branch-slug>`, so repos stay clean and `worktree list --all` shows every
 agent's checkout across every repo. `worktree rm <branch> --delete-branch` tears one down (refusing a
-dirty tree or unmerged branch without `--force`). Pure bash + git, with no runtime.
+dirty tree or ignored files such as `.env`, and keeping an unmerged branch, unless you pass
+`--force`). Pure bash + git, with no runtime.
 
 Scope boundary: this is for **cross-session** work the harness cannot coordinate. For parallel fan-out
 *inside a single `Workflow` run*, use the tool's `isolation: 'worktree'` (auto-cleanup)

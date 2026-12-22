@@ -57,6 +57,9 @@ Use this checklist when creating or updating a skill:
 - Write the `description` on one line, plain or quoted. Do not use a YAML block
   scalar such as `|` or `>`, even with a trailing comment. Do not continue the
   value on an indented line. `scripts/check-skill-shape.sh` fails on each.
+- Quote a frontmatter value that contains `: ` or ` #`, or that starts with a YAML symbol, in
+  skills and commands. The `name` must equal the folder, with at most 64 lower-case letters,
+  digits, or hyphens. The same check fails on each.
 - Use a placeholder for a home path, such as `/Users/<you>/` or `/home/user/`,
   in `skills/`, `shared/`, `commands/`, `templates/`, and `workflows/`. The check
   fails on a path that contains a real user name. It passes `$VAR`, `${VAR}`,

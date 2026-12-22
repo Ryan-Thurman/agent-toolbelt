@@ -59,13 +59,17 @@ Read `shared/contracts/references/execution.md#Durable report location`.
 1. **Scope** the target. Use the named path, area, or focus. With none, use the working diff. Use `previous` for `git diff HEAD~1..HEAD`.
    When the named file has no diff, the scope is the whole file. In `/code-smell` mode, scan the whole file.
    In `/simplify` mode, report that the file has no diff, and flag nothing in untouched code unless the user names a focus.
-2. **Detect** candidates using `shared/contracts/references/maintainability-taxonomy.md`. For reuse
+2. **Collect leads** with `python3 skills/simplify/scripts/leads.py --repo <target>` plus the scope: nothing for the
+   working diff, `--range <range>`, `--diff <path>` for `/simplify`, or `<path>` for whole files. It measures
+   only function size. Without Python 3, use git and read. Prefer a configured linter's result for its rules,
+   and suggest a rule that is off when its lead repeats.
+3. **Detect** candidates using `shared/contracts/references/maintainability-taxonomy.md`. For reuse
    candidates, search the codebase for the existing helper first and quote the symbol you will use.
    Use the anti-slop contract only where the consequence is concrete.
    Flag legacy or untouched code only when the current change touches it.
-3. **Make the case** for each candidate (rootIssue -> consequence -> benefit).
+4. **Make the case** for each candidate (rootIssue -> consequence -> benefit).
    Give it a `risk` and an `action` from the taxonomy. Drop anything without a real consequence.
-4. **Report** the findings as a table, with no prose dump. Return an empty list if nothing survives.
+5. **Report** the findings as a table, with no prose dump. Return an empty list if nothing survives.
    - `/simplify` fields: `id, category, file, lines, rootIssue, consequence, benefit, risk, action`.
    - `/code-smell` fields: `id, category, severity, confidence, file, lines, smell, evidence, impact, risk,
      recommendation, action`. Mark the findings that are `safe` to route to `/simplify`.
@@ -74,7 +78,7 @@ Read `shared/contracts/references/execution.md#Durable report location`.
    - When a cleanup keeps a known defect, name its ID in the report, and state that the cleanup keeps its behavior.
    - `--architecture` fields: use the taxonomy's architecture report shape.
    Stop here for `/code-smell`.
-5. **Apply on opt-in** (`/simplify`). Before you edit, read `references/apply-discipline.md`.
+6. **Apply on opt-in** (`/simplify`). Before you edit, read `references/apply-discipline.md`.
 
 ## Completion
 

@@ -46,6 +46,8 @@ Post to a shared target only with `--post`. Consent and the preview follow `shar
    - A guess about code that the work did not touch.
 3. **Write each row.** Give the concrete event with file paths, its cost, and the smallest durable fix.
    Name the exact file and the change for each fix. "Improve the docs" is not a fix.
+   If a lint rule or a script can catch the problem, propose that check instead of a documentation line.
+   Propose to remove an existing prose rule only after the check fails on a real violation.
    Give each row a category and a key, as `references/report-format.md` defines.
    Check each row's cause against the source before you write its fix. Read the file or the command
    output that shows the cause. A cause from a record or from memory alone is a candidate, not a row.

@@ -84,6 +84,13 @@ Remove a worktree and prune its metadata.
   porcelain).
 - Refuses to remove the repo's **main** working tree.
 - Refuses when the worktree has **uncommitted changes**, unless **`--force`** (which discards them).
+- Refuses when the worktree has **git-ignored files** that removal deletes, unless **`--force`**. It
+  prints the count and the first 10 paths. It does not count symlinks, `.DS_Store`, or files in
+  dependency and build folders (`node_modules`, `.venv`, `venv`, `dist`, `build`, `target`,
+  `__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `.next`, `.turbo`, `.gradle`).
+  `.env*` files and `.atb-work/` count inside build folders too, but not inside `node_modules`,
+  `.venv`, or `venv`.
+- An agent never adds **`--force`** by itself. It shows the list to the user first.
 - **`--delete-branch`**: also delete the worktree's branch. A not-fully-merged branch is **kept**
   with a note unless **`--force`** (then force-deleted). Without `--delete-branch` the branch is kept.
 - After removal, runs `git worktree prune` and removes the now-empty `.worktrees/<repo>` (and

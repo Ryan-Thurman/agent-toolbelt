@@ -19,7 +19,8 @@ No slash command starts it. `/papercuts` starts the friction report only.
    Do not assign an owner or mark an action accepted from the run alone.
 6. Keep accepted policy changes in the project that owns them.
 7. Write the report to `.atb-work/delivery-retrospective/<scope-slug>.md`, unless the user names a path.
-   Follow `shared/contracts/references/execution.md#Durable report location`.
+   Write the slug in lower case with hyphens, and reuse it when the same scope runs again.
+   Before you write, make sure that `.atb-work/.gitignore` contains the line `*`. Print the report path.
    The report has these sections in order: scope and sources, expected and observed behavior, recurring causes, useful practices and counterexamples, lessons, improvement actions, open questions, and coverage.
    Scope and sources names the action store, or states that the project has none.
 

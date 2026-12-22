@@ -24,6 +24,10 @@ This is a readiness check. Use the review process in `SKILL.md` for code finding
    command, and the build or type-check command. Record that the default set was used.
    A check with no command in the repository is `Not run`, and the verdict is `Blocked`.
 
+   If `.agents/hooks/ready-gate/ready-evidence.sh` exists, the ready gate is installed. Run each check
+   as `bash .agents/hooks/ready-gate/ready-evidence.sh run <command>`. After a `Ready` verdict, also run
+   the script with `note "pr-ready-check: Ready"`.
+
 3. Give one verdict with its reasons:
 
    | Verdict | Use when |

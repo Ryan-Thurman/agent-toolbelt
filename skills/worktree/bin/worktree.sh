@@ -44,6 +44,41 @@ resolve_repo_dir() {
 branch_to_slug() { printf '%s' "$1" | tr '/' '-'; }
 branch_exists()  { git -C "$1" show-ref --verify --quiet "refs/heads/$2"; }
 
+# Folders that an install or a build creates again. `rm` can delete them without a warning.
+REBUILDABLE="node_modules .venv venv dist build target __pycache__ .pytest_cache .mypy_cache .ruff_cache .next .turbo .gradle"
+IGNORED_SHOWN=10
+
+# Refuse when removal of worktree $1 deletes git-ignored files that no install or build restores.
+# .env files and .atb-work/ count even inside a build folder, but not inside installed packages.
+# A symlink does not count, because removal deletes the link and not its target.
+refuse_ignored_loss() {
+  local wt="$1" name file list
+  local query=(git -C "$1" ls-files -z --others --ignored --exclude-standard --)
+  local others=(. ':(exclude,glob)**/.DS_Store')
+  local kept=(':(glob)**/.env' ':(glob)**/.env.*' ':(glob)**/.atb-work/**'
+    ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/.venv/**' ':(exclude,glob)**/venv/**')
+  for name in $REBUILDABLE; do others+=(":(exclude,glob)**/$name/**"); done
+  list="$(mktemp "${TMPDIR:-/tmp}/worktree-rm.XXXXXX")"
+  if ! { "${query[@]}" "${kept[@]}" && "${query[@]}" "${others[@]}"; } >"$list"; then
+    rm -f "$list"
+    die "cannot list the ignored files in $wt"
+  fi
+  local found=() seen=$'\n'
+  while IFS= read -r -d '' file; do
+    [ -L "$wt/$file" ] && continue
+    case "$seen" in *$'\n'"$file"$'\n'*) continue ;; esac
+    seen="$seen$file"$'\n'
+    found+=("$file")
+  done <"$list"
+  rm -f "$list"
+  [ "${#found[@]}" -eq 0 ] && return 0
+
+  note "$PROG: removal deletes ${#found[@]} git-ignored file(s) in $wt"
+  printf '  %s\n' "${found[@]:0:$IGNORED_SHOWN}" >&2
+  [ "${#found[@]}" -gt "$IGNORED_SHOWN" ] && note "  ... and $((${#found[@]} - IGNORED_SHOWN)) more"
+  die "move the files, or show this list to the user and pass --force only if the user approves"
+}
+
 # --- ops --------------------------------------------------------------------
 
 cmd_new() {
@@ -168,8 +203,10 @@ cmd_rm() {
   [ "$wt" = "$main" ] && die "refusing to remove the main working tree: $wt"
 
   if [ "$force" -eq 0 ] && [ -n "$(git -C "$wt" status --porcelain 2>/dev/null)" ]; then
-    die "worktree has uncommitted changes: $wt (commit/stash, or pass --force to discard)"
+    die "worktree has uncommitted changes: $wt (commit or stash; pass --force only if the user approves the loss)"
   fi
+
+  [ "$force" -eq 1 ] || refuse_ignored_loss "$wt"
 
   local branch; branch="$(git -C "$wt" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
 
@@ -185,7 +222,7 @@ cmd_rm() {
     elif git -C "$main" branch -d "$branch" >/dev/null 2>&1; then
       branch_note=" (deleted)"
     else
-      note "kept branch $branch (not fully merged; rerun with --force to delete it)"
+      note "kept branch $branch (not fully merged; if the user approves, run git branch -D $branch)"
     fi
   fi
 

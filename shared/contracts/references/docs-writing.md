@@ -36,6 +36,8 @@ Documents rules in `human-readable-output.md`. Its "Writing precedence" section 
 - Spell out an acronym at first use, for example "Content Security Policy (CSP)".
 - For a term, link to the page that defines it, if one exists.
 - Give each paragraph one idea. Use at most six sentences in each paragraph.
+- State an exception in the same sentence as its prohibition.
+- Give a temporary rule an end condition. When the cause of a caution is gone, remove the caution.
 - Use a numbered list for steps in sequence. Use a bulleted list for other items.
 - Do not put a period after a list item that is not a full sentence.
 - For a list of terms, use this format: `- Term: description`.
@@ -71,6 +73,9 @@ Documents rules in `human-readable-output.md`. Its "Writing precedence" section 
 
 Report each finding on one line, grouped by file: `path:line - problem. Fix.`
 Report only the changed text, unless the user names the files.
+
+When you rewrite a rule, compare it with the old sentence, and keep conditions such as "only",
+"every", and "unless". Do not turn a conditional rule into an absolute one.
 
 Adapted from the MIT-licensed [Vercel Labs Writing Guidelines](https://github.com/vercel-labs/writing-guidelines/tree/83e2316b034cf572400513538e4e4da01c4cc742).
 Rules specific to the Vercel docs site are removed. The rules in `human-readable-output.md` replace the rules that conflict with them.

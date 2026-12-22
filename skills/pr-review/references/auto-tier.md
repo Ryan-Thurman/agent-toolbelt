@@ -10,14 +10,22 @@ Explicit `--tier=<x>` always wins. Auto-selection only fills the default, and th
 
 ## Signals (compute once, from the frozen diff)
 
+Run the signal script of this skill from the target repository. It needs Python 3 and Git.
+
 ```bash
 # $range comes from targets-and-diff.md: <base>...<branch> for a branch, the merge-base for local changes
-files=$(git diff $range --name-only | wc -l)
-added=$(git diff $range --numstat | awk '{a+=$1} END{print a+0}')   # added lines (all paths)
-paths=$(git diff $range --name-only)
-# production-source subset: the same two counts restricted to paths NOT matching the
-# low-risk globs below (docs/tests/config/lockfiles/snapshots) → prod_files, prod_added
+python3 skills/pr-review/scripts/tier-signals.py "$range"
+# GitHub PR: give it the frozen diff (the saved output of `gh pr diff`) instead
+python3 skills/pr-review/scripts/tier-signals.py --diff < <diff-file>
 ```
+
+It prints `files`, `added`, `prod_files`, `prod_added`, `low_risk_only`, and `hot_path_hits`.
+`--numstat` reads `git diff --numstat` text on stdin. A file count of 0 for a change that is not empty
+is a script failure. You still decide the items in `undecided`:
+logic-bearing production, a changed public contract, and whether a production file is only
+configuration.
+If Python 3 is missing or the script fails, compute the signals from `git diff $range --numstat`
+with the rules below, and add `signals computed by hand` to the tier line.
 
 - **size**: `prod_files` changed and `prod_added` lines, i.e. **production source only**. Tests,
   docs, and lockfiles count toward risk *classification* (low-risk-only) but not toward size: a
@@ -36,15 +44,24 @@ paths=$(git diff $range --name-only)
     inside the same application or package is not a public contract. A change to it is
     logic-bearing production, and the production-logic floor holds it at standard.
 
-  Match a keyword only as a whole path segment or a whole word in the file stem.
+  Match a keyword only as a whole path segment or a whole word in the file stem. A camelCase part
+  is a word, so `AuthController.cs` matches.
   For example, `auth/`, `auth.ts`, and `session_store.py` match. `author.ts` and `tokenizer.ts` do not match.
   A new exported helper is not a hot-path hit. The production-logic floor holds it at standard.
   Route and API handler paths (`*/api/*`, `*/routes/*`) are logic-bearing production, not hot paths.
   This rule applies to the route folder alone. A route path that also matches a keyword or a glob is a hot path,
   for example `src/routes/auth/auth.service.ts`.
-- **low-risk-only**: every changed path is docs/config/test/lockfile:
-  `*.md *.mdx docs/* *.txt LICENSE* *.lock package-lock.json *.snap` and `*test* *spec* __tests__/*`
-  with no production source touched.
+- **low-risk-only**: every changed path is docs, test, lockfile, or snapshot, with no production
+  source touched. For a rename, both paths must qualify. Configuration also qualifies, but the script
+  counts it as production. Decide this yourself, and then leave those files out of `prod_files` and
+  `prod_added`. A change to a CI workflow, a `Dockerfile`, or infrastructure code such as `*.tf`
+  is not configuration: it is logic-bearing production, and it stays in the production counts.
+  - docs, lockfiles, snapshots: `*.md *.mdx *.txt *.lock *.snap package-lock.json LICENSE*` and the
+    root `docs/` folder.
+  - test folders: `test/`, `tests/`, `__tests__/`, `*.Tests/`.
+  - test file names, never a bare substring: `test_foo.py`, `conftest.py`, `foo_test.go`,
+    `foo_spec.rb`, `foo.test.ts`, `foo.spec.ts`, `FooTest.java`, `FooTests.cs`.
+    `inspect.ts`, `latest.py`, and `attestation.ts` are production.
 - **logic-bearing production**: any production source hunk that changes a branch/condition, loop,
   arithmetic, parsing/validation, error handling, data write, public/exported function, route/API
   handler, or call into an external system. Size does not make these safe. Tiny logic diffs are where

@@ -35,6 +35,8 @@ Read this file after `/rca` completes the reasoning checkpoint, when you write t
      Record "add an automated regression test" as a Should-Fix follow-up. `/cover` (when installed) can close it later.
    - In both cases, verify that the original issue is gone and that you know why the fix works.
      Verify that related behavior is intact. Assume that the fix is wrong until evidence proves it.
+   - After the reported input passes, try a second input that failed the same way and one valid input.
+     Search sibling code for the same defect, and record each hit outside this fix as a follow-up.
 4. **Update the durable file.** Set `status: fixing`, then `verifying` or `awaiting_human_verify`.
    Write the fix and verification plan into **Resolution**.
 5. **Hand off.** Review the change with `/pr-review` or `/dev-pr-review` when installed.

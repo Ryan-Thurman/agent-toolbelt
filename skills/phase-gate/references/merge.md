@@ -62,8 +62,10 @@ Detect the host with the shared provider contract (`shared/contracts/references/
 
 **GitHub (`gh`):**
 ```bash
-gh pr merge <pr> --squash    # --squash is the default phase-PR strategy; adjust to repo norm
+# --squash is the default phase-PR strategy; adjust to repo norm
+gh pr merge <pr> --squash --match-head-commit <reviewed-sha>
 ```
+- `--match-head-commit` stops the merge when a push arrived after your SHA check. Then re-review.
 - Honors branch protections / required checks. If it cannot merge, it errors. Surface that and do not work around it.
 - Add `--delete-branch` only when no open PR uses this branch as its base.
 - For stacked phase PRs, use a merge commit or update each child PR after the merge.
@@ -76,6 +78,7 @@ az repos pr update --id <id> --status completed \
 # add --squash true to squash-merge, per repo norm
 # add --delete-source-branch true only when no open PR uses this branch as its base
 ```
+- This command does not pin the head. Run the Azure SHA comparison above directly before it.
 - Completing the PR is Azure's merge. If policies block completion, report it.
 
 **Generic git / no host CLI:** do not auto-merge. Report the PR as review-clean and ask the human to

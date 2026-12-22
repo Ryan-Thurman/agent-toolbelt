@@ -30,7 +30,8 @@ Read `references/modes.md` before you run either flow. It owns the steps and the
 - **Give the reviewer an independent packet.** Pass the source acceptance criteria as
   `--intent=<path|url>` and the session evidence packet as `--evidence=<path>`
   (`shared/contracts/references/evidence-packet.md`). Add the scoped plan section and base/head to the prompt.
-  Do not pass the coding agent's private reasoning or self-summary. For a Phased Delivery PR, when `phased-delivery` is installed, use the
+  Do not pass the coding agent's private reasoning or self-summary.
+  Do not tell the reviewer to ignore an area, skip a finding, or cap severity. For a Phased Delivery PR, when `phased-delivery` is installed, use the
   reviewer packet in `skills/phased-delivery/references/review-rules.md` -> "Independent reviewer".
 - **Every fix gets a re-review.** A fix commit changes the head SHA. Run a fresh review on the new
   head before any merge.

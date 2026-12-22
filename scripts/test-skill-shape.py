@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the block-scalar and personal-path checks of check-skill-shape.sh.
+"""Exercise the frontmatter and personal-path checks of check-skill-shape.sh.
 
 Each test builds a small skill tree in a temporary folder, copies the checker
 into that folder, and runs it. The real repository is not read.
@@ -30,6 +30,7 @@ class SkillShapeTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / "scripts").mkdir()
         shutil.copy(CHECKER, self.root / "scripts" / "check-skill-shape.sh")
+        shutil.copy(SCRIPTS / "check-frontmatter.py", self.root / "scripts" / "check-frontmatter.py")
 
     def write_skill(self, description_lines, extra=None):
         skill = self.root / "skills" / "demo"
@@ -190,6 +191,45 @@ class SkillShapeTests(unittest.TestCase):
     def test_indented_continuation_fails(self):
         self.write_skill(["description: Use when demo runs.", "  Not for other tasks."])
         self.assert_fails(self.check(), "continues on an indented line")
+
+    # YAML validity and names
+
+    def test_invalid_command_scalars_fail(self):
+        cases = {
+            "Scan a diff. Detect-only: writes no tests.": 'contains ": "',
+            "Scan issue #12 only.": 'contains " #"',
+            "[optional] target": "starts with '['",
+            "`code` first": "starts with '`'",
+            '"unterminated': "quoted value",
+        }
+        for value, message in cases.items():
+            for folder in ("commands", "plugins/pack/commands"):
+                with self.subTest(value=value, folder=folder):
+                    text = f"---\ndescription: {value}\n---\n"
+                    self.write_skill([PLAIN], {f"{folder}/demo.md": text})
+                    self.assert_fails(self.check(), message)
+                    (self.root / folder / "demo.md").unlink()
+
+    def test_valid_command_frontmatter_passes(self):
+        text = (
+            '---\ndescription: "Survey tests. Detect-only: writes none."\n'
+            "argument-hint: '<path> [focus]'\nallowed-tools:\n  - Bash(git:*)\n---\n"
+        )
+        self.write_skill([PLAIN], {"commands/demo.md": text})
+        self.assert_passes(self.check())
+
+    def test_plugin_skill_name_rules(self):
+        cases = {
+            ("demo", "other"): "differs from its folder",
+            ("Demo_1", "Demo_1"): "lower-case",
+            ("a" * 65, "a" * 65): "limit is 64",
+        }
+        for (folder, name), message in cases.items():
+            with self.subTest(name=name):
+                rel = f"plugins/pack/skills/{folder}/SKILL.md"
+                self.write_skill([PLAIN], {rel: f"---\nname: {name}\n{PLAIN}\n---\n"})
+                self.assert_fails(self.check(), message)
+                (self.root / rel).unlink()
 
 
 if __name__ == "__main__":

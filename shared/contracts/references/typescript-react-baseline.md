@@ -45,11 +45,12 @@ python3 shared/contracts/scripts/react-rule-scan.py [--base REF] [PATH ...]
 - When the scan names `missing` specialists, report them once. Do not block on them.
 - Check framework and React versions, runtime boundaries, local evidence, and measured
   impact before you apply a rule. Repository policy wins over specialist rules.
-- A scan-and-report run writes a report. Follow "Durable report location" in
-  `shared/contracts/references/execution.md` for the path. Use `vercel-react-best-practices`
-  as the skill name. Put one table in the report with the columns Rule, Result, Evidence or reason,
-  and Severity, one row for each rule and judgment rule. List the checks that you did not run, as
-  `shared/contracts/references/evidence-quality.md` requires.
+- A scan-and-report run writes a report. When the user names no path, write it to
+  `.atb-work/vercel-react-best-practices/<scope-slug>.md`. Derive the slug from the scanned
+  target, in lower case with hyphens, and reuse it when the same target runs again. Before you
+  write, make sure that `.atb-work/.gitignore` contains the line `*`. Print the report path.
+- Put one table in the report with the columns Rule, Result, Evidence or reason, and Severity,
+  one row for each rule and judgment rule. List the checks that you did not run.
 - To find a rule without a scan, use the `references/rule-routing.md` table of an installed specialist.
 
 ### Whole-codebase scan

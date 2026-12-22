@@ -52,7 +52,7 @@ UNIQUE(repo, target, head_sha)        -- the idempotency constraint
 Push a job (producer). `--repo`, `--target`, `--sha` are required. Pass the absolute checkout path
 (`git rev-parse --show-toplevel`) as `--repo`. The SHA is the idempotency key, so pass the pushed PR
 head oid. For a branch that is not checked out, pass the tip of that branch (`git rev-parse --verify <branch>^{commit}`),
-as `commands/enqueue-review.md` does. Do not use `HEAD` unless the target is the checked-out branch. Re-enqueuing the same (repo, target, sha)
+as the `/enqueue-review` command does. Do not use `HEAD` unless the target is the checked-out branch. Re-enqueuing the same (repo, target, sha)
 is a no-op. Output:
 ```json
 [{"id":1,"status":"pending","result":"enqueued"}]   // or "result":"duplicate" if already present

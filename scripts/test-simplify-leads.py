@@ -88,6 +88,19 @@ class LeadTest(unittest.TestCase):
         self.assertEqual(result["scope"]["paths_without_changes"], ["src/base.js"])
         self.assertEqual((result["files"], result["leads"]), ([], []))
 
+    def test_dot_paths_name_the_folder_itself(self):
+        (self.temp / "sibling").mkdir()
+        (self.temp / "sibling/other.js").write_text(long_function(81, "sibling"))
+        for args in ((".",), ("./",), ("src/..",)):
+            with self.subTest(args=args):
+                result = self.scan(*args)
+                self.assertEqual([f["path"] for f in result["files"]], ["src/base.js"])
+                self.assertEqual(names(result), ["old"])
+        code, result = leads(self.repo / "src", "..")
+        self.assertEqual((code, names(result)), (0, ["old"]))
+        self.write("src/new.js", "const a = 1;\n")
+        self.assertEqual(list(changed(self.scan("--diff", "."))), ["src/new.js"])
+
     def test_git_prefix_configuration_does_not_hide_changes(self):
         run(["git", "config", "diff.noprefix", "true"], self.repo)
         self.write("src/base.js", long_function(81, "old") + "export const base = 2;\n")

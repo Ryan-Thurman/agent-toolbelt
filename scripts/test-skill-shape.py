@@ -49,6 +49,7 @@ class SkillShapeTests(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
+            timeout=30,
         )
 
     def assert_fails(self, result, text):
@@ -117,6 +118,10 @@ class SkillShapeTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.write_command(f"allowed-tools: {value}")
                 self.assert_fails(self.check(), "line 2:")
+
+    def test_long_broken_flow_sequence_fails_fast(self):
+        self.write_command("allowed-tools: [" + "a , " * 2000 + "x:]")
+        self.assert_fails(self.check(), "line 2:")
 
     def test_flow_sequence_description_fails(self):
         self.write_command("description: [Use, when]")

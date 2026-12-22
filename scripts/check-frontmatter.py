@@ -18,8 +18,9 @@ BLOCK = re.compile(r"[|>][-+0-9]*(\s+#.*)?$")
 KEY = re.compile(r"([A-Za-z0-9_][A-Za-z0-9_.-]*):(?:\s+(.*))?$")
 # One item of a one-line flow sequence: a quoted value, or a plain value without flow characters,
 # ":", "?", or " #". Some YAML parsers reject ":" and "?" there, so such an item needs quotes.
+# A plain item ends on a character that is not a space, so that a broken list fails in linear time.
 QUOTED_ITEM = DOUBLE_VALUE + r"|'(?:[^']|'')*'"
-PLAIN_ITEM = r"""(?!-[\s,\]])[^\s,\[\]{}#&*!|>'"%@`:?](?:(?!\s#)[^,\[\]{}:?])*"""
+PLAIN_ITEM = r"""(?!-[\s,\]])[^\s,\[\]{}#&*!|>'"%@`:?](?:(?:(?!\s#)[^,\[\]{}:?])*[^\s,\[\]{}:?])?"""
 ITEM = "(?:%s|%s)" % (QUOTED_ITEM, PLAIN_ITEM)
 FLOW = re.compile(r"\[\s*(?:%s\s*(?:,\s*%s\s*)*(?:,\s*)?)?\](\s+#.*)?$" % (ITEM, ITEM))
 # Values that a host reads as text.

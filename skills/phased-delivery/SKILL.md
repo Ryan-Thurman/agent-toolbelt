@@ -34,7 +34,7 @@ This is the interactive delivery lane, not the unattended Auto Agent runner.
   product requirements or work from another ticket. Keep the project's own
   readiness and evidence requirements.
 - **Refined story:** Use the story's Given/When/Then criteria, dependencies, and QA
-  trace from the story-refinement record (`templates/refined-story.md`). Its
+  trace from the `story-refinement` record. Its
   `Readiness` value sets the next step. `Ready` or `Ready with defaults`: use the
   story as the source, and list each default as a material assumption for its
   owner. `Not ready` with a blocking question: stop for that story as below.

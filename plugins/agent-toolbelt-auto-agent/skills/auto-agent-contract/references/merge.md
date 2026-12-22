@@ -19,7 +19,8 @@ is three separate facts, and each one has failed independently:
 
 Store the reviewed branch and SHA when the review runs, and compare at close. Then, at the merge call
 itself, re-validate the *host's* view of the PR (`headRefOid`) against that same stored SHA. The
-local check and the host check catch different failures.
+local check and the host check catch different failures. On GitHub, also pass
+`--match-head-commit <reviewed-sha>` to `gh pr merge`, so that a later push stops the merge.
 
 In an attended flow a human notices "wait, I pushed after the review". Unattended, this is a
 correctness hole: **you merge code nothing reviewed.**

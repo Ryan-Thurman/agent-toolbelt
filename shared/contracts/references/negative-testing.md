@@ -18,7 +18,7 @@ reason, or `Gap`. Do not set a ratio of negative cases to positive cases.
 | State and lifecycle | The change has states or ordered steps. | Skipped step, repeated step, illegal transition, action on an expired, cancelled, or deleted item. |
 | Dependency failure | The change calls another service, a database, a queue, or a third party. | Error response, timeout, connection reset, slow response, response body that does not parse, partial failure in a batch. |
 | Concurrency | Two actors or two requests can act on the same data. | Double submit, lost update, race for the last item, out-of-order messages. |
-| Idempotency | A request or message can arrive more than once. | Retry with the same key, duplicate message delivery, replay after a timeout. |
+| Idempotency | A request or message can arrive more than once. | Retry with the same key, duplicate message delivery, replay after a timeout. A write commits, the reply is lost, and the real client retries: count the effects with an independent read. |
 | Data integrity | The change writes stored data. | A constraint rejects bad data. A failed write leaves no partial record. |
 
 ## Required assertions

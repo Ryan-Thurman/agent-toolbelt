@@ -30,6 +30,9 @@ Every facet emits a list of findings in this shape. The aggregator merges/dedups
   `evidence`. Do not invent a line number.
 - **One facet per finding.** If two facets apply, emit the stronger one (or two findings).
 - **`improvedCode` is optional** and only for concrete, safe, in-place fixes, not large rewrites.
+  Omit it when it equals `existingCode`.
+- **Each cited file and line must exist.** Make sure of this before you emit the finding.
+- **One defect per finding.** If two repairs are independent, write two findings.
 - **`rootIssue`/`consequence`/`benefit` are required**: they are the "make the case" gate. A
   finding without a real consequence must not be emitted.
 - **`confidence`** below ~0.5 means "worth a question, not an assertion": render it as a question

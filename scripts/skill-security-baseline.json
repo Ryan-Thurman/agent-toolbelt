@@ -152,6 +152,14 @@
       "summary": "no warning"
     },
     {
+      "path": "skills/pr-review/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: shell.",
+      "severity": "MEDIUM",
+      "fingerprint": "e32fff1aaba63856",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: shell."
+    },
+    {
       "path": "skills/pr-review/checklists/python.md",
       "category": "Tool Misuse",
       "pattern": "Unsafe Defaults",
@@ -224,6 +232,14 @@
       "summary": "skills/test-case-design/SKILL.md"
     },
     {
+      "path": "skills/pr-review/scripts/tier-signals.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "d36cd3aa17d8c165",
+      "summary": "subprocess.run([\"git\", \"diff\", \"--numstat\", \"-z\", \"--find-renames\", \"--no-relative\",\n                             \"--no-ext-diff\", diff_range, \"--\"], capture_ou"
+    },
+    {
       "path": "skills/review-on-open/references/ci-event.md",
       "category": "Agent Snooping",
       "pattern": "Skill Enumeration",
@@ -262,6 +278,22 @@
       "severity": "LOW",
       "fingerprint": "e89530c367266aa3",
       "summary": "NOT LIMITED TO"
+    },
+    {
+      "path": "skills/simplify/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, shell.",
+      "severity": "MEDIUM",
+      "fingerprint": "4259e02e764d28f5",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, shell."
+    },
+    {
+      "path": "skills/simplify/scripts/leads.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "5d34ab7a9ad1e245",
+      "summary": "subprocess.run([\"git\", \"-C\", str(repo), *(part for item in fixed for part in (\"-c\", item)), *args],\n                          capture_output=True)"
     },
     {
       "path": "skills/style-guide-init/SKILL.md",
@@ -446,6 +478,22 @@
       "severity": "MEDIUM",
       "fingerprint": "5d1e71786bcce07e",
       "summary": "npx playwright"
+    },
+    {
+      "path": "skills/worktree/bin/worktree.sh",
+      "category": "Privilege Escalation",
+      "pattern": "Credential Access",
+      "severity": "HIGH",
+      "fingerprint": "1d7505be62683075",
+      "summary": ".env'"
+    },
+    {
+      "path": "skills/worktree/bin/worktree.sh",
+      "category": "Privilege Escalation",
+      "pattern": "Credential Access",
+      "severity": "HIGH",
+      "fingerprint": "66ef81c27c03406f",
+      "summary": ".env "
     }
   ]
 }

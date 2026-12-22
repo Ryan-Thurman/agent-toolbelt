@@ -104,7 +104,10 @@ Before flagging, **search the codebase for an existing helper and quote the symb
 
 ### Quality
 - **Dead code (safe)**: unused exports, orphan files, zombie variables, empty try/catch/if blocks.
-- **Debug remnants (safe)**: `console.log`, `console.debug`, `debugger`, and stale TODOs.
+- **Debug remnants (safe)**: `debugger`, stale TODOs, and `console.log` or `console.debug` calls that are clearly
+  debug leftovers, such as a temporary value dump.
+- **Output that can be intended (confirm)**: a `console.log`, `console.debug`, `print`, or similar call that can be
+  the output of a CLI, script, or logger. Use `confirm` also when you cannot tell.
 - **Diagnostic output and flags (confirm)**: `console.warn`, `console.error`, and temporary feature
   flags. Removal can change observability or a runtime path.
 - **Commented-out code (review)**.
@@ -167,8 +170,10 @@ Flag and inline/remove unless the keep-rule applies:
   Inline it.
 - **Duplicated write APIs**: several `saveFooConfig` functions. Consolidate into one
   `updateSettings(patch)`-style API.
-- **Test-only export**: exists only so a test can reach internals. Test the underlying public
-  helper or observable behavior instead.
+- **Test-only export**: exists only so a test can reach internals. Removal needs a test change, and
+  `/simplify` does not edit tests. Report it as a `review` finding and keep the export. The finding
+  proposes a separate test change, which the user must approve, against the public helper or the
+  observable behavior.
 - **Pass-through class method**: method only forwards to a function. Remove it or call the function
   directly.
 
@@ -176,6 +181,9 @@ Flag and inline/remove unless the keep-rule applies:
 cross-cutting behavior, or isolates an unstable dependency.
 
 ## Lexical leads (verify before trusting)
+
+When the `simplify` skill is installed, its `scripts/leads.py` measures only function size. For the other leads,
+prefer the result of a configured linter (`no-console`, `no-debugger`, `complexity`, jscpd).
 
 - Large/complex function: > ~80 lines or > ~12 branches (`if|for|while|catch|case|&&|\|\|`). High = > ~140
   lines or > ~18 branches.

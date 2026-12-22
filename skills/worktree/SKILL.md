@@ -40,6 +40,10 @@ bash skills/worktree/bin/worktree.sh <op> …
    Remove a worktree that has no changes. Use `list --all` to find stale worktrees and `prune`
    after manual deletions.
 
+Never add `--force` to `rm` by yourself. When `rm` refuses, show the user the files or changes
+that it names, and add `--force` only if the user approves their loss. `--force` with
+`--delete-branch` also deletes an unmerged branch.
+
 The work is complete when the task's worktree is removed, or its path and branch are reported for
 the next owner.
 

@@ -8,6 +8,7 @@ Separate observations, interpretations, proposed changes, and decisions.
 Search for counterexamples and conflicting evidence before recommending action.
 Repeated copies of one source do not provide independent confirmation.
 Record missing evidence instead of filling gaps with invented quotations, metrics, estimates, or approvals.
+When you report that something is absent, name what you read or searched.
 
 For factual claims, use `Supported`, `Contradicted`, `Mixed`, or `Insufficient evidence` with a reason.
 For behavior checks, use `Verified`, `Failed`, or `Not verified` with the actual observation.

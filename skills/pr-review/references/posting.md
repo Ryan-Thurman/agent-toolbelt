@@ -196,6 +196,10 @@ A re-run after a push therefore posts a new summary and only the new findings.
 Before the POST, print a one-line-per-comment preview (`path:line — bucket·title`) and the count.
 Ask before the POST only when "Confirmation" requires it.
 
+Directly before the POST, read the PR head again (GitHub `headRefOid`, Azure `lastMergeSourceCommit.commitId`).
+If it differs from the reviewed SHA, do not post. Print the report with both SHAs, and review the
+new head as a new target (`triggers.md`).
+
 ## Failure handling
 
 - A single comment rejected for a bad anchor -> drop it to the summary body (above) and post the rest.

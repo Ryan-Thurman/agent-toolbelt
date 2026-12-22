@@ -24,7 +24,8 @@ pack_pr_review() {
     references/providers.md references/rejection-memory.md references/repo-config.md \
     references/review-rubric.md references/targets-and-diff.md \
     references/ready-check.md references/role-review.md \
-    references/triggers.md
+    references/triggers.md \
+    scripts/tier-signals.py
   do
     skill pr-review "$f"
   done

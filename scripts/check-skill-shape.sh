@@ -188,6 +188,9 @@ for ref in "$ROOT"/shared/contracts/references/*.md; do
   fi
 done
 
+# YAML validity of skill and command frontmatter, and skill names.
+python3 "$ROOT/scripts/check-frontmatter.py" "$ROOT" || status=1
+
 # Personal home paths leak one machine's layout into public text. A match is a
 # home path that names a real user: /Users/<name>/, /home/<name>/, or
 # <drive>:\Users\<name>\ (drive letter in either case).

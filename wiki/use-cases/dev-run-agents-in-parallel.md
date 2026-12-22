@@ -154,7 +154,7 @@ The run also found two limits. The `cli.md` reference said that two agents with 
 - You start the agent in the main folder, not in the worktree. The agent then edits the shared files. Open the session in the path of the `cd:` line.
 - You run the tests in a new worktree and see "missing packages". A new worktree has no `node_modules`. Install the dependencies there first.
 - You pass a branch name with no repository. The CLI reads it as a repository path and stops. Use `new . <branch>`.
-- You pass `--force` to `rm` to get rid of a refusal. `--force` discards uncommitted changes. Commit or stash first.
+- You pass `--force` to `rm` to get rid of a refusal. `--force` discards uncommitted changes and deletes git-ignored files such as `.env`. Commit or stash, and move those files first.
 - You delete a worktree folder with `rm -rf`. Git keeps the metadata, and `git worktree list` shows the folder as `prunable`. Run `prune`. The branch stays, so delete it if you do not need it.
 - You expect `list --all` to show only your repository. It lists every git repository in the parent folder. Other projects in that folder appear too.
 

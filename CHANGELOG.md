@@ -20,6 +20,10 @@
 - Added a public-leak sanitizer, `scripts/sanitize-public-content.js`. It scans the Git index, or a package folder with `--package`, and gives a PASS, WARN, or FAIL result. It fails on secrets, credential and private report files, and private names. It warns on home paths with a real user name and on email addresses outside the example domains. It reads private names from `ATB_PRIVATE_TERMS` or from the file in `ATB_PRIVATE_TERMS_FILE`, never from the repository. The public rules are in `scripts/public-leak-config.json`. CI runs it with the `ATB_PRIVATE_TERMS` repository secret. Without the secret, the result is WARN. Use `--strict` or `--require-private-terms` to make a warning fail.
 - Added a sized reasoning ladder to `phased-delivery` (`references/reasoning-ladder.md`). It has 18 rungs in four stages: scope, implications, stress test, and deliverables. It adapts a public 19-rung gist and links each rung to the skill that covers it. A Light change answers the scope rungs, the changed files, and the docs check. A Standard change adds adjacency, downstream implications, blast radius, and reuse. A Deep change answers all rungs. The plan gets a "Reasoning ladder" section, and plan readiness checks it.
 - Added a static security scan of the skills with NVIDIA SkillSpector 2.13.7 (Apache-2.0) in no-LLM mode. CI runs `scripts/check-skill-security.py`. The check fails on new findings or missing scan results. CI installs the scanner from a requirements file with pinned versions and hashes.
+- `pr-review` has a script for the automatic tier signals (`scripts/tier-signals.py`, Python standard library only). It reads a Git range, a saved diff, or numstat text, and reports the change size, the production size, and the hot-path hits. The model still decides if a change is logic-bearing or changes a public contract.
+- `simplify` has a script that measures function size and branches in Python, JavaScript, and TypeScript (`scripts/leads.py`). It lists the files that it did not analyze and the linters that the project configures. The skill prefers a configured linter for the other leads.
+- Added `scripts/check-install-refs.py`. It installs each pack alone and fails when an installed file names a Toolbelt file that the install does not contain. CI runs it.
+- Added `scripts/check-frontmatter.py`, which `scripts/check-skill-shape.sh` runs. It fails on skill and command frontmatter that YAML rejects, and on a skill name that differs from its folder.
 
 ### Changed
 
@@ -27,6 +31,17 @@
 - `system-design` architecture diagram reference (`references/architecture-diagrams.md`) now sets a budget of 9 nodes and 12 arrows for structural views, with ways to split an over-budget view and counting rules for sequence, state, and entity-relationship diagrams. It adds a test for when a table or paragraph works better, connector rules, and a note on when the model outgrows Mermaid. It adapts the readability rules of diagram-design (MIT).
 - The deep tier of `pr-review` audits each merged or dropped finding that the judges did not refute. The audit covers merges, Do-not-flag suppressions, out-of-scope findings, and coordinator downgrades that remove a finding. A drop needs code counter-evidence, except that a Do-not-flag suppression stands when its rule matches the finding. An out-of-scope drop stands unless the diff makes its pre-existing path reachable or worse. The report lists the audited drops in a `drop audit` footer.
 - `scripts/check-skill-shape.sh` now fails on a YAML block scalar (`|` or `>`, with or without a comment), an empty `description:`, or a description that continues on an indented line. It also fails on a personal home path, such as `/Users/<name>/`, in `skills/`, `shared/`, `commands/`, `templates/`, or `workflows/`. Placeholders such as `/Users/<you>/`, `$USER`, and `/home/user/` pass, and URLs are skipped. `scripts/test-skill-shape.py` tests both rules, and CI runs it. The `review-queue` CLI reference now uses `/home/user/` in its example.
+- `worktree.sh rm` now refuses to remove a worktree that holds ignored files, such as `.env` or `.atb-work/`, and lists them. Before, it deleted them without a warning. Use `--force` to remove them. Dependency and build folders do not block the removal.
+- `phase-gate` pins the reviewed commit when it merges on GitHub (`--match-head-commit`), and the caller must not steer the reviewer away from findings. `pr-review` reads the PR head again before it posts.
+- `pr-review` holds changes to CI workflows, Dockerfiles, and infrastructure code at the standard tier or higher. A finding covers one defect, cites a file and line that exist, and omits a suggestion that equals the existing code.
+- `simplify` asks before it removes a `console.log` or `print` that can be program output. It reports a test-only export as a finding and keeps the export, because removal needs a test change.
+- Small additions: a lost-reply case in negative testing, data left after sign-out in the security checklist, repair checks in `bug-to-fix`, a rule in `papercuts` to propose a lint rule or script before a documentation line, and writing rules for exceptions and temporary cautions.
+
+### Fixed
+
+- The automatic tier of `pr-review` counted production files such as `inspect.ts` and `latest.py` as tests, so a production change could get the light tier.
+- The frontmatter of the `cover-gaps` and `ship-it` commands was invalid YAML.
+- Some packs named shared files that `install.sh` did not install. The React baseline, the delivery retrospective workflow, `phased-delivery`, and `review-queue` no longer depend on them.
 
 ### Removed
 

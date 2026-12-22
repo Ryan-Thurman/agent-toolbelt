@@ -82,7 +82,7 @@ The orchestrator owns it. Keep it separate from the facet findings arrays.
 ## Markdown report layout
 
 ```markdown
-## PR Review — <target>  ·  tier: <light|standard|deep>  ·  **<VERDICT>**
+## PR Review: <target>  ·  tier: <light|standard|deep>  ·  **<VERDICT>**
 Head: <full commit SHA of the reviewed revision>
 
 <one-paragraph summary: what the change does, main files, overall read>
@@ -92,26 +92,26 @@ _coverage: <inspected scope · gaps and the next check, or "complete">_
 ### 📋 Acceptance coverage (N)          # only when intent supplies criteria; table above
 
 ### 🚫 Blockers (N)
-- **<file>:<line>** — <title>
-  <rootIssue> → <consequence>. <benefit>.
+- **<file>:<line>**: <title>
+  <rootIssue> -> <consequence>. <benefit>.
   ```suggestion
   <improvedCode>          # only if present
   ```
 
 ### 🔧 Should-fix (N)
-- **<file>:<line>** — <title>: <rootIssue> → <consequence>.
+- **<file>:<line>**: <title>. <rootIssue> -> <consequence>.
 
 ### 💡 Suggestions / nits (N)        # omit section if suppressed
-- **<file>:<line>** — <title>.
+- **<file>:<line>**: <title>.
 
 ### ❓ Questions (N)                  # low-confidence items needing author input
-- **<file>:<line>** — <question>
+- **<file>:<line>**: <question>
 
 ### 🧭 Re-entry notes (N)             # context for the next person; not graded, never affects verdict
-- **<file>:<line>** — <invariant / non-obvious coupling / gotcha / follow-up TODO>
+- **<file>:<line>**: <invariant / non-obvious coupling / gotcha / follow-up TODO>
 
 ### ✅ What's working well
-- <brief, genuine positives — keep short>
+- <brief, genuine positives, kept short>
 
 _review-focus: <none | facet list and/or focus-note summary; focus is priority context only, not a filter>_
 ```
@@ -135,7 +135,7 @@ Previously-rejected tag. Render a finding that the rejection memory matched (`re
 with its tag inline. It is already downranked one bucket:
 
 ```markdown
-- **<file>:<line>** — <title>  ⟲ previously rejected (2×, last 2026-05-30)
+- **<file>:<line>**: <title>  ⟲ previously rejected (2×, last 2026-05-30)
 _memory: 2 findings downranked (previously rejected) · store: .git/pr-review-rejections.jsonl_
 ```
 
@@ -159,15 +159,15 @@ For a merge, name the kept target and the evidence that the findings match.
 
 ```markdown
 _drop audit: 4 audited · 3 upheld · 1 restored_
-- **<file>:<line>** — <title>: upheld, <counter-evidence with file:line>.
-- **<file>:<line>** — <title>: restored, <why the counter-evidence failed>.
+- **<file>:<line>**: <title>. Upheld: <counter-evidence with file:line>.
+- **<file>:<line>**: <title>. Restored: <why the counter-evidence failed>.
 ```
 
 Repo config. Add this line when `.pr-review.md` (`repo-config.md`) forced facets, matched a risk area, re-rated, or suppressed findings.
 Name the file that the config came from. When the risk-area list came from another file, name that file in the risk-area segment, for example `risk areas (AGENTS.md): Data export`:
 
 ```markdown
-_repo-config: .pr-review.md · forced: performance, security · risk areas: Data export · 1 re-rated (hot-path → blocker) · 2 suppressed (do-not-flag)_
+_repo-config: .pr-review.md · forced: performance, security · risk areas: Data export · 1 re-rated (hot-path -> blocker) · 2 suppressed (do-not-flag)_
 ```
 
 Leave out each segment that has nothing to report, for example `_repo-config: .pr-review.md · risk areas: Data export_`.
@@ -184,7 +184,7 @@ solve, add exactly one footer line pointing at the generator. Qualifying situati
 - a facet had to guess domain or scale assumptions to grade a finding: a `## Context` paragraph.
 
 ```markdown
-_no .pr-review.md in this repo — these priorities could be pinned; draft one with /pr-review-init (config-init.md; starter: templates/pr-review.md)_
+_no .pr-review.md in this repo. These priorities could be pinned; draft one with /pr-review-init (config-init.md; starter: templates/pr-review.md)_
 ```
 
 One line, at most once per run, never on a clean quiet review. An unconditional nudge is exactly

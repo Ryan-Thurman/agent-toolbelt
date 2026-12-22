@@ -27,11 +27,12 @@ Line numbers move every commit, so the fingerprint is **content-based, not locat
 fingerprint = first 12 hex characters of SHA-256( facet + "|" + path + "|" + normalize(rootIssue) )
 ```
 
-Compute the hash over the UTF-8 text of `$key`, with no trailing newline. `$key` holds
-`facet|path|` followed by the normalized root issue:
+Compute it with the script. It reads the root issue from standard input:
 
 ```bash
-printf '%s' "$key" | shasum -a 256 | cut -c1-12   # use sha256sum where shasum is missing
+python3 skills/pr-review/scripts/fingerprint.py <facet> <path> <<'ISSUE'
+<rootIssue>
+ISSUE
 ```
 
 - `normalize()` runs these steps in order:
@@ -40,6 +41,8 @@ printf '%s' "$key" | shasum -a 256 | cut -c1-12   # use sha256sum where shasum i
   3. Replace each hex literal (`0x` and hex digits) with `h`.
   4. Replace each run of digits with `n`. This removes line numbers.
   5. Collapse each run of whitespace to one space, and trim both ends.
+- Without Python 3, apply these steps by hand, hash the UTF-8 text `facet|path|` plus the result with
+  `shasum -a 256` or `sha256sum` and no trailing newline, and keep 12 characters.
 - Both "token === stored at L142" and "token === stored at L150" normalize to "token === stored at ln",
   so they hash the same.
 - Include `path` and `facet` so the same root issue in two files stays distinct.
@@ -51,7 +54,7 @@ This same fingerprint is the `--comment` idempotency marker (`posting.md`).
 
 ```jsonc
 {
-  "fingerprint": "ab12cd",
+  "fingerprint": "32f092455106",
   "facet": "security",
   "path": "src/auth/session.ts",
   "title": "Session token compared with non-constant-time equality",

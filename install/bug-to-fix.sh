@@ -27,6 +27,8 @@ pack_bug_to_fix() {
     skill bug-to-fix "$f"
   done
 
+  skill bug-to-fix scripts/red-green.py
+
   template bug-investigation.md
   template rca-report.md
   template bug-agent-brief.md

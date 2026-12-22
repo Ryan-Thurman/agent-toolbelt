@@ -4,6 +4,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -54,6 +55,50 @@ class ReadyGateTests(unittest.TestCase):
         decision = json.loads(result.stdout)
         self.assertEqual(decision["permission"], "deny")
         self.assertIn("ready-evidence.sh run", decision["user_message"])
+
+    def test_unpinned_merge_is_blocked_with_the_fix(self):
+        for command in ("gh pr merge", "gh pr merge 5 --squash", "git push && gh pr merge 5", "cd x; gh pr merge 5 | cat",
+                        "cd x\ngh pr merge 5", "gh pr -R o/r merge 5", "GH_TOKEN=x gh pr merge 5", "if true; then gh pr merge 5; fi",
+                        "echo \"$(gh pr merge 5)\"", "gh pr merge 5 && echo --match-head-commit abc",
+                        "gh pr merge 5 --body \"--match-head-commit abc\"", "gh pr merge 5 # --match-head-commit abc",
+                        "gh pr merge 5 --match-head-commit", "gh pr create --draft && gh pr merge 5",
+                        "gh pr merge 5 --match-head-commit abc && gh pr merge 6"):
+            for harness in ("claude", "cursor"):
+                result = self.gate(command, harness=harness)
+                text = result.stderr if harness == "claude" else json.loads(result.stdout or "{}").get("agent_message", "")
+                self.assertIn("--match-head-commit <reviewed-sha>", text, command)
+
+    def test_pinned_and_harmless_merge_commands_pass_without_evidence(self):
+        for command in ("gh pr merge 5 --squash --match-head-commit abc123", "gh pr merge 5 --match-head-commit=abc123",
+                        "gh pr merge 5 --match-head-commit \"$SHA\"", "gh pr merge $(cat n) --match-head-commit abc",
+                        "gh pr merge 5 \\\n  --match-head-commit abc", "gh pr merge 5 -b \"a; b && c\" --match-head-commit abc",
+                        "gh pr merge 5 --match-head-commit abc 2>&1 | tee log", "gh pr merge --help", "gh pr merge 5 -h",
+                        "gh pr merge 5 --disable-auto", "echo gh pr merge 5", "echo \"x; gh pr merge 5\"",
+                        "git commit -m \"explain gh pr merge\"", "git merge main"):
+            result = self.gate(command)
+            self.assertEqual(result.returncode, 0, command + result.stderr)
+
+    def test_admin_and_auto_are_blocked_even_with_a_pin(self):
+        for flag in ("--admin", "--auto"):
+            result = self.gate("gh pr merge 5 %s --match-head-commit abc123" % flag)
+            self.assertEqual(result.returncode, 2, flag)
+            self.assertIn(flag, result.stderr)
+
+    def test_azure_create_needs_evidence_but_completion_is_not_covered(self):
+        self.assertEqual(self.gate("az repos pr create --title x").returncode, 2)
+        self.assertEqual(self.gate("az repos pr create --draft false").returncode, 2)
+        self.assertEqual(self.gate("az repos pr create --draft true").returncode, 0)
+        self.assertEqual(self.gate("az repos pr update --id 5 --status completed").returncode, 0)
+
+    def test_merge_check_still_applies_without_python(self):
+        tools = self.repo.parent / (self.repo.name + "-bin")
+        tools.mkdir()
+        self.addCleanup(shutil.rmtree, tools)
+        for name in ("bash", "cat", "grep", "sed", "awk", "dirname"):
+            (tools / name).symlink_to(shutil.which(name))
+        env = {"PATH": str(tools)}
+        self.assertEqual(self.gate("gh pr merge 5", env=env).returncode, 2)
+        self.assertEqual(self.gate("gh pr merge 5 --match-head-commit abc", env=env).returncode, 0)
 
     def test_passing_check_for_head_opens_the_gate(self):
         self.assertEqual(self.evidence("run", "true").returncode, 0)

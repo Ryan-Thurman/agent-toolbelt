@@ -4,6 +4,9 @@
 
 ### Added
 
+- `phase-gate` has a merge check (`scripts/merge-check.py`). It exits 0 only when the PR head is the reviewed SHA, the PR is open and not a draft, the local tree is clean on that commit, and at least one CI check passed with no failed or unfinished check. No reported checks is a failure unless you pass `--allow-no-ci`, which the output records. `--wait` waits for checks. It reads GitHub and Azure Repos. The Azure path is tested only with a stub.
+- `bug-to-fix` has a red-then-green check (`scripts/red-green.py`). It runs the tests of a fix on the base and on the head in temporary Git worktrees, and needs the text of the expected failure.
+- `pr-review` has a script for the finding fingerprint (`scripts/fingerprint.py`).
 - `system-design` has an SVG checker for agent-drawn diagrams (`scripts/svg_check.py`, Python standard library only). It reads `.svg` files and inline `<svg>` elements in HTML or Markdown without rendering them. It reports content outside the viewBox with a larger viewBox to use, text wider than its node, overlapping nodes, connectors through a node that is not their end, diagonal and stacked connectors, crowded or corner connector ends, the 9-node and 12-arrow budget, and the accessible SVG contract. Each message names the part and gives a fix. A shape that the script cannot measure is reported, not passed. The diagram reference tells agents to run it on each hand-drawn SVG. It adapts the checks of diagram-design (MIT).
 - Added a session evidence packet for `pr-review` and `phase-gate` (`shared/contracts/references/evidence-packet.md`). `shared/contracts/scripts/evidence-packet.py record -- <command>` runs a check and logs its exit code with the Git tree that it ran on. `build` writes a packet of mechanical facts for a base and head: each check with its freshness (`current` or `stale`, with the files changed since the run), the claimed checks compared with the runs, the written files compared with the PR files, and the capture gaps. The same inputs always give the same packet. `pr-review` takes it as `--evidence=<path>`, and `phase-gate` and `phased-delivery` give it to the independent reviewer.
 - Added the `loop-design-check` skill. It decides if a repeating task needs an autonomous agent loop, using a four-condition gate. It then sets a machine-checkable goal with boundaries, an independent judge, a retry cap, and a human gate, or reviews an existing loop against five failure checks and three red lines. It adapts a public MIT-licensed skill from Everything Claude Code. Install it with `./install.sh --harness all loop-design-check /path/to/project`.
@@ -27,6 +30,10 @@
 
 ### Changed
 
+- An agent merge now needs a review by a reviewer that did not write the change, no open blocker or should-fix finding unless the owner accepted it, a review that cleared the current head, and passing CI checks. Solo `phase-gate` fixes should-fix findings too.
+- The `ready-gate` hook now blocks `gh pr merge` without `--match-head-commit`, and with `--admin` or `--auto`. It also asks for evidence before `az repos pr create`.
+- The `pr-review` report and comment layouts use colons and `->` in place of em dashes and arrows.
+- The plugin works in Antigravity. The Pi manifest is new and not tested. For Claude Code, the installer links each skill into `.claude/skills/`. The "Toolbelt paths:" line in each skill has new wording.
 - `story-refinement` now asks about risk tolerance, raises knowledge that nobody can reach as an open item, handles a changed direction and a resumed draft, uses the host question tool, and checks for a preparatory refactor. The readiness review repeats on a fixed draft until two passes find no material change, and never cuts agreed behavior without a `Decision:` line. `phase-gate` now finds the check commands in a set order, runs the checks again on each fix head, and needs an evidence chain (host, workspace, loaded artifact, outcome) or an acceptance gap for behavior that a user sees (`references/acceptance-evidence.md`). Both adapt public MIT-licensed skills from pskoett-skills.
 - `system-design` architecture diagram reference (`references/architecture-diagrams.md`) now sets a budget of 9 nodes and 12 arrows for structural views, with ways to split an over-budget view and counting rules for sequence, state, and entity-relationship diagrams. It adds a test for when a table or paragraph works better, connector rules, and a note on when the model outgrows Mermaid. It adapts the readability rules of diagram-design (MIT).
 - The deep tier of `pr-review` audits each merged or dropped finding that the judges did not refute. The audit covers merges, Do-not-flag suppressions, out-of-scope findings, and coordinator downgrades that remove a finding. A drop needs code counter-evidence, except that a Do-not-flag suppression stands when its rule matches the finding. An out-of-scope drop stands unless the diff makes its pre-existing path reachable or worse. The report lists the audited drops in a `drop audit` footer.
@@ -39,6 +46,8 @@
 
 ### Fixed
 
+- The fingerprint examples of `pr-review` have 12 characters, as the definition says.
+- `pr-review-reply` reads `author.__typename` to find bots, and reads all pages of review threads and comments.
 - The automatic tier of `pr-review` counted production files such as `inspect.ts` and `latest.py` as tests, so a production change could get the light tier.
 - The frontmatter of the `cover-gaps` and `ship-it` commands was invalid YAML.
 - Some packs named shared files that `install.sh` did not install. The React baseline, the delivery retrospective workflow, `phased-delivery`, and `review-queue` no longer depend on them.

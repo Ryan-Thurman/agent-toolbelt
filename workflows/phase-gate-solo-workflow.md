@@ -20,9 +20,9 @@ Agree a plan (phases)
 │ /phase-gate --merge                                        │
 │   • subagent runs /pr-review --comment                     │
 │       → posts review to the PR AND returns findings        │
-│   • blockers? main agent fixes (pr-improve), pushes,       │
+│   • findings? main agent fixes (pr-improve), pushes,       │
 │     and a fresh subagent re-reviews the new head           │
-│   • verdict APPROVE → main agent MERGES the phase PR       │
+│   • APPROVE and CI passes → main agent MERGES the phase PR │
 │ ↓                                                          │
 │ Next phase (branch off the updated base)                   │
 └────────────────────────────────────────────────────────────┘

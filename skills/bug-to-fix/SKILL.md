@@ -26,7 +26,7 @@ and verify it. Keep the investigation state in one durable file, so another sess
 - **Smallest safe change.** A bug-fix diff contains only the bug fix. No refactors, no "while I'm
   here," no defensive code for impossible cases.
 - **Verify, do not assume.** Keep observed failing and passing test results, or a documented manual re-test.
-  Preserve user edits when checking the unfixed behavior.
+  Preserve user edits.
 - **The file is the debugging brain.** Keep a durable investigation file
   (`templates/bug-investigation.md`), and update it **before** each action.
   Read `references/durable-state.md` before you create, update, or resume that file.
@@ -66,6 +66,18 @@ and verify it. Keep the investigation state in one durable file, so another sess
    symptom in a failing regression test. If automation is unavailable, keep the manual verification
    path and record the regression coverage gap. `/cover` (when installed) can close that gap later.
    Gate: the verification contract is satisfied.
+   With a regression test, prove red then green. `<base>` is a revision without the fix:
+
+   ```bash
+   python3 skills/bug-to-fix/scripts/red-green.py --base <base> --test <test-path> \
+     --expect '<text of the confirmed failure>' -- <test command>
+   ```
+
+   It runs both sides in temporary worktrees. Exit 1 means `NOT PROVEN`, with the reason.
+   A temporary worktree has no files that Git ignores, such as installed dependencies. Add
+   `--link node_modules` for them. A test that imports an installed or absolute path can read your
+   own tree. If the script cannot run, see the failure on the base in a separate worktree, then the
+   pass on the fix.
 6. **Close out.** After verification passes, set the durable file `status` to `resolved`.
    When the regression test passes but an end-to-end check cannot run here, set `resolved-unverified` instead.
    Record the check as `Not verified`, with the command that runs it.
@@ -88,7 +100,7 @@ and verify it. Keep the investigation state in one durable file, so another sess
 
 - The confirmed root cause is recorded, not only the symptom.
 - The smallest safe fix is applied, and each diff line serves the fix.
-- Verification is automated (observed red, then green) or a documented manual re-test.
+- Verification is automated (red, then green, as step 5 shows) or a documented manual re-test.
   Any automated-test gap is a recorded follow-up.
 - The durable file has `status: resolved`, or `status: resolved-unverified` with the unrun check named.
   The knowledge base has the new entry.

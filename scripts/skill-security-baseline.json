@@ -16,6 +16,46 @@
       "summary": "without consent"
     },
     {
+      "path": "skills/bug-to-fix/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_write, shell.",
+      "severity": "MEDIUM",
+      "fingerprint": "7e00b8b0f6e6df66",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_write, shell."
+    },
+    {
+      "path": "skills/bug-to-fix/scripts/red-green.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "501e6bea19b5fe6d",
+      "summary": "subprocess.run([\"git\", \"-C\", str(cwd), \"-c\", \"core.hooksPath=/dev/null\", *args],\n                          capture_output=True, text=True)"
+    },
+    {
+      "path": "skills/bug-to-fix/scripts/red-green.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "627e8c4de89436e1",
+      "summary": "subprocess.Popen(command, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,\n                                   text=True, errors=\"replace\", start_ne"
+    },
+    {
+      "path": "skills/bug-to-fix/scripts/red-green.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "7032d9b66e142543",
+      "summary": "subprocess.run([\"git\", \"-C\", str(root), \"worktree\", \"remove\", \"--force\", str(tree)],\n                               capture_output=True)"
+    },
+    {
+      "path": "skills/bug-to-fix/scripts/red-green.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "b6d0f86cf578abf1",
+      "summary": "subprocess.run([\"git\", \"rev-parse\", \"--local-env-vars\"], capture_output=True, text=True)"
+    },
+    {
       "path": "skills/code-quality-gate/references/gate-contract.md",
       "category": "Output Handling",
       "pattern": "Unvalidated Output Injection",
@@ -142,6 +182,30 @@
       "severity": "MEDIUM",
       "fingerprint": "305c3ed032486da6",
       "summary": "skills/pr-review/SKILL.md"
+    },
+    {
+      "path": "skills/phase-gate/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: shell.",
+      "severity": "MEDIUM",
+      "fingerprint": "e32fff1aaba63856",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: shell."
+    },
+    {
+      "path": "skills/phase-gate/scripts/merge-check.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "54d3e8fe7faafb44",
+      "summary": "subprocess.run(command, capture_output=True, text=True, timeout=120)"
+    },
+    {
+      "path": "skills/phase-gate/scripts/merge-check.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "b6d0f86cf578abf1",
+      "summary": "subprocess.run([\"git\", \"rev-parse\", \"--local-env-vars\"], capture_output=True, text=True)"
     },
     {
       "path": "skills/phased-delivery/references/plan-readiness.md",

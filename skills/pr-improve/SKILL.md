@@ -19,7 +19,7 @@ distinct from `pr-review` (findings only) and `simplify` (small cleanup).
   `needs-follow-up` blocks, or human review threads.
 - **Acceptance**: the user decides which findings are `accepted`. Record an agent recommendation
   as `deferred` until the user accepts it. A calling workflow can pre-accept findings when it
-  states that rule, such as `phase-gate` solo mode for blockers.
+  states that rule, such as `phase-gate` solo mode for blockers and should-fix findings.
   In a headless run with no user and no calling rule, this skill's default accepts each blocker
   and defers the rest. Mark the accepted rows `headless default` in the ledger.
 - **target**: the PR, branch, or diff that the findings apply to.

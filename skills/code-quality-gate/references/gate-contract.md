@@ -66,9 +66,7 @@ Resolve the frozen merge base to its canonical commit SHA with
 `bash skills/code-quality-gate/scripts/fingerprint.sh --base <base_sha>` at baseline and after
 the assessment. The `--allowed-paths-file <allowed-paths.nul>` argument is optional.
 The script independently canonicalizes its `--base` input.
-It computes `head_fingerprint` by hashing the base SHA, the binary full-index diff from
-that base, and each sorted untracked path plus its `git hash-object` content
-hash. It writes no Git objects. It also prints `coverage=final`.
+It prints `head_fingerprint` and `coverage=final`, and writes no Git objects.
 
 A consumer must rerun this script with the report's `base_sha` and treat PASS as stale when
 `head_fingerprint` differs. Only a PASS with `coverage: "final"` can satisfy a policy-required pre-PR gate.

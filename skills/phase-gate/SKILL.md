@@ -8,7 +8,7 @@ description: Run a synchronous PR-review gate at a phased-build boundary. Use wh
 If you have not read `shared/contracts/references/human-readable-output.md` in this session,
 read it before you write for the user.
 
-Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is relative to the Toolbelt root, `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`.
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`. Write the full path in each command.
 
 A **synchronous, in-loop review gate** for a phased build loop (plan -> build phase -> open PR ->
 **gate** -> next phase). At the phase boundary, the main agent delegates the review to a **fresh

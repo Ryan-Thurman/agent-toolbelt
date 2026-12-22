@@ -40,6 +40,8 @@ harness_enabled() {
 
 STAMP_PUBLIC_FILES=""
 STAMP_PRIVATE_FILES=""
+STAMP_PUBLIC_LINKS=""
+STAMP_PRIVATE_LINKS=""
 STAMP_FILE_REL=".agents/.toolbelt-stamp.json"
 PRIVATE_STAMP_FILE_REL=".agents/.toolbelt-private-stamp.json"
 
@@ -60,7 +62,19 @@ stamp_record() {
   fi
 }
 
+# stamp_record_link <abs-path> — remember a Toolbelt symlink for the stamp.
+stamp_record_link() {
+  [ "$DRY_RUN" = "1" ] && return 0
+  local rel="${1#"$TARGET"/}"
+  if pack_is_private "${CURRENT_PACK:-}"; then
+    STAMP_PRIVATE_LINKS="$STAMP_PRIVATE_LINKS$rel"$'\n'
+  else
+    STAMP_PUBLIC_LINKS="$STAMP_PUBLIC_LINKS$rel"$'\n'
+  fi
+}
+
 # _stamp_write <origin> <stamp-rel> <packs> <files> — one stamp via install/stamp.py.
+# <files> lists files and links. stamp.py records a link with its link target.
 _stamp_write() {
   local origin="$1" rel="$2" packs="$3" files="$4" tag="" commit="" dirty="" version
   version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
@@ -92,13 +106,13 @@ write_stamps() {
     echo "  warning: python3 not found, so no install stamp was written." >&2
     return 0
   fi
-  if _stamp_write public "$STAMP_FILE_REL" "$pub" "$STAMP_PUBLIC_FILES"; then
+  if _stamp_write public "$STAMP_FILE_REL" "$pub" "$STAMP_PUBLIC_FILES$STAMP_PUBLIC_LINKS"; then
     echo "+ stamp: $TARGET/$STAMP_FILE_REL"
   else
     echo "  warning: could not write $TARGET/$STAMP_FILE_REL" >&2
   fi
   if [ -n "$priv" ]; then
-    if _stamp_write private "$PRIVATE_STAMP_FILE_REL" "$priv" "$STAMP_PRIVATE_FILES"; then
+    if _stamp_write private "$PRIVATE_STAMP_FILE_REL" "$priv" "$STAMP_PRIVATE_FILES$STAMP_PRIVATE_LINKS"; then
       echo "+ private stamp: $TARGET/$PRIVATE_STAMP_FILE_REL"
       echo "  warning: $PRIVATE_STAMP_FILE_REL names private packs. Keep it untracked (do not commit it)." >&2
     else
@@ -158,6 +172,7 @@ install_file() {
     exit 1
   fi
 
+  note_skill "$dest"
   ensure_dir "$(dirname "$dest")"
 
   # Two packs can write the same path. Count each target path once, so the dry run
@@ -220,6 +235,73 @@ install_file() {
 # _install <rel-src> <rel-dest> — src relative to REPO_ROOT, dest relative to TARGET.
 _install() {
   install_file "$REPO_ROOT/$1" "$TARGET/$2"
+}
+
+# ---- Claude Code skill links ---------------------------------------------------
+# Claude Code loads project skills from .claude/skills/, not from .agents/skills/.
+# For the claude harness, each installed skill gets one relative symlink there.
+
+# "<pack> <name>" lines for the skills of this target. Reset by install.sh.
+CLAUDE_SKILLS=""
+
+# note_skill <abs-dest> — remember a skill when its SKILL.md is installed.
+note_skill() {
+  local rel="${1#"$TARGET"/}" name
+  case "$rel" in
+    .agents/skills/*/SKILL.md) ;;
+    *) return 0 ;;
+  esac
+  name="${rel#.agents/skills/}"
+  name="${name%/SKILL.md}"
+  case $'\n'"$CLAUDE_SKILLS" in
+    *" $name"$'\n'*) ;;
+    *) CLAUDE_SKILLS="$CLAUDE_SKILLS${CURRENT_PACK:-} $name"$'\n' ;;
+  esac
+}
+
+# link_claude_skills — never replaces a path that exists, also not with --force.
+link_claude_skills() {
+  harness_enabled claude || return 0
+  [ -n "$CLAUDE_SKILLS" ] || return 0
+  local dir="$TARGET/.claude/skills" pack name dest want
+  # A link in the parent path would send the new links to another folder.
+  if [ -L "$TARGET/.claude" ] || [ -L "$dir" ] || { [ -e "$dir" ] && [ ! -d "$dir" ]; }; then
+    echo "! $dir is a link or is not a folder, so no skill links were made."
+    return 0
+  fi
+  while read -r pack name; do
+    [ -n "$name" ] || { name="$pack"; pack=""; }
+    [ -n "$name" ] || continue
+    CURRENT_PACK="$pack"
+    dest="$dir/$name"
+    want="../../.agents/skills/$name"
+    if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$want" ]; then
+      stamp_record_link "$dest"
+      echo "= same: $dest"
+      unchanged=$((unchanged + 1))
+    elif [ -e "$dest" ] || [ -L "$dest" ]; then
+      echo "! not linked: $dest exists and is not the Toolbelt link"
+      skipped=$((skipped + 1))
+    elif [ "$name" = "simplify" ]; then
+      # A project skill with this name replaces the bundled /simplify of Claude Code,
+      # and Claude Code then runs it before each code commit. The user must choose that.
+      echo "  note: simplify is not linked, because a project skill with this name replaces the"
+      echo "  bundled /simplify and runs before each code commit. To link it anyway:"
+      echo "    ln -s $want '$dest'"
+    elif [ "$DRY_RUN" = "1" ]; then
+      echo "+ would link: $dest -> $want"
+      created=$((created + 1))
+    else
+      ensure_dir "$dir"
+      ln -s "$want" "$dest" || exit 1
+      stamp_record_link "$dest"
+      echo "+ linked: $dest -> $want"
+      created=$((created + 1))
+    fi
+  done <<EOF
+$CLAUDE_SKILLS
+EOF
+  CURRENT_PACK=""
 }
 
 # ---- Semantic helpers used by install/<pack>.sh -------------------------------

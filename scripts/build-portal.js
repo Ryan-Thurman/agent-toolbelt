@@ -13,10 +13,10 @@ const STATIC_FILES = [
 ];
 // Each page is portal/src/layout.html with one fragment from portal/src/pages/ in its main element.
 const PAGES = [
-  { id: 'index', file: 'index.html', title: 'Agent Toolbelt — Skills for software delivery', description: 'Agent Toolbelt: reusable software delivery skills for Cursor, Claude Code, and Codex.' },
+  { id: 'index', file: 'index.html', title: 'Agent Toolbelt — Skills for software delivery', description: 'Agent Toolbelt: reusable software delivery skills for Cursor, Claude Code, Codex, and Antigravity.' },
   { id: 'workflows', file: 'workflows.html', title: 'Workflows — Agent Toolbelt', description: 'Agent Toolbelt workflows: sequences of skills for one task, from the first stage to the last.' },
   { id: 'use-cases', file: 'use-cases.html', title: 'Use cases — Agent Toolbelt', description: 'Agent Toolbelt use cases: the skills on real work, grouped by role.' },
-  { id: 'setup', file: 'setup.html', title: 'Setup — Agent Toolbelt', description: 'Install Agent Toolbelt in Cursor, Claude Code, or Codex, and see what the plugin contains.' }
+  { id: 'setup', file: 'setup.html', title: 'Setup — Agent Toolbelt', description: 'Install Agent Toolbelt in Cursor, Claude Code, Codex, or Antigravity, and see what the plugin contains.' }
 ];
 const SOURCE_FILES = [...STATIC_FILES, 'layout.html', ...PAGES.map((page) => `pages/${page.file}`)];
 const GENERATED_FILES = [...STATIC_FILES, ...PAGES.map((page) => page.file), 'data.js'];

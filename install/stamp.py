@@ -3,12 +3,13 @@
 
 Called by install/lib.sh. Reads relative file keys from stdin, one per line. A key
 of the form "<file>#agent-toolbelt" hashes only the lines between the marker lines
-in <file>. Merges with an existing stamp so incremental installs keep a full record.
+in <file>. A key that is a symlink goes to "links" with its link target. Merges with an existing stamp so incremental installs keep a full record.
 """
 import argparse
 import datetime
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -66,8 +67,11 @@ def main():
             old = {}
 
     files = dict(old.get("files", {}))
+    links = dict(old.get("links", {}))
     for key in (k.strip() for k in sys.stdin.read().splitlines()):
-        if key and (digest := hash_key(target, key)):
+        if key and (target / key).is_symlink():
+            links[key] = os.readlink(target / key)
+        elif key and (digest := hash_key(target, key)):
             files[key] = digest
 
     doc = {
@@ -84,6 +88,8 @@ def main():
         "installed_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "files": dict(sorted(files.items())),
     }
+    if links:
+        doc["links"] = dict(sorted(links.items()))
     stamp.parent.mkdir(parents=True, exist_ok=True)
     stamp.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
 

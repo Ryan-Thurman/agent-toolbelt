@@ -8,7 +8,7 @@ description: Review or improve React Native and Expo code when lists, animations
 If you have not read `shared/contracts/references/human-readable-output.md` in this session,
 read it before you write for the user.
 
-Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is relative to the Toolbelt root, `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`.
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`. Write the full path in each command.
 
 Use this as a conditional reference for React Native and Expo changes.
 Repository policy, measured budgets, enforced configuration, and local patterns

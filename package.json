@@ -2,6 +2,9 @@
   "name": "agent-toolbelt-dev-tools",
   "private": true,
   "description": "Development checks and screenshot tools for the offline Toolbelt portal.",
+  "pi": {
+    "skills": ["./skills"]
+  },
   "scripts": {
     "portal:build": "node scripts/build-portal.js",
     "portal:test": "npm run portal:build && playwright test",

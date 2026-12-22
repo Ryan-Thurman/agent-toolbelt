@@ -1,19 +1,48 @@
 # Installation
 
 The native cross-host plugin is the primary installation path. The repository
-root exposes 51 skills for Cursor, Claude Code, and Codex from one canonical
-tree. For a local clone:
+root exposes 51 skills from one canonical tree. Install it from GitHub:
+
+| Host | Install | Update | Call a skill |
+|---|---|---|---|
+| Claude Code | `claude plugin marketplace add Ryan-Thurman/agent-toolbelt`<br>`claude plugin install agent-toolbelt@agent-toolbelt` | `claude plugin marketplace update agent-toolbelt`<br>`claude plugin update agent-toolbelt@agent-toolbelt` | `/agent-toolbelt:skill-name` |
+| Codex | `codex plugin marketplace add Ryan-Thurman/agent-toolbelt`<br>`codex plugin add agent-toolbelt@agent-toolbelt` | `codex plugin marketplace upgrade agent-toolbelt`<br>`codex plugin add agent-toolbelt@agent-toolbelt` | `$` or `/skills`, then `agent-toolbelt:skill-name` |
+| Antigravity | `agy plugin install https://github.com/Ryan-Thurman/agent-toolbelt` | Run the install command again | `/skill-name` |
+| Pi (not tested) | `pi install git:github.com/Ryan-Thurman/agent-toolbelt` | `pi update --extensions` | `/skill:skill-name` |
+| Cursor (local clone) | `cursor-agent --plugin-dir /path/to/agent-toolbelt` | `git pull` in the clone | `/skill-name` |
+
+Natural-language requests can also match skills.
+The [offline portal](../portal/generated/index.html)
+owns discovery and examples.
+
+When an update reaches you:
+
+- Claude Code compares the `version` field. A GitHub install changes only when a release increases the version.
+  Third-party marketplaces do not update automatically by default, so run the two update commands.
+- Antigravity replaces its copy each time you run the install command.
+
+For development, use your local clone in place of the GitHub name:
 
 ```sh
-cursor-agent --plugin-dir /path/to/agent-toolbelt
-claude --plugin-dir /path/to/agent-toolbelt
-codex plugin marketplace add /path/to/agent-toolbelt
+claude plugin marketplace add /path/to/agent-toolbelt   # reads the clone in place at each session start
+claude plugin install agent-toolbelt@agent-toolbelt
+codex plugin marketplace add /path/to/agent-toolbelt    # copies the clone: run "plugin add" again after a change
 codex plugin add agent-toolbelt@agent-toolbelt
+agy plugin install /path/to/agent-toolbelt              # copies the clone: run again after a change
 ```
 
-Use `/skill-name` in Cursor, `/agent-toolbelt:skill-name` in Claude Code, and
-`$skill-name` or `/skills` in Codex. The [offline portal](../portal/generated/index.html)
-owns discovery and examples. This page covers installation and compatibility.
+To try the clone for one Claude Code session, run `claude --plugin-dir /path/to/agent-toolbelt`.
+
+Know these limits:
+
+- Claude Code gives all skill descriptions together 1% of the context window. In a 200k window, the Toolbelt
+  descriptions do not fit, and Claude Code then lists the skill names only. To keep the descriptions, set
+  `"skillListingBudgetFraction": 0.03` in `~/.claude/settings.json`. This uses more context in each session.
+- Codex can list skill names without descriptions. To include them, set `omit_skill_descriptions = false`
+  under `[features]` in `~/.codex/config.toml`.
+- In one host, use the plugin or `install.sh`, not both. With both, the host lists each skill two times.
+
+`install.sh` is the second path, for a project that needs files in its own tree.
 
 ## Optional project-scoped compatibility install
 
@@ -186,7 +215,7 @@ written:
 | Harness | Installs |
 |---|---|
 | `cursor` | `.cursor/commands/`, `.cursor/rules/`, and a root `AGENTS.md` pointer block |
-| `claude` | `.claude/commands/` and a root `CLAUDE.md` pointer block |
+| `claude` | `.claude/commands/`, `.claude/skills/` links, and a root `CLAUDE.md` pointer block |
 | `codex` | A root `AGENTS.md` pointer block |
 | All selections | One shared `.agents/` tree with `skills/`, `shared/contracts/`, `templates/`, `workflows/`, and `examples/` |
 
@@ -198,6 +227,20 @@ If copies differ after path conversion, the installer stops before migration.
 Merge the reported files, then rerun the command. The `--force` flag does not
 resolve migration conflicts. Use `--dry-run` to preview migration without writes.
 The ignored `.atb-work/` directory keeps its current name.
+
+## Claude Code skill links
+
+Claude Code loads project skills from `.claude/skills/`, not from `.agents/skills/`. For the `claude` harness,
+the installer makes one relative link for each installed skill:
+`.claude/skills/<name>` points to `../../.agents/skills/<name>`. The stamp records the links under `links`.
+
+- The installer never replaces a path that exists, also not with `--force`. It prints `not linked` for that skill.
+- If `.claude` or `.claude/skills` is itself a link or a file, the installer makes no skill links.
+- A skill takes precedence over a `.claude/commands/` file with the same name, so `/name` then starts the skill.
+- `simplify` is not linked. A project skill with that name replaces the bundled `/simplify`, and Claude Code then
+  runs it before each code commit. The installer prints the `ln -s` command for the link.
+  The `.claude/commands/simplify.md` file that the `simplify` pack installs has the same effect.
+  Delete that file to keep the bundled `/simplify`.
 
 ## Cursor routing rule
 
@@ -255,31 +298,27 @@ application* in a multi-root workspace, promote those rules to **Cursor User Rul
 (Settings -> Rules, Skills, Subagents -> User) instead of relying on a repo's
 `.cursor/rules`.
 
-## Cross-host plugin (Cursor, Claude Code, and Codex)
+## Cross-host plugin
 
 The repository root is the canonical skills-only plugin package. It contains
-native manifests for all three hosts and one shared `skills/` tree, exposing 51
-on-demand skills, 0 commands, and 0 hooks, and no committed skill copies are
-generated. The root `commands/` remain available through `install.sh`. The
-`cursor-hooks` pack remains available through `install.sh`, but its manifest and
-scripts live under `optional/cursor-hooks/` so installing the plugin does not
-enable hooks automatically.
+one shared `skills/` tree with 51 on-demand skills, and these manifests:
 
-### Local clone
+| Host | Manifest | Marketplace catalog |
+|---|---|---|
+| Claude Code | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json` |
+| Codex | `.codex-plugin/plugin.json` | `.agents/plugins/marketplace.json` |
+| Cursor | `.cursor-plugin/plugin.json` | None |
+| Antigravity | `plugin.json` | None |
+| Pi | The `pi` key in `package.json` | None |
 
-Use the host-native local plugin commands at the top of this page.
+The Claude Code plugin has 0 commands and 0 hooks. The root `commands/` remain available through
+`install.sh`. The `cursor-hooks` pack remains available through `install.sh`, but its manifest and
+scripts live under `optional/cursor-hooks/` so installing the plugin does not enable hooks automatically.
 
-The Claude and Codex marketplace catalogs both have a standard root entry and
-an optional Auto Agent entry. For
-GitHub-backed installation, replace the local path with
-`Ryan-Thurman/agent-toolbelt` in each host's marketplace-add command:
+The Claude and Codex catalogs also have an optional Auto Agent entry.
 
-```sh
-claude plugin marketplace add Ryan-Thurman/agent-toolbelt
-claude plugin install agent-toolbelt@agent-toolbelt
-codex plugin marketplace add Ryan-Thurman/agent-toolbelt
-codex plugin add agent-toolbelt@agent-toolbelt
-```
+Keep the root `plugin.json`. Without it, Antigravity reads the Claude Code manifest and also converts each
+file in `commands/` to a skill. That gives 119 skills in place of 51.
 
 Cursor's public marketplace requires review and a manual submission at
 `https://cursor.com/marketplace/publish`. Publishing has not been performed.
@@ -291,7 +330,7 @@ Validate the package and all catalogs from the repository root:
 scripts/check-plugin-package.sh
 ```
 
-This check verifies the three manifests, aligned version and identity metadata,
+This check verifies the root manifests, aligned version and identity metadata,
 both catalog source paths, all 51 canonical skills, and that default plugin
 payloads do not include hooks or always-on rules. Claude's installed validator is
 run as part of the check. Run the repository check script from the clone rather

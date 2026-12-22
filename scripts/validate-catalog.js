@@ -6,7 +6,7 @@ const path = require('path');
 const { ROOT, discoverCanonicalSkills, loadCatalog } = require('./catalog-lib');
 
 const EXPECTED_SKILL_COUNT = 51;
-const SUPPORTED_HOSTS = new Set(['cursor', 'claude-code', 'codex']);
+const SUPPORTED_HOSTS = new Set(['cursor', 'claude-code', 'codex', 'antigravity']);
 const LIFECYCLES = new Set(['still-required', 'optional-compatibility', 'deprecated', 'removable']);
 const DOC_STATUSES = new Set(['complete', 'partial', 'specialized', 'missing']);
 const REQUIRED_SKILL_SCALARS = ['id', 'category', 'primary_purpose', 'preferred_context'];
@@ -91,11 +91,11 @@ function validate(root = ROOT) {
         hostPolicy.default_hosts.length !== SUPPORTED_HOSTS.size ||
         !unique(hostPolicy.default_hosts) ||
         hostPolicy.default_hosts.some((host) => !SUPPORTED_HOSTS.has(host))) {
-      errors.push('catalog.catalog.host_compatibility.default_hosts must be cursor, claude-code, and codex exactly once');
+      errors.push('catalog.catalog.host_compatibility.default_hosts must be cursor, claude-code, codex, and antigravity exactly once');
     }
     const hostRecords = hostPolicy && asArray(hostPolicy.hosts);
     if (!hostRecords || hostRecords.length !== SUPPORTED_HOSTS.size) {
-      errors.push('catalog.catalog.host_compatibility.hosts must contain exactly three host records');
+      errors.push('catalog.catalog.host_compatibility.hosts must contain exactly four host records');
     } else {
       const hostIds = hostRecords.map((host) => host && host.id);
       if (!unique(hostIds) || hostIds.some((id) => !SUPPORTED_HOSTS.has(id))) {

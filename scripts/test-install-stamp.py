@@ -37,7 +37,7 @@ class InstallStampTests(unittest.TestCase):
         self.install("pr-review")
         s = self.stamp()
         self.assertEqual(s["schema"], 1)
-        self.assertEqual(set(s), {"schema", "toolbelt", "harnesses", "packs", "installed_at", "files"})
+        self.assertEqual(set(s), {"schema", "toolbelt", "harnesses", "packs", "installed_at", "files", "links"})
         plugin = json.loads((ROOT / ".cursor-plugin/plugin.json").read_text())
         tb = s["toolbelt"]
         self.assertEqual(tb["version"], plugin["version"])

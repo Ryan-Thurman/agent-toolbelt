@@ -34,6 +34,12 @@ const claude = readJson(".claude-plugin/plugin.json");
 const codex = readJson(".codex-plugin/plugin.json");
 const claudeMarketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
+// Antigravity reads plugin.json at the plugin root. Pi reads the "pi" key of package.json.
+const antigravity = readJson("plugin.json");
+const pi = readJson("package.json")?.pi;
+if (JSON.stringify(pi?.skills) !== JSON.stringify(["./skills"])) {
+  errors.push('package.json must declare the Pi skills path as ["./skills"]');
+}
 if (claudeMarketplace?.metadata?.version !== expectedVersion) {
   errors.push(`Claude marketplace metadata version must be ${expectedVersion}`);
 }
@@ -53,6 +59,7 @@ const manifests = [
   ["Cursor", cursor],
   ["Claude Code", claude],
   ["Codex", codex],
+  ["Antigravity", antigravity],
 ].filter(([, manifest]) => manifest);
 
 for (const [host, manifest] of manifests) {

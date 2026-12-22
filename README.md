@@ -4,7 +4,7 @@ Agent Toolbelt is an independent, general-purpose collection of reusable skills
 for software delivery. It has no AI-SDLC or team-workspace dependency.
 
 The native plugin is the primary installation path: one canonical `skills/`
-tree of on-demand skills, and support for Cursor, Claude Code, and Codex.
+tree of on-demand skills, and support for Claude Code, Codex, Antigravity, Cursor, and Pi (not tested).
 
 ## What belongs here
 
@@ -24,25 +24,47 @@ project-specific behavior in its project owner.
 
 ## Start with the native plugin
 
-For a local clone, load the skills in the host you use:
+The plugin is the main way to use the Toolbelt. Install it from GitHub:
 
-```sh
-# Cursor
-cursor-agent --plugin-dir /path/to/agent-toolbelt
+| Host | Install | Update | Call a skill |
+|---|---|---|---|
+| Claude Code | `claude plugin marketplace add Ryan-Thurman/agent-toolbelt`<br>`claude plugin install agent-toolbelt@agent-toolbelt` | `claude plugin marketplace update agent-toolbelt`<br>`claude plugin update agent-toolbelt@agent-toolbelt` | `/agent-toolbelt:skill-name` |
+| Codex | `codex plugin marketplace add Ryan-Thurman/agent-toolbelt`<br>`codex plugin add agent-toolbelt@agent-toolbelt` | `codex plugin marketplace upgrade agent-toolbelt`<br>`codex plugin add agent-toolbelt@agent-toolbelt` | `$` or `/skills`, then `agent-toolbelt:skill-name` |
+| Antigravity | `agy plugin install https://github.com/Ryan-Thurman/agent-toolbelt` | Run the install command again | `/skill-name` |
+| Pi (not tested) | `pi install git:github.com/Ryan-Thurman/agent-toolbelt` | `pi update --extensions` | `/skill:skill-name` |
+| Cursor (local clone) | `cursor-agent --plugin-dir /path/to/agent-toolbelt` | `git pull` in the clone | `/skill-name` |
 
-# Claude Code
-claude --plugin-dir /path/to/agent-toolbelt
-
-# Codex
-codex plugin marketplace add /path/to/agent-toolbelt
-codex plugin add agent-toolbelt@agent-toolbelt
-```
-
-Invocation is host-specific: Cursor uses `/skill-name`, Claude Code uses
-`/agent-toolbelt:skill-name`, and Codex uses `$skill-name` or `/skills`.
-Natural-language requests can also match skills implicitly. The [generated
+Natural-language requests can also match skills.
+The [generated
 portal](portal/generated/index.html) is the rich capability reference with
 examples, workflow sequences, filters, and host guidance.
+
+When an update reaches you:
+
+- Claude Code compares the `version` field. A GitHub install changes only when a release increases the version.
+  Third-party marketplaces do not update automatically by default, so run the two update commands.
+- Antigravity replaces its copy each time you run the install command.
+
+For development, use your local clone in place of the GitHub name:
+
+```sh
+claude plugin marketplace add /path/to/agent-toolbelt   # reads the clone in place at each session start
+claude plugin install agent-toolbelt@agent-toolbelt
+codex plugin marketplace add /path/to/agent-toolbelt    # copies the clone: run "plugin add" again after a change
+codex plugin add agent-toolbelt@agent-toolbelt
+agy plugin install /path/to/agent-toolbelt              # copies the clone: run again after a change
+```
+
+To try the clone for one Claude Code session, run `claude --plugin-dir /path/to/agent-toolbelt`.
+
+Know these limits:
+
+- Claude Code gives all skill descriptions together 1% of the context window. In a 200k window, the Toolbelt
+  descriptions do not fit, and Claude Code then lists the skill names only. To keep the descriptions, set
+  `"skillListingBudgetFraction": 0.03` in `~/.claude/settings.json`. This uses more context in each session.
+- Codex can list skill names without descriptions. To include them, set `omit_skill_descriptions = false`
+  under `[features]` in `~/.codex/config.toml`.
+- In one host, use the plugin or `install.sh`, not both. With both, the host lists each skill two times.
 
 Before sharing a clone, run the full package check:
 
@@ -77,7 +99,7 @@ Use `npm run portal:report` to open the local browser report.
 The [portal workflow](.github/workflows/portal.yml) checks pull requests and pushes to `main`.
 It publishes `portal/generated/` only when the release version increases on `main` and all package checks pass.
 The version in `.cursor-plugin/plugin.json` is the comparison source.
-All six plugin manifests and the Claude marketplace versions must agree.
+All seven plugin manifests and the Claude marketplace versions must agree.
 
 Before the first publication, select **Settings -> Pages -> Build and deployment -> Source -> GitHub Actions** in this repository.
 Only the checked `portal/generated/` directory enters the Pages artifact.
@@ -131,6 +153,9 @@ Private packs go to an untracked `.agents/.toolbelt-private-stamp.json`
 (see [Install stamp](wiki/Installation.md#install-stamp)).
 It migrates existing `.atb/` installs and stops if duplicate copies contain different edits.
 Use `--dry-run` to preview the migration.
+
+For `claude`, the installer also links each skill into `.claude/skills/`, because Claude Code does not read
+`.agents/skills/` (see [Claude Code skill links](wiki/Installation.md#claude-code-skill-links)).
 
 Cursor installs use one minimal routing rule. Project process rules belong to
 the target repository. The former `--rules full` option is retired.

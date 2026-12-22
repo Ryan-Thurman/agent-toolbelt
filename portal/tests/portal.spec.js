@@ -183,7 +183,7 @@ test('setup page shows host commands and the plugin contents', async ({ page }, 
   const { errors, remoteRequests } = diagnostics.get(page);
   await page.goto(pageURL('setup.html'));
   await expect(page.getByRole('navigation', { name: 'Primary navigation' }).locator('[aria-current="page"]')).toHaveText('Setup');
-  await expect(page.locator('#host-setup-list .host-setup-card')).toHaveCount(3);
+  await expect(page.locator('#host-setup-list .host-setup-card')).toHaveCount(4);
   await expect(page.locator('#plugin-skill-count')).toHaveText('51');
   await expect(page.locator('#tooling-groups .tooling-group').first()).toBeVisible();
   await checkLayout(page);
@@ -234,7 +234,7 @@ test('hero install tabs switch hosts and copy commands', async ({ page, context 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const tabs = page.getByRole('tablist', { name: 'Install commands by agent host' });
   const panel = page.locator('#hero-install-panel');
-  await expect(tabs.getByRole('tab')).toHaveCount(3);
+  await expect(tabs.getByRole('tab')).toHaveCount(4);
   await expect(tabs.getByRole('tab', { name: 'Cursor' })).toHaveAttribute('aria-selected', 'true');
   await expect(panel).toContainText('cursor-agent --plugin-dir /path/to/agent-toolbelt');
   await tabs.getByRole('tab', { name: 'Codex' }).click();

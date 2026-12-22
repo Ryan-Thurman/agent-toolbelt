@@ -80,7 +80,7 @@ These rules are for facts and instructions, not marketing copy or brand writing,
 The "Writing precedence" section in `shared/contracts/references/human-readable-output.md`
 wins over this file. It holds the order between the writing rule sources and the known conflicts.
 
-Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is relative to the Toolbelt root, `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`.
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`. Write the full path in each command.
 
 ## Trope review
 

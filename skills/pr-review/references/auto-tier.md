@@ -56,8 +56,11 @@ with the rules below, and add `signals computed by hand` to the tier line.
   counts it as production. Decide this yourself, and then leave those files out of `prod_files` and
   `prod_added`. A change to a CI workflow, a `Dockerfile`, or infrastructure code such as `*.tf`
   is not configuration: it is logic-bearing production, and it stays in the production counts.
-  - docs, lockfiles, snapshots: `*.md *.mdx *.txt *.lock *.snap package-lock.json LICENSE*` and the
-    root `docs/` folder.
+  - docs, lockfiles, snapshots: `*.md *.mdx *.txt *.lock *.snap LICENSE*` and the root `docs/` folder.
+  - more lockfiles: `package-lock.json npm-shrinkwrap.json pnpm-lock.yaml bun.lockb go.sum
+    go.work.sum packages.lock.json Package.resolved .terraform.lock.hcl`.
+  - not docs: `requirements*.txt` and `CMakeLists.txt`. A `LICENSE` name with a code extension, such
+    as `LICENSE.py`, is not a license.
   - test folders: `test/`, `tests/`, `__tests__/`, `*.Tests/`.
   - test file names, never a bare substring: `test_foo.py`, `conftest.py`, `foo_test.go`,
     `foo_spec.rb`, `foo.test.ts`, `foo.spec.ts`, `FooTest.java`, `FooTests.cs`.

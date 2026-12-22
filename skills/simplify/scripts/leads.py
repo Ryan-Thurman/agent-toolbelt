@@ -11,13 +11,15 @@ The thresholds are in the "Lexical leads" list of shared/contracts/references/ma
 Every lead is unverified. Function size is measured for Python and JS/TS. Other code is in `not_analyzed`.
 A simplify-ignore marker counts when its comment starts the line.
 
-The script reads files and runs read-only git commands. It does not run any program
-from the target repository. Exit 0 on success and 2 on a usage, path, or git error.
+The script reads files and runs read-only git commands. It turns off the hooks, the
+fsmonitor program, the external diff programs, and the content filters that the Git
+configuration names, so those commands start no program of the target repository. Exit 0 on success and 2 on a usage, path, or git error.
 """
 
 import argparse
 import ast
 import json
+import os
 import re
 import subprocess
 import sys
@@ -38,6 +40,11 @@ NOT_CODE = re.compile(
     r"""(?<!:)//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`"""
     r"""|(?:(?<=[(,=:\[!&|?{};])|(?<==>)|(?<=return))[ \t]*/(?![/*>])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+/""",
     re.DOTALL)
+# A return type can hold braces, so TypeScript needs more than the text before the body brace.
+ANNOTATION = re.compile(r"\)\s*:")
+TYPE_TOKEN = re.compile(r"\s+|=>|[A-Za-z_$][\w$]*|\d+|.", re.DOTALL)
+TYPE_JOINERS = {"|", "&", "?", ":", ".", "-", "keyof", "typeof", "extends", "is", "asserts", "readonly", "infer",
+                "unique", "new", "abstract"}
 IGNORE = re.compile(r"^\s*(?:\{?/\*|//|#|<!--|--|;|%)\s*simplify-ignore-(start|end)\b:?\s*(.*?)\s*(?:\*/\}?|-->)?\s*$")
 
 # Linter name: config file names, and the rules that cover the taxonomy's lexical leads.
@@ -62,9 +69,10 @@ class ScanError(Exception):
     pass
 
 
-def git(repo, *args):
-    # The overrides stop git from running an fsmonitor hook.
-    done = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", "-c", "core.fsmonitor=false", *args],
+def git(repo, *args, config=()):
+    # The overrides stop git from running a hook or an fsmonitor program.
+    fixed = ("core.quotepath=off", "core.fsmonitor=false", f"core.hooksPath={os.devnull}", *config)
+    done = subprocess.run(["git", "-C", str(repo), *(part for item in fixed for part in ("-c", item)), *args],
                           capture_output=True)
     if done.returncode != 0:
         raise ScanError(f"git {' '.join(args)}: {done.stderr.decode(errors='replace').strip()}")
@@ -85,10 +93,32 @@ def range_end(revision):
     return (re.split(r"\.\.\.?", revision)[-1] or "HEAD") if ".." in revision else None
 
 
-def changed_lines(repo, revision, paths):
+def filters_off(repo):
+    """Return the overrides that turn off every content filter that the configuration names."""
+    try:
+        keys = git(repo, "config", "-z", "--name-only", "--get-regexp", r"^filter\..*\.(clean|process|required)$")
+    except ScanError:  # git exits 1 when no key matches.
+        return []
+    names = {key[len("filter."):key.rindex(".")] for key in keys.split("\0") if key}
+    if any("=" in name for name in names):
+        raise ScanError("cannot turn off a Git filter that has '=' in its name")
+    return [f"filter.{name}.{setting}" for name in sorted(names)
+            for setting in ("clean=", "process=", "required=false")]
+
+
+def unreadable_files(repo, paths):
+    """Name the tracked and new files that this user cannot read. git diff stops at such a file."""
+    listed = git(repo, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *paths)
+    return sorted({name for name in listed.split("\0")
+                   if name and (repo / name).is_file() and not os.access(repo / name, os.R_OK)})
+
+
+def changed_lines(repo, revision, paths, unreadable=()):
     """Map each changed file to its changed line numbers (None = the whole file)."""
-    diff = git(repo, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--src-prefix=a/",
-               "--dst-prefix=b/", "-U0", "--diff-filter=d", revision, "--", *paths)
+    excluded = [f":(top,exclude,literal){name}" for name in unreadable]
+    diff = git(repo, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--ignore-submodules=dirty",
+               "--src-prefix=a/", "--dst-prefix=b/", "-U0", "--diff-filter=d", revision, "--", *paths, *excluded,
+               config=filters_off(repo))
     result, current, header = {}, None, False
     for line in diff.split("\n"):
         if line.startswith("diff --git "):
@@ -103,6 +133,7 @@ def changed_lines(repo, revision, paths):
     if range_end(revision) is None:
         others = git(repo, "ls-files", "-z", "--others", "--exclude-standard", "--", *paths)
         result.update({name: None for name in others.split("\0") if name})
+        result.update({name: None for name in unreadable})  # read_target names the reason.
     return {name: lines for name, lines in result.items() if lines is None or lines}
 
 
@@ -154,26 +185,92 @@ def ignore_blocks(name, lines):
     return blocks + ([{**opened, "end": len(lines), "unclosed": True}] if opened else [])
 
 
-def function_name(code, brace, parens, typescript):
+def strip_generics(text):
+    """Remove a trailing <...> group, which can hold nested groups."""
+    text = text.rstrip()
+    if not text.endswith(">") or text.endswith("=>"):
+        return text
+    depth = 0
+    for found in reversed(list(re.finditer(r"=>|<|>", text))):
+        depth += {">": 1, "<": -1}.get(found.group(), 0)
+        if depth == 0:
+            return text[:found.start()].rstrip()
+    return text
+
+
+def skip_group(tokens, opener):
+    """Consume the tokens up to the closer of `opener`. Return the last token, or None at the end."""
+    depth = 1
+    for found in tokens:
+        token = found.group()
+        depth += 1 if token in "([{<" else -1 if token in (")", "]", "}", ">") else 0
+        if depth == 0:
+            return found
+    return None
+
+
+def body_after_type(code, start):
+    """Return the index of the `{` that follows the return type at `start`, or None without a body."""
+    tokens = TYPE_TOKEN.finditer(code, start)
+    operand, parenthesized, arrow_body = True, False, None  # operand: the type expects a term next.
+    for found in tokens:
+        token = found.group()
+        if token.isspace():
+            continue
+        if token == "=>":
+            if not parenthesized:  # The arrow of the function, not of a function type.
+                brace = re.compile(r"\s*\{").match(code, found.end())
+                return brace.end() - 1 if brace else None
+            operand, parenthesized = True, False
+            brace = re.compile(r"\s*\{").match(code, found.end())
+            arrow_body = brace.end() - 1 if brace else None
+            continue
+        if token == "{" and not operand:
+            return found.start()
+        parenthesized = token == "("
+        if token in ("(", "[", "{", "<"):
+            if skip_group(tokens, token) is None:
+                break
+            operand = False
+        elif token in TYPE_JOINERS:
+            operand = True
+        elif (token[0].isalnum() or token[0] in "_$") and operand:
+            operand = False
+        else:
+            break
+    # `(A | B) => {` reads as a function type until no other brace follows it.
+    return arrow_body
+
+
+def return_types(code):
+    """Map the brace of each body that has a return type to the `)` of its parameters."""
+    found = {}
+    for annotation in ANNOTATION.finditer(code):
+        brace = body_after_type(code, annotation.end())
+        if brace is not None:
+            found.setdefault(brace, annotation.start())
+    return found
+
+
+def function_name(code, brace, parens, typed):
     """Return (start index, name) when the brace at `brace` opens a JS/TS function body, else None."""
     offset = max(0, brace - 400)
     head = code[offset:brace].rstrip()
     arrow = head.endswith("=>")
     head = head[:-2].rstrip() if arrow else head
-    if typescript and not head.endswith(")"):
-        typed = re.search(r"\)\s*:\s*[A-Za-z_$][^;{}()=]*$", head)  # A return type.
-        head = head[:typed.start() + 1] if typed else head
-    if head.endswith(")"):
+    if brace in typed:
+        opened = parens.get(typed[brace])
+    elif head.endswith(")"):
         opened = parens.get(offset + len(head) - 1)
     else:
         param = re.search(r"[A-Za-z_$][\w$]*$", head) if arrow else None
         opened = offset + param.start() if param else None
     if opened is None:
         return None
-    before = code[max(0, opened - 200):opened]
-    assigned = re.search(r"([A-Za-z_$][\w$]*)\s*(?::[^=;{}()]*)?[=:]\s*(?:async\s*)?(?:<[^<>()]*>\s*)?$", before)
+    before = strip_generics(code[max(0, opened - 200):opened])
+    assigned = re.search(r"([A-Za-z_$][\w$]*)\s*(?::[^=;{}()]*)?[=:]\s*(?:async)?$", before)
     if not arrow:
-        word = re.search(r"([A-Za-z_$][\w$]*)\s*(?:<[^<>()]*>)?\s*$", before)
+        word = re.search(r"([A-Za-z_$][\w$]*)$", before)
         if not word or word.group(1) in ("if", "for", "while", "switch", "catch", "with", "await"):
             return None
         if word.group(1) not in ("function", "async"):
@@ -186,6 +283,12 @@ def js_functions(text, typescript):
     code = NOT_CODE.sub(lambda found: re.sub(r"[^\n]", " ", found.group()), text)
     branches = [code.count("\n", 0, found.start()) + 1 for found in BRANCH.finditer(code)]
     braces, opened, parens, functions = [], [], {}, []
+    typed = {}
+    if typescript:
+        # For the return types, a string keeps one digit, so that a literal type such as 'on' stays a term.
+        typed = return_types(NOT_CODE.sub(
+            lambda found: ("0" if found.group()[0] in "'\"`" else " ")
+            + re.sub(r"[^\n]", " ", found.group()[1:]), text))
     for found in re.finditer(r"[{}()]", code):
         index, char = found.start(), found.group()
         if char == "(":
@@ -193,7 +296,7 @@ def js_functions(text, typescript):
         elif char == ")" and opened:
             parens[index] = opened.pop()
         elif char == "{":
-            braces.append(function_name(code, index, parens, typescript))
+            braces.append(function_name(code, index, parens, typed))
         elif char == "}":
             if not braces:
                 return None
@@ -280,7 +383,9 @@ def run(args):
     end, unchanged = None, []
     if revision:
         end = range_end(revision)
-        changed = changed_lines(repo, revision, [str(path) for path in paths])
+        limits = [str(path) for path in paths]
+        unreadable = unreadable_files(repo, limits) if end is None else []
+        changed = changed_lines(repo, revision, limits, unreadable)
         for raw, path in zip(args.paths, paths):
             prefix = relative(repo, path)
             if not any(prefix == "." or n == prefix or n.startswith(prefix + "/") for n in changed):
@@ -297,7 +402,10 @@ def run(args):
     files, skipped, blocks, leads, not_analyzed = [], [], [], [], []
     for name, (folders, wanted) in sorted(targets.items()):
         folder = next((part for part in folders if part in SKIP_DIRS), None)
-        text, reason = (None, f"in {folder}/") if folder else read_target(repo, name, end, name in named)
+        try:
+            text, reason = (None, f"in {folder}/") if folder else read_target(repo, name, end, name in named)
+        except OSError as error:
+            text, reason = None, f"cannot be read: {error.strerror}"
         if reason:
             skipped.append({"path": name, "reason": reason})
             continue

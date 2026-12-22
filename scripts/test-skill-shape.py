@@ -98,6 +98,30 @@ class SkillShapeTests(unittest.TestCase):
         self.write_skill(['description: "Use when demo runs. Not for other tasks."'])
         self.assert_passes(self.check())
 
+    # Flow sequences
+
+    def write_command(self, line):
+        self.write_skill([PLAIN], {"commands/demo.md": f"---\n{line}\n---\n"})
+
+    def test_flow_sequence_passes(self):
+        for value in ("[Bash, Read]", "[]", "[Read]  # note", "[Read, 'Bash(git:*)', \"a, b\"]",
+                      "[Bash(git *), Read,]"):
+            with self.subTest(value=value):
+                self.write_command(f"allowed-tools: {value}")
+                self.assert_passes(self.check())
+
+    def test_broken_flow_sequence_fails(self):
+        for value in ("[Bash, Read", "[a] [b]", "[a,, b]", "[,]", "[a: b]", "[a #b]", "[a]b", "[a, [b]",
+                      "['a' b]", "[*]", "[- a]", "{a}",
+                      "[Bash(git:*)]", "[a?]"):
+            with self.subTest(value=value):
+                self.write_command(f"allowed-tools: {value}")
+                self.assert_fails(self.check(), "line 2:")
+
+    def test_flow_sequence_description_fails(self):
+        self.write_command("description: [Use, when]")
+        self.assert_fails(self.check(), "description must be text")
+
     # Personal home paths
 
     def test_unix_home_path_fails(self):

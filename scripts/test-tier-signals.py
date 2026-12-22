@@ -2,6 +2,7 @@
 """Exercise the pr-review tier signal script with numstat text, diffs, and a temporary Git repo."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -118,6 +119,95 @@ class TierSignalsTests(unittest.TestCase):
         self.assertEqual(from_range, from_diff)
         self.assertEqual((from_range["files"], from_range["added"], from_range["prod_added"]), (2, 1, 1))
         self.assertEqual(self.hits(from_range), [("auth/old name.ts", "keyword:auth")])
+
+    def repository(self, folder):
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+
+        def git(*args):
+            return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, check=True,
+                                  env=env).stdout.decode("utf-8", "surrogateescape")
+
+        git("init", "-q")
+        git("config", "user.email", "f@example.invalid")
+        git("config", "user.name", "F")
+        return git
+
+    def test_diff_mode_does_not_change_the_repository_that_git_dir_names(self):
+        with tempfile.TemporaryDirectory(prefix="tier-signals-") as folder:
+            main, tree = Path(folder) / "main", Path(folder) / "tree"
+            main.mkdir()
+            git = self.repository(main)
+            git("commit", "-qm", "one", "--allow-empty")
+            git("worktree", "add", "-q", "-b", "task", str(tree))
+            git_dir = subprocess.run(["git", "-C", str(tree), "rev-parse", "--absolute-git-dir"],
+                                     capture_output=True, text=True, check=True).stdout.strip()
+            before = (main / ".git/config").read_bytes()
+            diff = "diff --git a/x.py b/x.py\nnew file mode 100644\n--- /dev/null\n+++ b/x.py\n@@ -0,0 +1 @@\n+a\n"
+            done = subprocess.run([sys.executable, str(SCRIPT), "--diff"], input=diff.encode(), cwd=tree,
+                                  env={**os.environ, "GIT_DIR": git_dir}, capture_output=True, check=False)
+            self.assertEqual((main / ".git/config").read_bytes(), before)
+            self.assertEqual(git("config", "core.bare").strip(), "false")
+            self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_diff_parser_agrees_with_git(self):
+        with tempfile.TemporaryDirectory(prefix="tier-signals-") as folder:
+            repo = Path(folder)
+            git = self.repository(repo)
+            lines = "".join("line %d\n" % number for number in range(30))
+            for name, text in {"edit.py": lines, "no newline.py": "a\nb", "gone.py": lines[:40],
+                               "mode.sh": "echo\n", "old dir/a b.py": lines, "caf\u00e9 \"q\".py": "a\n",
+                               "marks.sql": "-- one\n++ two\n", "move.bin": "a\0b", "tab\there.py": "a\n"}.items():
+                path = repo / name
+                path.parent.mkdir(exist_ok=True)
+                path.write_text(text)
+            (repo / "logo.bin").write_bytes(b"a\0b")
+            git("add", ".")
+            git("commit", "-qm", "one")
+            (repo / "edit.py").write_text("++ first\n" + lines.replace("line 20\n", "-- x\n++ y\n"))
+            (repo / "no newline.py").write_text("a\nc")
+            (repo / "marks.sql").write_text("++ three\n-- four\n")
+            (repo / "gone.py").unlink()
+            (repo / "mode.sh").chmod(0o755)
+            (repo / "new dir").mkdir()
+            git("mv", "old dir/a b.py", "new dir/c d.py")
+            git("mv", "move.bin", "moved.bin")
+            (repo / "caf\u00e9 \"q\".py").write_text("b\n")
+            (repo / "tab\there.py").write_text("b\n")
+            (repo / "logo.bin").write_bytes(b"c\0d")
+            (repo / "empty.py").write_text("")
+            (repo / "added.bin").write_bytes(b"a\0b")
+            git("add", "-A")
+            git("commit", "-qm", "two")
+            expected = self.run_script("HEAD~1..HEAD", cwd=repo)
+            diffs = {"plain": git("diff", "-M", "HEAD~1"), "binary": git("diff", "-M", "--binary", "HEAD~1"),
+                     "mail": git("format-patch", "-M", "--stdout", "HEAD~1"),
+                     "raw paths": git("-c", "core.quotepath=false", "diff", "-M", "HEAD~1")}
+        self.assertEqual(expected["files"], 12)
+        for label, diff in diffs.items():
+            with self.subTest(label=label):
+                result = subprocess.run([sys.executable, str(SCRIPT), "--diff"], capture_output=True,
+                                        input=diff.encode("utf-8", "surrogateescape"), check=False)
+                self.assertEqual(result.returncode, 0, result.stderr.decode())
+                self.assertEqual(json.loads(result.stdout), expected)
+
+    def test_plain_unified_diff_and_broken_diffs(self):
+        report = self.run_script("--diff", stdin="--- a/x.py\t2026-01-01\n+++ b/x.py\t2026-01-02\n"
+                                 "@@ -1 +1,2 @@\n-a\n+b\n+c\n")
+        self.assertEqual((report["files"], report["added"]), (1, 2))
+        head = "diff --git a/x.py b/x.py\n--- a/x.py\n+++ b/x.py\n"
+        for label, diff in {"truncated": head + "@@ -1,3 +1,3 @@\n a\n", "bad line": head + "@@ -1 +1 @@\n?\n",
+                            "no header": "@@ -1 +1 @@\n-a\n+b\n",
+                            "combined": "diff --cc x.py\n@@@ -1 -1 +1 @@@\n"}.items():
+            with self.subTest(label=label):
+                self.assertIn("error", self.run_script("--diff", stdin=diff, code=2))
+
+    def test_lockfiles_build_files_and_license_like_code(self):
+        locks = ["pnpm-lock.yaml", "go.sum", "web/npm-shrinkwrap.json", "go.work.sum", "bun.lockb",
+                 "Package.resolved", "packages.lock.json", ".terraform.lock.hcl", "LICENSE.md", "LICENSE-MIT"]
+        self.assertEqual(self.numstat(*locks)["prod_files"], 0)
+        code = ["requirements.txt", "requirements-dev.txt", "docs/requirements.txt", "CMakeLists.txt",
+                "src/CMakeLists.txt", "LICENSE.py", "LICENSE-check.ts", "LICENSE.sh"]
+        self.assertEqual(self.numstat(*code)["prod_files"], len(code))
 
 
 if __name__ == "__main__":

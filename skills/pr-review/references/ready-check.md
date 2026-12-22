@@ -25,7 +25,9 @@ This is a readiness check. Use the review process in `SKILL.md` for code finding
    A check with no command in the repository is `Not run`, and the verdict is `Blocked`.
 
    If `.agents/hooks/ready-gate/ready-evidence.sh` exists, the ready gate is installed. Run each check
-   as `bash .agents/hooks/ready-gate/ready-evidence.sh run <command>`. After a `Ready` verdict, also run
+   as `bash .agents/hooks/ready-gate/ready-evidence.sh run <command>`. The script runs one command.
+   Run `a && b` as two calls, because the script records only `a`. For a variable assignment, such as
+   `CI=1 npm test`, or for a pipe, use `run bash -c '<command>'`. After a `Ready` verdict, also run
    the script with `note "pr-ready-check: Ready"`.
 
 3. Give one verdict with its reasons:

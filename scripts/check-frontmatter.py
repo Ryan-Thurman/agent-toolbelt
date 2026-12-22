@@ -11,10 +11,19 @@ from pathlib import Path
 
 SKILLS = ("skills/*/SKILL.md", "plugins/*/skills/*/SKILL.md")
 COMMANDS = ("commands/*.md", "plugins/*/commands/*.md")
-DOUBLE = re.compile(r'"(?:[^"\\]|\\[0abt\tnvfre "/\\N_LPxuU])*"(\s+#.*)?$')
+DOUBLE_VALUE = r'"(?:[^"\\]|\\[0abt\tnvfre "/\\N_LPxuU])*"'
+DOUBLE = re.compile(DOUBLE_VALUE + r"(\s+#.*)?$")
 SINGLE = re.compile(r"'(?:[^']|'')*'(\s+#.*)?$")
 BLOCK = re.compile(r"[|>][-+0-9]*(\s+#.*)?$")
 KEY = re.compile(r"([A-Za-z0-9_][A-Za-z0-9_.-]*):(?:\s+(.*))?$")
+# One item of a one-line flow sequence: a quoted value, or a plain value without flow characters,
+# ":", "?", or " #". Some YAML parsers reject ":" and "?" there, so such an item needs quotes.
+QUOTED_ITEM = DOUBLE_VALUE + r"|'(?:[^']|'')*'"
+PLAIN_ITEM = r"""(?!-[\s,\]])[^\s,\[\]{}#&*!|>'"%@`:?](?:(?!\s#)[^,\[\]{}:?])*"""
+ITEM = "(?:%s|%s)" % (QUOTED_ITEM, PLAIN_ITEM)
+FLOW = re.compile(r"\[\s*(?:%s\s*(?:,\s*%s\s*)*(?:,\s*)?)?\](\s+#.*)?$" % (ITEM, ITEM))
+# Values that a host reads as text.
+TEXT_KEYS = ("name", "description")
 
 
 def plain_problem(value):
@@ -31,6 +40,8 @@ def scalar_problem(value):
     if value[0] in "\"'":
         pattern = DOUBLE if value[0] == '"' else SINGLE
         return None if pattern.match(value) else "quoted value is not valid YAML"
+    if FLOW.match(value):
+        return None
     if value[0] in "|>":
         return None if BLOCK.match(value) else "plain value starts with | or >; put quotes around it"
     if value[0] in ",[]{}#&*!%@`" or re.match(r"[-?:](\s|$)", value):
@@ -63,6 +74,8 @@ def read_frontmatter(lines):
                 fields[match.group(1)] = value
                 first = value[:1]
                 problem = scalar_problem(value)
+                if match.group(1) in TEXT_KEYS and FLOW.match(value):
+                    problem = f"{match.group(1)} must be text; put quotes around it"
             else:
                 problem = 'line is not "key: value"'
         if problem:

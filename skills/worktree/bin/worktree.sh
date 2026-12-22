@@ -53,21 +53,23 @@ IGNORED_SHOWN=10
 # A symlink does not count, because removal deletes the link and not its target.
 refuse_ignored_loss() {
   local wt="$1" name file list
+  [ -d "$wt" ] || return 0  # A deleted folder holds no files.
   local query=(git -C "$1" ls-files -z --others --ignored --exclude-standard --)
   local others=(. ':(exclude,glob)**/.DS_Store')
   local kept=(':(glob)**/.env' ':(glob)**/.env.*' ':(glob)**/.atb-work/**'
     ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/.venv/**' ':(exclude,glob)**/venv/**')
   for name in $REBUILDABLE; do others+=(":(exclude,glob)**/$name/**"); done
   list="$(mktemp "${TMPDIR:-/tmp}/worktree-rm.XXXXXX")"
-  if ! { "${query[@]}" "${kept[@]}" && "${query[@]}" "${others[@]}"; } >"$list"; then
+  # One file can match both queries. awk keeps the first copy, so the order of the queries stays. It reads
+  # lines, so tr swaps NUL and newline around it. pipefail keeps the exit status of git.
+  if ! { "${query[@]}" "${kept[@]}" && "${query[@]}" "${others[@]}"; } |
+    LC_ALL=C tr '\n\0' '\001\n' | LC_ALL=C awk '!seen[$0]++' | LC_ALL=C tr '\n\001' '\0\n' >"$list"; then
     rm -f "$list"
     die "cannot list the ignored files in $wt"
   fi
-  local found=() seen=$'\n'
+  local found=()
   while IFS= read -r -d '' file; do
     [ -L "$wt/$file" ] && continue
-    case "$seen" in *$'\n'"$file"$'\n'*) continue ;; esac
-    seen="$seen$file"$'\n'
     found+=("$file")
   done <"$list"
   rm -f "$list"
@@ -233,7 +235,8 @@ cmd_rm() {
   rmdir "$parent/.worktrees" 2>/dev/null || true
 
   printf 'removed worktree: %s\n' "$wt"
-  [ -n "$branch" ] && printf 'branch:           %s%s\n' "$branch" "$branch_note"
+  # An `if`, so that a worktree without a branch name does not give exit status 1.
+  if [ -n "$branch" ]; then printf 'branch:           %s%s\n' "$branch" "$branch_note"; fi
 }
 
 cmd_prune() {

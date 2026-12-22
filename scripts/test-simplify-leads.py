@@ -2,6 +2,7 @@
 """Exercise the simplify lead collector against fixture repositories and a real install."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -100,6 +101,69 @@ class LeadTest(unittest.TestCase):
         found = {l["function"]: (l["lines"], l["branches"], l["severity"]) for l in self.scan("src")["leads"]
                  if l["function"] != "old"}
         self.assertEqual(found, {"long": (81, 0, "normal"), "huge": (141, 0, "high"), "pick": (15, 13, "normal")})
+
+    def test_return_types_with_braces_and_nested_generics_are_measured(self):
+        body = "".join(f"  step{n}();\n" for n in range(85))
+        types = ["Promise<{a: number}>", "{ a: number }", "Array<{ a: number }>", "{ a: number } | null",
+                 "null | { a: { b: number }; c: () => void }", "'on' | 'off'", "(x: number) => { a: number }",
+                 "value is { a: number }", "Map<string, Array<{ a: number }>>", "keyof typeof table"]
+        source, expected = "", set()
+        for number, kind in enumerate(types):
+            source += f"export function f{number}(x: number): {kind} {{\n{body}}}\n"
+            source += f"export const g{number} = async (x: number): {kind} => {{\n{body}}};\n"
+            source += f"class C{number} {{\n  m{number}(x: number): {kind} {{\n{body}  }}\n}}\n"
+            expected |= {f"f{number}", f"g{number}", f"m{number}"}
+        source += f"function deep<T extends Array<Map<string, T>>>(x: T): T {{\n{body}}}\n"
+        source += f"function shape<T extends {{ a: Array<number> }}>(x: T) {{\n{body}}}\n"
+        source += f"const pick = <T extends Array<string>>(x: T) => {{\n{body}}};\n"
+        source += f'class Q {{\n  get "30d"() {{\n{body}  }}\n}}\n'
+        self.write("src/types.ts", source)
+        result = self.scan("src/types.ts")
+        found = {name for name in names(result)}
+        self.assertEqual((expected | {"deep", "shape", "pick"}) - found, set())
+        self.assertEqual(len(result["leads"]), len(expected) + 4)
+        self.assertEqual(result["not_analyzed"], [])
+
+    def test_type_annotations_without_a_body_are_not_functions(self):
+        body = "".join(f"  step{n}();\n" for n in range(85))
+        self.write("src/plain.ts", "interface A {\n  a(): { b: number }\n  c(): string\n}\n"
+                   f"switch (x) {{\ncase key(): {{\n{body}}}\nbreak;\n}}\n"
+                   f"const v = on ? get() : {{\n{body}}};\n")
+        self.assertEqual(self.scan("src/plain.ts")["leads"], [])
+
+    def test_local_filters_and_hooks_do_not_run(self):
+        marker = self.temp / "ran"
+        hook = self.temp / "hooks" / "post-index-change"
+        hook.parent.mkdir()
+        hook.write_text(f"#!/bin/sh\ntouch '{marker}'\ncat\n")
+        hook.chmod(0o755)
+        self.write(".gitattributes", "*.js filter=one\n*.ts filter=two\n")
+        self.write("src/other.ts", "export const a = 1;\n")
+        self.commit("attributes")
+        run(["git", "config", "filter.one.clean", str(hook)], self.repo)
+        run(["git", "config", "filter.one.required", "true"], self.repo)
+        run(["git", "config", "filter.two.process", str(hook)], self.repo)
+        run(["git", "config", "core.hooksPath", str(hook.parent)], self.repo)
+        self.write("src/base.js", long_function(81, "old") + "export const base = 2;\n")
+        self.write("src/other.ts", "export const a = 2;\n")
+        self.assertEqual(changed(self.scan()), {"src/base.js": [82], "src/other.ts": [1]})
+        self.assertFalse(marker.exists())
+
+    @unittest.skipIf(not hasattr(os, "geteuid") or os.geteuid() == 0, "root can read every file")
+    def test_an_unreadable_file_is_skipped(self):
+        self.write("src/locked.js", "const a = 1;\n")
+        self.write("src/open.js", long_function(81, "open"))
+        self.commit("two")
+        self.write("src/locked.js", "const a = 2;\n")
+        self.write("src/open.js", long_function(82, "open"))
+        self.write("src/fresh.js", "const b = 1;\n")
+        for name in ("src/locked.js", "src/fresh.js"):
+            (self.repo / name).chmod(0)
+        for args in ((), ("src",)):
+            with self.subTest(args=args):
+                result = self.scan(*args)
+                self.assertEqual({s["path"] for s in result["skipped_files"]}, {"src/locked.js", "src/fresh.js"})
+                self.assertIn("open", names(result))
 
     def test_braces_and_branch_words_outside_code_are_ignored(self):
         noise = "  // } if\n  const a = '} if'; const b = `} ${a} if`; const c = /}|if/;\n" * 7

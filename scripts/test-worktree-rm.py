@@ -6,6 +6,7 @@ repository is not changed.
 """
 
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -39,10 +40,10 @@ class WorktreeRemoveTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
 
-    def remove(self, *flags):
+    def remove(self, *flags, env=ENV, timeout=None):
         return subprocess.run(
             ["bash", str(SCRIPT), "rm", "task", *flags],
-            cwd=self.main, env=ENV, capture_output=True, text=True, check=False,
+            cwd=self.main, env=env, capture_output=True, text=True, check=False, timeout=timeout,
         )
 
     def assert_refused(self, result, count, *names):
@@ -95,6 +96,40 @@ class WorktreeRemoveTests(unittest.TestCase):
 
     def test_clean_worktree_is_removed(self):
         self.assert_removed(self.remove())
+
+    def test_deleted_worktree_folder_is_removed(self):
+        shutil.rmtree(self.tree)
+        self.assert_removed(self.remove())
+
+    def test_many_ignored_files_do_not_take_quadratic_time(self):
+        folder = self.tree / "coverage"
+        folder.mkdir()
+        for number in range(15000):
+            (folder / f"component-number-{number:05}.log").touch()
+        # A quadratic loop needs some minutes for this count. A linear one needs some seconds.
+        self.assert_refused(self.remove(timeout=60), 15000, "coverage/component-number-00000.log")
+
+    def test_each_file_is_listed_once_and_env_files_come_first(self):
+        self.write(self.tree, "a.log")
+        self.write(self.tree, ".env")
+        self.write(self.tree, ".env.d/key")
+        self.write(self.tree, ".atb-work/run.log")
+        self.write(self.tree, "new\nline.log")
+        result = self.remove()
+        self.assert_refused(result, 5, ".env", ".atb-work/run.log", ".env.d/key", "a.log", "new\nline.log")
+        for name in (".env", ".atb-work/run.log"):
+            self.assertLess(result.stderr.index(f"  {name}\n"), result.stderr.index("  a.log\n"))
+
+    def test_failed_file_list_stops_the_removal(self):
+        fake = self.main.parent / "bin" / "git"
+        fake.parent.mkdir()
+        fake.write_text('#!/bin/sh\ncase " $* " in *" ls-files "*) exit 9 ;; esac\n'
+                        f'exec "{shutil.which("git")}" "$@"\n')
+        fake.chmod(0o755)
+        result = self.remove(env={**ENV, "PATH": f"{fake.parent}{os.pathsep}{ENV['PATH']}"})
+        self.assertNotEqual(result.returncode, 0, result.stderr)
+        self.assertIn("cannot list the ignored files", result.stderr)
+        self.assertTrue(self.tree.is_dir())
 
 
 if __name__ == "__main__":

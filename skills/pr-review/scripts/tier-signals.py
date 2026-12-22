@@ -3,7 +3,7 @@
 
 Usage:
     tier-signals.py <range>          run `git diff --numstat` for the range in the current repository
-    tier-signals.py --diff < FILE    read a unified diff, for example from `gh pr diff` (needs Git)
+    tier-signals.py --diff < FILE    read a unified diff, for example from `gh pr diff`
     tier-signals.py --numstat < FILE read `git diff --numstat` text, with or without -z
 
 The script reports signals only. It does not pick a tier, and it does not decide whether a
@@ -16,13 +16,18 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 
 KEYWORDS = ("auth", "login", "session", "security", "payment", "billing", "crypto", "token",
             "secret", "password", "permission", "acl")
 HOT_DIRS = ("migrations", "middleware")
 
 DOC_EXTENSIONS = (".md", ".mdx", ".txt", ".lock", ".snap")
+LOCKFILES = ("package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "bun.lockb", "go.sum",
+             "go.work.sum", "packages.lock.json", "Package.resolved", ".terraform.lock.hcl")
+# Text files that control a build or its dependencies.
+BUILD_TEXT = re.compile(r"^(requirements.*\.txt|CMakeLists\.txt)$")
+CODE_EXTENSIONS = (".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".go", ".rb", ".rs",
+                   ".java", ".kt", ".cs", ".php", ".swift", ".c", ".cc", ".cpp", ".h", ".sh")
 TEST_DIRS = ("test", "tests", "__tests__")
 JS = ("js", "jsx", "ts", "tsx", "mjs", "cjs", "mts", "cts")
 # Each pattern names the extensions it applies to, so that openapi.spec.yaml or
@@ -47,6 +52,7 @@ UNDECIDED = (
 
 ESCAPES = {"a": 7, "b": 8, "t": 9, "n": 10, "v": 11, "f": 12, "r": 13, '"': 34, "\\": 92}
 QUOTED = r'"(?:[^"\\]|\\.)*"'
+HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
 
 
 class InputError(Exception):
@@ -105,32 +111,94 @@ def parse_numstat(text):
     return entries
 
 
-def git(args, **options):
-    result = subprocess.run(["git", *args], capture_output=True, check=False, **options)
-    if result.returncode != 0:
-        raise InputError(result.stderr.decode("utf-8", "replace").strip() or "git failed")
-    return result.stdout.decode("utf-8", "surrogateescape")
-
-
 def from_range(diff_range):
     if diff_range.startswith("-"):
         raise InputError("a diff range cannot start with '-'")
-    return parse_numstat(git(["diff", "--numstat", "-z", "--find-renames", "--no-relative",
-                              "--no-ext-diff", diff_range, "--"]))
+    result = subprocess.run(["git", "diff", "--numstat", "-z", "--find-renames", "--no-relative",
+                             "--no-ext-diff", diff_range, "--"], capture_output=True, check=False)
+    if result.returncode != 0:
+        raise InputError(result.stderr.decode("utf-8", "replace").strip() or "git failed")
+    return parse_numstat(result.stdout.decode("utf-8", "surrogateescape"))
+
+
+def strip_prefix(path):
+    """Drop the first folder, such as a/ or b/, as `git apply` does."""
+    return path.split("/", 1)[-1]
+
+
+def marker_path(line):
+    """Return the path of a `---` or `+++` line, or None for /dev/null."""
+    field = line[4:]
+    quoted = re.match(QUOTED, field)
+    path = unquote(quoted.group()) if quoted else field.split("\t")[0].rstrip("\r")
+    return None if path == "/dev/null" else strip_prefix(path)
+
+
+def header_path(rest):
+    """Return the path of a `diff --git a/P b/P` line. A rename has its own header lines."""
+    pair = re.match(r"(%s|.+?) (%s|.+)$" % (QUOTED, QUOTED), rest)
+    # An unquoted path can contain spaces, so find the space that gives two equal paths.
+    for space in (found.start() for found in re.finditer(" ", rest)):
+        old, new = unquote(rest[:space]), unquote(rest[space + 1:])
+        if strip_prefix(old) == strip_prefix(new):
+            return strip_prefix(new)
+    return strip_prefix(unquote(pair.group(2))) if pair else None
 
 
 def from_diff(data):
+    """Count a unified diff without Git, so that no repository is created or changed."""
     if not data.strip():
         return []
-    # An empty repository: inside another one, `git apply` skips paths outside the current folder.
-    with tempfile.TemporaryDirectory() as folder:
-        git(["init", "--quiet"], cwd=folder)
-        entries = parse_numstat(git(["apply", "--numstat", "-z"], input=data, cwd=folder))
-    # `git apply --numstat` drops the old path of a rename, so read it from the diff headers.
-    text = data.decode("utf-8", "surrogateescape")
-    renames = {unquote(new): unquote(old) for old, new in
-               re.findall(r"^rename from (.+?)\r?\nrename to (.+?)\r?$", text, re.MULTILINE)}
-    return [(added, renames.get(new, old), new) for added, old, new in entries]
+    lines = data.decode("utf-8", "surrogateescape").split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    files, current, in_header, index = [], None, False, 0
+
+    def add_file(path=None):
+        files.append({"added": 0, "old": None, "new": path})
+        return files[-1]
+
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        if line.startswith("diff --git "):
+            current, in_header = add_file(header_path(line[11:].rstrip("\r"))), True
+        elif line.startswith(("diff --cc ", "diff --combined ")):
+            raise InputError("a combined diff is not supported")
+        elif line.startswith("--- ") and index < len(lines) and lines[index].startswith("+++ "):
+            if not in_header:
+                current, in_header = add_file(), True
+            current["new"] = marker_path(lines[index]) or marker_path(line) or current["new"]
+            index += 1
+        elif in_header and line.startswith(("rename from ", "rename to ", "copy to ")):
+            path = unquote(line.split(" ", 2)[2].rstrip("\r"))
+            current["old" if line.startswith("rename from ") else "new"] = path
+        elif in_header and (line.startswith("GIT binary patch")
+                            or line.startswith("Binary files ") and line.rstrip("\r").endswith(" differ")):
+            current["added"] = None
+        elif HUNK.match(line):
+            if current is None:
+                raise InputError("a hunk without a file header: %r" % line)
+            in_header = False
+            # The counts of the header say where the hunk ends, so content can start with +++ or ---.
+            old_left, new_left = (int(count or 1) for count in HUNK.match(line).groups())
+            while old_left > 0 or new_left > 0:
+                if index >= len(lines):
+                    raise InputError("the diff ends inside a hunk")
+                mark = lines[index][:1]
+                index += 1
+                if mark == "+":
+                    new_left -= 1
+                    current["added"] += 1
+                elif mark == "-":
+                    old_left -= 1
+                elif mark in (" ", "", "\r"):
+                    old_left, new_left = old_left - 1, new_left - 1
+                elif mark != "\\":
+                    raise InputError("not a hunk line: %r" % lines[index - 1])
+    if not files or not all(entry["new"] for entry in files):
+        raise InputError("no file header that names a path was found in the diff")
+    return [(entry["added"], entry["old"], entry["new"]) for entry in files]
 
 
 def is_test(path):
@@ -143,10 +211,12 @@ def is_test(path):
 def is_low_risk(path):
     """True for docs, tests, lockfiles, and snapshots."""
     *folders, name = path.split("/")
+    if BUILD_TEXT.match(name):
+        return False
     return (name.lower().endswith(DOC_EXTENSIONS)
             or (bool(folders) and folders[0] == "docs")
-            or name == "package-lock.json"
-            or re.match(r"^LICENSE([.-].*)?$", name) is not None
+            or name in LOCKFILES
+            or (re.match(r"^LICENSE([.-].*)?$", name) is not None and not name.lower().endswith(CODE_EXTENSIONS))
             or is_test(path))
 
 

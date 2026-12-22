@@ -300,8 +300,8 @@
       "category": "Dangerous Code Execution",
       "pattern": "subprocess module call",
       "severity": "MEDIUM",
-      "fingerprint": "9bb62cfae6cbcf92",
-      "summary": "subprocess.run([\"git\", *args], capture_output=True, check=False, **options)"
+      "fingerprint": "d36cd3aa17d8c165",
+      "summary": "subprocess.run([\"git\", \"diff\", \"--numstat\", \"-z\", \"--find-renames\", \"--no-relative\",\n                             \"--no-ext-diff\", diff_range, \"--\"], capture_ou"
     },
     {
       "path": "skills/review-on-open/references/ci-event.md",
@@ -356,8 +356,8 @@
       "category": "Dangerous Code Execution",
       "pattern": "subprocess module call",
       "severity": "MEDIUM",
-      "fingerprint": "b89ff9031dbc7e1d",
-      "summary": "subprocess.run([\"git\", \"-C\", str(repo), \"-c\", \"core.quotepath=off\", \"-c\", \"core.fsmonitor=false\", *args],\n                          capture_output=True)"
+      "fingerprint": "5d34ab7a9ad1e245",
+      "summary": "subprocess.run([\"git\", \"-C\", str(repo), *(part for item in fixed for part in (\"-c\", item)), *args],\n                          capture_output=True)"
     },
     {
       "path": "skills/style-guide-init/SKILL.md",

@@ -333,6 +333,47 @@ class SkillShapeTests(unittest.TestCase):
             self.check(), "skills/demo/references/a.md: names references/b.md but install/demo.sh does not install it"
         )
 
+    def test_reference_named_by_installed_json_index_fails(self):
+        self.write_referencing_skill(
+            "Read `references/rule-index.json`.\n",
+            {
+                "references/rule-index.json": '{"rules": [{"file": "references/rules/a.md"}]}\n',
+                "references/rules/a.md": "A\n",
+            },
+        )
+        self.write_pack("  skill demo SKILL.md\n  skill demo references/rule-index.json")
+        self.assert_fails(
+            self.check(),
+            "skills/demo/references/rule-index.json: names references/rules/a.md "
+            "but install/demo.sh does not install it",
+        )
+
+    def test_reference_with_any_extension_missing_from_install_fails(self):
+        for name in ("a.txt", "a.ts", "Makefile"):
+            with self.subTest(name=name):
+                self.write_referencing_skill(f"Read `references/{name}`.\n", {f"references/{name}": "A\n"})
+                self.write_pack("  skill demo SKILL.md")
+                self.assert_fails(
+                    self.check(),
+                    f"skills/demo/SKILL.md: names references/{name} but install/demo.sh does not install it",
+                )
+                (self.root / "skills" / "demo" / "references" / name).unlink()
+
+    def test_reference_at_sentence_end_missing_from_install_fails(self):
+        self.write_referencing_skill("Then read references/a.txt.\n", {"references/a.txt": "A\n"})
+        self.write_pack("  skill demo SKILL.md")
+        self.assert_fails(
+            self.check(), "skills/demo/SKILL.md: names references/a.txt but install/demo.sh does not install it"
+        )
+
+    def test_reference_folder_and_missing_file_pass(self):
+        self.write_referencing_skill(
+            "Read the files in `references/rules/` and `references/rules`, not `references/b.ts`.\n",
+            {"references/rules/a.md": "A\n"},
+        )
+        self.write_pack("  skill demo SKILL.md")
+        self.assert_passes(self.check())
+
     def test_uninstalled_file_is_not_scanned(self):
         self.write_referencing_skill(
             "Read `references/a.md`.\n",

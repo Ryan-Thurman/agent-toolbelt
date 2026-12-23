@@ -84,7 +84,8 @@ Use this checklist when creating or updating a skill:
 - Keep `SKILL.md` focused on steps and always-needed rules. Move branch-only
   reference behind a clearly worded pointer in `references/`.
 - List each file of `references/` that `SKILL.md` or an installed reference names in
-  `install/<pack>.sh`, or install the whole folder with `skill_tree`.
+  `install/<pack>.sh`, or install the whole folder with `skill_tree`. An installed
+  reference can be any text file, such as a JSON index.
   `scripts/check-skill-shape.sh` runs the pack function without writing files and fails
   when the install does not contain such a file.
 - Use progressive disclosure by branch: inline what every successful invocation

@@ -190,20 +190,31 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
         status=1
         ;;
     esac
-    installed_md=()
+    # Scan each installed file, of any type. grep -I skips binary files, so
+    # Markdown, JSON indexes, scripts and other text files are all read.
+    installed_files=()
     while IFS= read -r source_rel; do
-      case "$source_rel" in
-        *.md) installed_md+=("$skill_dir/$source_rel") ;;
-      esac
+      [ -n "$source_rel" ] || continue
+      [ -f "$skill_dir/$source_rel" ] && installed_files+=("$skill_dir/$source_rel")
     done < <(printf 'SKILL.md\n%s\n' "$installed" | sort -u)
     # The pattern takes the whole folder prefix, so a project path such as
     # docs/references/a.md does not count as this skill's references/a.md.
-    own_pattern='([-A-Za-z0-9_.]+/)*references/[-A-Za-z0-9_./]+\.(md|json|ya?ml|py|sh|js)'
+    # It accepts any extension (or none): the file test below removes each
+    # match that is not a file of this skill's references/.
+    own_pattern='([-A-Za-z0-9_.]+/)*references/[-A-Za-z0-9_./]+'
     while IFS= read -r hit; do
       [ -n "$hit" ] || continue
       source_rel="${hit%%:*}"
       source_rel="${source_rel#"$skill_dir"/}"
       raw_ref="${hit#*:}"
+      # A sentence can end just after a path, as in "Read references/a.txt.".
+      while :; do
+        case "$raw_ref" in
+          *.|*/) raw_ref="${raw_ref%?}" ;;
+          *) break ;;
+        esac
+      done
+      [ -n "$raw_ref" ] || continue
       # Remove "." and ".." segments before the path is classified. Read the path
       # from the skill folder, as the bare references/ form is read. A path that
       # starts with ./ or ../ in a file below the skill folder can also be read
@@ -237,7 +248,10 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
             ;;
         esac
       done <<< "$candidates"
-    done < <(grep -HEo "$own_pattern" "${installed_md[@]}" 2>/dev/null | sort -u || true)
+    done < <(
+      [ "${#installed_files[@]}" -gt 0 ] || exit 0
+      grep -HIEo "$own_pattern" "${installed_files[@]}" 2>/dev/null | sort -u || true
+    )
   fi
 
   metadata_file="$skill_dir/agents/openai.yaml"

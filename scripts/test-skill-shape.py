@@ -331,6 +331,11 @@ class SkillShapeTests(unittest.TestCase):
                     "skills/demo/references/a.md: names references/b.md but install/demo.sh does not install it",
                 )
 
+    def test_reference_without_install_file_fails(self):
+        self.write_referencing_skill("Read `references/a.md`.\n", {"references/a.md": "A\n"})
+        self.assertFalse((self.root / "install" / "demo.sh").exists())
+        self.assert_fails(self.check(), "names references/a.md but install/demo.sh is missing")
+
     def test_installed_sibling_and_outside_links_pass(self):
         self.write_referencing_skill(
             "Read `references/a.md` and [c](c.md).\n",

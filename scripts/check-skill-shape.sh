@@ -30,6 +30,28 @@ installed_skill_files() {
   ) 2>/dev/null | sed -n "s#^\.agents/skills/$1/##p" | sort -u
 }
 
+# normalize_path <base> <path> — print <base>/<path> with "." and ".." segments
+# removed, for example "./references/a.md" -> "references/a.md". Return 1 when
+# the path goes above <base>'s root. It works in bash 3.2.
+normalize_path() {
+  local IFS=/ part
+  local -a parts out
+  out=()
+  read -ra parts <<< "$1/$2"
+  for part in "${parts[@]}"; do
+    case "$part" in
+      ""|.) ;;
+      ..)
+        [ "${#out[@]}" -gt 0 ] || return 1
+        unset "out[$((${#out[@]} - 1))]"
+        ;;
+      *) out+=("$part") ;;
+    esac
+  done
+  [ "${#out[@]}" -gt 0 ] || return 1
+  printf '%s\n' "${out[*]}"
+}
+
 for skill_md in "$ROOT"/skills/*/SKILL.md; do
   skill_rel="${skill_md#"$ROOT"/}"
   skill_dir="$(dirname "$skill_md")"
@@ -181,21 +203,40 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
       [ -n "$hit" ] || continue
       source_rel="${hit%%:*}"
       source_rel="${source_rel#"$skill_dir"/}"
-      own_ref="${hit#*:}"
-      own_ref="${own_ref#.agents/}"
-      case "$own_ref" in
-        references/*) ;;
-        "skills/$skill_name/references/"*) own_ref="${own_ref#"skills/$skill_name/"}" ;;
-        *) continue ;;
-      esac
-      [ -f "$skill_dir/$own_ref" ] || continue
-      case $'\n'"$installed"$'\n' in
-        *$'\n'"$own_ref"$'\n'*) ;;
-        *)
-          echo "! skills/$skill_name/$source_rel: names $own_ref but install/$skill_name.sh does not install it" >&2
-          status=1
+      raw_ref="${hit#*:}"
+      # Remove "." and ".." segments before the path is classified. Read the path
+      # from the skill folder, as the bare references/ form is read. A path that
+      # starts with ./ or ../ in a file below the skill folder can also be read
+      # from that file's folder, so check that reading too.
+      candidates="$(normalize_path . "$raw_ref" || true)"
+      source_dir="$(dirname "$source_rel")"
+      case "$raw_ref" in
+        ./*|../*)
+          if [ "$source_dir" != "." ]; then
+            from_source="$(normalize_path "$source_dir" "$raw_ref" || true)"
+            if [ -n "$from_source" ] && [ "$from_source" != "$candidates" ]; then
+              candidates="$candidates"$'\n'"$from_source"
+            fi
+          fi
           ;;
       esac
+      while IFS= read -r own_ref; do
+        [ -n "$own_ref" ] || continue
+        own_ref="${own_ref#.agents/}"
+        case "$own_ref" in
+          references/*) ;;
+          "skills/$skill_name/references/"*) own_ref="${own_ref#"skills/$skill_name/"}" ;;
+          *) continue ;;
+        esac
+        [ -f "$skill_dir/$own_ref" ] || continue
+        case $'\n'"$installed"$'\n' in
+          *$'\n'"$own_ref"$'\n'*) ;;
+          *)
+            echo "! skills/$skill_name/$source_rel: names $own_ref but install/$skill_name.sh does not install it" >&2
+            status=1
+            ;;
+        esac
+      done <<< "$candidates"
     done < <(grep -HEo "$own_pattern" "${installed_md[@]}" 2>/dev/null | sort -u || true)
   fi
 

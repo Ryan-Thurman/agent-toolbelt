@@ -294,6 +294,35 @@ class SkillShapeTests(unittest.TestCase):
         self.write_pack("  skill demo SKILL.md")
         self.assert_fails(self.check(), "names references/a.json but install/demo.sh does not install it")
 
+    def test_dot_relative_reference_missing_from_install_fails(self):
+        for link in ("./references/a.md", "references/./a.md", "references/sub/../a.md"):
+            with self.subTest(link=link):
+                self.write_referencing_skill(f"Read [a]({link}).\n", {"references/a.md": "A\n"})
+                self.write_pack("  skill demo SKILL.md")
+                self.assert_fails(
+                    self.check(), "skills/demo/SKILL.md: names references/a.md but install/demo.sh does not install it"
+                )
+
+    def test_dot_relative_reference_in_install_passes(self):
+        self.write_referencing_skill("Read [a](./references/a.md).\n", {"references/a.md": "A\n"})
+        self.write_pack("  skill demo SKILL.md\n  skill demo references/a.md")
+        self.assert_passes(self.check())
+
+    def test_parent_relative_reference_from_reference_fails(self):
+        self.write_referencing_skill(
+            "Read `references/a.md`.\n",
+            {"references/a.md": "Then read [b](../references/b.md).\n", "references/b.md": "B\n"},
+        )
+        self.write_pack("  skill demo SKILL.md\n  skill demo references/a.md")
+        self.assert_fails(
+            self.check(), "skills/demo/references/a.md: names references/b.md but install/demo.sh does not install it"
+        )
+
+    def test_path_above_skill_folder_is_not_checked(self):
+        self.write_referencing_skill("See `../references/a.md`.\n", {"references/a.md": "A\n"})
+        self.write_pack("  skill demo SKILL.md")
+        self.assert_passes(self.check())
+
     def test_reference_named_by_installed_reference_fails(self):
         self.write_referencing_skill(
             "Read `references/a.md`.\n",

@@ -61,7 +61,8 @@ refuse_ignored_loss() {
   for name in $REBUILDABLE; do others+=(":(exclude,glob)**/$name/**"); done
   list="$(mktemp "${TMPDIR:-/tmp}/worktree-rm.XXXXXX")"
   # One file can match both queries. awk keeps the first copy, so the order of the queries stays. It reads
-  # lines, so tr swaps NUL and newline around it. pipefail keeps the exit status of git.
+  # lines, so tr swaps NUL and newline around it. pipefail keeps the exit status of git. Accepted limit: two
+  # paths that differ only in a \001 byte and a newline count as one path.
   if ! { "${query[@]}" "${kept[@]}" && "${query[@]}" "${others[@]}"; } |
     LC_ALL=C tr '\n\0' '\001\n' | LC_ALL=C awk '!seen[$0]++' | LC_ALL=C tr '\n\001' '\0\n' >"$list"; then
     rm -f "$list"

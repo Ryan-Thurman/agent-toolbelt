@@ -137,6 +137,15 @@ def changed_lines(repo, revision, paths, unreadable=()):
     return {name: lines for name, lines in result.items() if lines is None or lines}
 
 
+def named_path(base, raw):
+    """Return the absolute path, with a symbolic link in the last part kept as a link."""
+    full = base / raw
+    # "." has no last part, and ".." is not a name, so those paths are resolved in full.
+    if Path(raw).name in ("", ".."):
+        return full.resolve()
+    return full.parent.resolve() / full.name
+
+
 def named_files(repo, paths, in_git):
     """Return every file of the named paths. A file that is named itself is never skipped for its folder."""
     names = {}
@@ -378,7 +387,7 @@ def run(args):
         if not args.paths or args.range or args.diff:
             raise
         repo, in_git = base, False
-    paths = [(base / raw).parent.resolve() / Path(raw).name for raw in args.paths]
+    paths = [named_path(base, raw) for raw in args.paths]
     revision = args.range or ("HEAD" if args.diff or not paths else None)
     end, unchanged = None, []
     if revision:

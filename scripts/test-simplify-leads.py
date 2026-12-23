@@ -95,7 +95,7 @@ class LeadTest(unittest.TestCase):
             with self.subTest(args=args):
                 result = self.scan(*args)
                 self.assertEqual([f["path"] for f in result["files"]], ["src/base.js"])
-                self.assertEqual(names(result), ["old"])
+                self.assertEqual((names(result), result["skipped_files"]), (["old"], []))
         code, result = leads(self.repo / "src", "..")
         self.assertEqual((code, names(result)), (0, ["old"]))
         self.write("src/new.js", "const a = 1;\n")

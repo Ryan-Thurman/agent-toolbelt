@@ -132,7 +132,7 @@ def read_until_settled(read, args):
 
 
 def local_problems(sha, branch):
-    if run("git", "status", "--porcelain"):
+    if run("git", "status", "--porcelain", "--untracked-files=normal"):
         yield "the local tree is not clean. No review read the uncommitted changes"
     current = run("git", "rev-parse", "--abbrev-ref", "HEAD")
     if current != branch:

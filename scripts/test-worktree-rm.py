@@ -94,6 +94,14 @@ class WorktreeRemoveTests(unittest.TestCase):
         self.write(self.tree, ".env")
         self.assert_removed(self.remove("--force"))
 
+    def test_untracked_file_blocks_removal_when_git_hides_it(self):
+        self.git("config", "status.showUntrackedFiles", "no")
+        self.write(self.tree, "new-file.txt")
+        result = self.remove()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("uncommitted changes", result.stderr)
+        self.assertTrue((self.tree / "new-file.txt").is_file())
+
     def test_clean_worktree_is_removed(self):
         self.assert_removed(self.remove())
 

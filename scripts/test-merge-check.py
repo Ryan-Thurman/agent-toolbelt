@@ -132,6 +132,11 @@ class MergeCheckTests(unittest.TestCase):
         (self.repo / "more.txt").write_text("x\n")
         self.assert_no(self.check(self.pr()), "not clean", "current branch", "local HEAD", "no checks")
 
+    def test_untracked_file_counts_when_git_hides_it(self):
+        self.git("config", "status.showUntrackedFiles", "no")
+        (self.repo / "new.txt").write_text("x\n")
+        self.assert_no(self.check(self.pr(check_run())), "not clean")
+
     def test_usage_and_host_errors_exit_2(self):
         self.assertEqual(self.check(self.pr(), sha=self.sha[:12]).returncode, 2)
         self.assertEqual(self.check(None).returncode, 2)

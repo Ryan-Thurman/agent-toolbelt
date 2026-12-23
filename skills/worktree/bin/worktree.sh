@@ -61,8 +61,8 @@ refuse_ignored_loss() {
   for name in $REBUILDABLE; do others+=(":(exclude,glob)**/$name/**"); done
   list="$(mktemp "${TMPDIR:-/tmp}/worktree-rm.XXXXXX")"
   # One file can match both queries. awk keeps the first copy, so the order of the queries stays. It reads
-  # lines, so tr swaps NUL and newline around it. pipefail keeps the exit status of git. Accepted limit: two
-  # paths that differ only in a \001 byte and a newline count as one path.
+  # lines, so tr swaps NUL and newline around it. pipefail keeps the exit status of git. Accepted limit: a
+  # path with a \001 byte is read as the path with a newline in its place.
   if ! { "${query[@]}" "${kept[@]}" && "${query[@]}" "${others[@]}"; } |
     LC_ALL=C tr '\n\0' '\001\n' | LC_ALL=C awk '!seen[$0]++' | LC_ALL=C tr '\n\001' '\0\n' >"$list"; then
     rm -f "$list"
@@ -152,7 +152,7 @@ list_one() {
     /^detached/ {print p"\t(detached)"}
   ' | while IFS="$(printf '\t')" read -r wt br; do
     local dirty=""
-    [ -n "$(git -C "$wt" status --porcelain 2>/dev/null)" ] && dirty=" *"
+    [ -n "$(git -C "$wt" status --porcelain --untracked-files=normal 2>/dev/null)" ] && dirty=" *"
     printf '  %-52s %s%s\n' "$wt" "$br" "$dirty"
   done
 }
@@ -205,7 +205,8 @@ cmd_rm() {
 
   [ "$wt" = "$main" ] && die "refusing to remove the main working tree: $wt"
 
-  if [ "$force" -eq 0 ] && [ -n "$(git -C "$wt" status --porcelain 2>/dev/null)" ]; then
+  # The option overrides `status.showUntrackedFiles no`, which hides new files here and in `git worktree remove`.
+  if [ "$force" -eq 0 ] && [ -n "$(git -C "$wt" status --porcelain --untracked-files=normal 2>/dev/null)" ]; then
     die "worktree has uncommitted changes: $wt (commit or stash; pass --force only if the user approves the loss)"
   fi
 

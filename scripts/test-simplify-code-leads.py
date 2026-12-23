@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the simplify lead collector against fixture repositories and a real install."""
+"""Exercise the simplify-code lead collector against fixture repositories and a real install."""
 
 import json
 import os
@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "skills/simplify/scripts/leads.py"
+SCRIPT = ROOT / "skills/simplify-code/scripts/leads.py"
 
 
 def run(cmd, cwd):
@@ -255,8 +255,8 @@ class LeadTest(unittest.TestCase):
         target = self.temp / "target"
         target.mkdir()
         run(["git", "init", "-q"], target)
-        run([str(ROOT / "install.sh"), "--harness", "codex", "simplify", str(target)], ROOT)
-        installed = list(target.rglob("skills/simplify/scripts/leads.py"))
+        run([str(ROOT / "install.sh"), "--harness", "codex", "simplify-code", str(target)], ROOT)
+        installed = list(target.rglob("skills/simplify-code/scripts/leads.py"))
         self.assertEqual(len(installed), 1, installed)
         code, result = leads(self.repo, "src/base.js", script=installed[0])
         self.assertEqual((code, names(result)), (0, ["old"]))

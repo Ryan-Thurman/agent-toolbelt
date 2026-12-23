@@ -35,7 +35,7 @@ CRAP (Change Risk Anti-Patterns) is one score from cyclomatic complexity (the nu
 
 Two sibling commands do part of the job:
 
-- [`/code-smell`](../../skills/simplify/SKILL.md) scans an area for structural smells, ranked by severity and confidence. It needs no setup and no coverage run. It gives no number that you can compare before and after, and it does not read coverage.
+- [`/code-smell`](../../skills/simplify-code/SKILL.md) scans an area for structural smells, ranked by severity and confidence. It needs no setup and no coverage run. It gives no number that you can compare before and after, and it does not read coverage.
 - `/cover-gaps` (from [`cover`](../../skills/cover/SKILL.md)) ranks missing or weak tests by risk and likelihood. It does not score complexity. The page [Find coverage gaps before a release](qa-find-coverage-gaps-before-release.md) shows it.
 
 The cost of `crap-analysis` is setup. The skill does not calculate CRAP, so the repository must supply a scoring command (step 3). The config must also sit on the base branch before the first run (step 5). Use `crap-analysis` when you want one number to compare before and after.
@@ -59,7 +59,7 @@ The procedure has this order because each step limits the next one. The config n
 
 ## Decision points
 
-- If you cannot supply a scoring command, run [`/code-smell`](../../skills/simplify/SKILL.md) instead. It needs no scorer and gives no number to compare.
+- If you cannot supply a scoring command, run [`/code-smell`](../../skills/simplify-code/SKILL.md) instead. It needs no scorer and gives no number to compare.
 - If your repository already has a command that scores each function, skip the writing part of step 3. Check that it matches the report schema and the exit codes.
 - If `.crap-analysis.json` exists, run `/agent-toolbelt:crap-config edit` and change fields. Do not write a second file.
 - If your coverage command fails because some tests fail, the orchestrator stops with an `ERROR` outcome. Fix the tests in a separate change, or append `|| true` to `commands.coverage` in the config and name the failing tests in your answer (`cli.md`, "Test suite failures"). Do not add `|| true` to the analysis or verify command. The sample run used a wrapper, because no database was available. With a database, remove the wrapper.

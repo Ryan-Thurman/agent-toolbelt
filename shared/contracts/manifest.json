@@ -37,7 +37,7 @@
         "shape-up",
         "ship-it",
         "simple-english",
-        "simplify",
+        "simplify-code",
         "story-refinement",
         "style-guide-init",
         "system-design",
@@ -94,7 +94,7 @@
         "shape-up",
         "ship-it",
         "simple-english",
-        "simplify",
+        "simplify-code",
         "story-refinement",
         "style-guide-init",
         "system-design",
@@ -156,7 +156,7 @@
         "code-quality-gate",
         "crap-analysis",
         "pr-review",
-        "simplify"
+        "simplify-code"
       ]
     },
     {
@@ -174,7 +174,7 @@
       "consumers": [
         "code-quality-gate",
         "pr-review",
-        "simplify",
+        "simplify-code",
         "style-guide-init"
       ]
     },
@@ -185,7 +185,7 @@
         "code-quality-gate",
         "style-guide-init",
         "pr-review",
-        "simplify",
+        "simplify-code",
         "vercel-composition-patterns",
         "vercel-react-best-practices",
         "phased-delivery",
@@ -333,7 +333,7 @@
         "code-quality-gate",
         "phased-delivery",
         "pr-review",
-        "simplify",
+        "simplify-code",
         "style-guide-init",
         "use-effect-killer",
         "vercel-composition-patterns",
@@ -447,7 +447,7 @@
         "phased-delivery",
         "pr-review",
         "review-on-open",
-        "simplify",
+        "simplify-code",
         "use-effect-killer",
         "vercel-composition-patterns",
         "vercel-react-best-practices",

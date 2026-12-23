@@ -179,5 +179,5 @@ What you must check in the output:
 - [Refactor the riskiest function in a codebase](dev-refactor-a-risky-function.md): when the chosen item is a function with high complexity and low coverage.
 - [Set up one quality command for local use, CI, and release](lead-set-up-quality-rails.md): when the chosen item is a missing pipeline or lint baseline. D-04 is one here.
 - [Find coverage gaps before a release](qa-find-coverage-gaps-before-release.md): when tests are the weak point and you need a ranked list of gaps.
-- [`tech-debt-workflow.md`](../../workflows/tech-debt-workflow.md): the stages after assessment, from `simplify` to `code-quality-gate`.
+- [`tech-debt-workflow.md`](../../workflows/tech-debt-workflow.md): the stages after assessment, from `simplify-code` to `code-quality-gate`.
 - [Use-case index](README.md): the full list of use-case pages.

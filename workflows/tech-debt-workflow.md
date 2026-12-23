@@ -6,9 +6,9 @@
 | Stage | Skill | Purpose | Next |
 | --- | --- | --- | --- |
 | 1 | `tech-debt-discovery` | Find demonstrated maintenance costs and report scoped evidence. | `tech-backlog-assessment` |
-| 2 | `tech-backlog-assessment` | Decide whether a selected item warrants implementation or further evidence. | `simplify`, `retrofit`, `phased-delivery`, `ticket-discovery`, `cover` |
-| 3 | `crap-analysis` | Use complexity and coverage signals to choose high-value targets. | `simplify`, `retrofit` |
-| 4 | `simplify` | Remove unnecessary complexity within a narrow behavior boundary. | `retrofit`, `cover` |
+| 2 | `tech-backlog-assessment` | Decide whether a selected item warrants implementation or further evidence. | `simplify-code`, `retrofit`, `phased-delivery`, `ticket-discovery`, `cover` |
+| 3 | `crap-analysis` | Use complexity and coverage signals to choose high-value targets. | `simplify-code`, `retrofit` |
+| 4 | `simplify-code` | Remove unnecessary complexity within a narrow behavior boundary. | `retrofit`, `cover` |
 | 5 | `retrofit` | Handle migrations and compatibility changes incrementally. | `cover`, `code-quality-gate` |
 | 6 | `cover` | Protect behavior while structural changes land. | `code-quality-gate` |
 | 7 | `code-quality-gate` | Confirm the improvement reduced risk without introducing regressions. | `pr-review` |

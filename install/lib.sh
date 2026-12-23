@@ -282,12 +282,6 @@ link_claude_skills() {
     elif [ -e "$dest" ] || [ -L "$dest" ]; then
       echo "! not linked: $dest exists and is not the Toolbelt link"
       skipped=$((skipped + 1))
-    elif [ "$name" = "simplify" ]; then
-      # A project skill with this name replaces the bundled /simplify of Claude Code,
-      # and Claude Code then runs it before each code commit. The user must choose that.
-      echo "  note: simplify is not linked, because a project skill with this name replaces the"
-      echo "  bundled /simplify and runs before each code commit. To link it anyway:"
-      echo "    ln -s $want '$dest'"
     elif [ "$DRY_RUN" = "1" ]; then
       echo "+ would link: $dest -> $want"
       created=$((created + 1))

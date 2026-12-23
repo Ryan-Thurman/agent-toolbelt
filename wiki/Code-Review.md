@@ -79,7 +79,7 @@ nudges once toward the generator.
 ## Code quality gate
 
 `code-quality-gate` is the pre-PR orchestration layer over the existing
-`simplify`, `pr-review`, and `pr-improve` owners. It freezes the current scope,
+`simplify-code`, `pr-review`, and `pr-improve` owners. It freezes the current scope,
 discovers required repository checks, assesses every changed hunk against local
 style evidence and the shared anti-slop/maintainability contracts, then runs one
 `/pr-review --tier=standard --show-nits` call for the standards and maintainability review.

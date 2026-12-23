@@ -7,5 +7,5 @@ argument-hint: "[plan-file-or-section] (default: the plan in this conversation)"
 
 **Arguments:** `$ARGUMENTS`
 
-Use this command before you build from a plan. Use `/simplify` for code and `/plan-review` to check plan coverage.
+Use this command before you build from a plan. Use `/simplify-code` for code and `/plan-review` to check plan coverage.
 Follow the `plan-simplify` skill for `$ARGUMENTS`.

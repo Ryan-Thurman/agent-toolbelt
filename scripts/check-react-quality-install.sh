@@ -119,13 +119,13 @@ require_file "$bundle_target/.agents/shared/contracts/references/react-acceptanc
 grep -q '.agents/shared/contracts/references/react-acceptance.md' "$bundle_target/.agents/shared/contracts/references/typescript-react-baseline.md"
 
 composed_target="$TMP_ROOT/composed"
-"$ROOT/install.sh" --harness all pr-review simplify phased-delivery code-quality-gate "$composed_target" >/dev/null
+"$ROOT/install.sh" --harness all pr-review simplify-code phased-delivery code-quality-gate "$composed_target" >/dev/null
 for path in \
   .agents/shared/contracts/references/typescript-react-baseline.md \
   .agents/skills/pr-review/facets/performance.md \
   .agents/skills/pr-review/facets/maintainability.md \
   .agents/skills/pr-review/facets/standards.md \
-  .agents/skills/simplify/SKILL.md \
+  .agents/skills/simplify-code/SKILL.md \
   .agents/skills/phased-delivery/SKILL.md \
   .agents/skills/code-quality-gate/SKILL.md
 do
@@ -133,7 +133,7 @@ do
 done
 grep -q 'vercel-react-best-practices' "$composed_target/.agents/skills/pr-review/facets/performance.md"
 grep -q 'vercel-composition-patterns' "$composed_target/.agents/skills/pr-review/facets/maintainability.md"
-grep -q 'typescript-react-baseline' "$composed_target/.agents/skills/simplify/SKILL.md"
+grep -q 'typescript-react-baseline' "$composed_target/.agents/skills/simplify-code/SKILL.md"
 require_file "$composed_target/.agents/shared/contracts/scripts/react-rule-scan.py"
 require_file "$composed_target/.agents/shared/contracts/references/react-acceptance.md"
 grep -q 'React rule scan' "$composed_target/.agents/skills/pr-review/SKILL.md"

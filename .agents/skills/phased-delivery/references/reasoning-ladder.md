@@ -48,7 +48,7 @@ Each rung has an ID. Use the ID as the start of its line in the plan.
 | --- | --- | --- |
 | T1 | Assume that the plan missed something. Check settings, feature debt, security, authentication, and the database. Build the plan again with that assumption and list each gap. | `risk-area-mapping`, `tech-debt-discovery` |
 | T2 | What are the options? Weigh each by blast radius and fault domain (the set of things that fail together). | `reliability-review` |
-| T3 | Can any part go? Check YAGNI (you are not going to need it), reuse of existing code and UI areas, and removal without breaking the application. Check the OWASP Top 10 risks that apply. | `right-sizing.md`, `simplify`, `security-audit` |
+| T3 | Can any part go? Check YAGNI (you are not going to need it), reuse of existing code and UI areas, and removal without breaking the application. Check the OWASP Top 10 risks that apply. | `right-sizing.md`, `simplify-code`, `security-audit` |
 | T4 | What can a hostile and competent user do with the change? | `threat-model` |
 | T5 | Blind-spot question: "Tell me something about this plan that I might not be seeing." Answer it with a specific finding, not a general warning. | |
 

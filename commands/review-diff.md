@@ -19,4 +19,4 @@ An empty target reviews the working changes and the branch commits against the m
 It never resolves to a PR and never fetches PR metadata (`skills/pr-review/references/targets-and-diff.md`).
 Supply acceptance criteria only from `--intent`.
 
-Use `/pr-review` for an open PR. `/simplify` applies cleanups, but `/review-diff` only reports findings.
+Use `/pr-review` for an open PR. `/simplify-code` applies cleanups, but `/review-diff` only reports findings.

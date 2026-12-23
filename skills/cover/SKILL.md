@@ -80,7 +80,7 @@ The existing suite passes, or it matches the baseline with no new failing test. 
 - **From bug-to-fix.** `bug-to-fix` owns the bug regression test through
   `shared/contracts/references/test-driven-development.md`. Use `cover` for a bug only when
   `bug-to-fix` recorded a regression-coverage gap. Do not re-diagnose the bug.
-- **Other lanes.** `/pr-review` finds problems with a verdict. `/simplify` cleans up code.
+- **Other lanes.** `/pr-review` finds problems with a verdict. `/simplify-code` cleans up code.
   `/webapp-test` runs browser checks.
 
 ## References

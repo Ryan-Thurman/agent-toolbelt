@@ -336,7 +336,7 @@
       "summary": "NOT LIMITED TO"
     },
     {
-      "path": "skills/simplify/SKILL.md",
+      "path": "skills/simplify-code/SKILL.md",
       "category": "MCP Least Privilege",
       "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, shell.",
       "severity": "MEDIUM",
@@ -344,7 +344,7 @@
       "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, shell."
     },
     {
-      "path": "skills/simplify/scripts/leads.py",
+      "path": "skills/simplify-code/scripts/leads.py",
       "category": "Dangerous Code Execution",
       "pattern": "subprocess module call",
       "severity": "MEDIUM",

@@ -24,7 +24,7 @@ Each page in this folder shows a real run of Toolbelt skills on the Conduit samp
 | [Fix a reported bug with a failing test first](dev-fix-a-reported-bug.md) | `bug-to-fix`, `cover` | A written root cause, a failing test that turns passing, a fix with no extra lines, and a record that another person can resume. |
 | [Check a branch before you open a pull request](dev-self-review-before-a-pr.md) | `pr-review` (`/review-diff`, `/pr-ready-check`) | A local review report with a verdict, findings, open questions, and a readiness verdict. Nothing is posted. |
 | [Answer review comments on your pull request](dev-answer-review-comments.md) | `pr-improve`, `pr-review-reply` | Fixes with tests and a record of each decision, and a drafted answer for every comment. |
-| [Clean up a feature before you open the pull request](dev-clean-up-after-a-feature.md) | `simplify` | A ranked list of smells, one behavior-preserving cleanup, and a check that behavior did not change. |
+| [Clean up a feature before you open the pull request](dev-clean-up-after-a-feature.md) | `simplify-code` | A ranked list of smells, one behavior-preserving cleanup, and a check that behavior did not change. |
 | [Copy a pattern to a new area](dev-copy-a-pattern-to-a-new-area.md) | `ticket-discovery` | A brief that maps the existing feature onto the new area, lists the gaps, and names the open questions. |
 | [Deliver an approved ticket as phased pull requests](dev-deliver-a-ticket-as-phased-prs.md) | `phased-delivery` | A plan with one PR for each phase, a readiness verdict, and phase 1 built test-first. |
 | [Refactor the riskiest function in a codebase](dev-refactor-a-risky-function.md) | `crap-analysis`, `cover` | The riskiest function by score, tests that pin its behavior, and the new score. |
@@ -100,7 +100,7 @@ These pages use a second public sample: the RealWorld React front end ([realworl
 | [From an idea to an accepted release](journey-idea-to-release.md) | The idea-to-release workflow and its stage skills | A map of seven stages to earlier runs, the gate verdict that the evidence supports, and the approvals that stay with people. |
 | [Take a bug from report to a locked regression test](journey-bug-report-to-regression-test.md) | `bug-to-fix`, `test-case-design`, `cover`, `pr-review` | A fix with a regression test, a QA case list for the change, and a readiness verdict. |
 | [From an incident to prevention](journey-incident-to-prevention.md) | `bug-to-fix`, `reliability-review`, `failure-scenario-design`, `test-case-design`, `cover`, `pr-review`, `ship-it` | A fix with a regression test, a failure-mode register, test plans for the gaps, and a readiness check. |
-| [Pay down the debt in an old area of the code](journey-modernize-a-legacy-area.md) | `tech-debt-discovery`, `tech-backlog-assessment`, `cover`, `crap-analysis`, `simplify` | An updated debt register, tests that pin the code, one cleanup, and one gate status. |
+| [Pay down the debt in an old area of the code](journey-modernize-a-legacy-area.md) | `tech-debt-discovery`, `tech-backlog-assessment`, `cover`, `crap-analysis`, `simplify-code` | An updated debt register, tests that pin the code, one cleanup, and one gate status. |
 
 ## Decision guide
 

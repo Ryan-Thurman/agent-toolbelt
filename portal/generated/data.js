@@ -319,7 +319,7 @@ window.AGENT_TOOLBELT_DATA = {
         "Prioritize refactoring targets using complexity and test evidence."
       ],
       "related_skills": [
-        "simplify",
+        "simplify-code",
         "retrofit",
         "code-quality-gate"
       ],
@@ -958,7 +958,7 @@ window.AGENT_TOOLBELT_DATA = {
         "Inventory the migration surface, apply the change incrementally, and verify compatibility."
       ],
       "related_skills": [
-        "simplify",
+        "simplify-code",
         "cover",
         "code-quality-gate"
       ],
@@ -1262,11 +1262,11 @@ window.AGENT_TOOLBELT_DATA = {
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/simple-english/SKILL.md"
     },
     {
-      "id": "simplify",
-      "display_name": "Simplify",
+      "id": "simplify-code",
+      "display_name": "Simplify Code",
       "short_description": "Behavior-preserving cleanup proposals and opt-in application after feature work or before PR.",
       "default_prompt": "Find safe simplifications for this code or diff.",
-      "description": "Apply behavior-preserving cleanup on opt-in: delete dead code, inline thin wrappers, reuse helpers, and fix small inefficiencies. Use after feature work, before PR, when asked to simplify, or to scan an area for structural smells (detect-only). For verdicts use pr-review.",
+      "description": "Apply behavior-preserving cleanup on opt-in: delete dead code, inline thin wrappers, reuse helpers, and fix small inefficiencies. Use after feature work, before PR, when asked to simplify code, or to scan an area for structural smells (detect-only). For verdicts use pr-review.",
       "category": "Codebase Improvement",
       "tags": [
         "cleanup",
@@ -1303,8 +1303,8 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
-      "source_path": "skills/simplify/SKILL.md",
-      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/simplify/SKILL.md"
+      "source_path": "skills/simplify-code/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/simplify-code/SKILL.md"
     },
     {
       "id": "story-refinement",
@@ -1394,7 +1394,7 @@ window.AGENT_TOOLBELT_DATA = {
       ],
       "related_skills": [
         "code-quality-gate",
-        "simplify",
+        "simplify-code",
         "phased-delivery"
       ],
       "workflow_membership": [
@@ -1549,7 +1549,7 @@ window.AGENT_TOOLBELT_DATA = {
       ],
       "related_skills": [
         "tech-backlog-assessment",
-        "simplify",
+        "simplify-code",
         "crap-analysis",
         "retrofit"
       ],
@@ -1795,7 +1795,7 @@ window.AGENT_TOOLBELT_DATA = {
       "related_skills": [
         "vercel-react-best-practices",
         "vercel-composition-patterns",
-        "simplify",
+        "simplify-code",
         "pr-review"
       ],
       "workflow_membership": [
@@ -1889,7 +1889,7 @@ window.AGENT_TOOLBELT_DATA = {
       "related_skills": [
         "vercel-react-best-practices",
         "use-effect-killer",
-        "simplify",
+        "simplify-code",
         "code-quality-gate"
       ],
       "workflow_membership": [
@@ -1987,7 +1987,7 @@ window.AGENT_TOOLBELT_DATA = {
         "vercel-react-best-practices",
         "use-effect-killer",
         "pr-review",
-        "simplify"
+        "simplify-code"
       ],
       "workflow_membership": [
         "codebase-improvement"
@@ -2237,7 +2237,7 @@ window.AGENT_TOOLBELT_DATA = {
       "display_name": "Plan Simplify",
       "short_description": "Cut or defer plan parts that serve no requirement, failure, or constraint.",
       "default_prompt": "Simplify this plan: link each part to a ground and defer the rest with a trigger.",
-      "description": "Simplify a plan, design, or workflow so that each moving part serves a requirement, an observed failure, or a constraint. Cut or defer the rest with a trigger. Use before you build. Not for code cleanup (use simplify) or plan coverage review (use /plan-review).",
+      "description": "Simplify a plan, design, or workflow so that each moving part serves a requirement, an observed failure, or a constraint. Cut or defer the rest with a trigger. Use before you build. Not for code cleanup (use simplify-code) or plan coverage review (use /plan-review).",
       "category": "Discovery & Planning",
       "tags": [
         "planning",
@@ -2249,7 +2249,7 @@ window.AGENT_TOOLBELT_DATA = {
         "A plan is about to be approved and the team wants the smallest design that meets the current requirements."
       ],
       "avoid_when": [
-        "The target is code. Use simplify.",
+        "The target is code. Use simplify-code.",
         "The question is whether the plan covers its requirements. Use the plan-review command of phased-delivery."
       ],
       "preferred_context": "The plan or design, and the source requirements, acceptance criteria, and records of observed failures.",
@@ -2264,7 +2264,7 @@ window.AGENT_TOOLBELT_DATA = {
       ],
       "related_skills": [
         "phased-delivery",
-        "simplify",
+        "simplify-code",
         "system-design"
       ],
       "workflow_membership": [],
@@ -2309,7 +2309,7 @@ window.AGENT_TOOLBELT_DATA = {
       "related_skills": [
         "papercuts",
         "style-guide-init",
-        "simplify"
+        "simplify-code"
       ],
       "workflow_membership": [],
       "documentation_completeness": {
@@ -2337,7 +2337,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The user wants many small trials with a record of what worked and what did not."
       ],
       "avoid_when": [
-        "The work is a bug fix or a behavior-preserving cleanup. Use bug-to-fix or simplify.",
+        "The work is a bug fix or a behavior-preserving cleanup. Use bug-to-fix or simplify-code.",
         "No command measures the target, or the working tree has uncommitted changes."
       ],
       "preferred_context": "The metric command, the files that may change, the constraints, a stop condition, and a clean working tree.",
@@ -2352,7 +2352,7 @@ window.AGENT_TOOLBELT_DATA = {
       ],
       "related_skills": [
         "worktree",
-        "simplify",
+        "simplify-code",
         "crap-analysis"
       ],
       "workflow_membership": [],
@@ -2877,7 +2877,7 @@ window.AGENT_TOOLBELT_DATA = {
           "rationale": "Decide whether a selected item warrants implementation or further evidence.",
           "example_invocation": "Assess this selected debt item and its alternatives.",
           "next_steps": [
-            "simplify",
+            "simplify-code",
             "retrofit",
             "phased-delivery",
             "ticket-discovery",
@@ -2889,12 +2889,12 @@ window.AGENT_TOOLBELT_DATA = {
           "rationale": "Use complexity and coverage signals to choose high-value targets.",
           "example_invocation": "Find the riskiest complexity and coverage hotspots.",
           "next_steps": [
-            "simplify",
+            "simplify-code",
             "retrofit"
           ]
         },
         {
-          "skill": "simplify",
+          "skill": "simplify-code",
           "rationale": "Remove unnecessary complexity within a narrow behavior boundary.",
           "example_invocation": "Simplify this module without changing behavior.",
           "next_steps": [
@@ -3315,7 +3315,7 @@ window.AGENT_TOOLBELT_DATA = {
       "group": "Developer",
       "roles": "Developer",
       "skills": [
-        "simplify"
+        "simplify-code"
       ],
       "source_path": "wiki/use-cases/dev-clean-up-after-a-feature.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/wiki/use-cases/dev-clean-up-after-a-feature.md"
@@ -3849,7 +3849,7 @@ window.AGENT_TOOLBELT_DATA = {
         "tech-backlog-assessment",
         "cover",
         "crap-analysis",
-        "simplify",
+        "simplify-code",
         "retrofit",
         "code-quality-gate"
       ],

@@ -40,7 +40,7 @@ The obvious alternative is to push the branch, open the PR, and run `/pr-review 
 
 The other alternatives each do a different job:
 
-- [`/simplify`](../../skills/simplify/SKILL.md) applies cleanups. `/review-diff` only reports findings and edits no code.
+- [`/simplify-code`](../../skills/simplify-code/SKILL.md) applies cleanups. `/review-diff` only reports findings and edits no code.
 - [`/code-quality-gate`](../../skills/code-quality-gate/SKILL.md) gives a durable `PASS`, `FAIL`, `CAPPED`, or `BLOCKED` status. The skill describes it for a gate that repository policy, your request, or the risk of the change calls for. Its own text leaves the findings to `/pr-review`. The page [Enforce a pre-PR gate](ops-enforce-a-pre-pr-gate.md) covers it.
 
 The order is `/review-diff` first and `/pr-ready-check` second. The skill does not state this order. It is practice: fix the findings first, so that the readiness check reads the final branch and its checks. `/pr-ready-check` is a readiness check. Its command text sends you to `/pr-review` for code findings.
@@ -73,7 +73,7 @@ The order is `/review-diff` first and `/pr-ready-check` second. The skill does n
 - Skip the second review run in step 8 when your fixes touch only the findings and the first report had no blocker. Skip the probe in step 7 when no runnable test exists. Skip `/pr-ready-check` for a tiny, doc-only branch, unless your team requires it.
 - If the review verdict is `APPROVE` with a should-fix finding, fix it or say in the PR description why you did not. If the readiness verdict is `Needs Work`, fix the gap. If it is `Blocked`, a required check cannot run: get it to run or ask your team.
 - Stop when the report has no blocker, you wrote an answer for each question, and the readiness verdict is `Ready`.
-- Choose [`/code-quality-gate`](../../skills/code-quality-gate/SKILL.md) when policy requires a gate. Choose [`/simplify`](../../skills/simplify/SKILL.md) when you want cleanups applied.
+- Choose [`/code-quality-gate`](../../skills/code-quality-gate/SKILL.md) when policy requires a gate. Choose [`/simplify-code`](../../skills/simplify-code/SKILL.md) when you want cleanups applied.
 - Choose [Answer review comments](dev-answer-review-comments.md) after the PR gets comments from a reviewer.
 
 ## What you get

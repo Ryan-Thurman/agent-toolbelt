@@ -1,6 +1,6 @@
 # Apply discipline
 
-How to apply simplifications safely. Load this before editing (the `/simplify` apply step).
+How to apply simplifications safely. Load this before editing (the `/simplify-code` apply step).
 `/code-smell` never reaches here. It stops at the report.
 
 ## Selection

@@ -3,7 +3,7 @@
 A silent failure is a failure that the code hides. The program goes on, and the error shows up later
 in a different place, or never. Use this list in `/code-smell` mode for the errors family.
 This list finds leads. Read the code to confirm each lead before you report it.
-The scan is detect-only. A fix that changes error behavior is a behavior change, so do not route it to `/simplify`.
+The scan is detect-only. A fix that changes error behavior is a behavior change, so do not route it to `/simplify-code`.
 
 ## How to confirm a lead
 

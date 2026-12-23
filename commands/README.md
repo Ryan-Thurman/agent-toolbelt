@@ -40,7 +40,7 @@ Each row separates commands that can match the same request.
 | `/web-interface-review` · `/webapp-test` | `vercel-web-interface-guidelines` · `webapp-testing` | Read UI code against the interface guidelines, for a diff or an existing page · run the flow in a browser. |
 | `/pr-improve` · `/pr-review-reply` | `pr-improve` · `pr-review-reply` | Fix accepted findings · answer a human reviewer's threads. |
 | `/phase-gate` · `/review-on-open` · `/enqueue-review` + `/review-queue-worker` | `phase-gate` · `review-on-open` · `review-queue` | Review at a phase boundary · review when a PR opens or updates · review from a local queue. |
-| `/simplify` · `/code-smell` · `/retrofit` · `/crap-refactor` | `simplify` · `retrofit` · `crap-analysis` | Apply small cleanups · detect smells only · apply one defined change at every site · refactor after a CRAP verdict. |
+| `/simplify-code` · `/code-smell` · `/retrofit` · `/crap-refactor` | `simplify-code` · `retrofit` · `crap-analysis` | Apply small cleanups · detect smells only · apply one defined change at every site · refactor after a CRAP verdict. |
 | `/phase-close` · `/handoff` | `phase-context-workflow` · `handoff` | Close a phase file · hand off any other work. |
 | `/experiment-loop` | `experiment-loop` | Tune one metric by trial on an `experiment/` branch. It never touches `main`. |
 | `/doc-drift` | `doc-drift` | Report where docs no longer match the code they name. Detect-only. |

@@ -130,7 +130,7 @@ Choose:
 
 ./install.sh --harness cursor all /path/to/project
 ./install.sh --harness cursor,claude phased-delivery pr-review /path/to/project
-./install.sh --harness codex bug-to-fix simplify /path/to/project
+./install.sh --harness codex bug-to-fix simplify-code /path/to/project
 ./install.sh --list
 ```
 
@@ -208,7 +208,7 @@ The [First repository setup](wiki/Installation.md#first-repository-setup) guide 
 | Check that a branch is ready to open as a PR | `pr-review` (`/pr-ready-check`) |
 | Fix accepted review findings, or answer a human reviewer's threads | `pr-improve` or `pr-review-reply` |
 | Run a policy- or risk-driven pre-PR maintainability gate | `code-quality-gate` |
-| Clean up code with small behavior-preserving changes | `simplify` |
+| Clean up code with small behavior-preserving changes | `simplify-code` |
 | Tune one measurable number (runtime, size, score) by trial on a separate branch | `experiment-loop` |
 | Apply one defined change across many sites | `retrofit` |
 | Review a phase PR at a phase boundary | `phase-gate` |

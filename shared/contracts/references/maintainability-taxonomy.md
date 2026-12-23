@@ -1,6 +1,6 @@
 # Maintainability taxonomy
 
-What to look for. `/code-smell` scans by family. `/simplify` scans by axis. Treat cheap regex/lexical
+What to look for. `/code-smell` scans by family. `/simplify-code` scans by axis. Treat cheap regex/lexical
 cues as untrusted leads to verify by reading, never as truth.
 
 ## Baseline rules
@@ -20,7 +20,7 @@ smell. Every finding still needs concrete evidence and a consequence.
 - **State**: redundant derived state, mutable globals, caches without invalidation, multiple
   sources of truth.
 - **Errors**: swallowed errors, empty catch blocks, broad catch that hides failures, inconsistent
-  error mapping. When you scan the errors family in `/code-smell` and the `simplify` skill is installed, read its
+  error mapping. When you scan the errors family in `/code-smell` and the `simplify-code` skill is installed, read its
   `references/silent-failure-hunt.md`.
 - **Performance**: N+1 loops, repeated I/O, sequential awaits for independent work, hot-path
   blocking work.
@@ -93,7 +93,7 @@ locality/leverage gain, smallest next slice, ADR or constraint notes`. Strength 
 `worth exploring`, or `speculative`. Keep it detect-only: no HTML reports, no domain-doc edits, no
 ADR creation, and no full interface proposal until the user chooses a candidate.
 
-## `/simplify` axes (cleanup scan)
+## `/simplify-code` axes (cleanup scan)
 
 ### Reuse
 Before flagging, **search the codebase for an existing helper and quote the symbol you will use.**
@@ -125,7 +125,7 @@ Before flagging, **search the codebase for an existing helper and quote the symb
 
 ## Risk and action vocabulary
 
-Give each `/simplify` or `/code-smell` finding one risk tier and one action.
+Give each `/simplify-code` or `/code-smell` finding one risk tier and one action.
 
 | Risk | Meaning | Apply rule |
 | --- | --- | --- |
@@ -171,7 +171,7 @@ Flag and inline/remove unless the keep-rule applies:
 - **Duplicated write APIs**: several `saveFooConfig` functions. Consolidate into one
   `updateSettings(patch)`-style API.
 - **Test-only export**: exists only so a test can reach internals. Removal needs a test change, and
-  `/simplify` does not edit tests. Report it as a `review` finding and keep the export. The finding
+  `/simplify-code` does not edit tests. Report it as a `review` finding and keep the export. The finding
   proposes a separate test change, which the user must approve, against the public helper or the
   observable behavior.
 - **Pass-through class method**: method only forwards to a function. Remove it or call the function
@@ -182,7 +182,7 @@ cross-cutting behavior, or isolates an unstable dependency.
 
 ## Lexical leads (verify before trusting)
 
-When the `simplify` skill is installed, its `scripts/leads.py` measures only function size. For the other leads,
+When the `simplify-code` skill is installed, its `scripts/leads.py` measures only function size. For the other leads,
 prefer the result of a configured linter (`no-console`, `no-debugger`, `complexity`, jscpd).
 
 - Large/complex function: > ~80 lines or > ~12 branches (`if|for|while|catch|case|&&|\|\|`). High = > ~140

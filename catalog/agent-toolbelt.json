@@ -301,7 +301,7 @@
         "Prioritize refactoring targets using complexity and test evidence."
       ],
       "related_skills": [
-        "simplify",
+        "simplify-code",
         "retrofit",
         "code-quality-gate"
       ],
@@ -862,7 +862,7 @@
         "Inventory the migration surface, apply the change incrementally, and verify compatibility."
       ],
       "related_skills": [
-        "simplify",
+        "simplify-code",
         "cover",
         "code-quality-gate"
       ],
@@ -1128,7 +1128,7 @@
       "recommended_changes": []
     },
     {
-      "id": "simplify",
+      "id": "simplify-code",
       "category": "Codebase Improvement",
       "tags": [
         "cleanup",
@@ -1244,7 +1244,7 @@
       ],
       "related_skills": [
         "code-quality-gate",
-        "simplify",
+        "simplify-code",
         "phased-delivery"
       ],
       "workflow_membership": [
@@ -1381,7 +1381,7 @@
       ],
       "related_skills": [
         "tech-backlog-assessment",
-        "simplify",
+        "simplify-code",
         "crap-analysis",
         "retrofit"
       ],
@@ -1597,7 +1597,7 @@
       "related_skills": [
         "vercel-react-best-practices",
         "vercel-composition-patterns",
-        "simplify",
+        "simplify-code",
         "pr-review"
       ],
       "workflow_membership": [
@@ -1679,7 +1679,7 @@
       "related_skills": [
         "vercel-react-best-practices",
         "use-effect-killer",
-        "simplify",
+        "simplify-code",
         "code-quality-gate"
       ],
       "workflow_membership": [
@@ -1765,7 +1765,7 @@
         "vercel-react-best-practices",
         "use-effect-killer",
         "pr-review",
-        "simplify"
+        "simplify-code"
       ],
       "workflow_membership": [
         "codebase-improvement"
@@ -1990,7 +1990,7 @@
         "A plan is about to be approved and the team wants the smallest design that meets the current requirements."
       ],
       "avoid_when": [
-        "The target is code. Use simplify.",
+        "The target is code. Use simplify-code.",
         "The question is whether the plan covers its requirements. Use the plan-review command of phased-delivery."
       ],
       "preferred_context": "The plan or design, and the source requirements, acceptance criteria, and records of observed failures.",
@@ -2005,7 +2005,7 @@
       ],
       "related_skills": [
         "phased-delivery",
-        "simplify",
+        "simplify-code",
         "system-design"
       ],
       "id": "plan-simplify",
@@ -2044,7 +2044,7 @@
       "related_skills": [
         "papercuts",
         "style-guide-init",
-        "simplify"
+        "simplify-code"
       ],
       "id": "doc-drift",
       "workflow_membership": [],
@@ -2066,7 +2066,7 @@
         "The user wants many small trials with a record of what worked and what did not."
       ],
       "avoid_when": [
-        "The work is a bug fix or a behavior-preserving cleanup. Use bug-to-fix or simplify.",
+        "The work is a bug fix or a behavior-preserving cleanup. Use bug-to-fix or simplify-code.",
         "No command measures the target, or the working tree has uncommitted changes."
       ],
       "preferred_context": "The metric command, the files that may change, the constraints, a stop condition, and a clean working tree.",
@@ -2081,7 +2081,7 @@
       ],
       "related_skills": [
         "worktree",
-        "simplify",
+        "simplify-code",
         "crap-analysis"
       ],
       "id": "experiment-loop",
@@ -2581,7 +2581,7 @@
           "rationale": "Decide whether a selected item warrants implementation or further evidence.",
           "example_invocation": "Assess this selected debt item and its alternatives.",
           "next_steps": [
-            "simplify",
+            "simplify-code",
             "retrofit",
             "phased-delivery",
             "ticket-discovery",
@@ -2593,12 +2593,12 @@
           "rationale": "Use complexity and coverage signals to choose high-value targets.",
           "example_invocation": "Find the riskiest complexity and coverage hotspots.",
           "next_steps": [
-            "simplify",
+            "simplify-code",
             "retrofit"
           ]
         },
         {
-          "skill": "simplify",
+          "skill": "simplify-code",
           "rationale": "Remove unnecessary complexity within a narrow behavior boundary.",
           "example_invocation": "Simplify this module without changing behavior.",
           "next_steps": [

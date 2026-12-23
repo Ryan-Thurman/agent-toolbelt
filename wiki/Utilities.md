@@ -3,7 +3,7 @@
 Cross-cutting tools that support the [delivery lanes](Workflows.md): cleanup,
 test authoring, BDD scenarios, release, codebase-wide change, handoff, and tracker sync.
 
-- [Simplify](#simplify): active code cleanup plus detect-only smell scans.
+- [Simplify code](#simplify-code): active code cleanup plus detect-only smell scans.
 - [React quality specialists](#react-quality-specialists): conditional Vercel
   composition and React/Next performance references.
 - [Code Quality Gate](#code-quality-gate): policy- or risk-driven pre-PR quality evidence.
@@ -81,16 +81,16 @@ any active test or probe.
 
 The `code-quality-gate` skill has its own section in [Code Review](Code-Review.md#code-quality-gate).
 
-## Simplify
+## Simplify code
 
-The `simplify` tool is the active counterpart to `pr-review`: where review *finds* problems
-and applies nothing, simplify *drives the cleanup* and applies it on opt-in.
+The `simplify-code` tool is the active counterpart to `pr-review`: where review *finds* problems
+and applies nothing, simplify-code *drives the cleanup* and applies it on opt-in.
 
 ```sh
-./install.sh --harness all simplify /path/to/project
+./install.sh --harness all simplify-code /path/to/project
 ```
 
-- `/simplify` (diff/feature-scoped): propose high-conviction cleanups (dead code, debug
+- `/simplify-code` (diff/feature-scoped): propose high-conviction cleanups (dead code, debug
   remnants, thin wrappers, reuse, small inefficiencies), then apply the ones you select.
   Every candidate must state `rootIssue -> consequence -> benefit`, and changes are
   behavior-preserving (existing tests must pass unmodified).
@@ -126,7 +126,7 @@ python3 shared/contracts/scripts/react-rule-scan.py --base main
 
 It matches the changed lines against each installed specialist's
 `references/rule-index.json` and lists the rule files that the change triggers.
-`pr-review`, `code-quality-gate`, `simplify`, and `phased-delivery` run it and
+`pr-review`, `code-quality-gate`, `simplify-code`, and `phased-delivery` run it and
 record each listed rule as `Applied` or `Not applicable`. Rules without a code
 signal stay in each skill's generated `references/rule-routing.md`.
 
@@ -138,7 +138,7 @@ sections of its base-branch `.pr-review.md`.
 
 ## Cover
 
-The `cover` tool is the test-authoring lane, the active/detect pair that mirrors `simplify`. It
+The `cover` tool is the test-authoring lane, the active/detect pair that mirrors `simplify-code`. It
 authors and strengthens **behavior-pinning** tests for a diff, a module, or a bug reproduction, and
 turns a bug repro into a committed regression test. It writes tests only. It never edits production
 code.
@@ -196,7 +196,7 @@ adversarially checked, zero references to the old path before it is removed. Eve
 `done` or `skipped (reason)`, with no silent truncation.
 
 It is a deterministic fan-out, so it maps onto the `Workflow` orchestration tool and is **explicitly
-opt-in** (it can spawn many agents). Distinct from `/simplify`, which makes many small *different*
+opt-in** (it can spawn many agents). Distinct from `/simplify-code`, which makes many small *different*
 cleanups in a diff. Retrofit makes the *same* change in *many* places.
 
 ## Worktree
@@ -292,7 +292,7 @@ It keeps every safeguard that the shared right-sizing check lists.
 ```
 
 Run `/plan-simplify <plan-file>`. The reply holds the revised plan and a table of parts, grounds, and results.
-The skill does not edit the plan file unless you ask. Use `plan-review` to check plan coverage and `simplify` for code.
+The skill does not edit the plan file unless you ask. Use `plan-review` to check plan coverage and `simplify-code` for code.
 
 ## Doc drift
 

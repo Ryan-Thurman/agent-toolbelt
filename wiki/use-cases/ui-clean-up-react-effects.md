@@ -29,7 +29,7 @@ Severity words on this page come from [`react-acceptance.md`](../../shared/contr
 
 The first alternative is your linter. The sample enables `react-hooks/exhaustive-deps` through `airbnb/hooks`. The rule printed nothing for the file that the run fixed, so the lint cannot find this problem. The linter also does not classify effects or know the rendering rules.
 
-The second alternative is [`simplify`](../../skills/simplify/SKILL.md) with `/code-smell` (see [Clean up a feature](dev-clean-up-after-a-feature.md)). It finds code smells in any language. It has no React rules and no effect catalog. Use it when the mess is not React specific.
+The second alternative is [`simplify-code`](../../skills/simplify-code/SKILL.md) with `/code-smell` (see [Clean up a feature](dev-clean-up-after-a-feature.md)). It finds code smells in any language. It has no React rules and no effect catalog. Use it when the mess is not React specific.
 
 The order has a reason that the skill states. It tells you to read the installed React version, and to give each performance finding a concrete consequence tied to the code, before you apply a rule. The scan comes first because it lists the rules that your code triggers, so you do not read all of them.
 

@@ -6,5 +6,5 @@ argument-hint: "<the change to apply, e.g. 'moment -> dayjs'>"
 # /retrofit
 
 Use this command to apply one defined change to many sites.
-Use `/simplify` for cleanup of a diff, and `/shape-up` to decide what the change is.
+Use `/simplify-code` for cleanup of a diff, and `/shape-up` to decide what the change is.
 Follow the `retrofit` skill for `$ARGUMENTS`.

@@ -45,7 +45,7 @@ class InstallLayoutTests(unittest.TestCase):
         }
 
     def legacy_install(self, duplicate=True):
-        self.install("simplify", "auto-agent-contract")
+        self.install("simplify-code", "auto-agent-contract")
         canonical = self.target / ".agents"
         shutil.copytree(canonical, self.target / ".atb")
         for file in self.target.rglob("*"):
@@ -54,15 +54,15 @@ class InstallLayoutTests(unittest.TestCase):
         if not duplicate:
             shutil.rmtree(canonical)
         for host in ["cursor", "claude"]:
-            file = self.target / f".{host}/commands/simplify.md"
-            file.write_text(file.read_text() + "Read .atb/skills/simplify/SKILL.md.\n")
+            file = self.target / f".{host}/commands/simplify-code.md"
+            file.write_text(file.read_text() + "Read .atb/skills/simplify-code/SKILL.md.\n")
         # Preserve user-owned text outside the installer block.
         for name in ["AGENTS.md", "CLAUDE.md"]:
             file = self.target / name
             file.write_text(
                 "User text: .atb/user-owned.md\n"
                 "<!-- BEGIN agent-toolbelt -->\n## Available workflows\n"
-                "### simplify\n- `.atb/skills/simplify/`\n"
+                "### simplify-code\n- `.atb/skills/simplify-code/`\n"
                 "### auto-agent-contract\n- `.atb/skills/auto-agent-contract/`\n"
                 "<!-- END agent-toolbelt -->\nUser footer.\n"
             )
@@ -121,7 +121,7 @@ class InstallLayoutTests(unittest.TestCase):
         catalog += "<!-- END agent-toolbelt -->\n"
         for name in ["AGENTS.md", "CLAUDE.md"]:
             self.write(name, (prefix + catalog + suffix).encode())
-        self.install("simplify")
+        self.install("simplify-code")
         for name in ["AGENTS.md", "CLAUDE.md"]:
             text = (self.target / name).read_text()
             self.assertTrue(text.startswith(prefix))
@@ -131,7 +131,7 @@ class InstallLayoutTests(unittest.TestCase):
         self.install("handoff")
         for name, content in before.items():
             self.assertEqual((self.target / name).read_bytes(), content)
-        for pack in ["simplify", "handoff"]:
+        for pack in ["simplify-code", "handoff"]:
             self.assertTrue((self.target / f".agents/skills/{pack}/SKILL.md").is_file())
 
     def test_claude_md_symlink_and_file_mode_survive_reinstall(self):
@@ -139,7 +139,7 @@ class InstallLayoutTests(unittest.TestCase):
         agents.chmod(0o644)
         (self.target / "CLAUDE.md").symlink_to("AGENTS.md")
         for _ in range(2):
-            self.install("simplify")
+            self.install("simplify-code")
             claude = self.target / "CLAUDE.md"
             self.assertTrue(claude.is_symlink())
             self.assertEqual(os.readlink(claude), "AGENTS.md")
@@ -165,11 +165,11 @@ class InstallLayoutTests(unittest.TestCase):
         old_rule = b"---\nalwaysApply: true\n---\nKeep local routing instructions.\n"
         self.write(".cursor/rules/agent-toolbelt-router.mdc", old_rule)
         self.write(".cursor/rules/team.mdc", b"Team policy.\n")
-        self.install("simplify", harness="cursor")
+        self.install("simplify-code", harness="cursor")
         rule = self.target / ".cursor/rules/agent-toolbelt-router.mdc"
         self.assertEqual(rule.read_bytes(), old_rule)
         self.assert_compact_instructions((self.target / "AGENTS.md").read_text())
-        self.install("--force", "simplify", harness="cursor")
+        self.install("--force", "simplify-code", harness="cursor")
         self.assert_writing_paths(rule.read_text())
         self.assertEqual((self.target / ".cursor/rules/team.mdc").read_bytes(), b"Team policy.\n")
 
@@ -178,7 +178,7 @@ class InstallLayoutTests(unittest.TestCase):
         self.write(".agents/skills/local/SKILL.md", b"Local skill.\n")
         self.write(".cursor/commands/local.md", b"User path: .atb/local.md\n")
         self.write(".cursor/commands/retired.md", b"Read .atb/templates/old.md\n")
-        self.write(".cursor/rules/retired.mdc", b"Read .atb/skills/simplify/SKILL.md\n")
+        self.write(".cursor/rules/retired.mdc", b"Read .atb/skills/simplify-code/SKILL.md\n")
         self.write(".atb-work/notes.txt", b"Scratch.\n")
         binary = self.write(".atb/examples/binary.dat", b"\x00\xff.atb/bytes\n")
         executable = self.write(".atb/skills/local/run.sh", b"#!/bin/sh\necho .atb/templates/a.md\n")
@@ -196,12 +196,12 @@ class InstallLayoutTests(unittest.TestCase):
         self.assertEqual((self.target / ".cursor/commands/retired.md").read_text(), "Read .agents/templates/old.md\n")
         self.assertIn(".agents/skills/", (self.target / ".cursor/rules/retired.mdc").read_text())
         self.assertEqual((self.target / ".atb-work/notes.txt").read_text(), "Scratch.\n")
-        for name in ["simplify", "auto-agent-contract", "auto-agent-dev-lite", "handoff"]:
+        for name in ["simplify-code", "auto-agent-contract", "auto-agent-dev-lite", "handoff"]:
             skill = self.target / f".agents/skills/{name}/SKILL.md"
             self.assertTrue(skill.is_file(), name)
             self.assertNotIn(".atb/", skill.read_text())
         for host in ["cursor", "claude"]:
-            self.assertIn(".agents/skills/", (self.target / f".{host}/commands/simplify.md").read_text())
+            self.assertIn(".agents/skills/", (self.target / f".{host}/commands/simplify-code.md").read_text())
             self.assertNotIn(".atb/", (self.target / f".{host}/commands/auto-agent-plan.md").read_text())
         for name in ["AGENTS.md", "CLAUDE.md"]:
             text = (self.target / name).read_text()
@@ -216,10 +216,10 @@ class InstallLayoutTests(unittest.TestCase):
 
     def test_upgrade_from_claude_only_tree(self):
         self.legacy_install(duplicate=False)
-        self.install("simplify", harness="claude")
+        self.install("simplify-code", harness="claude")
         self.assertFalse((self.target / ".atb").exists())
         self.assertTrue((self.target / ".agents/skills/auto-agent-contract/SKILL.md").is_file())
-        self.assertIn(".agents/skills/", (self.target / ".claude/commands/simplify.md").read_text())
+        self.assertIn(".agents/skills/", (self.target / ".claude/commands/simplify-code.md").read_text())
 
     def test_dry_run_preserves_all_files(self):
         self.legacy_install()
@@ -231,7 +231,7 @@ class InstallLayoutTests(unittest.TestCase):
 
     def test_conflicts_stop_before_migration_even_with_force(self):
         self.legacy_install()
-        file = self.target / ".agents/skills/simplify/SKILL.md"
+        file = self.target / ".agents/skills/simplify-code/SKILL.md"
         file.write_text(file.read_text() + "Local edit.\n")
         before = self.snapshot()
         for args in [("handoff",), ("--force", "handoff"), ("--dry-run", "handoff")]:
@@ -320,11 +320,13 @@ class InstallLayoutTests(unittest.TestCase):
         self.assertIn("no skill links", self.install("handoff", harness="claude").stdout)
         self.assertFalse(list(outside.iterdir()))
 
-    def test_simplify_is_not_linked_for_claude(self):
-        out = self.install("simplify", harness="claude").stdout
-        self.assertIn("simplify is not linked", out)
-        self.assertFalse((self.target / ".claude/skills/simplify").is_symlink())
-        self.assertTrue((self.target / ".claude/skills/simple-english").is_symlink())
+    def test_simplify_code_is_linked_and_its_old_name_is_refused(self):
+        self.install("simplify-code", harness="claude")
+        self.assertTrue((self.target / ".claude/skills/simplify-code").is_symlink())
+        result = subprocess.run([str(ROOT / "install.sh"), "--harness", "claude", "simplify", str(self.target)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("now simplify-code", result.stderr)
 
     def test_private_skill_links_stay_out_of_the_public_stamp(self):
         self.install("handoff", "auto-agent-contract", harness="claude")

@@ -96,7 +96,7 @@ Options:
 Examples:
   ./install.sh --harness cursor pr-review ~/work/my-project
   ./install.sh --harness cursor phased-delivery pr-review ~/project
-  ./install.sh --harness cursor,claude bug-to-fix simplify ~/work/my-project
+  ./install.sh --harness cursor,claude bug-to-fix simplify-code ~/work/my-project
   ./install.sh --harness all all ~/work/my-project
   ./install.sh --sweep --harness cursor all ~/work/my-monorepo-parent
   ./install.sh --dry-run --harness cursor all ~/work/my-project
@@ -176,6 +176,10 @@ resolve_pack() {
   if [ "$p" = "ai-feature-delivery" ]; then
     echo "install: ai-feature-delivery is project-owned and is no longer a Toolbelt pack." >&2
     echo "Use phased-delivery for shared implementation, or the target project's delivery package." >&2
+    exit 2
+  fi
+  if [ "$p" = "simplify" ]; then
+    echo "install: the simplify pack is now simplify-code. Delete the old simplify copies in the target project." >&2
     exit 2
   fi
   if [ ! -f "$INSTALL_DIR/$p.sh" ]; then

@@ -1,16 +1,16 @@
 # DESC: active code cleanup (apply on opt-in) + detect-only smell scan
 # DEPENDS: simple-english
-pack_simplify() {
+pack_simplify_code() {
   shared_contract references/human-readable-output.md
   shared_contract references/docs-writing.md
-  cmd simplify
+  cmd simplify-code
   cmd code-smell
 
-  skill simplify SKILL.md
-  skill simplify references/apply-discipline.md
-  skill simplify references/silent-failure-hunt.md
-  skill simplify references/upstream-attribution.md
-  skill simplify scripts/leads.py
+  skill simplify-code SKILL.md
+  skill simplify-code references/apply-discipline.md
+  skill simplify-code references/silent-failure-hunt.md
+  skill simplify-code references/upstream-attribution.md
+  skill simplify-code scripts/leads.py
   shared_contract references/maintainability-taxonomy.md
   shared_contract references/anti-slop-naming.md
   shared_contract references/typescript-react-baseline.md

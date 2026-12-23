@@ -3,9 +3,9 @@ description: Actively simplify a diff or area of code — propose high-convictio
 argument-hint: "[target-or-focus] (default: working diff; or previous)"
 ---
 
-# /simplify
+# /simplify-code
 
 **Arguments:** `$ARGUMENTS`
 
 Use this command to apply cleanup. Use `/code-smell` for a detect-only scan and `/pr-review` for a verdict.
-Follow the `simplify` skill in `/simplify` mode for `$ARGUMENTS`.
+Follow the `simplify-code` skill in `/simplify-code` mode for `$ARGUMENTS`.

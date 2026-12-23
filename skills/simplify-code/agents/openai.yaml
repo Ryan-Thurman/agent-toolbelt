@@ -1,4 +1,4 @@
 interface:
-  display_name: "Simplify"
+  display_name: "Simplify Code"
   short_description: "Behavior-preserving cleanup proposals and opt-in application after feature work or before PR."
   default_prompt: "Find safe simplifications for this code or diff."

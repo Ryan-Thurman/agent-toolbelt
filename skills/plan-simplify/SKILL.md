@@ -1,6 +1,6 @@
 ---
 name: plan-simplify
-description: Simplify a plan, design, or workflow so that each moving part serves a requirement, an observed failure, or a constraint. Cut or defer the rest with a trigger. Use before you build. Not for code cleanup (use simplify) or plan coverage review (use /plan-review).
+description: Simplify a plan, design, or workflow so that each moving part serves a requirement, an observed failure, or a constraint. Cut or defer the rest with a trigger. Use before you build. Not for code cleanup (use simplify-code) or plan coverage review (use /plan-review).
 ---
 
 # plan-simplify

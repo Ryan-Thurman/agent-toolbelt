@@ -75,6 +75,6 @@ Keep implementation code in the development step.
 ## Next workflow
 
 Recommended next command: `/ticket-discover` / `/dev-plan` /
-`/implementation-plan` / `/simplify` / `/retrofit` / `/cover-gaps` / `/cover` / No action
+`/implementation-plan` / `/simplify-code` / `/retrofit` / `/cover-gaps` / `/cover` / No action
 
 Handoff notes: <the first action for the next agent/person>

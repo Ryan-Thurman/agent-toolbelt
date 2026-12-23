@@ -11,7 +11,7 @@ read it before you write for the user.
 Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`. Write the full path in each command.
 
 Improve a change through a bounded, evidence-preserving review loop. This is
-distinct from `pr-review` (findings only) and `simplify` (small cleanup).
+distinct from `pr-review` (findings only) and `simplify-code` (small cleanup).
 
 ## Inputs
 

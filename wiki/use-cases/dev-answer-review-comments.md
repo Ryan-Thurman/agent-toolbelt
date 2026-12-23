@@ -54,7 +54,7 @@ There is no database. The run used the Prisma mock for unit tests. The sections 
 
 The obvious alternative is `pr-review-reply` alone. It reads the threads, checks each one against the code that changed since the review, and drafts a reply per thread. It edits files only when you ask for code changes. Alone, it marks each thread that needs a code change as `needs-follow-up`. You then fix the code by hand, with no ledger and no test evidence. A reply written before the fix has no changed line to cite.
 
-The other alternative is `/simplify`. Its command file describes it as cleanup of a diff, applied on opt-in. It starts from no findings and keeps no record of which comments you accept (this reason is practice, not stated by the skill). Use it when no reviewer finding exists.
+The other alternative is `/simplify-code`. Its command file describes it as cleanup of a diff, applied on opt-in. It starts from no findings and keeps no record of which comments you accept (this reason is practice, not stated by the skill). Use it when no reviewer finding exists.
 
 The order is fix first, then reply, because of the evidence rule in `pr-review-reply`. A `changed` reply must cite a line in the diff since the reviewed commit. `pr-improve` first freezes a baseline and a ledger of findings and decisions, fixes only inside a scope that you set, and re-reviews after each round. The skill states one reason in its text: the baseline is the durable source, not the chat history. The reasons for the scope and for the re-review after each round are practice, not stated by the skill: they keep the fix loop and the number of rounds bounded.
 
@@ -91,7 +91,7 @@ The two-skill path costs more than either alternative. You run two commands, rea
 - Choose [Self-review before a pull request](dev-self-review-before-a-pr.md) when you want to find the issues before a reviewer does.
 - Choose [Review every PR on open](ops-review-every-pr-on-open.md) when a bot or a poller must post the reviews that you answer here.
 - Choose [Gate each phase](ops-gate-each-phase.md) when the PR is one phase of a larger delivery. The gate runs `pr-improve` for blockers in solo mode, as the [solo gate workflow](../../workflows/phase-gate-solo-workflow.md) shows.
-- Choose [`/simplify`](../../skills/simplify/SKILL.md) when no reviewer finding exists and you only want cleanup.
+- Choose [`/simplify-code`](../../skills/simplify-code/SKILL.md) when no reviewer finding exists and you only want cleanup.
 
 ## What you get
 

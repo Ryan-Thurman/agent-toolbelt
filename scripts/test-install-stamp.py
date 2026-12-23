@@ -89,11 +89,11 @@ class InstallStampTests(unittest.TestCase):
     def test_second_install_merges(self):
         self.install("pr-review")
         before = self.stamp()
-        self.install("simplify", harness="codex")
+        self.install("simplify-code", harness="codex")
         after = self.stamp()
         self.assertEqual(after["harnesses"], ["claude", "codex"])
         self.assertIn("pr-review", after["packs"])
-        self.assertIn("simplify", after["packs"])
+        self.assertIn("simplify-code", after["packs"])
         for key in before["files"]:
             self.assertIn(key, after["files"])
         self.assertIn("AGENTS.md#agent-toolbelt", after["files"])
@@ -103,7 +103,7 @@ class InstallStampTests(unittest.TestCase):
         for harness in ("cursor", "claude", "codex", "all"):
             with self.subTest(harness=harness):
                 self.target = Path(self.temp.name) / f"h-{harness}"
-                self.install("simplify", harness=harness)
+                self.install("simplify-code", harness=harness)
                 self.assertTrue(self.stamp()["files"])
 
     def test_private_pack_goes_to_private_stamp(self):

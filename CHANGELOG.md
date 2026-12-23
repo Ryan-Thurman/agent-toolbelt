@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `scripts/check-skill-shape.sh` now fails when `SKILL.md` or an installed file of a skill names a file in the skill's own `references/` that `install/<pack>.sh` does not install. Before, the check read only the shared references. It runs the pack function without writing files. A path such as `docs/references/a.md` is a project path, and a file that does not exist in `references/` is not checked. `scripts/test-skill-shape.py` tests the rule.
+
 ## v1.6.0 - 2026-12-23
 
 ### Changed

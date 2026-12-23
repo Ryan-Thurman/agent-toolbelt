@@ -83,6 +83,10 @@ Use this checklist when creating or updating a skill:
   read `shared/contracts/references/code-mode-sorting.md` to decide whether to script it.
 - Keep `SKILL.md` focused on steps and always-needed rules. Move branch-only
   reference behind a clearly worded pointer in `references/`.
+- List each file of `references/` that `SKILL.md` or an installed reference names in
+  `install/<pack>.sh`, or install the whole folder with `skill_tree`.
+  `scripts/check-skill-shape.sh` runs the pack function without writing files and fails
+  when the install does not contain such a file.
 - Use progressive disclosure by branch: inline what every successful invocation
   needs to choose and execute the workflow. Move variant-specific detail,
   optional paths, schemas, examples, and provider/framework mechanics to

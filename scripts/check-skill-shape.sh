@@ -11,6 +11,25 @@ description_limit=45
 # Set SKILL_SHAPE_STRICT_ROUTING=1 to make a warning fail the check.
 routing_warnings=0
 
+# installed_skill_files <pack> — print each file of skills/<pack>/ that
+# install/<pack>.sh installs, relative to the skill folder. It runs the pack
+# function in a subshell with _install replaced, so nothing is written.
+installed_skill_files() {
+  (
+    TARGET=/nonexistent
+    DRY_RUN=1
+    FORCE=0
+    HARNESS_ENABLED=" cursor claude codex "
+    CURRENT_PACK="$1"
+    # shellcheck source=../install/lib.sh
+    . "$ROOT/install/lib.sh"
+    _install() { printf '%s\n' "$2"; }
+    # shellcheck disable=SC1090
+    . "$ROOT/install/$1.sh"
+    "pack_${1//-/_}"
+  ) 2>/dev/null | sed -n "s#^\.agents/skills/$1/##p" | sort -u
+}
+
 for skill_md in "$ROOT"/skills/*/SKILL.md; do
   skill_rel="${skill_md#"$ROOT"/}"
   skill_dir="$(dirname "$skill_md")"
@@ -136,6 +155,49 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
       status=1
     fi
   done
+
+  # Each file of this skill's own references/ that SKILL.md or an installed file
+  # names must be in the install. A file that does not exist in references/ is not
+  # checked here: the path can name a file of the target project.
+  if [ -f "$install_file" ]; then
+    installed="$(installed_skill_files "$skill_name")"
+    case $'\n'"$installed"$'\n' in
+      *$'\n'SKILL.md$'\n'*) ;;
+      *)
+        echo "! $skill_rel: install/$skill_name.sh does not install SKILL.md (or its pack function failed)" >&2
+        status=1
+        ;;
+    esac
+    installed_md=()
+    while IFS= read -r source_rel; do
+      case "$source_rel" in
+        *.md) installed_md+=("$skill_dir/$source_rel") ;;
+      esac
+    done < <(printf 'SKILL.md\n%s\n' "$installed" | sort -u)
+    # The pattern takes the whole folder prefix, so a project path such as
+    # docs/references/a.md does not count as this skill's references/a.md.
+    own_pattern='([-A-Za-z0-9_.]+/)*references/[-A-Za-z0-9_./]+\.(md|json|ya?ml|py|sh|js)'
+    while IFS= read -r hit; do
+      [ -n "$hit" ] || continue
+      source_rel="${hit%%:*}"
+      source_rel="${source_rel#"$skill_dir"/}"
+      own_ref="${hit#*:}"
+      own_ref="${own_ref#.agents/}"
+      case "$own_ref" in
+        references/*) ;;
+        "skills/$skill_name/references/"*) own_ref="${own_ref#"skills/$skill_name/"}" ;;
+        *) continue ;;
+      esac
+      [ -f "$skill_dir/$own_ref" ] || continue
+      case $'\n'"$installed"$'\n' in
+        *$'\n'"$own_ref"$'\n'*) ;;
+        *)
+          echo "! skills/$skill_name/$source_rel: names $own_ref but install/$skill_name.sh does not install it" >&2
+          status=1
+          ;;
+      esac
+    done < <(grep -HEo "$own_pattern" "${installed_md[@]}" 2>/dev/null | sort -u || true)
+  fi
 
   metadata_file="$skill_dir/agents/openai.yaml"
   if [ ! -f "$metadata_file" ]; then

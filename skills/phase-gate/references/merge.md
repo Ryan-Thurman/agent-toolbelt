@@ -3,58 +3,72 @@
 Only the **solo** flow (`--merge`) merges, and only the **phase PR**, and only when the latest review
 approves it. Team mode (the default, no `--merge`) never reaches this step.
 
+## When an agent can merge
+
+This rule applies to each merge by an agent. All of these must be true:
+
+- A reviewer that did not write the change reviewed it.
+- All blocker and should-fix findings are fixed, or the owner accepted them. Nits do not block.
+- A review of the current head cleared it.
+- CI checks exist and pass on that commit. In a repository without CI, the tests for the changed area pass
+  locally on that commit, and the PR says so.
+
 ## Precondition
 
-Do not merge unless **all** hold:
-- the gate ran in `--merge` mode (solo), and
-- the latest review verdict at the current head is `APPROVE`. A `NEEDS DISCUSSION` verdict with zero
+In `phase-gate`, do not merge unless **all** of these also hold:
+
+- The gate ran in `--merge` mode (solo).
+- The latest review verdict at the current head is `APPROVE`. A `NEEDS DISCUSSION` verdict with zero
   blockers and no scope gap can merge only after the user answers each open question. A scope gap
-  (failed facet, failed verification, or unreviewed file) always stops the merge. Should-fix and nit
-  findings do not block a merge, and
-- for a Phased Delivery PR, the user explicitly authorized solo merge in this session
-  (when `phased-delivery` is installed, `skills/phased-delivery/references/review-rules.md` gives that decision to a human. Without the
-  authorization, stop and hand off as team mode), and
-- the PR targets an ordinary base branch (a feature/integration branch or `main` per the repo's
-  normal flow): merging the PR into its base is the intended action here.
+  (failed facet, failed verification, or unreviewed file) always stops the merge.
+- For a Phased Delivery PR, the user explicitly authorized solo merge in this session
+  (when `phased-delivery` is installed, `skills/phased-delivery/references/review-rules.md` gives that
+  decision to a human). Without the authorization, stop and hand off as team mode.
+- The PR targets an ordinary base branch (a feature or integration branch, or `main`, per the normal
+  flow of the repository).
 
 Never force-push or rewrite shared history to "merge". Use the host's merge so the PR is recorded as
 merged. If the host CLI is missing or the merge is refused (protections, conflicts, required checks),
-**stop and report**: do not improvise a push to the base branch.
+**stop and report**. Do not push to the base branch.
 
-## Merge only what was reviewed
+## Run the merge check
 
-"No blockers" is a fact about the commit the reviewer read. Solo mode fixes blockers *between* the
-review and the merge, so by the time you merge, the tree has moved at least once. **Before merging,
-confirm the thing you are about to merge is the thing that was reviewed.** That is three separate
-checks, and each catches a different mistake:
+Record the reviewed SHA when the review subagent returns. Directly before the merge, run:
 
 ```bash
-# 1. Clean worktree — uncommitted changes are unreviewed changes; the PR doesn't contain them.
-git status --porcelain            # must be empty
-
-# 2. Right branch — a session that switched branches would merge a different PR.
-git rev-parse --abbrev-ref HEAD   # must equal the reviewed PR's head branch
-
-# 3. Right commit — a fix pushed after the review means the review adjudicated other code.
-git rev-parse HEAD                # must equal the SHA the review ran against
+python3 skills/phase-gate/scripts/merge-check.py <pr> <reviewed-sha> --wait 540
 ```
 
-Record the head branch and SHA when the review subagent returns, and compare here. If any check fails,
-**re-review. Do not merge.** A fix that landed after the review is the code most likely to be wrong,
-and no review has read it. The solo flow therefore re-reviews after every fix commit (`modes.md`).
+A foreground command in Claude Code stops after 10 minutes at most, so `--wait 540` stays below that
+limit. Set the time limit of the tool call to 600 seconds. If checks are still not finished, run the
+script again.
 
-Then confirm the host agrees, since a merge is decided on the host's view of the PR, not yours.
-On GitHub, read the head SHA with `gh`. On Azure Repos, read the source commit with `az`:
+Exit 0 means that all of these are true:
 
-```bash
-gh pr view <pr> --json headRefOid --jq .headRefOid    # GitHub: must equal the reviewed SHA
-az repos pr show --id <id> --query lastMergeSourceCommit.commitId -o tsv   # Azure Repos: must equal the reviewed SHA
-```
+- The PR head is the reviewed SHA.
+- The PR is open and not a draft.
+- The local tree is clean, on the PR head branch, and at the reviewed SHA.
+- At least one CI check passed, and no check failed or is unfinished.
 
-Expect this to lag: GitHub reports the pre-push head for a few seconds after a push. Re-read it a
-couple of times before concluding the PR really is at a different commit, and **never** loosen the
-SHA comparison to get past the lag. The comparison is the correctness rule. A retry is the
-accommodation.
+On another exit code, **do not merge**. Fix the cause that each `NO:` line names. If the head or the
+tree changed, review the new head first.
+
+The script cannot know that a review happened. You apply the review rule above.
+
+No reported checks is a failure, because a host can report none directly after a push. If the repository
+has no CI, add `--allow-no-ci` and put the `NO-CI FLAG USED` line in your report. Do not use the flag
+to get past checks that are late.
+
+The script has these limits:
+
+- It cannot tell a CI check from another status, such as a status that a review bot posts. The `OK:`
+  line names each passed check. Make sure that at least one name is a CI check of the repository.
+- It reads only the checks that the host has reported. A check that registers much later is not seen.
+- On Azure Repos, it reads the `Build` and `Status` branch policies. A rejected blocking policy of
+  a type that it does not know also stops the merge. It cannot prove that a build ran
+  on the reviewed commit. If a build policy does not expire on a push, make sure that the build is new.
+
+If Python 3 is missing, do not auto-merge. Ask a person to merge.
 
 ## Provider-aware merge
 
@@ -65,7 +79,7 @@ Detect the host with the shared provider contract (`shared/contracts/references/
 # --squash is the default phase-PR strategy; adjust to repo norm
 gh pr merge <pr> --squash --match-head-commit <reviewed-sha>
 ```
-- `--match-head-commit` stops the merge when a push arrived after your SHA check. Then re-review.
+- `--match-head-commit` stops the merge when a push arrived after the merge check. Then re-review.
 - Honors branch protections / required checks. If it cannot merge, it errors. Surface that and do not work around it.
 - Add `--delete-branch` only when no open PR uses this branch as its base.
 - For stacked phase PRs, use a merge commit or update each child PR after the merge.
@@ -78,7 +92,7 @@ az repos pr update --id <id> --status completed \
 # add --squash true to squash-merge, per repo norm
 # add --delete-source-branch true only when no open PR uses this branch as its base
 ```
-- This command does not pin the head. Run the Azure SHA comparison above directly before it.
+- This command does not pin the head. Run the merge check directly before it.
 - Completing the PR is Azure's merge. If policies block completion, report it.
 
 **Generic git / no host CLI:** do not auto-merge. Report the PR as review-clean and ask the human to

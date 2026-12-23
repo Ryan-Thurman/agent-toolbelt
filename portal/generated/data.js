@@ -56,7 +56,7 @@ window.AGENT_TOOLBELT_DATA = {
       "local_install_commands": [
         "claude --plugin-dir /path/to/agent-toolbelt"
       ],
-      "installation": "Install from a local clone or add the repository to a Claude marketplace."
+      "installation": "Add the Ryan-Thurman/agent-toolbelt marketplace, or load a local clone."
     },
     {
       "id": "codex",
@@ -68,7 +68,18 @@ window.AGENT_TOOLBELT_DATA = {
         "codex plugin marketplace add /path/to/agent-toolbelt",
         "codex plugin add agent-toolbelt@agent-toolbelt"
       ],
-      "installation": "Add the repository to a Codex marketplace, then install agent-toolbelt."
+      "installation": "Add the Ryan-Thurman/agent-toolbelt marketplace, or a local clone."
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "implicit_matching": true,
+      "invocation_template": "/{skill_id}",
+      "browser_hint": "Skills can match implicitly or be invoked manually with /skill-name.",
+      "local_install_commands": [
+        "agy plugin install /path/to/agent-toolbelt"
+      ],
+      "installation": "Install from the GitHub repository URL, or a local clone."
     }
   ],
   "native_skill_surface": "skills/*/SKILL.md",

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise fresh installs and migration from the former duplicate layout."""
 
+import json
 import os
 import re
 import shutil
@@ -278,6 +279,59 @@ class InstallLayoutTests(unittest.TestCase):
         self.assertGreaterEqual(created, 1)
         self.assertGreaterEqual(changed, 1)
         self.assertGreater(same, 0)
+
+    def test_claude_skill_links_are_relative_stamped_and_repeatable(self):
+        for harness in ["cursor", "codex"]:
+            self.target = Path(self.temp.name) / harness
+            self.install("handoff", harness=harness)
+            self.assertFalse((self.target / ".claude").exists())
+        self.target = Path(self.temp.name) / "claude links"
+        self.assertIn("would link", self.install("--dry-run", "handoff", harness="claude").stdout)
+        self.assertFalse(self.target.exists() and any(self.target.rglob("*")))
+        self.install("handoff", harness="claude")
+        link = self.target / ".claude/skills/handoff"
+        self.assertEqual(os.readlink(link), "../../.agents/skills/handoff")
+        self.assertTrue((link / "SKILL.md").is_file())
+        stamp = json.loads((self.target / ".agents/.toolbelt-stamp.json").read_text())
+        self.assertEqual(stamp["links"][".claude/skills/handoff"], "../../.agents/skills/handoff")
+        for args in [("handoff",), ("--force", "handoff")]:
+            self.assertIn(f"= same: {link}", self.install(*args, harness="claude").stdout)
+            self.assertEqual(os.readlink(link), "../../.agents/skills/handoff")
+        # A later install for an existing .agents tree adds a missing link.
+        link.unlink()
+        self.install("handoff", harness="claude")
+        self.assertTrue(link.is_symlink())
+
+    def test_claude_skill_links_never_replace_existing_paths(self):
+        own = self.write(".claude/skills/handoff/SKILL.md", b"My skill.\n")
+        other = self.target / ".claude/skills/papercuts"
+        other.symlink_to("../../elsewhere")
+        out = self.install("--force", "handoff", "papercuts", harness="claude").stdout
+        self.assertEqual(out.count("! not linked:"), 2)
+        self.assertEqual(own.read_bytes(), b"My skill.\n")
+        self.assertFalse(own.parent.is_symlink())
+        self.assertEqual(os.readlink(other), "../../elsewhere")
+
+    def test_claude_skill_links_skip_a_linked_skills_folder(self):
+        outside = Path(self.temp.name) / "outside"
+        outside.mkdir()
+        (self.target / ".claude").mkdir(parents=True)
+        (self.target / ".claude/skills").symlink_to(outside, target_is_directory=True)
+        self.assertIn("no skill links", self.install("handoff", harness="claude").stdout)
+        self.assertFalse(list(outside.iterdir()))
+
+    def test_simplify_is_not_linked_for_claude(self):
+        out = self.install("simplify", harness="claude").stdout
+        self.assertIn("simplify is not linked", out)
+        self.assertFalse((self.target / ".claude/skills/simplify").is_symlink())
+        self.assertTrue((self.target / ".claude/skills/simple-english").is_symlink())
+
+    def test_private_skill_links_stay_out_of_the_public_stamp(self):
+        self.install("handoff", "auto-agent-contract", harness="claude")
+        public = (self.target / ".agents/.toolbelt-stamp.json").read_text()
+        private = json.loads((self.target / ".agents/.toolbelt-private-stamp.json").read_text())
+        self.assertNotIn("auto-agent", public)
+        self.assertIn(".claude/skills/auto-agent-contract", private["links"])
 
     def test_sweep_names_a_repository_below_a_folder_that_is_not_a_repository(self):
         parent = Path(self.temp.name) / "workspace"

@@ -5,6 +5,8 @@ const fs = require('fs');
 const { execFileSync } = require('child_process');
 
 const VERSION_PATH = '.cursor-plugin/plugin.json';
+// These manifests must have the same version as VERSION_PATH when they exist.
+const EQUAL_VERSION_PATHS = ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'plugin.json'];
 const STABLE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const COMMIT_ID = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 
@@ -71,6 +73,12 @@ function checkReleaseVersion(root, before, after) {
   }
   const previous = initialPush ? '0.0.0' : versionAt(root, before, true);
   const version = versionAt(root, after, false);
+  for (const file of EQUAL_VERSION_PATHS) {
+    const manifest = readAt(root, after, file);
+    if (manifest !== null && JSON.parse(manifest).version !== version) {
+      throw new Error(`${file} must have release version ${version}.`);
+    }
+  }
   const comparison = compareVersions(version, previous);
   if (comparison < 0) throw new Error(`Release version decreased from ${previous} to ${version}.`);
   if (comparison > 0) {

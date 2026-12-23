@@ -16,7 +16,7 @@ conditional and never override repository policy or measured evidence.
 - [Review Queue](#review-queue): local push-queue trigger.
 - [Phase Gate](#phase-gate): in-loop trigger at phase boundaries.
 - [Cursor Hooks](#cursor-hooks): commit/push advisory gates.
-- [Ready gate](#ready-gate): opt-in hook that blocks a non-draft PR open without readiness evidence.
+- [Ready gate](#ready-gate): opt-in hook that blocks an unready PR open and an unpinned PR merge.
 
 ## PR review
 
@@ -283,11 +283,12 @@ not the coding agent's summary.
 
 - **Team (default).** Post the review, then **stop**. Humans do the manual review
   and merge. The auto-review supplements theirs. No auto-merge.
-- **Solo (`--merge`).** Post the review **and** fix blockers through the
+- **Solo (`--merge`).** Post the review **and** fix blockers and should-fix findings through the
   `pr-improve` loop. After each fix commit, the gate reviews the new head again.
   It merges the phase PR (`gh pr merge --squash` / `az repos pr update --status
-  completed`) only when the verdict is `APPROVE`. A Phased Delivery PR also needs
-  an explicit user override for the merge.
+  completed`) only when the verdict is `APPROVE`, each should-fix finding is fixed or
+  accepted by the owner, and `merge-check.py` passes. It needs CI checks that pass on the
+  reviewed commit. A Phased Delivery PR also needs an explicit user override for the merge.
 
 `--no-post` makes it report-only (also the automatic fallback when no host CLI is
 present). `--rereview` requests a confirming review even when no fix commit
@@ -333,7 +334,7 @@ runs, so the guard allows it. Stage the files in a separate command first to get
 ## Ready gate
 
 The `ready-gate` pack installs an opt-in hook for Claude Code and Cursor.
-The hook blocks `gh pr create` and `gh pr ready` until the agent has recorded a passing check for the current commit.
+The hook blocks `gh pr create`, `az repos pr create`, and `gh pr ready` until the agent has recorded a passing check for the current commit.
 It stops an agent from opening a PR for review before it ran the checks. Draft PRs and `gh pr ready --undo` always pass.
 The idea comes from the ready gate in the woodshed project. This version is written from scratch.
 
@@ -359,6 +360,20 @@ How it works:
    Use `ready-evidence.sh note "pr-ready-check: Ready"` to record the result of a check that is not a command.
    Without this file, one passing `run` record is enough, and a note alone does not count.
 
-The hook is a guardrail, not a security boundary. An agent can still record a note that a config accepts, or open a draft PR.
+The hook is a guardrail that helps a cooperative agent. It is not a security boundary. An agent can still record a note that a config accepts, open a draft PR, or write a merge in a form that the hook does not read.
 It fails open: an error inside the hook lets the command go ahead. A person can disable it for a session with `TOOLBELT_READY_GATE=0` in the agent's environment.
 The command text cannot disable it, so the agent cannot bypass it with a marker.
+
+The hook also checks merges. It does not need evidence for them.
+
+| Command | Result |
+|---|---|
+| `gh pr merge` without `--match-head-commit <sha>` | Blocked. Add the SHA that the review read. |
+| `gh pr merge --admin` | Blocked, because it skips the required checks. |
+| `gh pr merge --auto` | Blocked, because it can merge later commits that no review read. |
+| `gh pr merge --help`, `--disable-auto` | Allowed. |
+| `az repos pr update --status completed` | Not covered. Azure Repos cannot pin the head, so run the `phase-gate` merge check first. |
+| `gh api` merge requests | Not covered. |
+| A merge through `xargs`, `sudo`, `eval`, `bash -c`, a shell or `gh` alias, or a heredoc that is fed to `bash` or `sh` | Not covered. |
+
+The hook reads the usual shell forms, such as chains, `if`, `timeout`, and `env`. It skips heredoc bodies, so a commit message or a PR body can name `gh pr merge`. It is not a full shell parser.

@@ -14,7 +14,7 @@ there is no open PR, or the host CLI is missing/unauthenticated, **degrade to re
 Degrade path) and say so.
 
 Fetch only the threads worth answering: **OPEN**, **unresolved**, and started by a **human reviewer**.
-Exclude bots (`user.type == "Bot"` on GitHub) and your own account. Keep an **outdated** thread that is
+Exclude bots (`author.__typename == "Bot"` on GitHub) and your own account. Keep an **outdated** thread that is
 still unresolved: its anchor moved, but its concern can still be open. For each thread capture: a stable **thread id**, the file/line it anchors
 to (if inline), the reviewer's text, and the **commit/timestamp** of the review it belongs to (used
 to find the reviewed SHA, below).
@@ -22,12 +22,19 @@ to find the reviewed SHA, below).
 ### GitHub (`gh`)
 
 ```bash
-# Line-anchored review threads, with resolution state (REST has no isResolved field):
-gh api graphql -F owner=<owner> -F name=<repo> -F n=<n> -f query='
-  query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){
-    pullRequest(number:$n){reviewThreads(first:100){nodes{
-      isResolved isOutdated path line originalLine
-      comments(first:50){nodes{databaseId body author{login __typename} commit{oid} createdAt}}}}}}}'
+# Line-anchored review threads, with resolution state (REST has no isResolved field).
+# --paginate follows the first pageInfo, so keep the threads pageInfo before the nodes.
+gh api graphql --paginate -F owner=<owner> -F name=<repo> -F n=<n> -f query='
+  query($owner:String!,$name:String!,$n:Int!,$endCursor:String){repository(owner:$owner,name:$name){
+    pullRequest(number:$n){reviewThreads(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{
+      id isResolved isOutdated path line originalLine
+      comments(first:100){pageInfo{hasNextPage} nodes{databaseId body author{login __typename} commit{oid} createdAt}}}}}}}'
+
+# Only for a thread whose comments have hasNextPage true: all comments of that thread.
+gh api graphql --paginate -F id=<thread-node-id> -f query='
+  query($id:ID!,$endCursor:String){node(id:$id){... on PullRequestReviewThread{
+    comments(first:100,after:$endCursor){pageInfo{hasNextPage endCursor}
+      nodes{databaseId body author{login __typename} commit{oid} createdAt}}}}}'
 
 # PR-level review summaries + the PR's general (non-inline) comments:
 gh pr view <n> --json reviews,comments,headRefOid,url

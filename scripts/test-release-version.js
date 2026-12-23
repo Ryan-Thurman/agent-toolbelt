@@ -68,6 +68,15 @@ try {
   assert.strictEqual(cli.status, 0, cli.stderr);
   assert.strictEqual(fs.readFileSync(output, 'utf8'), 'version_increased=true\nprevious_version=1.0.0\nversion=1.0.1\n');
 
+  fs.writeFileSync(path.join(root, 'plugin.json'), JSON.stringify({ version: '1.0.1' }) + '\n');
+  const equal = commit('Add a manifest with the same version');
+  assert.strictEqual(checkReleaseVersion(root, tip, equal).version_increased, 'false');
+  fs.writeFileSync(path.join(root, 'plugin.json'), JSON.stringify({ version: '1.0.0' }) + '\n');
+  const unequal = commit('Leave one manifest at an old version');
+  assert.throws(() => checkReleaseVersion(root, tip, unequal), /plugin\.json must have release version 1\.0\.1/);
+  fs.rmSync(path.join(root, 'plugin.json'));
+  commit('Remove the extra manifest');
+
   setVersion('1.0.2', '1.0.1');
   const noNotes = commit('Omit the release notes');
   assert.throws(() => checkReleaseVersion(root, tip, noNotes), /release heading for 1\.0\.2/);

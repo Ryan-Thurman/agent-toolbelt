@@ -56,6 +56,12 @@ class ExperimentLoopTests(unittest.TestCase):
         self.write("value.txt", "11\n")
         self.assertIn("uncommitted", self.run_helper("preflight", ok=False).stderr)
 
+    def test_refuses_an_untracked_file_that_git_hides(self):
+        self.git("checkout", "-q", "-b", "experiment/t")
+        self.git("config", "status.showUntrackedFiles", "no")
+        self.write("new.txt", "x\n")
+        self.assertIn("uncommitted", self.run_helper("preflight", ok=False).stderr)
+
     def test_revert_resets_to_a_session_commit_and_keeps_the_log(self):
         self.start()
         self.write("value.txt", "9\n")

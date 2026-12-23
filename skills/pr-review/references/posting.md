@@ -32,8 +32,8 @@ location (no batch object) plus a PR-level summary thread.
   `<!-- pr-review:head=<headSha> tier=<tier> -->`.
 - Each inline comment body =
   ```
-  **<bucket·severity> — <title>**
-  <rootIssue> → <consequence>. <benefit>.
+  **<bucket·severity>: <title>**
+  <rootIssue> -> <consequence>. <benefit>.
 
   <!-- pr-review:<facet>:<fingerprint> -->
   ```
@@ -66,7 +66,7 @@ Both hosts anchor to the **new side** of the change, but spell it differently:
   the old side uses `leftFile*` instead. This skill always uses the right side.
 - If a finding's line is **not in the diff** (e.g. an unchanged line flagged for context), the host
   can reject the anchor. Do **not** drop the finding. Move it into the **summary** as
-  `**<file>:<line>** — <title>` so it is still reported. Track which findings failed to anchor.
+  `**<file>:<line>**: <title>` so it is still reported. Track which findings failed to anchor.
 
 ## Mechanics: GitHub (`gh`)
 
@@ -98,7 +98,7 @@ gh api repos/{owner}/{repo}/pulls/<N>/reviews \
       "side": "RIGHT",
       "start_line": 142,                  // omit when single-line
       "start_side": "RIGHT",
-      "body": "**blocker·high — …**\n…\n\n```suggestion\n…\n```\n\n<!-- pr-review:security:ab12cd -->"
+      "body": "**blocker·high: …**\n…\n\n```suggestion\n…\n```\n\n<!-- pr-review:security:32f092455106 -->"
     }
   ]
 }
@@ -124,7 +124,7 @@ Post **one thread per finding** (and one context-less thread for the summary). E
 {
   "comments": [
     { "parentCommentId": 0, "commentType": 1,
-      "content": "**blocker·high — …**\n…\n\nSuggested change:\n```\n…\n```\n\n<!-- pr-review:security:ab12cd -->" }
+      "content": "**blocker·high: …**\n…\n\nSuggested change:\n```\n…\n```\n\n<!-- pr-review:security:32f092455106 -->" }
   ],
   "status": "active",
   "threadContext": {
@@ -193,7 +193,7 @@ A re-run after a push therefore posts a new summary and only the new findings.
 
 ## Dry-run / preview
 
-Before the POST, print a one-line-per-comment preview (`path:line — bucket·title`) and the count.
+Before the POST, print a one-line-per-comment preview (`path:line: bucket·title`) and the count.
 Ask before the POST only when "Confirmation" requires it.
 
 Directly before the POST, read the PR head again (GitHub `headRefOid`, Azure `lastMergeSourceCommit.commitId`).

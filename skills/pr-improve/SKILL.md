@@ -8,7 +8,7 @@ description: Iteratively fix an agreed PR review ledger within a frozen scope an
 If you have not read `shared/contracts/references/human-readable-output.md` in this session,
 read it before you write for the user.
 
-Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is relative to the Toolbelt root, `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`.
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`. Write the full path in each command.
 
 Improve a change through a bounded, evidence-preserving review loop. This is
 distinct from `pr-review` (findings only) and `simplify` (small cleanup).
@@ -19,7 +19,7 @@ distinct from `pr-review` (findings only) and `simplify` (small cleanup).
   `needs-follow-up` blocks, or human review threads.
 - **Acceptance**: the user decides which findings are `accepted`. Record an agent recommendation
   as `deferred` until the user accepts it. A calling workflow can pre-accept findings when it
-  states that rule, such as `phase-gate` solo mode for blockers.
+  states that rule, such as `phase-gate` solo mode for blockers and should-fix findings.
   In a headless run with no user and no calling rule, this skill's default accepts each blocker
   and defers the rest. Mark the accepted rows `headless default` in the ledger.
 - **target**: the PR, branch, or diff that the findings apply to.

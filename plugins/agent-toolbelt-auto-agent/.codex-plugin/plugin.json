@@ -1,6 +1,6 @@
 {
   "name": "agent-toolbelt-auto-agent",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Optional unattended agent-runner skills for Agent Toolbelt.",
   "author": {
     "name": "Ryan Thurman",

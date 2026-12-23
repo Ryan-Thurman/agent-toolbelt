@@ -1,4 +1,4 @@
-# DESC: opt-in hook that blocks a non-draft gh pr create or gh pr ready until readiness evidence is recorded
+# DESC: opt-in hook that blocks an unready non-draft PR open and an unpinned gh pr merge
 # OPT_IN: true
 pack_ready_gate() {
   _install optional/ready-gate/ready-gate.sh .agents/hooks/ready-gate/ready-gate.sh

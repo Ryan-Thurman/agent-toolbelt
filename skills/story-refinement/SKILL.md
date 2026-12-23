@@ -8,7 +8,7 @@ description: Refine a ticket, story, or approved brief into a ready-to-build spe
 If you have not read `shared/contracts/references/human-readable-output.md` in this session,
 read it before you write for the user.
 
-Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is relative to the Toolbelt root, `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`.
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`. Write the full path in each command.
 
 Turn a work item that is almost ready into a spec that a builder can implement without a consequential guess.
 Use as little human time as possible. This skill edits no code and publishes nothing.

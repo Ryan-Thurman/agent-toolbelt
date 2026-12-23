@@ -1,7 +1,7 @@
 # Merging a PR an agent authored and reviewed
 
-The standard `phase-gate` skill's `references/merge.md` covers the in-harness case: solo mode, zero blockers, ordinary
-base branch, provider-aware merge command. Everything there still applies. This file adds what an
+The standard `phase-gate` skill's `references/merge.md` covers the in-harness case: solo mode, the rule for an agent
+merge, the merge check script, and the provider-aware merge command. Everything there still applies. This file adds what an
 orchestrator learns the hard way when there is no human to notice the merge did the wrong thing.
 
 ## The close precondition is three checks, not one
@@ -20,7 +20,9 @@ is three separate facts, and each one has failed independently:
 Store the reviewed branch and SHA when the review runs, and compare at close. Then, at the merge call
 itself, re-validate the *host's* view of the PR (`headRefOid`) against that same stored SHA. The
 local check and the host check catch different failures. On GitHub, also pass
-`--match-head-commit <reviewed-sha>` to `gh pr merge`, so that a later push stops the merge.
+`--match-head-commit <reviewed-sha>` to `gh pr merge`, so that a later push stops the merge. The merge
+check script of `phase-gate` tests these facts and the CI result. An already-merged PR fails it, so
+test for that case first (below).
 
 In an attended flow a human notices "wait, I pushed after the review". Unattended, this is a
 correctness hole: **you merge code nothing reviewed.**
@@ -91,8 +93,8 @@ completes. A run that dies in `CLOSING` re-runs only the close.
 
 ## Never let the model merge
 
-The merge is a host action. The host derives it from the verdict, which comes from the blocker count,
-approval-blocking questions, and review scope gaps. It never routes through the agent that
+The merge is a host action. The host derives it from the verdict (blocker count, approval-blocking
+questions, and review scope gaps), the should-fix findings that are still open, and CI. It never routes through the agent that
 produced the findings, and the reviewer's tool allowlist must not contain `gh pr merge`, or
 `Bash(gh:*)`, which contains it (`references/invocation.md` §4).
 

@@ -75,11 +75,12 @@ function check(outputDirectory, root = ROOT) {
   });
   assert.strictEqual(JSON.stringify(Object.keys(payload.category_guidance)), JSON.stringify(Array.from(payload.categories)), 'generated category guidance must cover the catalog taxonomy exactly');
   payload.categories.forEach((category) => assert(payload.category_guidance[category].trim(), `generated category guidance is empty: ${category}`));
-  assert(payload.hosts.length === 3 && payload.hosts.every((host) => host.id && host.name && host.invocation_template && host.invocation_template.includes('{skill_id}') && host.local_install_commands && host.local_install_commands.length), 'generated host records are incomplete');
+  assert(payload.hosts.length === 4 && payload.hosts.every((host) => host.id && host.name && host.invocation_template && host.invocation_template.includes('{skill_id}') && host.local_install_commands && host.local_install_commands.length), 'generated host records are incomplete');
   const hostCommands = new Map(payload.hosts.map((host) => [host.id, host.local_install_commands]));
   assert.strictEqual(JSON.stringify(Array.from(hostCommands.get('cursor'))), JSON.stringify(['cursor-agent --plugin-dir /path/to/agent-toolbelt']), 'Cursor local install command changed');
   assert.strictEqual(JSON.stringify(Array.from(hostCommands.get('claude-code'))), JSON.stringify(['claude --plugin-dir /path/to/agent-toolbelt']), 'Claude Code local install command changed');
   assert.strictEqual(JSON.stringify(Array.from(hostCommands.get('codex'))), JSON.stringify(['codex plugin marketplace add /path/to/agent-toolbelt', 'codex plugin add agent-toolbelt@agent-toolbelt']), 'Codex local install commands changed');
+  assert.strictEqual(JSON.stringify(Array.from(hostCommands.get('antigravity'))), JSON.stringify(['agy plugin install /path/to/agent-toolbelt']), 'Antigravity local install command changed');
   assert(Array.isArray(payload.discovery_tags) && payload.discovery_tags.length === 10 && payload.discovery_tags.every((tag) => payload.skills.some((skill) => skill.tags.includes(tag))), 'curated discovery tags must be present and used');
   assert(app.includes('copy-status'), 'copy behavior must preserve structured host markup with a status element');
   assert(app.includes("copyStatus.setAttribute('role', 'status')"), 'copy status must be announceable');

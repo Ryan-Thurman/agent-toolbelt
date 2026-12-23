@@ -61,7 +61,7 @@ def guard_branch():
 
 
 def guard_clean():
-    if git("status", "--porcelain"):
+    if git("status", "--porcelain", "--untracked-files=normal"):
         raise SystemExit("refused: the working tree has uncommitted changes. Commit or stash them first.")
 
 

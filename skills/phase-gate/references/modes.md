@@ -9,10 +9,10 @@ boundary. They differ in what happens after the review is posted.
 |---|---|---|
 | Reviewer | subagent runs `/pr-review --comment` | subagent runs `/pr-review --comment` |
 | Review posted to PR | yes, inline on GitHub/Azure | yes, inline on GitHub/Azure |
-| Findings returned to main agent | verdict summary only (humans drive follow-up) | yes (blockers become the action list) |
+| Findings returned to main agent | verdict summary only (humans drive follow-up) | yes (blockers and should-fix findings become the action list) |
 | Who fixes | humans during manual review | main agent, in context, through `pr-improve` |
 | Re-review | humans decide | automatic after every fix commit |
-| Merge | never | main agent merges when the verdict is `APPROVE` |
+| Merge | never | main agent merges under `references/merge.md` |
 | After the gate | stop for human review | proceed to the next phase |
 
 `--no-post` makes either mode report-only: drop `--comment`, print the full review report as
@@ -73,19 +73,21 @@ sets another bound.
 1. Spawn one review-only subagent with the same command as Team flow step 1.
    Record the reviewed head branch and SHA.
 2. Route by verdict:
-   - `APPROVE`: go to step 5. With `--rereview`, first spawn one more review subagent with
+   - `APPROVE` with no open should-fix finding (fixed, or accepted by the owner): go to step 5. With `--rereview`, first spawn one more review subagent with
      `--repost` added, because the head SHA already has a review marker. Route its verdict
      again, but do not run `--rereview` a second time.
+   - `APPROVE` with open should-fix findings: go to step 3. If the gate has used all fix rounds,
+     stop and ask the owner to accept them.
    - `REQUEST CHANGES`: if the gate has used all fix rounds, stop and report
      capped-not-converged with the remaining blockers. Otherwise, go to step 3.
    - `NEEDS DISCUSSION`: stop and report the open questions and scope gaps. Do not merge.
      Continue only after the user resolves each one.
 3. Run one fix round with the `pr-improve` skill and these settings:
-   - findings: the review's blockers, pre-accepted by this gate
+   - findings: the review's blockers and should-fix findings, pre-accepted by this gate
    - scope: the phase PR's changed paths
    - round bound: 1 (this gate owns the total count).
 
-   `--merge` authorizes commit and push to the phase branch. Non-blocker findings are
+   `--merge` authorizes commit and push to the phase branch. Nits are
    surfaced but do not gate. If `pr-improve` reports escalated, stop and report it.
 4. Add 1 to the fix-round count. Commit, push, and spawn a fresh review subagent on the new
    head. This review replaces `pr-improve`'s own re-review step. Go back to step 2.

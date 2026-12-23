@@ -32,11 +32,12 @@ is what is wrong.
 
 **On a re-review of a fix round, raise only *new blocking* findings.**
 
-Anything below blocker on a re-review is **recorded, not raised**: it lands in the report for a human
+Anything new below blocker on a re-review is **recorded, not raised**: it lands in the report for a human
 to read later, and it does not spawn a fix, does not flip the verdict, and does not consume an
-attempt.
+attempt. Recorded is not accepted. An agent still cannot merge while a `shouldFix` finding is open
+(see "What 'clean' means").
 
-The reasoning is that a fix round is scoped. The reviewer was asked "did the blockers get fixed", not
+The reasoning is that a fix round is scoped. The reviewer was asked "did the listed findings get fixed", not
 "review this PR again from scratch". A fresh nit on round two is evidence the reviewer re-reviewed the
 whole diff, not evidence the fix was bad.
 
@@ -104,6 +105,13 @@ mechanically from the blocker count, approval-blocking questions, and review sco
 **blockers > 0 -> REQUEST CHANGES**. With zero blockers, an approval-blocking question or a scope gap
 gives `NEEDS DISCUSSION`. Do not ask the model whether the PR is ready. Compute the verdict.
 
-Under the ratchet, "clean enough to merge" on round ≥ 2 means **zero new blockers**, with recorded
-`shouldFix` findings and nits attached to the PR for a human. See `references/unattended.md` for which buckets
-gate when nobody is watching.
+The verdict alone does not permit a merge. An agent merges only when all of these are true:
+
+- An independent reviewer cleared the current head.
+- Each blocker and `shouldFix` finding is fixed, or the owner accepted it.
+- CI checks exist and pass. In a repository without CI, the tests for the changed area pass locally, and
+  the PR says so.
+
+Nits do not block, and they stay attached to the PR for a human. If a `shouldFix` finding is open and
+no fix round can start, land the phase in `BLOCKED` so that the owner can accept or reject it. See
+`references/unattended.md` for how a repeated, previously rejected finding is handled.

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agent-toolbelt",
+  "version": "1.5.0",
+  "description": "Reusable AI-agent skills for software delivery workflows.",
+  "author": {
+    "name": "Ryan Thurman",
+    "url": "https://github.com/Ryan-Thurman"
+  },
+  "homepage": "https://github.com/Ryan-Thurman/agent-toolbelt",
+  "repository": "https://github.com/Ryan-Thurman/agent-toolbelt",
+  "license": "MIT",
+  "keywords": [
+    "developer-tools",
+    "productivity",
+    "software-delivery",
+    "code-review"
+  ]
+}

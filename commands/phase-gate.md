@@ -1,5 +1,5 @@
 ---
-description: In-loop PR-review gate for a phased build — a fresh subagent reviews the phase PR and posts the review as PR comments (GitHub/Azure), then either stops for human merge (team, default) or, with --merge, the main agent fixes blockers, re-reviews, and merges (solo).
+description: In-loop PR-review gate for a phased build — a fresh subagent reviews the phase PR and posts the review as PR comments (GitHub/Azure), then either stops for human merge (team, default) or, with --merge, the main agent fixes blockers and should-fix findings, re-reviews, and merges (solo).
 argument-hint: "[target] [--merge] [--tier=light|standard|deep] [--intent=path|url] [--evidence=path] [--rereview] [--no-post]"
 ---
 

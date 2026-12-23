@@ -8,7 +8,7 @@ description: Run a synchronous PR-review gate at a phased-build boundary. Use wh
 If you have not read `shared/contracts/references/human-readable-output.md` in this session,
 read it before you write for the user.
 
-Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is relative to the Toolbelt root, `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`.
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`. If that variable is not replaced, use the nearest folder above this file that contains `shared/contracts/`. Write the full path in each command.
 
 A **synchronous, in-loop review gate** for a phased build loop (plan -> build phase -> open PR ->
 **gate** -> next phase). At the phase boundary, the main agent delegates the review to a **fresh
@@ -18,7 +18,8 @@ routing. For asynchronous review, use `review-on-open` or `review-queue`.
 ## Modes
 
 Team mode (default) posts the review and stops for human review. Solo mode (`--merge`) fixes
-blockers, re-reviews, and merges an approved phase PR. `--no-post` makes either mode report-only.
+blockers and should-fix findings, re-reviews, and merges an approved phase PR. `--no-post` makes
+either mode report-only.
 Read `references/modes.md` before you run either flow. It owns the steps and the tier advice.
 
 ## Principles (always)
@@ -61,9 +62,9 @@ Read `references/modes.md` before you run either flow. It owns the steps and the
 
 - `references/modes.md`: team and solo steps, the fix-round count, `--no-post`, and tier guidance.
 - `references/acceptance-evidence.md`: read it when a phase criterion describes behavior that a user or a host sees. It sets the evidence chain and the acceptance gap.
-- `references/merge.md`: the merge precondition, the merge-only-what-was-reviewed checks, and the
+- `references/merge.md`: the merge precondition, the merge check script, and the
   provider-aware merge.
-- `skills/pr-improve/SKILL.md`: the bounded fix loop that solo mode uses for blocker fixes.
+- `skills/pr-improve/SKILL.md`: the bounded fix loop that solo mode uses for blocker and should-fix fixes.
 - `skills/pr-review/SKILL.md`: the reviewer the subagent runs.
 - `skills/pr-review/references/triggers.md`: the invariants that apply to every review trigger.
 - `workflows/phase-gate-team-workflow.md` · `workflows/phase-gate-solo-workflow.md`: the two

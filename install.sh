@@ -234,6 +234,8 @@ install_into_target() {
   HOOKS_NOT_WIRED=0
   INSTALLED_SHARED_CONTRACTS=()
   STAMP_PUBLIC_FILES=""; STAMP_PRIVATE_FILES=""
+  STAMP_PUBLIC_LINKS=""; STAMP_PRIVATE_LINKS=""
+  CLAUDE_SKILLS=""
   CURRENT_PACK=""
 
   if [ ! -d "$TARGET" ]; then
@@ -271,6 +273,7 @@ install_into_target() {
   write_cursor_router_rule
   write_agents_md
   write_claude_md
+  link_claude_skills
   write_stamps "${selected[@]}"
 
   if [ "$HOOKS_NOT_WIRED" = "1" ]; then

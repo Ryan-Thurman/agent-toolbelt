@@ -78,6 +78,47 @@ class ReadyGateTests(unittest.TestCase):
             result = self.gate(command)
             self.assertEqual(result.returncode, 0, command + result.stderr)
 
+    def assert_merge(self, commands, blocked):
+        for command in commands:
+            for harness in ("claude", "cursor"):
+                result = self.gate(command, harness=harness)
+                denied = result.returncode == 2 or '"deny"' in result.stdout
+                self.assertEqual(denied, blocked, "%s: %r %s" % (harness, command, result.stderr))
+
+    def test_heredoc_bodies_are_not_commands(self):
+        self.assert_merge((
+            "git commit -m \"$(cat <<'EOF'\nTitle\n\ngh pr merge without a pin is blocked\nEOF\n)\"",
+            "git commit -F - <<'EOF'\nTitle\n\ngh pr merge is now pinned.\nEOF",
+            "cat > notes.md <<EOF\ngh pr merge 5\nEOF",
+            "cat > notes.md <<\"END\"\ngh pr merge 5\nEND\necho done",
+            "cat <<\\EOF\ngh pr merge 5\nEOF",
+            "cat <<-EOF\n\tgh pr merge 5\n\tEOF",
+            "cat <<A <<'B'\ngh pr merge 5\nA\ngh pr merge 6\nB",
+            "gh pr create --draft --body \"$(cat <<'EOF'\n```\ngh pr merge 5\n```\nEOF\n)\"",
+            "gh pr merge 5 --match-head-commit abc --body \"$(cat <<'EOF'\nIt's --auto :)\nEOF\n)\"",
+        ), False)
+
+    def test_a_merge_next_to_a_heredoc_is_still_seen(self):
+        self.assert_merge((
+            "cat <<EOF > b.md\nIt's done\nEOF\ngh pr merge 5",
+            "gh pr comment 5 --body \"$(cat <<'EOF'\nDon't :) worry\nEOF\n)\" && gh pr merge 5",
+            "cat <<'EOF' && gh pr merge 5\ntext\nEOF",
+            "cat <<EOF\n$(gh pr merge 5)\nEOF",
+            "grep x <<< EOF\ngh pr merge 5",
+            "echo $((1<<2))\ngh pr merge 5",
+        ), True)
+
+    def test_shell_forms_of_an_unpinned_merge_are_blocked(self):
+        self.assert_merge((
+            "if gh pr merge 5; then :; fi", "if false; then :; elif gh pr merge 5; then :; fi",
+            "while ! gh pr merge 5; do sleep 1; done", "until gh pr merge 5; do sleep 1; done",
+            "gh pr merge 5 --match-head-commit \"\"", "timeout 60 gh pr merge 5", "timeout -k 5 60 gh pr merge 5",
+            "nohup gh pr merge 5 &", "exec gh pr merge 5", "env -u GITHUB_TOKEN gh pr merge 5",
+            "/opt/homebrew/bin/gh pr merge 5", "gh pr -Ro/r merge 5", "OUT=`gh pr merge 5`", "echo \"`gh pr merge 5`\"",
+        ), True)
+        self.assert_merge(("command -v gh pr merge", "echo '`gh pr merge 5`'", "echo \\`gh pr merge 5\\`",
+                           "timeout 60 gh pr merge 5 --match-head-commit abc"), False)
+
     def test_admin_and_auto_are_blocked_even_with_a_pin(self):
         for flag in ("--admin", "--auto"):
             result = self.gate("gh pr merge 5 %s --match-head-commit abc123" % flag)

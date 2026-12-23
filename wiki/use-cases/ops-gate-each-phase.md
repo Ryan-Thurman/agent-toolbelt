@@ -76,13 +76,13 @@ The steps follow the team workflow in [`phase-gate-team-workflow.md`](../../work
 
 This section comes from the skill files. The run did not execute solo mode, and nothing was merged. The loop is in [`phase-gate-solo-workflow.md`](../../workflows/phase-gate-solo-workflow.md).
 
-Solo mode (`/phase-gate --merge`) is for personal work. The main agent fixes blockers, re-reviews, and merges an approved phase PR. The flow in `modes.md` has the first four rules below. Items 5 and 6 come from `merge.md`.
+Solo mode (`/phase-gate --merge`) is for personal work. The main agent fixes blockers and should-fix findings, re-reviews, and merges an approved phase PR. The flow in `modes.md` has the first four rules below. Items 5 and 6 come from `merge.md`.
 
 1. A fresh review subagent runs `pr-review --comment`. The main agent records the reviewed head branch and SHA.
-2. On `APPROVE`, the agent goes to the merge. On `REQUEST CHANGES`, it runs one fix round with [`pr-improve`](../../skills/pr-improve/SKILL.md) on the blockers. On `NEEDS DISCUSSION`, it stops and reports the open questions.
-3. The gate allows 2 fix rounds in total, unless you set another bound. After the last round, a remaining blocker stops the gate with the status capped-not-converged.
+2. On `APPROVE` with no open should-fix finding, the agent goes to the merge. A finding is open until it is fixed or you accept it. On `REQUEST CHANGES`, or `APPROVE` with an open should-fix finding, it runs one fix round with [`pr-improve`](../../skills/pr-improve/SKILL.md) on the blockers and should-fix findings. On `NEEDS DISCUSSION`, it stops and reports the open questions.
+3. The gate allows 2 fix rounds in total, unless you set another bound. After the last round, a remaining blocker stops the gate with the status capped-not-converged. A remaining should-fix finding stops the gate until you accept it.
 4. Each fix commit changes the head, so a fresh subagent reviews the new head before any merge.
-5. The merge needs a clean worktree, the reviewed branch, and the reviewed SHA. It uses the host merge, for example `gh pr merge <pr> --squash`. It never force-pushes. If the host refuses the merge, the gate stops and reports.
+5. The merge needs a clean worktree, the reviewed branch, the reviewed SHA, and CI checks that exist and pass. The merge check (`scripts/merge-check.py` of `phase-gate`) tests these facts. The agent then uses the host merge, for example `gh pr merge <pr> --squash --match-head-commit <reviewed-sha>`. It never force-pushes. If the host refuses the merge, the gate stops and reports.
 6. A Phased Delivery PR (a phase PR planned with `phased-delivery`) needs your explicit approval for a solo merge in that session. Without the approval, the gate hands off as team mode.
 
 For the review on this page, solo mode takes this route. The verdict `REQUEST CHANGES` sends the loop to a fix round, with 0 of 2 rounds used. The loop does not merge. The run printed the three read-only checks of the merge precondition against the reviewed head (clean worktree, branch `phase-1-tag-limit`, commit 855b151). It did not run `gh pr view` or `gh pr merge`.

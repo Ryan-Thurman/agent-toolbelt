@@ -24,6 +24,9 @@ for name in subprocess.run(["git", "rev-parse", "--local-env-vars"], capture_out
     os.unsetenv(name)
 
 LAG_READS = 3  # The host can report the old head for a few seconds after a push.
+# Azure policy types that are about reviews and merge settings, not CI.
+NOT_CI = ("Minimum number of reviewers", "Required reviewers", "Comment requirements", "Work item linking",
+          "Require a merge strategy")
 
 
 class CheckError(Exception):
@@ -40,9 +43,15 @@ def run(*command):
     return done.stdout.strip()
 
 
-def host_json(*command):
+def typed(value, kind):
+    if not isinstance(value, kind):
+        raise CheckError("the host reply has an unexpected form")
+    return value
+
+
+def host_json(kind, *command):
     try:
-        return json.loads(run(*command))
+        return typed(json.loads(run(*command)), kind)
     except ValueError:
         raise CheckError("%s did not print JSON" % " ".join(command[:4]))
 
@@ -58,10 +67,24 @@ def detect(pr, given):
     raise CheckError("unknown host, so do not auto-merge. Give --provider if the host is GitHub or Azure Repos")
 
 
+def replaces(other, item):
+    """True if `other` is a later run of the same job that can give a result."""
+    if other.get("name") != item.get("name") or other.get("workflowName") != item.get("workflowName"):
+        return False
+    started = other.get("startedAt") or ""
+    if other.get("status") != "COMPLETED":
+        if not started or started.startswith("0001-"):
+            return True  # A queued run can have no start time yet.
+    elif other.get("conclusion") in ("SKIPPED", "NEUTRAL", "CANCELLED"):
+        return False
+    return started > (item.get("startedAt") or "")
+
+
 def read_github(pr):
-    data = host_json("gh", "pr", "view", pr, "--json",
+    data = host_json(dict, "gh", "pr", "view", pr, "--json",
                      "headRefOid,headRefName,state,isDraft,statusCheckRollup")
-    rollup = data.get("statusCheckRollup") or []
+    # null means no checks. A missing field is an unexpected reply.
+    rollup = typed(data.get("statusCheckRollup", False), (list, type(None))) or []
     checks = []
     for item in rollup:
         label = item.get("name") or item.get("context") or "unnamed check"
@@ -70,11 +93,7 @@ def read_github(pr):
         else:
             value = item.get("conclusion") if item.get("status") == "COMPLETED" else "PENDING"
         # A cancelled run does not count when a later run of the same job replaced it.
-        if value == "CANCELLED" and any(
-                other.get("name") == item.get("name")
-                and other.get("workflowName") == item.get("workflowName")
-                and (other.get("startedAt") or "") > (item.get("startedAt") or "")
-                for other in rollup):
+        if value == "CANCELLED" and any(replaces(other, item) for other in rollup):
             continue
         kind = {"SUCCESS": "pass", "SKIPPED": "skip", "NEUTRAL": "skip",
                 "PENDING": "pending", "EXPECTED": "pending"}.get(value, "fail")
@@ -89,16 +108,21 @@ def read_azure(pr):
     if not found:
         raise CheckError("give the Azure Repos PR id or URL")
     number = found.group(1)
-    data = host_json("az", "repos", "pr", "show", "--id", number, "-o", "json")
+    data = host_json(dict, "az", "repos", "pr", "show", "--id", number, "-o", "json")
     checks = []
-    for item in host_json("az", "repos", "pr", "policy", "list", "--id", number, "-o", "json"):
+    for item in host_json(list, "az", "repos", "pr", "policy", "list", "--id", number, "-o", "json"):
         config = item.get("configuration") or {}
         kind_name = (config.get("type") or {}).get("displayName")
-        if kind_name not in ("Build", "Status") or config.get("isEnabled") is False:
-            continue  # Reviewer and comment policies are not CI.
+        if config.get("isEnabled") is False or kind_name in NOT_CI:
+            continue
+        value = item.get("status")
+        # A policy of another type counts only when it blocks the PR.
+        if kind_name not in ("Build", "Status"):
+            if config.get("isBlocking") is False or value not in ("rejected", "broken"):
+                continue
+            kind_name = kind_name or "policy of unknown type"
         settings = config.get("settings") or {}
         label = settings.get("displayName") or settings.get("statusName") or kind_name
-        value = item.get("status")
         kind = {"approved": "pass", "notApplicable": "skip",
                 "queued": "pending", "running": "pending"}.get(value, "fail")
         if kind == "pass" and (item.get("context") or {}).get("isExpired"):
@@ -147,8 +171,8 @@ def problems(snap, args):
         yield "the PR head %s is not the reviewed SHA. Review the new head" % snap["head"]
     if not snap["open"]:
         yield "the PR is not open (state: %s)" % snap["state"]
-    if snap["draft"]:
-        yield "the PR is a draft"
+    if snap["draft"] is not False:
+        yield "the PR is a draft, or the host did not report its draft state"
     yield from local_problems(args.sha, snap["branch"])
     if not snap["checks"]:
         if not args.allow_no_ci:
@@ -185,14 +209,17 @@ def main():
     except CheckError as error:
         print("ERROR: %s" % error)
         return 2
+    except (AttributeError, TypeError) as error:  # a value of the wrong type in the host JSON
+        print("ERROR: the host reply has an unexpected form: %s" % error)
+        return 2
     if args.allow_no_ci:
         print("NO-CI FLAG USED: --allow-no-ci. The host reported %d checks." % len(snap["checks"]))
     for problem in found:
         print("NO: %s" % problem)
     if found:
         return 1
-    passed = sum(kind == "pass" for _, kind, _ in snap["checks"])
-    print("OK: %s PR %s at %s, %d checks passed" % (provider, args.pr, args.sha, passed))
+    passed = [str(label) for label, kind, _ in snap["checks"] if kind == "pass"]
+    print("OK: %s PR %s at %s, %d checks passed: %s" % (provider, args.pr, args.sha, len(passed), ", ".join(passed)))
     return 0
 
 

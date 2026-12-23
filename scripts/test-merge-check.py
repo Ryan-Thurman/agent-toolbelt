@@ -116,6 +116,38 @@ class MergeCheckTests(unittest.TestCase):
                                   check_run(started="2026-01-02T00:00:00Z")))
         self.assertEqual(done.returncode, 0, done.stdout)
 
+    def test_skipped_or_neutral_run_does_not_replace_a_cancelled_run(self):
+        for later in ("SKIPPED", "NEUTRAL", "CANCELLED"):
+            done = self.check(self.pr(check_run("CANCELLED"), check_run(later, started="2026-01-02T00:00:00Z"),
+                                      check_run(name="lint")))
+            self.assert_no(done, "'test' did not pass (CANCELLED)")
+
+    def test_queued_replacement_without_a_start_time_is_waited_for(self):
+        for started in (None, "", "0001-01-01T00:00:00Z"):
+            queued = self.pr(check_run("CANCELLED"), check_run("", "QUEUED", started=started))
+            done = self.check(queued, self.pr(check_run("CANCELLED"), check_run(started="2026-01-02T00:00:00Z")),
+                              args=("--wait", "30"))
+            self.assertEqual(done.returncode, 0, done.stdout)
+
+    def test_unknown_draft_state_fails(self):
+        data = self.pr(check_run())
+        del data["isDraft"]
+        self.assert_no(self.check(data), "draft")
+        self.assert_no(self.check(self.pr(check_run(), isDraft=None)), "draft")
+
+    def test_passed_check_names_are_printed(self):
+        done = self.check(self.pr(check_run(), check_run(name="lint")))
+        self.assertIn("2 checks passed: test, lint", done.stdout)
+
+    def test_wrong_reply_type_exits_2(self):
+        missing = self.pr()
+        del missing["statusCheckRollup"]
+        for reply in ([], "x", 5, self.pr(statusCheckRollup={}), self.pr(statusCheckRollup=["x"]), missing):
+            done = self.check(reply, args=("--allow-no-ci",))
+            self.assertEqual(done.returncode, 2, "%r %s%s" % (reply, done.stdout, done.stderr))
+            self.assertIn("ERROR:", done.stdout)
+            self.assertNotIn("Traceback", done.stderr)
+
     def test_pr_state_and_head(self):
         self.assert_no(self.check(self.pr(check_run(), isDraft=True)), "draft")
         self.assert_no(self.check(self.pr(check_run(), state="MERGED")), "not open")
@@ -165,6 +197,19 @@ class MergeCheckTests(unittest.TestCase):
         self.assert_no(self.check(data, policy=[[policy("rejected")]]), "did not pass (rejected)")
         self.assert_no(self.check(data, policy=[[policy("running", "Status")]]), "is not finished")
         self.assert_no(self.check(data, policy=[[policy("approved", isExpired=True)]]), "(expired)")
+        self.assert_no(self.check(dict(data, isDraft=None), policy=[[policy("approved")]]), "draft")
+        for kind in ("Construction", None):
+            done = self.check(data, policy=[[policy("approved"), policy("rejected", kind)]])
+            self.assert_no(done, "did not pass (rejected)")
+        optional = policy("rejected", "Construction")
+        optional["configuration"]["isBlocking"] = False
+        done = self.check(data, policy=[[policy("approved"), optional, policy("rejected", "Required reviewers")]])
+        self.assertEqual(done.returncode, 0, done.stdout)
+        for reply in ({}, {"value": []}, "x", ["x"], [{"configuration": "x"}]):
+            done = self.check(data, policy=[reply], args=("--allow-no-ci",))
+            self.assertEqual(done.returncode, 2, "%r %s%s" % (reply, done.stdout, done.stderr))
+        done = self.check([data], policy=[[]])
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
         url = "https://dev.azure.com/org/project/_git/repo/pullrequest/5"
         self.assertEqual(self.check(data, pr=url, policy=[[policy("approved")]]).returncode, 0)
         self.assertIn("az repos pr policy list --id 5", (self.tools / "calls").read_text())

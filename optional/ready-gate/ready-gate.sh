@@ -14,13 +14,16 @@
 # repository root lists substrings (one per line, # for comments) that each need a
 # matching passing record, for example "npm test" or "pr-ready-check".
 #
-# This is a guardrail that stops an agent from skipping its checks. It is not a
-# security boundary: an agent can still record a note or open a draft PR.
+# This is a guardrail that helps a cooperative agent run its checks. It is not a
+# security boundary: an agent can still record a note, open a draft PR, or write a
+# merge in a form that the hook does not read.
 #
 # Allowed without evidence: draft PRs (`--draft`, `-d`) and `gh pr ready --undo`.
 # A merge needs `--match-head-commit <sha>`. `--help` and `--disable-auto` always pass.
 # Not covered: `az repos pr update --status completed` (Azure cannot pin the head;
-# run the phase-gate merge check before it) and merges through `gh api`.
+# run the phase-gate merge check before it), merges through `gh api`, and a merge that
+# runs through `xargs`, `sudo`, `eval`, `bash -c`, a shell or gh alias, or a heredoc
+# that is fed to `bash` or `sh`.
 # Fail-open: on any error inside the hook, the command goes ahead.
 #
 # Bypass (for a person, not for the agent): start the agent with
@@ -48,13 +51,22 @@ deny() {
 }
 
 # Prints one word for the first `gh pr merge` in the command that must not run.
-# It splits the command into words the way a shell does, so a flag in a quoted
-# string or in another chained command does not count.
+# It splits the command into words the way a shell does, so a flag or a command in a
+# quoted string or a heredoc body does not count. It is not a full shell parser.
 read -r -d '' merge_scan <<'PY' || true
-import json, sys
+import json, re, sys
 
-def commands(text):
-    words, word, quote, i, inner = [], None, "", 0, []
+# <<WORD, <<'WORD', <<"WORD", <<\\WORD, and each with <<-
+HEREDOC = re.compile(r"""<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|(\\?)([^\s;&|<>()'"\\`]+))""")
+# Words that can come before a command. Wrappers map to their options that take a value.
+KEYWORDS = ("if", "elif", "while", "until", "then", "do", "else", "{", "!")
+TIMEOUT = ("-k", "-s", "--kill-after", "--signal")
+WRAPPERS = {"env": ("-u", "-C", "-S", "--unset", "--chdir"), "timeout": TIMEOUT, "gtimeout": TIMEOUT,
+            "exec": ("-a",), "nohup": (), "command": (), "time": ()}
+
+def parse(text, i, close, found):
+    """Add each command from text[i:] to found. Stop at `close` and return the position after it."""
+    words, word, quote, depth, heredocs = [], None, "", 0, []
     def push():
         nonlocal word
         if word is not None:
@@ -68,13 +80,14 @@ def commands(text):
             i += 2
             continue
         if quote != "'" and text.startswith("$(", i):
-            depth, j = 1, i + 2
-            while j < len(text) and depth:
-                depth += {"(": 1, ")": -1}.get(text[j], 0)
-                j += 1
-            inner.append(text[i + 2:j - 1])
+            i = parse(text, i + 2, ")", found)
             word = (word or "") + "$()"
-            i = j
+            continue
+        if quote != "'" and c == "`" and text.find("`", i + 1) > 0:
+            end = text.find("`", i + 1)
+            parse(text[i + 1:end], 0, "", found)
+            word = (word or "") + "$()"
+            i = end + 1
             continue
         if quote:
             if c == quote:
@@ -87,31 +100,77 @@ def commands(text):
             while i < len(text) and text[i] != "\n":
                 i += 1
             continue
+        elif text.startswith("<<<", i):
+            word = (word or "") + "<<<"
+            i += 3
+            continue
+        elif HEREDOC.match(text, i):
+            match = HEREDOC.match(text, i)
+            dash, single, double, slash, bare = match.groups()
+            delimiter = next(d for d in (single, double, bare) if d is not None)
+            push()
+            heredocs.append((dash, delimiter, bare is None or bool(slash)))
+            i = match.end()
+            continue
         elif c in " \t\r":
             push()
+        elif c == ")" and close == ")" and not depth:
+            break
         elif c in ";|()\n" or (c == "&" and text[i - 1:i] not in (">", "<") and text[i + 1:i + 2] != ">"):
+            depth += {"(": 1, ")": -1}.get(c, 0)
             push()
-            yield words
+            found.append(words)
             words = []
+            if c == "\n" and heredocs:
+                i = skip_bodies(text, i + 1, heredocs, close, found)
+                heredocs = []
+                continue
         else:
             word = (word or "") + c
         i += 1
     push()
-    yield words
-    for part in inner:
-        yield from commands(part)
+    found.append(words)
+    return i + 1
+
+def skip_bodies(text, start, heredocs, close, found):
+    """Return the position after the heredoc bodies. Only an unquoted body can run $( )."""
+    at = start
+    for dash, delimiter, quoted in heredocs:
+        last = "^" + ("\\t*" if dash else "") + re.escape(delimiter) + (r"(?=\)|$)" if close else "$")
+        end = re.compile(last, re.M).search(text, at)
+        if not end:
+            return start  # No terminator, for example `<<` in arithmetic. Read the lines as commands.
+        body = "" if quoted else text[at:end.start()]
+        for opened in re.finditer(r"(?<!\\)(\$\(|`)", body):
+            if opened.group() == "$(":
+                parse(body, opened.end(), ")", found)
+            else:
+                parse(body[opened.end():].split("`")[0], 0, "", found)
+        at = end.end() + text.startswith("\n", end.end())
+    return at
 
 def verdict(words):
-    while words and (words[0] in ("then", "do", "else", "{", "!", "time", "env", "command")
-                     or words[0].split("=")[0].isidentifier() and "=" in words[0]):
-        words = words[1:]
-    if not words or words[0] != "gh":
+    while words:
+        name = words[0].rsplit("/", 1)[-1]
+        if words[0] in KEYWORDS or words[0].split("=")[0].isidentifier() and "=" in words[0]:
+            words = words[1:]
+        elif name in WRAPPERS:
+            words = words[1:]
+            if name == "command" and words[:1] in (["-v"], ["-V"]):
+                return ""
+            while words and words[0].startswith("-"):
+                words = words[2 if words[0] in WRAPPERS[name] else 1:]
+            if WRAPPERS[name] is TIMEOUT:
+                words = words[1:]  # the duration
+        else:
+            break
+    if not words or words[0].rsplit("/", 1)[-1] != "gh":
         return ""
     rest, args = words[1:], []
     while rest:
         if rest[0] in ("-R", "--repo"):
             rest = rest[2:]
-        elif rest[0].startswith("--repo="):
+        elif rest[0].startswith(("-R", "--repo=")):
             rest = rest[1:]
         else:
             args.append(rest.pop(0))
@@ -126,13 +185,16 @@ def verdict(words):
     for at, flag in enumerate(flags):
         if flag.startswith("--match-head-commit=") and flag.split("=", 1)[1]:
             return ""
-        if flag == "--match-head-commit" and flags[at + 1:] and not flags[at + 1].startswith("-"):
+        value = flags[at + 1] if flags[at + 1:] else ""
+        if flag == "--match-head-commit" and value and not value.startswith("-"):
             return ""
     return "unpinned"
 
 data = json.load(sys.stdin)
 command = (data.get("tool_input") or data)["command"]
-print(next(filter(None, map(verdict, commands(command))), ""))
+found = []
+parse(command, 0, "", found)
+print(next(filter(None, map(verdict, found)), ""))
 PY
 
 case "$input" in

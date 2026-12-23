@@ -360,7 +360,7 @@ How it works:
    Use `ready-evidence.sh note "pr-ready-check: Ready"` to record the result of a check that is not a command.
    Without this file, one passing `run` record is enough, and a note alone does not count.
 
-The hook is a guardrail, not a security boundary. An agent can still record a note that a config accepts, or open a draft PR.
+The hook is a guardrail that helps a cooperative agent. It is not a security boundary. An agent can still record a note that a config accepts, open a draft PR, or write a merge in a form that the hook does not read.
 It fails open: an error inside the hook lets the command go ahead. A person can disable it for a session with `TOOLBELT_READY_GATE=0` in the agent's environment.
 The command text cannot disable it, so the agent cannot bypass it with a marker.
 
@@ -374,3 +374,6 @@ The hook also checks merges. It does not need evidence for them.
 | `gh pr merge --help`, `--disable-auto` | Allowed. |
 | `az repos pr update --status completed` | Not covered. Azure Repos cannot pin the head, so run the `phase-gate` merge check first. |
 | `gh api` merge requests | Not covered. |
+| A merge through `xargs`, `sudo`, `eval`, `bash -c`, a shell or `gh` alias, or a heredoc that is fed to `bash` or `sh` | Not covered. |
+
+The hook reads the usual shell forms, such as chains, `if`, `timeout`, and `env`. It skips heredoc bodies, so a commit message or a PR body can name `gh pr merge`. It is not a full shell parser.

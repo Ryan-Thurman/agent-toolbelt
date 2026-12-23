@@ -22,7 +22,8 @@ Agree a plan (phases)
 │       → posts review to the PR AND returns findings        │
 │   • findings? main agent fixes (pr-improve), pushes,       │
 │     and a fresh subagent re-reviews the new head           │
-│   • APPROVE and CI passes → main agent MERGES the phase PR │
+│   • APPROVE, no open should-fix finding, and CI checks     │
+│     pass → main agent MERGES the phase PR                  │
 │ ↓                                                          │
 │ Next phase (branch off the updated base)                   │
 └────────────────────────────────────────────────────────────┘

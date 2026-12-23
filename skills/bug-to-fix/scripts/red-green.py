@@ -7,6 +7,8 @@
 Both runs happen in temporary Git worktrees. Without --head, the head is a
 snapshot of the working tree, with untracked files that Git does not ignore.
 --test names a test file or folder that is copied from the head onto the base.
+--link names a folder, such as node_modules, to link into both worktrees.
+--test and --link are relative to the repository root.
 --expect is a regular expression that the failing base output must match.
 
 Exit 0: red on the base, then green on the head.
@@ -28,16 +30,33 @@ for name in subprocess.run(["git", "rev-parse", "--local-env-vars"], capture_out
     os.unsetenv(name)
 
 
+GIT_TIMEOUT = 600  # seconds for one git command
+
+
 class SetupError(Exception):
     """The check could not run."""
 
 
+def communicate(process, timeout):
+    """Wait for a process that leads its group. Stop the whole group if the wait ends early."""
+    try:
+        return process.communicate(timeout=timeout)
+    except BaseException:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
+        raise
+
+
 def git(cwd, *args):
-    done = subprocess.run(["git", "-C", str(cwd), "-c", "core.hooksPath=/dev/null", *args],
-                          capture_output=True, text=True)
-    if done.returncode:
-        raise SetupError("git %s failed: %s" % (args[0], done.stderr.strip()))
-    return done.stdout.strip()
+    process = subprocess.Popen(["git", "-C", str(cwd), "-c", "core.hooksPath=/dev/null", *args],
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        output, errors = communicate(process, GIT_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise SetupError("git %s did not finish in %d seconds" % (args[0], GIT_TIMEOUT))
+    if process.returncode:
+        raise SetupError("git %s failed: %s" % (args[0], errors.strip()))
+    return output.strip()
 
 
 def snapshot(root, folder):
@@ -53,16 +72,23 @@ def snapshot(root, folder):
         os.unsetenv("GIT_INDEX_FILE")
 
 
-def overlay(source, target, relative):
+def inside(tree, relative):
+    """Return tree/relative. Refuse a path that leaves the tree."""
     path = Path(relative)
     if path.is_absolute() or ".." in path.parts or not path.parts:
         raise SetupError("give a path inside the repository: %s" % relative)
-    origin, destination = source / path, target / path
+    destination = tree / path
+    # A symlink in the tree must not send a copy or a link outside it.
+    if tree.resolve() not in (destination.parent.resolve(), *destination.parent.resolve().parents):
+        raise SetupError("%s goes through a link that leaves the worktree" % relative)
+    return destination
+
+
+def overlay(source, target, relative):
+    destination = inside(target, relative)
+    origin = source / relative
     if not origin.exists():
         raise SetupError("no test file or folder %s at the head" % relative)
-    # A symlink in the base must not send the copy outside the temporary worktree.
-    if target.resolve() not in destination.parent.resolve().parents and destination.parent.resolve() != target.resolve():
-        raise SetupError("%s goes through a link that leaves the worktree" % relative)
     if destination.is_symlink() or destination.is_file():
         destination.unlink()
     elif destination.is_dir():
@@ -83,13 +109,9 @@ def run_tests(command, folder, timeout):
     except OSError as error:
         raise SetupError("cannot run %s: %s" % (command[0], error))
     try:
-        output, _ = process.communicate(timeout=timeout)
-    except BaseException as error:
-        os.killpg(process.pid, signal.SIGKILL)
-        process.communicate()
-        if isinstance(error, subprocess.TimeoutExpired):
-            return None, "the test command did not finish in %d seconds" % timeout
-        raise
+        output, _ = communicate(process, timeout)
+    except subprocess.TimeoutExpired:
+        return None, "the test command did not finish in %d seconds" % timeout
     return process.returncode, output
 
 
@@ -100,20 +122,40 @@ def not_proven(reason, output=""):
     return 1
 
 
+def remove_worktrees(root, trees):
+    """Remove the worktrees of this run, also when one is locked or its folder is gone."""
+    # A second signal must not stop the cleanup.
+    for number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(number, signal.SIG_IGN)
+    for tree in trees:
+        shutil.rmtree(tree, ignore_errors=True)
+        try:
+            if "worktree %s\n" % tree in git(root, "worktree", "list", "--porcelain") + "\n":
+                git(root, "worktree", "remove", "--force", "--force", str(tree))
+        except SetupError as error:
+            print("WARNING: the worktree %s stays. %s" % (tree, error), file=sys.stderr)
+
+
 def check(args, command, root, prefix, folder):
     base = git(root, "rev-parse", "--verify", args.base + "^{commit}")
     head = git(root, "rev-parse", "--verify", args.head + "^{commit}") if args.head else snapshot(root, folder)
-    trees = {"base": (folder / "base", base), "head": (folder / "head", head)}
+    if git(root, "rev-parse", base + "^{tree}") == git(root, "rev-parse", head + "^{tree}"):
+        return not_proven("base and head are the same tree, so there is no fix to test")
+    for relative in args.link:
+        inside(root, relative)
+        if not (root / relative).exists():
+            raise SetupError("no file or folder %s to link" % relative)
+    base_tree, head_tree = folder / "base", folder / "head"
     try:
-        for tree, revision in trees.values():
+        for tree, revision in ((base_tree, base), (head_tree, head)):
             git(root, "worktree", "add", "--quiet", "--detach", str(tree), revision)
-        base_tree, head_tree = trees["base"][0], trees["head"][0]
         for relative in args.test:
             overlay(head_tree, base_tree, relative)
         for relative in args.link:
             for tree in (base_tree, head_tree):
-                (tree / relative).parent.mkdir(parents=True, exist_ok=True)
-                os.symlink(root / relative, tree / relative)
+                destination = inside(tree, relative)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                os.symlink(root / relative, destination)
         red, red_output = run_tests(command, base_tree / prefix, args.timeout)
         if red is None:
             return not_proven("on the base, " + red_output)
@@ -132,19 +174,16 @@ def check(args, command, root, prefix, folder):
         print("RED then GREEN")
         return 0
     finally:
-        for tree, _ in trees.values():
-            if tree.exists():
-                subprocess.run(["git", "-C", str(root), "worktree", "remove", "--force", str(tree)],
-                               capture_output=True)
+        remove_worktrees(root, (base_tree, head_tree))
 
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], usage="%(prog)s [options] -- COMMAND")
     parser.add_argument("--base", required=True, help="revision without the fix")
-    parser.add_argument("--test", action="append", required=True, help="test file or folder from the fix")
+    parser.add_argument("--test", action="append", required=True, help="test file or folder from the fix, relative to the repository root")
     parser.add_argument("--expect", required=True, help="regular expression for the base failure")
     parser.add_argument("--head", help="revision with the fix (default: the working tree)")
-    parser.add_argument("--link", action="append", default=[], help="folder to link, such as node_modules")
+    parser.add_argument("--link", action="append", default=[], help="folder to link, such as node_modules, relative to the repository root")
     parser.add_argument("--timeout", type=int, default=600, help="seconds for each test run")
     cut = argv.index("--") if "--" in argv else len(argv)
     args, command = parser.parse_args(argv[:cut]), argv[cut + 1:]
@@ -152,8 +191,10 @@ def main(argv):
         parser.error("put the test command after --")
     if not args.expect.strip():
         parser.error("--expect cannot be empty")
-    # SIGTERM must still remove the worktrees.
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(2))
+    # SIGTERM and SIGHUP must still remove the worktrees. An ignored SIGHUP (nohup) stays ignored.
+    for number in (signal.SIGTERM, signal.SIGHUP):
+        if signal.getsignal(number) != signal.SIG_IGN:
+            signal.signal(number, lambda *_: sys.exit(2))
     try:
         re.compile(args.expect)
         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel"))

@@ -10,7 +10,8 @@ This rule applies to each merge by an agent. All of these must be true:
 - A reviewer that did not write the change reviewed it.
 - All blocker and should-fix findings are fixed, or the owner accepted them. Nits do not block.
 - A review of the current head cleared it.
-- CI checks exist and pass on that commit.
+- CI checks exist and pass on that commit. In a repository without CI, the tests for the changed area pass
+  locally on that commit, and the PR says so.
 
 ## Precondition
 
@@ -35,8 +36,12 @@ merged. If the host CLI is missing or the merge is refused (protections, conflic
 Record the reviewed SHA when the review subagent returns. Directly before the merge, run:
 
 ```bash
-python3 skills/phase-gate/scripts/merge-check.py <pr> <reviewed-sha> --wait 900
+python3 skills/phase-gate/scripts/merge-check.py <pr> <reviewed-sha> --wait 540
 ```
+
+A foreground command in Claude Code stops after 10 minutes at most, so `--wait 540` stays below that
+limit. Set the time limit of the tool call to 600 seconds. If checks are still not finished, run the
+script again.
 
 Exit 0 means that all of these are true:
 
@@ -56,8 +61,11 @@ to get past checks that are late.
 
 The script has these limits:
 
+- It cannot tell a CI check from another status, such as a status that a review bot posts. The `OK:`
+  line names each passed check. Make sure that at least one name is a CI check of the repository.
 - It reads only the checks that the host has reported. A check that registers much later is not seen.
-- On Azure Repos, it reads the `Build` and `Status` branch policies. It cannot prove that a build ran
+- On Azure Repos, it reads the `Build` and `Status` branch policies. A rejected blocking policy of
+  a type that it does not know also stops the merge. It cannot prove that a build ran
   on the reviewed commit. If a build policy does not expire on a push, make sure that the build is new.
 
 If Python 3 is missing, do not auto-merge. Ask a person to merge.

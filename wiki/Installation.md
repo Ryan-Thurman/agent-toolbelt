@@ -241,12 +241,17 @@ the installer makes one relative link for each installed skill:
 ### The renamed `simplify` pack
 
 The `simplify` pack is `simplify-code` since v1.6.0, because Claude Code has a built-in `simplify` skill.
-The installer does not remove the old copies. An old copy can replace the built-in skill, so delete these
-paths in the target project:
+The installer does not remove old copies, and it does not update a file that exists unless you use `--force`.
+To upgrade a project:
 
-- `.agents/skills/simplify/`
-- `.claude/skills/simplify`, if a link exists
-- `.claude/commands/simplify.md` and `.cursor/commands/simplify.md`
+1. Check the installed Toolbelt files for local edits, because `--force` replaces them.
+2. Install all the packs of the project again with `--force`, and use `simplify-code` in place of `simplify`.
+   Other packs also name the skill. For example, an old `/code-smell` command starts the skill `simplify`,
+   which is then the built-in skill of Claude Code that applies its edits at once.
+3. Delete the old copies:
+   - `.agents/skills/simplify/`
+   - `.claude/skills/simplify`, if a link exists
+   - `.claude/commands/simplify.md` and `.cursor/commands/simplify.md`
 
 ## Cursor routing rule
 

@@ -179,7 +179,8 @@ resolve_pack() {
     exit 2
   fi
   if [ "$p" = "simplify" ]; then
-    echo "install: the simplify pack is now simplify-code. Delete the old simplify copies in the target project." >&2
+    echo "install: the simplify pack is now simplify-code." >&2
+    echo "To upgrade a project, see 'The renamed simplify pack' in wiki/Installation.md." >&2
     exit 2
   fi
   if [ ! -f "$INSTALL_DIR/$p.sh" ]; then

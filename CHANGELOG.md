@@ -6,7 +6,7 @@
 
 - Breaking: renamed the `simplify` skill, command, and install pack to `simplify-code`. Claude Code has a built-in `simplify` skill that applies its edits at once. The Toolbelt skill reports first and edits only the rows that you select. Use `/simplify-code`, or `/agent-toolbelt:simplify-code` in plugin mode. `/code-smell` keeps its name.
 - Reports go to `.atb-work/simplify-code/`. The `simplify-ignore-start` and `simplify-ignore-end` comments keep their names.
-- `install.sh` links `simplify-code` for Claude Code like each other skill. It refuses the old pack name with a message. It does not remove old copies: see "The renamed `simplify` pack" in `wiki/Installation.md`.
+- `install.sh` links `simplify-code` for Claude Code like each other skill. It refuses the old pack name with a message. It does not remove or update old copies: to upgrade a project, follow "The renamed `simplify` pack" in `wiki/Installation.md`.
 
 ## v1.5.0 - 2026-12-22
 

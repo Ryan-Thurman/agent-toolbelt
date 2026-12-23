@@ -202,6 +202,9 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
     # It accepts any extension (or none): the file test below removes each
     # match that is not a file of this skill's references/.
     own_pattern='([-A-Za-z0-9_.]+/)*references/[-A-Za-z0-9_./]+'
+    # A Markdown link target is read from the folder of its own file, so b.md in
+    # references/a.md is references/b.md. The "](" marks such a hit below.
+    link_pattern='\]\([-A-Za-z0-9_./]+'
     while IFS= read -r hit; do
       [ -n "$hit" ] || continue
       source_rel="${hit%%:*}"
@@ -219,8 +222,11 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
       # from the skill folder, as the bare references/ form is read. A path that
       # starts with ./ or ../ in a file below the skill folder can also be read
       # from that file's folder, so check that reading too.
-      candidates="$(normalize_path . "$raw_ref" || true)"
       source_dir="$(dirname "$source_rel")"
+      case "$raw_ref" in
+        "]("*) candidates="$(normalize_path "$source_dir" "${raw_ref#"]("}" || true)" ;;
+        *) candidates="$(normalize_path . "$raw_ref" || true)" ;;
+      esac
       case "$raw_ref" in
         ./*|../*)
           if [ "$source_dir" != "." ]; then
@@ -250,7 +256,14 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
       done <<< "$candidates"
     done < <(
       [ "${#installed_files[@]}" -gt 0 ] || exit 0
-      grep -HIEo "$own_pattern" "${installed_files[@]}" 2>/dev/null | sort -u || true
+      {
+        grep -HIEo "$own_pattern" "${installed_files[@]}" 2>/dev/null
+        for file in "${installed_files[@]}"; do
+          if [[ "$file" == *.md ]]; then
+            grep -HIEo "$link_pattern" "$file" 2>/dev/null
+          fi
+        done
+      } | sort -u || true
     )
   fi
 

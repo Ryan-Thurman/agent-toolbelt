@@ -318,6 +318,31 @@ class SkillShapeTests(unittest.TestCase):
             self.check(), "skills/demo/references/a.md: names references/b.md but install/demo.sh does not install it"
         )
 
+    def test_sibling_link_missing_from_install_fails(self):
+        for link in ("b.md", "./b.md", "b.md#part", "sub/../b.md"):
+            with self.subTest(link=link):
+                self.write_referencing_skill(
+                    "Read `references/a.md`.\n",
+                    {"references/a.md": f"Then read [b]({link}).\n", "references/b.md": "B\n"},
+                )
+                self.write_pack("  skill demo SKILL.md\n  skill demo references/a.md")
+                self.assert_fails(
+                    self.check(),
+                    "skills/demo/references/a.md: names references/b.md but install/demo.sh does not install it",
+                )
+
+    def test_installed_sibling_and_outside_links_pass(self):
+        self.write_referencing_skill(
+            "Read `references/a.md` and [c](c.md).\n",
+            {
+                "references/a.md": "[b](b.md), [c](../c.md), [gone](gone.md), [web](https://example.com/b.md), [here](#b.md)\n",
+                "references/b.md": "B\n",
+                "references/c.md": "C\n",
+            },
+        )
+        self.write_pack("  skill demo SKILL.md\n  skill demo references/a.md\n  skill demo references/b.md")
+        self.assert_passes(self.check())
+
     def test_path_above_skill_folder_is_not_checked(self):
         self.write_referencing_skill("See `../references/a.md`.\n", {"references/a.md": "A\n"})
         self.write_pack("  skill demo SKILL.md")

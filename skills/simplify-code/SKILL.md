@@ -41,8 +41,10 @@ Never change behavior or edit tests to make cleanup pass.
 
 ## Reports and hand-off
 
-Both modes write the report to `.atb-work/simplify-code/<scope-slug>.md` when the user names no path, and print the path.
-Read `shared/contracts/references/execution.md#Durable report location`.
+When the user names no path, both modes write the report to `.atb-work/simplify-code/<scope-slug>.md`, and print the path.
+Get the path from `python3 skills/simplify-code/scripts/report-path.py --repo <target> <scope>`. Give the named path,
+range, or PR as `<scope>`, or no scope for the working diff. The script creates the folder and the ignore file.
+Without Python 3, read `shared/contracts/references/execution.md#Durable report location`.
 `/code-smell` puts its `safe` rows in a table in that report, with the finding `id` of each row.
 `/simplify-code` reads that table when the user names the report, and it applies only the rows that the user selects.
 

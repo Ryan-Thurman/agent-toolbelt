@@ -11,6 +11,8 @@ pack_simplify_code() {
   skill simplify-code references/silent-failure-hunt.md
   skill simplify-code references/upstream-attribution.md
   skill simplify-code scripts/leads.py
+  skill simplify-code scripts/mutation-check.py
+  skill simplify-code scripts/report-path.py
   shared_contract references/maintainability-taxonomy.md
   shared_contract references/anti-slop-naming.md
   shared_contract references/typescript-react-baseline.md

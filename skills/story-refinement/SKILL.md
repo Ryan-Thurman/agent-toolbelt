@@ -34,7 +34,8 @@ The depth sets how many reviewer lenses run in step 6. The scan and the criteria
 ## Principles
 
 - **Resolve facts before you ask.** Read the code, the docs, and the tracker first.
-  Use subagents for fact searches when the host supports them.
+  Use subagents for fact searches when the host supports them. Brief each one with the materials folder path,
+  not with pasted item text.
 - **State every default.** Mark each default as your call. A person cannot reject a default that they did not see.
 - **Ask only what changes the result.** A question must change scope, risk, acceptance, or the plan.
 - **Invent no targets.** Record a missing target, regulation, or SLO as `Unknown` with an owner.
@@ -45,6 +46,8 @@ The depth sets how many reviewer lenses run in step 6. The scan and the criteria
 1. Read the item and its linked sources. Write the tracker key in the `Tracker:` line of the template,
    and the source revision in the `Source:` line.
    If you cannot read the tracker, ask the user for the item text.
+   Read `shared/contracts/references/materials-folder.md`. Save the item as `source.md`, with its comments
+   and the linked sources that you read, in `.atb-work/story-refinement/<item-key>/`.
 2. Read `references/ambiguity-scan.md`. Scan every requirement on both axes.
    Give each raised item a resolution state.
 3. Classify each open item as fact, mechanical, default, decision, or challenge.
@@ -65,6 +68,7 @@ Save the files in the folder that the user names. Otherwise use `.atb-work/story
 and make sure that `.atb-work/` has a `.gitignore` that contains `*`.
 Use `refined.md` for the spec (with the decision log and register), `readiness.md` for the findings and the verdict,
 and `questions-<owner>.md` for each packet.
+The materials stay in `.atb-work/story-refinement/<item-key>/` also when the user names another folder.
 
 Hand a ready spec to `bdd-scenarios` for feature files, to `test-case-design` for test cases,
 and to `phased-delivery` for the plan.

@@ -4,6 +4,7 @@
 
 ### Changed
 
+- `ticket-discovery`, `story-refinement`, `security-audit`, `phase-gate`, and `pr-review` keep the inputs that come from outside the repository in a materials folder, `.atb-work/<skill>/<slug>/`, as `bug-to-fix` does. The folder holds the ticket or PR text, comments, linked documents, supplied logs and artifacts, and command output, with an `index.md` manifest. Sub-agent briefs give the folder path and the files to read, not pasted content. `pr-review` also saves its frozen diff there as `diff.patch`. The folder is git-ignored, and cleanup asks first. The shared rules are in `shared/contracts/references/materials-folder.md`.
 - `scripts/check-skill-shape.sh` now fails when `SKILL.md` or an installed file of a skill names a file in the skill's own `references/` that `install/<pack>.sh` does not install. Before, the check read only the shared references. It runs the pack function without writing files. It reads each installed text file, such as a JSON index, and accepts a path with any extension. It reads a Markdown link target, such as `b.md`, from the folder of its own file. The check removes `.` and `..` segments first, so `./references/a.md` counts as `references/a.md`. A path such as `docs/references/a.md` is a project path, and a file that does not exist in `references/` is not checked. `scripts/test-skill-shape.py` tests the rule.
 
 ## v1.6.0 - 2026-12-23

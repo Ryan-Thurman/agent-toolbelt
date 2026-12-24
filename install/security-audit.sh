@@ -7,6 +7,7 @@ pack_security_audit() {
   shared_contract references/evidence-quality.md
   shared_contract references/security-checklist.md
   shared_contract references/execution.md
+  shared_contract references/materials-folder.md
   cmd security-audit
   skill security-audit SKILL.md
   skill security-audit references/audit-boundaries.md

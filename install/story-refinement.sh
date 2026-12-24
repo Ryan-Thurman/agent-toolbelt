@@ -8,6 +8,7 @@ pack_story_refinement() {
   shared_contract references/test-levels.md
   shared_contract references/reliability-checklist.md
   shared_contract references/depth-levels.md
+  shared_contract references/materials-folder.md
   cmd story-refinement
   skill story-refinement SKILL.md
   skill story-refinement references/ambiguity-scan.md

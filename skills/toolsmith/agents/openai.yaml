@@ -1,0 +1,4 @@
+interface:
+  display_name: "Toolsmith"
+  short_description: "Reuse saved scripts, save a script at its second use, and promote a tool to a rule."
+  default_prompt: "Look in the tool library before you write this script, and record its use after it works."

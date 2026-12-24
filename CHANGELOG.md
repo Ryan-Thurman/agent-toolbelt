@@ -4,7 +4,12 @@
 
 ### Added
 
+- `toolsmith` skill: the agent looks in the tool library before it writes an ad-hoc script, records each use of the script, and saves the script as a tool at its second use. The tool gets a `tool.toml` manifest and tests made from the real uses. When a saved tool has at least 3 uses with an eval, from at least 2 tasks in 30 days, the agent proposes a rule line for `AGENTS.md` or the global instructions, and adds it only after approval. It uses a tool library command when the instructions name one. Otherwise it uses a folder library, `.toolsmith/library/` in the project or a personal folder outside Git. `skills/toolsmith/scripts/toolsmith.py` searches the folder library and keeps the use log outside the project. Each use names its repository, so a project tool counts only the uses of its repository, a personal tool counts the uses of all repositories, and the same task name in two repositories is two tasks. The 30-day promotion window is fixed and ends now. `mark --move` moves a tool to the other scope and keeps its uses, and a promotion applies only to the tool that it names. `scripts/test-toolsmith.py` tests it.
 - `simplify-code` has two more scripts for steps that need no judgment. `scripts/mutation-check.py` shows that a test can fail. It runs the test, removes or replaces the protected lines, runs the test again, restores the file byte for byte, and runs the test a third time. The failure must match `--expect`. The script restores the file on a signal, and it keeps a backup copy when the restore fails. If the file changes during the baseline run, the script does not mutate it and exits 2. `scripts/report-path.py` prints the default report path `.atb-work/simplify-code/<scope-slug>.md`. It makes the slug from the scope or the branch, creates the folder, and adds `*` to `.atb-work/.gitignore`. `scripts/test-simplify-code-scripts.py` tests both scripts.
+
+### Changed
+
+- The "Mini app" bucket of `shared/contracts/references/code-mode-sorting.md` saves a script at its second use, not its third, and adds the promotion rule for a rule line.
 
 ## v1.7.1 - 2026-12-23
 

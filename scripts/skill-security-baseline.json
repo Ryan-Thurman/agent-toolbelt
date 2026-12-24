@@ -464,6 +464,22 @@
       "summary": "output rule"
     },
     {
+      "path": "skills/toolsmith/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: env, file_read, file_write, shell.",
+      "severity": "MEDIUM",
+      "fingerprint": "e85aed75eff75e49",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: env, file_read, file_write, shell."
+    },
+    {
+      "path": "skills/toolsmith/scripts/toolsmith.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "a2f29441d4d07177",
+      "summary": "subprocess.run(\n            [\"git\", \"-C\", str(folder), *args], capture_output=True, text=True, check=False, timeout=10,\n        )"
+    },
+    {
       "path": "skills/use-effect-killer/SKILL.md",
       "category": "analysis-evasion",
       "pattern": "Incomplete referenced artifact analysis",

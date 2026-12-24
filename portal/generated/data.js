@@ -2544,6 +2544,52 @@ window.AGENT_TOOLBELT_DATA = {
       "recommended_changes": [],
       "source_path": "skills/loop-design-check/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/loop-design-check/SKILL.md"
+    },
+    {
+      "id": "toolsmith",
+      "display_name": "Toolsmith",
+      "short_description": "Reuse saved scripts, save a script at its second use, and promote a tool to a rule.",
+      "default_prompt": "Look in the tool library before you write this script, and record its use after it works.",
+      "description": "Look in the tool library before you write an ad-hoc script. Record each use, save the script as a tool at its second use, and propose a rule when it meets the promotion rule. Use for repeated scripts. Not for one-off or skill-owned scripts.",
+      "category": "Agent Operations",
+      "tags": [
+        "automation",
+        "scripts",
+        "reuse",
+        "tool-library"
+      ],
+      "primary_purpose": "Reuse saved scripts from a tool library. The agent looks for a tool before it writes a script, records each use, saves the script as a tool at its second use, and proposes a rule line when the tool meets the promotion rule.",
+      "use_when": [
+        "The agent is about to write an ad-hoc script that parses, converts, filters, counts, or reports on data.",
+        "A script gave a correct result for a task and can be needed again."
+      ],
+      "avoid_when": [
+        "The script is for one bug, one file, or one migration.",
+        "One skill owns the mechanical step. Move it into a script in that skill folder."
+      ],
+      "preferred_context": "The task name, the script and its inputs, the tool library command or folder, and the evidence that the output was correct.",
+      "expected_outputs": [
+        "A matching saved tool, or a new script recorded in the use log",
+        "A saved tool with a manifest and tests from the real uses",
+        "A proposed rule line when the tool meets the promotion rule"
+      ],
+      "example_prompts": [
+        "Before you write a parser for these logs, look in the tool library.",
+        "This is the second time we needed the CSV dedupe script. Save it as a tool."
+      ],
+      "related_skills": [
+        "papercuts",
+        "handoff",
+        "experiment-loop"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/toolsmith/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/toolsmith/SKILL.md"
     }
   ],
   "workflows": [

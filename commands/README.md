@@ -4,8 +4,9 @@ description: Guidance for choosing between similar Agent Toolbelt commands and e
 
 # commands/
 
-These slash commands are for the `install.sh` compatibility path.
-Native plugin installs do not load them.
+`install.sh` installs these slash commands for Cursor and Claude Code.
+The Claude Code plugin loads the commands that have no skill of the same name, such as `/agent-toolbelt:code-smell`.
+For the other names, `/agent-toolbelt:<name>` starts the skill. The Codex and Cursor plugins load skills only.
 Each command file gives its argument syntax and names the skill to follow.
 That skill's `SKILL.md` owns the behavior.
 Each command's `description` field states its purpose.

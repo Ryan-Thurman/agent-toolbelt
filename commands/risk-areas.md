@@ -5,6 +5,8 @@ argument-hint: "[--sweep <dir> | --apply <file>] [--atlas <path>] [--target agen
 
 # /risk-areas
 
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`.
+
 **Arguments:** `$ARGUMENTS`
 
 - No folder: draft the list for the current repository.

@@ -92,8 +92,21 @@ if (cursor && cursor.skills !== "./skills/") {
 if (cursor && (!Array.isArray(cursor.commands) || cursor.commands.length !== 0)) {
   errors.push("Cursor commands must be explicitly suppressed with an empty array");
 }
-if (claude && (!Array.isArray(claude.commands) || claude.commands.length !== 0)) {
-  errors.push("Claude Code commands must be explicitly suppressed with an empty array");
+// A command with the name of a skill adds nothing in the plugin, because the skill has that name already.
+const pluginCommands = fs.readdirSync(path.join(root, "commands"))
+  .filter((file) => file.endsWith(".md") && file !== "README.md")
+  .filter((file) => !fs.existsSync(path.join(root, "skills", file.slice(0, -3), "SKILL.md")))
+  .map((file) => `./commands/${file}`)
+  .sort();
+if (claude && JSON.stringify([...(claude.commands || [])].sort()) !== JSON.stringify(pluginCommands)) {
+  errors.push("Claude Code commands must list each command that has no skill of the same name, and no other command");
+}
+for (const file of [...pluginCommands, `${autoAgentRoot}/commands/auto-agent-plan.md`]) {
+  const text = fs.readFileSync(path.join(root, file), "utf8");
+  if (/(^|[\s(=`])(skills|templates|workflows|shared)\//m.test(text)
+    && !/^Toolbelt paths: .*\$\{CLAUDE_PLUGIN_ROOT\}/m.test(text)) {
+    errors.push(`${file}: root-relative paths need the "Toolbelt paths:" line for plugin installs`);
+  }
 }
 if (codex && codex.skills !== "./skills/") {
   errors.push("Codex skills path must be ./skills/");

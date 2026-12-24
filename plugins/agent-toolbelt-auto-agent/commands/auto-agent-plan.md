@@ -5,6 +5,8 @@ argument-hint: "[source] [--print] [--config]"
 
 # /auto-agent-plan
 
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`.
+
 Use this command to draft the markdown execution plan that `agent-runner` consumes.
 
 **Arguments:** `$ARGUMENTS`

@@ -5,6 +5,8 @@ argument-hint: "[edit]"
 
 # /crap-config
 
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`.
+
 Use `/crap-config` to write or edit `.crap-analysis.json` for this repo before the first `/do-crap-analysis` run.
 
 **Arguments:** `$ARGUMENTS`

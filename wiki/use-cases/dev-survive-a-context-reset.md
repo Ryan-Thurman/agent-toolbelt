@@ -55,7 +55,7 @@ The phase file gives the goal and the criteria. The packet copies them with the 
 
 | Step | Do | Why | Done when |
 | --- | --- | --- | --- |
-| 1 | Load the Toolbelt: `claude --plugin-dir /path/to/agent-toolbelt`. Or install the commands: `./install.sh --harness claude phase-context-workflow /path/to/project`. | The skills must be available. The plugin build has no slash commands, so you ask the skill for each operation. | You see `/agent-toolbelt:phase-context-workflow` in the `/` list. |
+| 1 | Load the Toolbelt: `claude --plugin-dir /path/to/agent-toolbelt`. Or install the commands: `./install.sh --harness claude phase-context-workflow /path/to/project`. | The skills must be available. This run asked the skill for each operation, because the plugin had no slash commands before v1.7.0. | You see `/agent-toolbelt:phase-context-workflow` in the `/` list. |
 | 2 | Add `.acc/` to `.gitignore`. | The skill keeps `.acc/` as local session state and recommends this. | `git status` does not list `.acc/`. |
 | 3 | Create each phase: `create phase <n> for room <room-slug>: <title>`, with a goal and a source plan or ticket. In the sample, room `pagination-validation`, phase `1`, title "Pagination parser and the article list". | A phase file fixes the goal, scope, acceptance criteria, and source before the work starts. | `.acc/phases/<room-slug>/phase-NN.md` exists and names its source. |
 | 4 | Read each phase file. Fix a criterion that you cannot check. | A reset later cannot repair a vague criterion. | Each criterion names a command or an observable result. |
@@ -137,7 +137,7 @@ What you must check in the output:
 
 - You trust a check that ran before the last edit. The handoff in this run kept the 17-test Jest result and marked it stale. Rerun it after the reset.
 - You use `tsc` to cover test files. The command `npx tsc --noEmit -p tsconfig.app.json` does not compile tests. Only Jest caught the type error in the new test. Write what each command covers in the handoff.
-- You expect `/phase-start` in the plugin install. The plugin build has no slash commands. A fresh session in this run said that `/agent-toolbelt:phase-start` is not installed, and then used the skill. Ask the skill for the operation, or install the commands with `./install.sh`.
+- You type `/phase-start` in the plugin install. The plugin command is `/agent-toolbelt:phase-start`, in Claude Code from v1.7.0. In this run it was not installed, and a fresh session used the skill. In Codex and Cursor plugins, ask the skill for the operation.
 - You start phase 1 again after a mid-phase pause. The run predates the fix that makes Start read the handoff of the same phase (`phase-NN-handoff.md`) when it exists, as well as the previous one. In this run the fresh session read `phase-01-handoff.md` anyway, although the skill text at that time did not require it. Tell the agent to read it on an older checkout.
 - You read `handoff written` in the status list as "done". A phase that closed in the middle also shows `handoff written`. Check the `Status` field in the phase file. The run predates the four status values in the skill (`planned`, `in progress`, `paused`, and `done`). This run used `in progress` and `done`.
 - You commit `.acc/`. The skill treats it as local session state. Track phase files only when the project chooses `docs/agent-command-center/phases/`.

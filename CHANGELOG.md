@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.7.0 - 2026-12-23
+
+### Added
+
+- The Claude Code plugin loads 36 commands, such as `/agent-toolbelt:code-smell`, `/agent-toolbelt:dev-plan`, and `/agent-toolbelt:review-diff`. Each one starts one mode or step of a skill. A command with the name of a skill is not in the list, because the skill has that name already. The package check fails when the list and `commands/` do not agree. The Codex and Cursor plugins still load skills only.
+
+### Fixed
+
+- Commands that name Toolbelt files give the Toolbelt root for plugin installs. This includes `/auto-agent-plan` in the Auto Agent plugin.
+
 ## v1.6.0 - 2026-12-23
 
 ### Changed

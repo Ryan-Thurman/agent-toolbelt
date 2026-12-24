@@ -5,6 +5,8 @@ argument-hint: "[--tier=light|standard|deep] [--intent=<path|url>] [--focus=<fac
 
 # /review-diff
 
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`.
+
 Use `/review-diff` to review your local changes and the current branch against its base before you push or open a PR.
 
 **Arguments:** `$ARGUMENTS`

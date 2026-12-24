@@ -5,6 +5,8 @@ argument-hint: "[target] [--repo=path] [--sha=SHA] [--tier=light|standard|deep] 
 
 # /enqueue-review
 
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`.
+
 Use `/enqueue-review` to hand a pushed PR to a local review worker. Use `/pr-review` when no worker runs.
 
 **Arguments:** `$ARGUMENTS`

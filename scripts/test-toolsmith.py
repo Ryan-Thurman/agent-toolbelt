@@ -67,6 +67,9 @@ class ToolsmithTests(unittest.TestCase):
         out = self.run_helper("status", "--log", str(self.log), "--key", key, "--json", cwd=cwd).stdout
         return json.loads(out)[0]
 
+    def status_text(self, key="csv-dedupe", cwd=None):
+        return self.run_helper("status", "--log", str(self.log), "--key", key, cwd=cwd).stdout
+
     def test_second_use_asks_to_save(self):
         self.assertIn("\tonce\t", self.record("TICKET-1").stdout)
         self.assertIn("\tsave\t", self.record("TICKET-2").stdout)
@@ -177,6 +180,81 @@ class ToolsmithTests(unittest.TestCase):
         summary = self.status(cwd=b)
         self.assertEqual(summary["verdict"], "promote", "the same task name in two repositories is two tasks")
         self.assertEqual(sorted(t["repo"] for t in summary["tasks_with_eval"]), sorted([str(a), str(b)]))
+
+    def test_a_move_to_the_personal_scope_keeps_the_uses_of_the_project(self):
+        a, b = self.repo("repo-a"), self.repo("repo-b")
+        self.record("TICKET-1", "case-a", cwd=a)
+        self.record("TICKET-2", "case-b", cwd=a)
+        self.mark("--saved", "csv-dedupe", "--scope", "project", cwd=a)
+        self.record("TICKET-3", "case-c", cwd=b)
+        self.assertIn("--move", self.status_text(cwd=a))
+        self.mark("--saved", "csv-dedupe", "--scope", "personal", "--move", cwd=a)
+        for folder in (a, b):
+            summary = self.status(cwd=folder)
+            self.assertEqual(summary["scope"], "personal", "the move must retire the project tool of A")
+            self.assertEqual(summary["uses"], 3, "the uses of A must count for the moved tool")
+            self.assertEqual(summary["verdict"], "promote")
+        self.assertEqual(self.status(cwd=self.repo("repo-c"))["scope"], "personal")
+
+    def test_a_personal_save_without_move_warns_and_keeps_the_project_tool(self):
+        a = self.repo("repo-a")
+        self.record("TICKET-1", "case-a", cwd=a)
+        self.mark("--saved", "csv-dedupe", "--scope", "project", cwd=a)
+        result = self.mark("--saved", "csv-dedupe", "--scope", "personal", cwd=a)
+        self.assertIn("add --move", result.stderr)
+        self.assertEqual(self.status(cwd=a)["scope"], "project")
+
+    def test_move_needs_a_tool_to_move(self):
+        a = self.repo("repo-a")
+        self.record("TICKET-1", "case-a", cwd=a)
+        self.assertIn("Nothing to move", self.mark("--saved", "csv-dedupe", "--scope", "personal", "--move",
+                                                   cwd=a, ok=False).stderr)
+        self.assertIn("go with --saved", self.mark("--promoted", "AGENTS.md", "--move", cwd=a, ok=False).stderr)
+
+    def test_a_move_to_the_project_scope_retires_the_personal_tool(self):
+        a, b = self.repo("repo-a"), self.repo("repo-b")
+        self.record("TICKET-1", "case-a", cwd=a)
+        self.record("TICKET-2", "case-b", cwd=b)
+        self.mark("--saved", "csv-dedupe", "--scope", "personal", cwd=a)
+        self.mark("--saved", "csv-dedupe", "--scope", "project", "--move", cwd=a)
+        self.assertEqual(self.status(cwd=a)["scope"], "project")
+        self.assertIsNone(self.status(cwd=b)["scope"], "the personal tool must not apply after the move")
+
+    def test_a_moved_tool_starts_without_the_old_promotion(self):
+        a = self.repo("repo-a")
+        for task, ref in (("TICKET-1", "case-a"), ("TICKET-2", "case-b"), ("TICKET-2", "case-c")):
+            self.record(task, ref, cwd=a)
+        self.mark("--saved", "csv-dedupe", "--scope", "project", cwd=a)
+        self.mark("--promoted", "AGENTS.md", cwd=a)
+        result = self.mark("--saved", "csv-dedupe", "--scope", "personal", "--move", cwd=a)
+        self.assertIn("points to csv-dedupe", result.stderr)
+        summary = self.status(cwd=a)
+        self.assertEqual(summary["scope"], "personal")
+        self.assertEqual(summary["verdict"], "promote")
+        self.assertIsNone(summary["promoted_to"])
+
+    def test_a_replacement_tool_does_not_inherit_the_promotion(self):
+        for task, ref in (("TICKET-1", "case-a"), ("TICKET-2", "case-b"), ("TICKET-2", "case-c")):
+            self.record(task, ref)
+        self.mark("--saved", "csv-dedupe", "--scope", "personal")
+        self.mark("--promoted", "AGENTS.md")
+        self.mark("--saved", "csv-dedupe", "--scope", "personal")
+        self.assertEqual(self.status()["verdict"], "promoted", "a save of the same tool again keeps the promotion")
+        result = self.mark("--saved", "csv-unique", "--scope", "personal")
+        self.assertIn("points to csv-dedupe, not csv-unique", result.stderr)
+        summary = self.status()
+        self.assertEqual(summary["tool"], "csv-unique")
+        self.assertEqual(summary["verdict"], "promote")
+        self.mark("--promoted", "AGENTS.md")
+        self.assertEqual(self.status()["verdict"], "promoted")
+
+    def test_a_promotion_of_another_tool_does_not_apply(self):
+        self.record("TICKET-1", "case-a")
+        self.mark("--saved", "csv-dedupe", "--scope", "personal")
+        with self.log.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"time": "2026-12-20T12:00:00+00:00", "event": "promoted", "key": "csv-dedupe",
+                                     "scope": "personal", "tool": "other-tool", "where": "AGENTS.md"}) + "\n")
+        self.assertEqual(self.status()["verdict"], "saved")
 
     def test_one_task_name_in_one_repository_is_one_task(self):
         a = self.repo("repo-a")

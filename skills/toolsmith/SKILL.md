@@ -113,11 +113,28 @@ Promotion turns the tool into a rule, so that later sessions use it without a se
 
 1. Write one rule line: `- To <job>, run <command that runs the tool> (<inputs>). It prints <output>.`
 2. Choose the file. For a project tool, use the project `AGENTS.md`. For a personal tool, use the user's global instructions.
-   If `status` says that other repositories also use the key of a project tool, propose to move the tool to the personal scope.
+   If `status` says that other repositories also use the key of a project tool, propose to move the tool to the personal scope (see "Move a tool to another scope").
 3. Show the user the rule line, the file, and the uses that met the rule (the output of `status --key <key>`).
 4. After the user approves, add the line, and run `python3 scripts/toolsmith.py mark --key <key> --promoted <file>`.
 
 If the user refuses, do not ask again for that key in the same session.
+
+A promotion applies only to the tool that it names. If you save another tool under a promoted key, or move the tool, the helper tells you that the old rule line points to the old tool.
+Change or remove that line, and promote the new tool again when it meets the rule.
+
+## Move a tool to another scope
+
+Move a project tool to the personal scope when other repositories need it. Move a personal tool to the project scope when only one repository needs it.
+Get the approval of the user first, because a move changes the tool for each repository that uses it.
+
+1. Move the tool folder to the library root of the new scope, and set `scope` in its `tool.toml`.
+   For a move out of the project, remove the folder from `.toolsmith/library/` in the diff.
+2. Run the tests of the tool in its new folder.
+3. From the repository of the old tool, run `python3 scripts/toolsmith.py mark --key <key> --saved <tool-name> --scope <new scope> --move`.
+   `--move` retires the old tool: the project tool of this repository for `--scope personal`, or the personal tool for `--scope project`.
+   The recorded uses stay and count for the tool in its new scope.
+   Without `--move`, a personal save does not replace the project tool in its repository, and the helper prints a warning.
+4. If the old tool was promoted, change or remove its rule line, then promote the moved tool when it meets the rule.
 
 ## Completion
 

@@ -15,6 +15,8 @@ The use log is `TOOLSMITH_LOG`, else `$XDG_STATE_HOME/toolsmith/uses.jsonl`, els
 The helper refuses a log inside a Git work tree, because the log names tasks.
 Each row of the log names the repository of the use: its `origin` remote without credentials, else the path of its Git folder.
 A project tool counts the uses of its repository only. A personal tool counts the uses of all repositories.
+A `retired` row, which `mark --move` writes, removes a tool from its scope and keeps its uses.
+A `promoted` row applies only to the tool that it names. A save of another tool under the same key and scope starts without a promotion.
 
 ## One tool
 
@@ -82,3 +84,4 @@ saved = "2026-12-20"
 6. Run `toolsmith.py find` with a word of the summary, and make sure that the tool is in the output.
 
 A project tool is a change to the repository. Commit it with the task that needed it, and name it in the PR description.
+To move a tool to the other scope, follow "Move a tool to another scope" in `SKILL.md`.

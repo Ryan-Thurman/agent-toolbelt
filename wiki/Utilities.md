@@ -356,6 +356,7 @@ The skill has no command. If your instructions name a tool library command, the 
 Otherwise it uses `.toolsmith/library/` in the project and a personal library outside Git.
 The use log is in your state folder (`~/.local/state/toolsmith/uses.jsonl` by default), not in the project.
 Each use names its repository. A project tool counts only the uses in its repository, and a personal tool counts the uses in all repositories.
+When you move a tool from one scope to the other, its recorded uses move with it. A promotion applies only to the tool that it names.
 The helper script needs Python 3.11 or later.
 
 ## UI design direction

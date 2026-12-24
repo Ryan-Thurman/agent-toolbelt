@@ -338,10 +338,10 @@
     {
       "path": "skills/simplify-code/SKILL.md",
       "category": "MCP Least Privilege",
-      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, shell.",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, file_write, shell.",
       "severity": "MEDIUM",
-      "fingerprint": "4259e02e764d28f5",
-      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, shell."
+      "fingerprint": "a5705a9df9f60728",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, file_write, shell."
     },
     {
       "path": "skills/simplify-code/scripts/leads.py",
@@ -350,6 +350,38 @@
       "severity": "MEDIUM",
       "fingerprint": "5d34ab7a9ad1e245",
       "summary": "subprocess.run([\"git\", \"-C\", str(repo), *(part for item in fixed for part in (\"-c\", item)), *args],\n                          capture_output=True)"
+    },
+    {
+      "path": "skills/simplify-code/scripts/mutation-check.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "8d22544e0ba825d2",
+      "summary": "subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,\n                                   text=True, errors=\"replace\", start_new_session=Tr"
+    },
+    {
+      "path": "skills/simplify-code/scripts/mutation-check.py",
+      "category": "Data Flow",
+      "pattern": "Tainted flow: 'mutated' from pathlib.Path.read_bytes (line 127, file read) → pathlib.Path.write_bytes (file write)",
+      "severity": "MEDIUM",
+      "fingerprint": "3acf101ee57baa7e",
+      "summary": "path.write_bytes(mutated)"
+    },
+    {
+      "path": "skills/simplify-code/scripts/mutation-check.py",
+      "category": "Data Flow",
+      "pattern": "Tainted flow: 'original' from pathlib.Path.read_bytes (line 154, file read) → pathlib.Path.write_bytes (file write)",
+      "severity": "MEDIUM",
+      "fingerprint": "87f141778b23f11b",
+      "summary": "path.write_bytes(original)"
+    },
+    {
+      "path": "skills/simplify-code/scripts/report-path.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "e074dd3afd20648c",
+      "summary": "subprocess.run([\"git\", \"-C\", str(repo), \"-c\", \"core.fsmonitor=false\", \"-c\", f\"core.hooksPath={os.devnull}\",\n                           *args], capture_output=Tr"
     },
     {
       "path": "skills/style-guide-init/SKILL.md",
@@ -430,6 +462,22 @@
       "severity": "HIGH",
       "fingerprint": "6ce3211e83de74db",
       "summary": "output rule"
+    },
+    {
+      "path": "skills/toolsmith/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: env, file_read, file_write, shell.",
+      "severity": "MEDIUM",
+      "fingerprint": "e85aed75eff75e49",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: env, file_read, file_write, shell."
+    },
+    {
+      "path": "skills/toolsmith/scripts/toolsmith.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "a2f29441d4d07177",
+      "summary": "subprocess.run(\n            [\"git\", \"-C\", str(folder), *args], capture_output=True, text=True, check=False, timeout=10,\n        )"
     },
     {
       "path": "skills/use-effect-killer/SKILL.md",

@@ -100,6 +100,12 @@ and applies nothing, simplify-code *drives the cleanup* and applies it on opt-in
   candidates. Its errors family uses a silent-failure hunt list: empty catch blocks, fallbacks
   that hide failures, floating promises, and lost causes.
 
+Scripts in `skills/simplify-code/scripts/` do the steps that need no judgment.
+`leads.py` lists the files of the scope and measures function size.
+`report-path.py` prints the default report path and creates its git-ignored folder.
+`mutation-check.py` shows that a test fails when the lines that it protects are gone,
+and that it passes again after the script restores the file.
+
 ## React quality specialists
 
 Install `react-quality` for the five web React specialist skills.

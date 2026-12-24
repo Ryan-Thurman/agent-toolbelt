@@ -45,7 +45,7 @@ window.AGENT_TOOLBELT_DATA = {
       "local_install_commands": [
         "cursor-agent --plugin-dir /path/to/agent-toolbelt"
       ],
-      "installation": "The desktop app loads the plugin that is installed in Claude Code. For the CLI, load a local clone."
+      "installation": "The desktop app loads the plugin that is installed in Claude Code. Without Claude Code, run ./build-cursor-plugin.sh ~/.cursor/plugins/local/agent-toolbelt in a clone. For the CLI, load a local clone."
     },
     {
       "id": "claude-code",

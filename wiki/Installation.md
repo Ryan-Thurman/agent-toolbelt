@@ -44,6 +44,8 @@ Know these limits:
 - In one host, use the plugin or `install.sh`, not both. With both, the host lists each skill two times.
 - Grok Build is the new name of Cursor since November 2026. The files, folders, and `--harness cursor` keep the old name.
   Its new `grok` CLI is not tested with the Toolbelt.
+- Grok Build loads Claude Code plugins only when its setting for third-party plugins is on. If the skills do not show,
+  check that setting, or use the private build.
 - In Grok Build, use the Claude Code plugin or the private build, not both. With both, it lists each skill two times.
 
 `install.sh` is the second path, for a project that needs files in its own tree.
@@ -416,5 +418,5 @@ Notes:
 - **Commands** are the 36 that the manifest lists. For project files with
   `.agents/` paths, use `install.sh --harness cursor`.
 
-To update, run the build again. It replaces the folder only when the folder is empty or an earlier build.
+To update, run the build again. It refuses a folder with content that is not from a build.
 Do not use a symlink: the app rejects a link to a folder outside `~/.cursor/plugins/local`.

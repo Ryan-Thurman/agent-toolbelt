@@ -16,7 +16,8 @@
 #   # then quit the app and open it again
 #
 # Build into that folder. The app rejects a symlink to a folder outside ~/.cursor/plugins/local.
-# The script replaces the output folder. To update, run it again.
+# To update, run it again. The script builds and checks the package in a temporary folder,
+# and then replaces the output folder. It refuses a folder with content that is not from a build.
 
 set -u
 set -o pipefail
@@ -33,53 +34,72 @@ for arg in "$@"; do
   esac
 done
 
-echo "Building Cursor plugin into: $OUT"
-# The next step deletes the output folder, so accept only a new or empty folder, or an earlier build.
-if [ -d "$OUT" ] && [ ! -L "$OUT" ] && [ -n "$(ls -A "$OUT")" ]; then
-  if [ -e "$OUT/.git" ] || ! grep -q '"name": "agent-toolbelt"' "$OUT/.cursor-plugin/plugin.json" 2>/dev/null; then
-    echo "build-cursor-plugin: $OUT is not an earlier build of this plugin. Give a new or empty folder." >&2
-    exit 2
+fail() {
+  echo "build-cursor-plugin: $1" >&2
+  exit "${2:-1}"
+}
+
+# A path with a trailing slash follows a symlink, so remove the slash.
+while [ "${#OUT}" -gt 1 ] && [ "${OUT%/}" != "$OUT" ]; do OUT="${OUT%/}"; done
+
+# The last step deletes the output path. Accept only a new path, a symlink, an empty folder, or an earlier build.
+if [ -e "$OUT" ] && [ ! -L "$OUT" ]; then
+  [ -d "$OUT" ] || fail "$OUT is a file. Give a folder." 2
+  entries="$(ls -A "$OUT")" || fail "cannot read $OUT" 2
+  if [ -n "$entries" ]; then
+    grep -q '"name": "agent-toolbelt"' "$OUT/.cursor-plugin/plugin.json" 2>/dev/null \
+      || fail "$OUT is not an earlier build of this plugin. Give a new or empty folder." 2
+    while IFS= read -r entry; do
+      case "$entry" in
+        .cursor-plugin|skills|commands|shared|templates|workflows|examples|rules|.DS_Store) ;;
+        *) fail "$OUT contains $entry, which is not from a build. Give a new or empty folder." 2 ;;
+      esac
+    done <<< "$entries"
   fi
 fi
-rm -rf "$OUT"
-mkdir -p "$OUT/.cursor-plugin" "$OUT/skills" "$OUT/commands" "$OUT/shared"
-[ "$WITH_RULES" = "1" ] && mkdir -p "$OUT/rules"
+
+echo "Building Cursor plugin into: $OUT"
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/agent-toolbelt-build.XXXXXX")" || exit 1
+trap 'rm -rf "$STAGE"' EXIT
+PKG="$STAGE/package"
+mkdir -p "$PKG/.cursor-plugin" "$PKG/skills" "$PKG/commands" "$PKG/shared" || exit 1
 
 # --- Manifest -----------------------------------------------------------------
 # Keep the assembled package on the same metadata contract as the tracked root
 # plugin. The manifest declares skills and commands. Hooks and always-on rules are
 # opt-in project-install features, not global plugin defaults.
-if [ ! -f "$ROOT/.cursor-plugin/plugin.json" ]; then
-  echo "build-cursor-plugin: missing tracked Cursor manifest" >&2
-  exit 1
-fi
-cp "$ROOT/.cursor-plugin/plugin.json" "$OUT/.cursor-plugin/plugin.json"
+[ -f "$ROOT/.cursor-plugin/plugin.json" ] || fail "missing tracked Cursor manifest"
+cp "$ROOT/.cursor-plugin/plugin.json" "$PKG/.cursor-plugin/plugin.json" || exit 1
 
 # --- Skills (each pack dir with a SKILL.md) -----------------------------------
 skill_count=0
 for d in "$ROOT"/skills/*/; do
   d="${d%/}"
   [ -f "$d/SKILL.md" ] || continue          # only real skill folders, skip README etc.
-  cp -R "$d" "$OUT/skills/" && skill_count=$((skill_count + 1))
+  cp -R "$d" "$PKG/skills/" || fail "cannot copy $d"
+  skill_count=$((skill_count + 1))
 done
 
 # --- Commands that the manifest lists ------------------------------------------
+commands="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).commands.join("\n")' "$PKG/.cursor-plugin/plugin.json")" \
+  || fail "cannot read the command list"
 command_count=0
 while IFS= read -r command; do
-  cp "$ROOT/$command" "$OUT/commands/" || exit 1
+  [ -n "$command" ] || continue
+  cp "$ROOT/$command" "$PKG/commands/" || fail "cannot copy $command"
   command_count=$((command_count + 1))
-done < <(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).commands.join("\n")' "$OUT/.cursor-plugin/plugin.json")
+done <<< "$commands"
 
 # --- Shared support contracts -------------------------------------------------
 if [ -d "$ROOT/shared/contracts" ]; then
-  cp -R "$ROOT/shared/contracts" "$OUT/shared/"
+  cp -R "$ROOT/shared/contracts" "$PKG/shared/" || fail "cannot copy shared/contracts"
 fi
 
 # Skills refer to these support documents by their repository-root paths. Include
 # them in the frozen package so those references work from the plugin cache.
 for support_dir in templates workflows examples; do
   if [ -d "$ROOT/$support_dir" ]; then
-    cp -R "$ROOT/$support_dir" "$OUT/"
+    cp -R "$ROOT/$support_dir" "$PKG/" || fail "cannot copy $support_dir"
   fi
 done
 
@@ -87,18 +107,24 @@ done
 # From templates/cursor-rules-*.mdc (strip the cursor-rules- prefix) and .cursor/rules/.
 rule_count=0
 if [ "$WITH_RULES" = "1" ]; then
+  mkdir -p "$PKG/rules" || exit 1
   for f in "$ROOT"/templates/cursor-rules-*.mdc; do
     [ -f "$f" ] || continue
     base="$(basename "$f")"; base="${base#cursor-rules-}"
-    cp "$f" "$OUT/rules/$base" && rule_count=$((rule_count + 1))
+    cp "$f" "$PKG/rules/$base" || fail "cannot copy $f"
+    rule_count=$((rule_count + 1))
   done
   for f in "$ROOT"/.cursor/rules/*.mdc; do
     [ -f "$f" ] || continue
-    cp "$f" "$OUT/rules/$(basename "$f")" && rule_count=$((rule_count + 1))
+    cp "$f" "$PKG/rules/$(basename "$f")" || fail "cannot copy $f"
+    rule_count=$((rule_count + 1))
   done
 fi
 
-node "$ROOT/scripts/check-public-content.js" --package "$OUT" || exit 1
+node "$ROOT/scripts/check-public-content.js" --package "$PKG" || exit 1
+
+# --- Replace the output folder with the checked package -------------------------
+mkdir -p "$(dirname "$OUT")" && rm -rf "$OUT" && mv "$PKG" "$OUT" || fail "cannot write $OUT"
 
 echo "Done: $skill_count skills, $command_count commands, $rule_count rules$([ "$WITH_RULES" = 1 ] || echo ' (rules omitted; pass --with-rules to include always-on rules globally)')."
 echo

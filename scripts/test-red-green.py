@@ -39,8 +39,9 @@ class RedGreenTests(unittest.TestCase):
         return repo
 
     def git(self, *args, repo=None):
+        # A commit starts background maintenance, whose lock file would show up in the snapshots.
         return subprocess.run(["git", "-C", str(repo or self.repo), "-c", "user.email=f@example.invalid",
-                               "-c", "user.name=F", *args], env=self.environment,
+                               "-c", "user.name=F", "-c", "maintenance.auto=false", *args], env=self.environment,
                               capture_output=True, text=True, check=True).stdout
 
     def write(self, name, text):

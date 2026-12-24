@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the frontmatter and personal-path checks of check-skill-shape.sh.
+"""Exercise the frontmatter, personal-path, and pack-reference checks of check-skill-shape.sh.
 
 Each test builds a small skill tree in a temporary folder, copies the checker
 into that folder, and runs it. The real repository is not read.
@@ -31,6 +31,9 @@ class SkillShapeTests(unittest.TestCase):
         (self.root / "scripts").mkdir()
         shutil.copy(CHECKER, self.root / "scripts" / "check-skill-shape.sh")
         shutil.copy(SCRIPTS / "check-frontmatter.py", self.root / "scripts" / "check-frontmatter.py")
+        (self.root / "install").mkdir()
+        for name in ("lib.sh", "migrate-layout.bash"):
+            shutil.copy(SCRIPTS.parent / "install" / name, self.root / "install" / name)
 
     def write_skill(self, description_lines, extra=None):
         skill = self.root / "skills" / "demo"
@@ -259,6 +262,179 @@ class SkillShapeTests(unittest.TestCase):
                 self.write_skill([PLAIN], {rel: f"---\nname: {name}\n{PLAIN}\n---\n"})
                 self.assert_fails(self.check(), message)
                 (self.root / rel).unlink()
+
+    # Own references that the pack does not install
+
+    def write_pack(self, body):
+        (self.root / "install" / "demo.sh").write_text(
+            "#!/usr/bin/env bash\n# DESC: demo\npack_demo() {\n" + body + "\n}\n"
+        )
+
+    def write_referencing_skill(self, skill_text, files):
+        self.write_skill([PLAIN])
+        skill_md = self.root / "skills" / "demo" / "SKILL.md"
+        skill_md.write_text(skill_md.read_text() + skill_text)
+        for rel, text in files.items():
+            path = self.root / "skills" / "demo" / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+
+    def test_skill_reference_missing_from_install_fails(self):
+        self.write_referencing_skill("Read `references/a.md`.\n", {"references/a.md": "A\n"})
+        self.write_pack("  skill demo SKILL.md")
+        self.assert_fails(
+            self.check(), "skills/demo/SKILL.md: names references/a.md but install/demo.sh does not install it"
+        )
+
+    def test_root_relative_reference_missing_from_install_fails(self):
+        self.write_referencing_skill(
+            "Toolbelt paths: `${CLAUDE_PLUGIN_ROOT}`\n\nRead `skills/demo/references/a.json`.\n",
+            {"references/a.json": "{}\n"},
+        )
+        self.write_pack("  skill demo SKILL.md")
+        self.assert_fails(self.check(), "names references/a.json but install/demo.sh does not install it")
+
+    def test_dot_relative_reference_missing_from_install_fails(self):
+        for link in ("./references/a.md", "references/./a.md", "references/sub/../a.md"):
+            with self.subTest(link=link):
+                self.write_referencing_skill(f"Read [a]({link}).\n", {"references/a.md": "A\n"})
+                self.write_pack("  skill demo SKILL.md")
+                self.assert_fails(
+                    self.check(), "skills/demo/SKILL.md: names references/a.md but install/demo.sh does not install it"
+                )
+
+    def test_dot_relative_reference_in_install_passes(self):
+        self.write_referencing_skill("Read [a](./references/a.md).\n", {"references/a.md": "A\n"})
+        self.write_pack("  skill demo SKILL.md\n  skill demo references/a.md")
+        self.assert_passes(self.check())
+
+    def test_parent_relative_reference_from_reference_fails(self):
+        self.write_referencing_skill(
+            "Read `references/a.md`.\n",
+            {"references/a.md": "Then read [b](../references/b.md).\n", "references/b.md": "B\n"},
+        )
+        self.write_pack("  skill demo SKILL.md\n  skill demo references/a.md")
+        self.assert_fails(
+            self.check(), "skills/demo/references/a.md: names references/b.md but install/demo.sh does not install it"
+        )
+
+    def test_sibling_link_missing_from_install_fails(self):
+        for link in ("b.md", "./b.md", "b.md#part", "sub/../b.md"):
+            with self.subTest(link=link):
+                self.write_referencing_skill(
+                    "Read `references/a.md`.\n",
+                    {"references/a.md": f"Then read [b]({link}).\n", "references/b.md": "B\n"},
+                )
+                self.write_pack("  skill demo SKILL.md\n  skill demo references/a.md")
+                self.assert_fails(
+                    self.check(),
+                    "skills/demo/references/a.md: names references/b.md but install/demo.sh does not install it",
+                )
+
+    def test_reference_without_install_file_fails(self):
+        self.write_referencing_skill("Read `references/a.md`.\n", {"references/a.md": "A\n"})
+        self.assertFalse((self.root / "install" / "demo.sh").exists())
+        self.assert_fails(self.check(), "names references/a.md but install/demo.sh is missing")
+
+    def test_installed_sibling_and_outside_links_pass(self):
+        self.write_referencing_skill(
+            "Read `references/a.md` and [c](c.md).\n",
+            {
+                "references/a.md": "[b](b.md), [c](../c.md), [gone](gone.md), [web](https://example.com/b.md), [here](#b.md)\n",
+                "references/b.md": "B\n",
+                "references/c.md": "C\n",
+            },
+        )
+        self.write_pack("  skill demo SKILL.md\n  skill demo references/a.md\n  skill demo references/b.md")
+        self.assert_passes(self.check())
+
+    def test_path_above_skill_folder_is_not_checked(self):
+        self.write_referencing_skill("See `../references/a.md`.\n", {"references/a.md": "A\n"})
+        self.write_pack("  skill demo SKILL.md")
+        self.assert_passes(self.check())
+
+    def test_reference_named_by_installed_reference_fails(self):
+        self.write_referencing_skill(
+            "Read `references/a.md`.\n",
+            {"references/a.md": "Then read `references/b.md`.\n", "references/b.md": "B\n"},
+        )
+        self.write_pack("  skill demo SKILL.md\n  skill demo references/a.md")
+        self.assert_fails(
+            self.check(), "skills/demo/references/a.md: names references/b.md but install/demo.sh does not install it"
+        )
+
+    def test_reference_named_by_installed_json_index_fails(self):
+        self.write_referencing_skill(
+            "Read `references/rule-index.json`.\n",
+            {
+                "references/rule-index.json": '{"rules": [{"file": "references/rules/a.md"}]}\n',
+                "references/rules/a.md": "A\n",
+            },
+        )
+        self.write_pack("  skill demo SKILL.md\n  skill demo references/rule-index.json")
+        self.assert_fails(
+            self.check(),
+            "skills/demo/references/rule-index.json: names references/rules/a.md "
+            "but install/demo.sh does not install it",
+        )
+
+    def test_reference_with_any_extension_missing_from_install_fails(self):
+        for name in ("a.txt", "a.ts", "Makefile"):
+            with self.subTest(name=name):
+                self.write_referencing_skill(f"Read `references/{name}`.\n", {f"references/{name}": "A\n"})
+                self.write_pack("  skill demo SKILL.md")
+                self.assert_fails(
+                    self.check(),
+                    f"skills/demo/SKILL.md: names references/{name} but install/demo.sh does not install it",
+                )
+                (self.root / "skills" / "demo" / "references" / name).unlink()
+
+    def test_reference_at_sentence_end_missing_from_install_fails(self):
+        self.write_referencing_skill("Then read references/a.txt.\n", {"references/a.txt": "A\n"})
+        self.write_pack("  skill demo SKILL.md")
+        self.assert_fails(
+            self.check(), "skills/demo/SKILL.md: names references/a.txt but install/demo.sh does not install it"
+        )
+
+    def test_reference_folder_and_missing_file_pass(self):
+        self.write_referencing_skill(
+            "Read the files in `references/rules/` and `references/rules`, not `references/b.ts`.\n",
+            {"references/rules/a.md": "A\n"},
+        )
+        self.write_pack("  skill demo SKILL.md")
+        self.assert_passes(self.check())
+
+    def test_uninstalled_file_is_not_scanned(self):
+        self.write_referencing_skill(
+            "Read `references/a.md`.\n",
+            {"references/a.md": "A\n", "fixtures/case.md": "See `references/b.md`.\n", "references/b.md": "B\n"},
+        )
+        self.write_pack("  skill demo SKILL.md\n  skill demo references/a.md")
+        self.assert_passes(self.check())
+
+    def test_skill_tree_install_passes(self):
+        self.write_referencing_skill(
+            "Read `references/a.md`.\n",
+            {"references/a.md": "Then read `references/b.md`.\n", "references/b.md": "B\n"},
+        )
+        self.write_pack("  skill_tree demo")
+        self.assert_passes(self.check())
+
+    def test_pack_without_skill_md_fails(self):
+        self.write_referencing_skill("Demo.\n", {})
+        self.write_pack("  template demo.md")
+        self.assert_fails(self.check(), "install/demo.sh does not install SKILL.md")
+
+    def test_project_path_and_other_skill_pass(self):
+        self.write_referencing_skill(
+            "Write `docs/references/a.md` and `.agents/skills/other/references/a.md`.\n"
+            "Toolbelt paths: `${CLAUDE_PLUGIN_ROOT}`\n\nSee `skills/other/references/a.md`.\n",
+            {"references/a.md": "A\n"},
+        )
+        (self.root / "skills" / "other" / "references").mkdir(parents=True)
+        (self.root / "skills" / "other" / "references" / "a.md").write_text("A\n")
+        self.write_pack("  skill demo SKILL.md")
+        self.assert_passes(self.check())
 
 
 if __name__ == "__main__":

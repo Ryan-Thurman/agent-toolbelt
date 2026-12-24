@@ -16,15 +16,18 @@ Report only. Edit files only after the user reviews the brief and asks to contin
 
 ## Steps
 
-1. Parse the ticket into target, precedent, requested change, and success signal.
+1. Read `shared/contracts/references/materials-folder.md`. Save the ticket as `source.md`, with its comments
+   and linked documents, in `.atb-work/ticket-discovery/<scope-slug>/`. Make `<scope-slug>` from the ticket key,
+   or from a short scope name, with the slug rule of that contract. Use the same slug for the brief.
+   Then parse the ticket into target, precedent, requested change, and success signal.
 2. Find the precedent first. Read its setup, fixtures, commands, CI hooks, and scenarios.
    If you cannot find it, report that result and recommend `tech-backlog-assessment` or a spike.
    Do not invent the pattern.
    Search the precedent for known defects, such as failing tests, open issues, and TODO markers that name a defect.
    Record each defect in the risks, and do not copy it into the target.
 3. Inspect the target area and record what already exists.
-   If a throwaway probe is needed, run it outside the tracked files. Record its command, its result,
-   and the status `Probe run, not kept` in the brief.
+   If a throwaway probe is needed, run it outside the tracked files. Save its command and output in
+   `runs/` of the materials folder. Record its command, its result, and the status `Probe run, not kept` in the brief.
 4. Compare source and target directly in a gap table.
    Use one row for each feature or behavior that the ticket changes.
    Add rows for setup, fixtures, auth, environment, commands, CI hooks, test data, naming, and failure modes
@@ -36,6 +39,9 @@ Report only. Edit files only after the user reviews the brief and asks to contin
 8. Name the next skill: `phased-delivery`, `cover` (author mode or gap-scan mode), or `retrofit`.
    On hosts with commands, also name the command: `/implementation-plan`, `/cover`, `/cover-gaps`, or `/retrofit`.
    If the ticket becomes a "should we do this?" decision, hand off to `tech-backlog-assessment`.
+
+When you give a search to a sub-agent, brief it with the materials folder path and the items to read.
+Do not paste the ticket into the brief.
 
 ## Output
 

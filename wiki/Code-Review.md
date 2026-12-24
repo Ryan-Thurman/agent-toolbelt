@@ -55,7 +55,12 @@ Useful options:
   maintainability, standards, or another supported review facet.
 - Add `--intent=<path|url>` to check the diff against acceptance criteria. The
   default source is the PR body and linked issues. The report then has an
-  acceptance coverage table.
+  acceptance coverage table. The frozen diff and a stable copy of each intent
+  input go in a local, git-ignored materials folder
+  (`.atb-work/pr-review/<slug>/`). A repository file is copied at the head
+  commit of the review. The manifest records the hash of each copy, and the
+  review checks the hashes again before the verdict. Facet sub-agents get the
+  paths, not pasted intent text.
 - Add `--evidence=<path>` to pass a session evidence packet. The packet lists
   the recorded checks, if each check ran on the reviewed tree or went stale, the
   claimed checks that did not run, and the written files compared with the PR
@@ -277,7 +282,9 @@ Run it at a phase boundary with:
 Before the review, the main agent runs the checks through the evidence recorder
 and builds the session evidence packet
 (`shared/contracts/scripts/evidence-packet.py`). The reviewer reads the packet,
-not the coding agent's summary.
+not the coding agent's summary. Stable copies of the acceptance criteria and the scoped
+plan section go in a local, git-ignored materials folder (`.atb-work/phase-gate/<slug>/`),
+and the reviewer gets their paths. If a copy changes between rounds, the gate stops.
 
 **Both flows post the review to the PR**, and they differ only in what happens *after*:
 

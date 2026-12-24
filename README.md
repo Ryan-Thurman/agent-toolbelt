@@ -211,6 +211,7 @@ The [First repository setup](wiki/Installation.md#first-repository-setup) guide 
 | Run a policy- or risk-driven pre-PR maintainability gate | `code-quality-gate` |
 | Clean up code with small behavior-preserving changes | `simplify-code` |
 | Tune one measurable number (runtime, size, score) by trial on a separate branch | `experiment-loop` |
+| Reuse a saved script before you write one, or save a script that you needed a second time | `toolsmith` |
 | Apply one defined change across many sites | `retrofit` |
 | Review a phase PR at a phase boundary | `phase-gate` |
 | Review PRs automatically when they open or from a queue | `review-on-open` or `review-queue` |

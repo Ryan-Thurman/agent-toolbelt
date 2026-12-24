@@ -53,12 +53,14 @@ The skill keeps the steps that need judgment.
 
 ### Mini app
 
-Test: the agent wrote the same ad-hoc script in three or more sessions,
-because one repeat can be chance and three show a pattern, and the script is not part of one skill.
+Test: the agent needs the same ad-hoc script a second time, and the script is not part of one skill.
 
-Save it as a small tool with a name, a usage line, and input and output examples. Put it where the next session
-finds it, for example the `scripts/` folder of the project. A mini app is for a task that many workflows share.
-If one skill owns the task, use "Skill to script" instead.
+Save it as a small tool in a tool library: the script, a manifest (name, summary, inputs, and outputs), tests made from the real uses,
+and its source. Put it where the next session finds it. If the `toolsmith` skill is installed, follow it.
+A mini app is for a task that many workflows share. If one skill owns the task, use "Skill to script" instead.
+
+A saved tool becomes a rule in the instructions only when it meets the promotion rule: at least 3 uses in 30 days,
+from at least 2 different tasks, and each use has an eval. One repeat can be chance, so the save is small and the rule waits for a pattern.
 
 - Example: A script that converts a CSV export into a table, written again in each session.
 - Counter-example: A script that fixes one bug in one file. Run it once and discard it.

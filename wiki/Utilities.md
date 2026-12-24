@@ -25,6 +25,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Click path audit](#click-path-audit): read-only trace of UI handlers to find buttons that do nothing.
 - [Experiment loop](#experiment-loop): bounded metric tuning on a dedicated branch.
 - [Loop design check](#loop-design-check): decide if a task needs an agent loop, then check its goal and stop rules.
+- [Toolsmith](#toolsmith): reuse saved scripts, save a script at its second use, and promote a tool to a rule.
 - [Ticket Sync](#ticket-sync): publish tickets to a tracker.
 
 ## Style guide init
@@ -336,6 +337,25 @@ You can also give it an existing loop. It runs five failure checks and three red
 
 The skill has no command. Ask for it by name, or describe the loop that you plan.
 It does not wire the loop. Use `experiment-loop` to run a bounded loop that tunes one metric.
+
+## Toolsmith
+
+The `toolsmith` skill makes the agent reuse a saved script in place of a new one.
+Before the agent writes a script that parses, converts, filters, counts, or reports on data, it searches the tool library.
+After the script gives a correct result, the agent records one use with the task name and the evidence that the output was correct.
+
+```sh
+./install.sh --harness all toolsmith /path/to/project
+```
+
+At the second use, the agent saves the script as a tool: a folder with the script, a `tool.toml` manifest, and tests made from the real uses.
+When a saved tool has at least 3 uses with evidence, from at least 2 tasks in the last 30 days, the agent proposes a rule line.
+The line goes in the project `AGENTS.md` or in your global instructions, and the agent adds it only after you approve it.
+
+The skill has no command. If your instructions name a tool library command, the skill uses it.
+Otherwise it uses `.toolsmith/library/` in the project and a personal library outside Git.
+The use log is in your state folder (`~/.local/state/toolsmith/uses.jsonl` by default), not in the project.
+The helper script needs Python 3.11 or later.
 
 ## UI design direction
 

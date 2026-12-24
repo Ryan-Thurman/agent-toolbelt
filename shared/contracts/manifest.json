@@ -47,6 +47,7 @@
         "threat-model",
         "ticket-discovery",
         "ticket-sync",
+        "toolsmith",
         "ui-design-direction",
         "use-effect-killer",
         "user-research-synthesis",
@@ -104,6 +105,7 @@
         "threat-model",
         "ticket-discovery",
         "ticket-sync",
+        "toolsmith",
         "ui-design-direction",
         "use-effect-killer",
         "user-research-synthesis",
@@ -403,7 +405,8 @@
       "path": "references/code-mode-sorting.md",
       "owner": "shared/contracts",
       "consumers": [
-        "phased-delivery"
+        "phased-delivery",
+        "toolsmith"
       ]
     },
     {

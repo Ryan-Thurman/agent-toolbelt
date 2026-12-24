@@ -78,7 +78,8 @@ python3 scripts/toolsmith.py record --key csv-dedupe --task TICKET-1234 \
 
 The log is in your state folder, not in the project. The command prints the verdict for the key in this repository.
 The helper names a repository by its `origin` remote, else by its Git folder, so each clone and worktree of a repository has the same name.
-A project tool counts only the uses in its repository. A personal tool counts the uses in all repositories, except the uses that a project tool of the same key counts.
+Each use belongs to the tool that applied in the repository at that time: its project tool, else the personal tool.
+The first save of a key also takes the earlier uses that belong to no tool: those of the repository for a project tool, or those of all repositories for a personal tool.
 
 | Verdict | Meaning | Next step |
 | --- | --- | --- |
@@ -100,6 +101,7 @@ A project tool of another repository does not apply here. Its uses do not count 
    Remove private data from each input. These cases are the evals of the saved tool.
 4. Run the tests of the tool. If a test fails, fix the script or the test before you go on.
 5. Run `python3 scripts/toolsmith.py mark --key <key> --saved <tool-name> --scope <project|personal>`.
+   If a different script replaces a saved tool, give it a new tool name. The replacement starts with no uses. After a change to the same tool, keep its name and its uses.
 6. Tell the user the tool name, its scope, and its folder. A project tool is part of the diff, so name it in the PR.
 
 ## Promote at the rule
@@ -132,7 +134,7 @@ Get the approval of the user first, because a move changes the tool for each rep
 2. Run the tests of the tool in its new folder.
 3. From the repository of the old tool, run `python3 scripts/toolsmith.py mark --key <key> --saved <tool-name> --scope <new scope> --move`.
    `--move` retires the old tool: the project tool of this repository for `--scope personal`, or the personal tool for `--scope project`.
-   The recorded uses stay and count for the tool in its new scope.
+   The tool keeps its name and its uses. If the new scope already has a tool for the key, the moved tool replaces it, and the uses of the replaced tool do not count.
    Without `--move`, a personal save does not replace the project tool in its repository, and the helper prints a warning.
 4. If the old tool was promoted, change or remove its rule line, then promote the moved tool when it meets the rule.
 

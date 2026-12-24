@@ -16,15 +16,15 @@ record    appends one use of the script that KEY names. TASK names the ticket, b
 mark      records that KEY is saved as a library tool in SCOPE (project or personal),
           or that the tool is promoted to a rule. With --move, it also retires the tool of
           the other scope that applies here: a project tool of this repository for
-          --scope personal, or the personal tool for --scope project. The uses stay.
+          --scope personal, or the personal tool for --scope project. The tool keeps its uses.
 status    prints the verdict for each key: once, save, saved, promote, or promoted.
 
 Each row names the repository of the use: the origin remote of the Git repository that holds
---project (default: the current folder), else the path of its Git folder. A project tool counts
-only the uses in its repository. A personal tool counts the uses in every repository, except the
-uses that a project tool of the same key already counts. A task is a task name in one repository.
-A save with another tool name replaces the tool of that scope. A promotion applies only to the tool
-that it names, so a replacement or a moved tool starts without a promotion.
+--project (default: the current folder), else the path of its Git folder. A use belongs to the tool
+that applied there at that time: the project tool of the repository, else the personal tool. The
+first save of a key also takes the earlier uses that belong to no tool. A task is a task name in one
+repository. A save with another tool name replaces the tool of that scope and starts with no uses.
+A move keeps the uses. A replacement or a moved tool starts without a promotion.
 
 The log is JSON Lines at --log, else TOOLSMITH_LOG, else
 $XDG_STATE_HOME/toolsmith/uses.jsonl (default ~/.local/state/toolsmith/uses.jsonl).
@@ -173,30 +173,6 @@ def save_slot(row):
     return (scope, row.get("repo")) if scope == "project" else (scope, None)
 
 
-def active_tools(rows):
-    """Replay the saves, moves, and promotions of one key in log order.
-
-    Give each slot that holds a tool now its save row and the promotion of that tool, if any.
-    A save of the same tool again keeps the first save. A save of another tool replaces it
-    and drops the promotion. A retired row empties the slot.
-    """
-    active = {}
-    for row in rows:
-        event = row["event"]
-        if event not in ("saved", "retired", "promoted"):
-            continue
-        slot = save_slot(row)
-        current = active.get(slot)
-        if event == "saved":
-            if current is None or current["save"].get("tool") != row.get("tool"):
-                active[slot] = {"save": row, "promoted": None}
-        elif event == "retired":
-            active.pop(slot, None)
-        elif current is not None and current["save"].get("tool") == row.get("tool"):
-            current["promoted"] = row
-    return active
-
-
 def tool_here(active, repo):
     """Give the tool that applies in REPO: its project tool, else the personal tool."""
     if repo is not None and ("project", repo) in active:
@@ -204,28 +180,55 @@ def tool_here(active, repo):
     return active.get(("personal", None))
 
 
+def replay(rows):
+    """Read the rows of one key in log order. Give the tools that apply now, and the uses of no tool.
+
+    Each tool has its save row, its promotion if any, and its own uses. A use belongs to the tool
+    that applied in its repository at that time. The first save takes the uses that no tool has yet,
+    because they led to the tool. A save of the same tool name again changes nothing. A save of
+    another name replaces the tool and starts with no uses. A move keeps the uses of the tool.
+    """
+    active, loose = {}, []
+    for row in rows:
+        event, slot = row["event"], save_slot(row)
+        current = active.get(slot)
+        if event == "use":
+            entry = tool_here(active, row.get("repo"))
+            (entry["uses"] if entry else loose).append(row)
+        elif event == "promoted":
+            if current and current["save"].get("tool") == row.get("tool"):
+                current["promoted"] = row
+        elif event == "saved":
+            source = None
+            if "moved_from" in row:
+                source = active.pop(save_slot({**row, "scope": row["moved_from"]}), None)
+            if source is None and current and current["save"].get("tool") == row.get("tool"):
+                continue
+            def fits(use, slot=slot):
+                return slot[0] == "personal" or use.get("repo") == slot[1]
+            taken = [u for u in loose if fits(u)]
+            loose = [u for u in loose if not fits(u)]
+            uses = (source["uses"] if source else []) + taken
+            active[slot] = {"save": row, "promoted": None, "uses": uses}
+    return active, loose
+
+
 def summarize(rows, key, repo, at):
     """Give the verdict for KEY as seen from REPO (None outside a Git repository).
 
-    A project tool of REPO wins. Else the personal tool of KEY applies. A project tool counts the
-    uses in REPO. A personal tool, or a key with no tool here, counts each use that no project
-    tool of KEY in another repository counts. Retired tools count nothing.
+    A project tool of REPO wins. Else the personal tool of KEY applies. A tool counts its own uses.
+    A key with no tool here counts the uses that belong to no tool.
     """
-    rows = [r for r in rows if r["key"] == key]
-    active = active_tools(rows)
-    project_repos = {slot_repo for scope_, slot_repo in active if scope_ == "project"}
+    active, loose = replay([r for r in rows if r["key"] == key])
     entry = tool_here(active, repo)
+    uses = entry["uses"] if entry else loose
+    # Uses that ask for a wider scope: of a project tool elsewhere, or of a script that no tool holds.
+    others = [u for slot, tool in active.items() if slot[0] == "project" and tool is not entry for u in tool["uses"]]
+    others += loose if entry else []
     save = entry["save"] if entry else None
     scope = row_scope(save) if save else None
     promoted = entry["promoted"] if entry else None
 
-    def counts(row):
-        if scope == "project":
-            return row.get("repo") == repo
-        return row.get("repo") not in project_repos
-
-    all_uses = [r for r in rows if r["event"] == "use"]
-    uses = [r for r in all_uses if counts(r)]
     since = at - dt.timedelta(days=PROMOTE_DAYS)
     recent = [r for r in uses if since <= parse_time(r["time"]) <= at]
     counted = [r for r in recent if r.get("eval")]
@@ -246,7 +249,7 @@ def summarize(rows, key, repo, at):
         "tool": save["tool"] if save else None,
         "uses": len(uses),
         "use_repos": sorted({r.get("repo") or "" for r in uses}),
-        "other_repos": sorted({r.get("repo") or "" for r in all_uses if not counts(r)}),
+        "other_repos": sorted({r.get("repo") or "" for r in others} - {repo or ""}),
         "window_days": PROMOTE_DAYS,
         "window_start": since.isoformat(),
         "window_end": at.isoformat(),
@@ -318,12 +321,12 @@ def warn(text):
     print(f"toolsmith: {text}", file=sys.stderr)
 
 
-def old_rule_note(entry, tool):
+def old_rule_note(entry):
     """Say that the rule line of a tool that leaves its slot no longer applies."""
-    if entry and entry["promoted"]:
-        old = entry["save"].get("tool")
-        warn(f"the rule line in {entry['promoted']['where']} points to {old}, not {tool}: "
-             "change or remove that line. The new tool starts without a promotion.")
+    if entry["promoted"]:
+        warn(f"the rule line in {entry['promoted']['where']} points to {entry['save'].get('tool')} in the "
+             f"{row_scope(entry['save'])} scope, which no longer applies: change or remove that line. "
+             "The new tool starts without a promotion.")
 
 
 def cmd_mark(args):
@@ -333,7 +336,6 @@ def cmd_mark(args):
     at = now()
     rows = read_log(path)
     summary = summarize(rows, key, repo, at)
-    new_rows = []
     if args.promoted:
         if args.scope or args.move:
             raise ToolsmithError("--scope and --move go with --saved. A promotion uses the scope of the saved tool.")
@@ -343,40 +345,36 @@ def cmd_mark(args):
                "scope": summary["scope"], "tool": summary["tool"]}
         if summary["scope"] == "project":
             row["repo"] = repo
-        new_rows.append(row)
     else:
         if not args.scope:
             raise ToolsmithError("--saved needs --scope project or --scope personal")
         if args.scope == "project" and repo is None:
             raise ToolsmithError("a project tool needs a Git repository. Run from the project, or give --project DIR.")
-        if summary["uses"] == 0 and not any(r["key"] == key and r["event"] == "use" and r.get("repo") == repo for r in rows):
+        if summary["tool"] is None and summary["uses"] == 0:
             raise ToolsmithError(f"{key} has no recorded use. Record the uses first.")
-        active = active_tools([r for r in rows if r["key"] == key])
-        slot = ("project", repo) if args.scope == "project" else ("personal", None)
-        other = ("personal", None) if args.scope == "project" else ("project", repo)
+        active, _ = replay([r for r in rows if r["key"] == key])
+        row = {"time": at.isoformat(), "event": "saved", "key": key, "tool": args.saved, "scope": args.scope, "repo": repo}
+        other = "personal" if args.scope == "project" else "project"
+        current = active.get(save_slot(row))
+        source = active.get(save_slot({**row, "scope": other}))
         if args.move:
-            source = active.get(other)
             if source is None:
-                what = "a project tool of this repository" if other[0] == "project" else "a personal tool"
+                what = "a project tool of this repository" if other == "project" else "a personal tool"
                 raise ToolsmithError(f"--move needs {what} for {key}. Nothing to move.")
-            retired = {"time": at.isoformat(), "event": "retired", "key": key, "scope": other[0],
-                       "tool": source["save"].get("tool")}
-            if other[0] == "project":
-                retired["repo"] = repo
-            new_rows.append(retired)
-            old_rule_note(source, args.saved)
-        elif args.scope == "personal" and active.get(other):
-            warn(f"the project tool {active[other]['save'].get('tool')} of {key} still applies in this repository. "
+            if source["save"].get("tool") != args.saved:
+                raise ToolsmithError(f"a move keeps the tool name: {source['save'].get('tool')}. To save another tool, "
+                                     "leave out --move.")
+            row["moved_from"] = other
+            old_rule_note(source)
+            if current:
+                warn(f"the move replaces the {args.scope} tool {current['save'].get('tool')} of {key}. "
+                     "The uses of that tool do not count for the moved tool.")
+        elif source and args.scope == "personal":
+            warn(f"the project tool {source['save'].get('tool')} of {key} still applies in this repository. "
                  "To move it to the personal scope, add --move.")
-        current = active.get(slot)
-        if current and current["save"].get("tool") != args.saved:
-            old_rule_note(current, args.saved)
-        row = {"time": at.isoformat(), "event": "saved", "key": key, "tool": args.saved, "scope": args.scope}
-        if args.scope == "project":
-            row["repo"] = repo
-        new_rows.append(row)
-    for row in new_rows:
-        append(path, row)
+        if current and (args.move or current["save"].get("tool") != args.saved):
+            old_rule_note(current)
+    append(path, row)
     print_summary(summarize(read_log(path), key, repo, at))
     return 0
 
@@ -486,7 +484,7 @@ def parser():
     group.add_argument("--promoted", metavar="WHERE", help="the file that holds the rule line")
     p.add_argument("--scope", choices=SCOPES, help="with --saved: the library that holds the tool")
     p.add_argument("--move", action="store_true",
-                   help="with --saved: retire the tool of the other scope that applies here; its uses stay")
+                   help="with --saved: retire the tool of the other scope that applies here; the tool keeps its uses")
     p.add_argument("--project", metavar="DIR", help="a folder of the project repository; default: the current folder")
     p.add_argument("--log")
     p.set_defaults(func=cmd_mark)

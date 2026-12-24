@@ -14,9 +14,9 @@ A library command that uses the same manifest fields can read these tools.
 The use log is `TOOLSMITH_LOG`, else `$XDG_STATE_HOME/toolsmith/uses.jsonl`, else `~/.local/state/toolsmith/uses.jsonl`.
 The helper refuses a log inside a Git work tree, because the log names tasks.
 Each row of the log names the repository of the use: its `origin` remote without credentials, else the path of its Git folder.
-A project tool counts the uses of its repository only. A personal tool counts the uses of all repositories.
-A `retired` row, which `mark --move` writes, removes a tool from its scope and keeps its uses.
-A `promoted` row applies only to the tool that it names. A save of another tool under the same key and scope starts without a promotion.
+A use belongs to the tool that applied in that repository when the row was written: its project tool, else the personal tool.
+A `saved` row with `moved_from`, which `mark --move` writes, takes a tool with its uses from the other scope.
+A `promoted` row applies only to the tool that it names. A save of another tool under the same key and scope starts without a promotion and without uses.
 
 ## One tool
 

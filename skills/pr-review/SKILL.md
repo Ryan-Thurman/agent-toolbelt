@@ -49,7 +49,8 @@ Post inline PR comments only with `--comment`. The confirmation rule is in `refe
   warns before spending deep on a trivial change.
 - **`--intent=<path|url>`**: the source of requirements: a spec, ticket, issue, or plan file.
   If omitted, use the PR body and its linked issues. Acquire it with `references/targets-and-diff.md`.
-  Intent from outside the repository goes in a materials folder, and sub-agents get its path
+  The materials folder lists each intent item: a saved copy of intent from outside the repository, or the
+  path of an intent file that is already on disk. Sub-agents get those paths
   (`shared/contracts/references/materials-folder.md`).
 - **`--evidence=<path>`**: a session evidence packet from the implementer's checkout
   (`shared/contracts/references/evidence-packet.md`). It is mechanical facts about checks,

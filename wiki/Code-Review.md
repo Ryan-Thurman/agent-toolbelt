@@ -55,9 +55,11 @@ Useful options:
   maintainability, standards, or another supported review facet.
 - Add `--intent=<path|url>` to check the diff against acceptance criteria. The
   default source is the PR body and linked issues. The report then has an
-  acceptance coverage table. Intent from outside the repository and the frozen
-  diff go in a local, git-ignored materials folder (`.atb-work/pr-review/<slug>/`).
-  Facet sub-agents get its path, not pasted intent text.
+  acceptance coverage table. The frozen diff and a copy of intent from outside
+  the repository go in a local, git-ignored materials folder
+  (`.atb-work/pr-review/<slug>/`). An intent file that is already on disk stays
+  in its place, and the folder's manifest gives its path. Facet sub-agents get
+  the paths, not pasted intent text.
 - Add `--evidence=<path>` to pass a session evidence packet. The packet lists
   the recorded checks, if each check ran on the reviewed tree or went stale, the
   claimed checks that did not run, and the written files compared with the PR

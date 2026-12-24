@@ -3991,7 +3991,7 @@ window.AGENT_TOOLBELT_DATA = {
         ".codex-plugin",
         ".agents/plugins"
       ],
-      "purpose": "Describe and index the skills-only native plugin for the three supported hosts.",
+      "purpose": "Describe and index the native plugin for the three supported hosts. Only the Claude Code manifest lists commands.",
       "recommendation": "Keep manifests and marketplace metadata aligned; these are plugin metadata, not additional skill copies."
     },
     {

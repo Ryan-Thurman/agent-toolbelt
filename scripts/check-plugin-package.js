@@ -79,7 +79,7 @@ for (const [host, manifest] of manifests) {
     errors.push(`${host} manifest license must be MIT`);
   }
   if (manifest.description !== "Reusable AI-agent skills for software delivery workflows.") {
-    errors.push(`${host} manifest must describe the skills-only plugin surface`);
+    errors.push(`${host} manifest must have the canonical description`);
   }
   if (Object.prototype.hasOwnProperty.call(manifest, "hooks")) {
     errors.push(`${host} manifest must not declare hooks by default`);
@@ -160,7 +160,7 @@ function checkCatalog(catalog, relativePath, sourceResolver, manifestPath) {
     errors.push(`${relativePath} plugin version must be ${expectedVersion}`);
   }
   if (entry.description && entry.description !== "Reusable AI-agent skills for software delivery workflows.") {
-    errors.push(`${relativePath} plugin description must describe the skills-only surface`);
+    errors.push(`${relativePath} plugin description must be the canonical description`);
   }
   const source = typeof entry.source === "string"
     ? entry.source

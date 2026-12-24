@@ -26,7 +26,7 @@ If the request does not decide, use `--scan`.
 | --- | --- | --- | --- |
 | `--scan` | Prepare an item before a refinement meeting, or run with no person present. | Steps 1 to 6. Ask no questions. | Refined draft, question register, and owner packets. |
 | `--live` | Resolve the open questions with the user now. | Steps 1 to 6, then the live rounds in `references/question-strategy.md`. | Updated spec and decision log. |
-| `--check` | Check whether a story is ready. | Read `references/readiness-review.md`. | Readiness verdict with findings. The item does not change. |
+| `--check` | Check whether a story is ready. | Step 1, then `references/readiness-review.md`. | Readiness verdict with findings. The item does not change. |
 
 Choose the depth with `shared/contracts/references/depth-levels.md` and state it first.
 The depth sets how many reviewer lenses run in step 6. The scan and the criteria run at every level.

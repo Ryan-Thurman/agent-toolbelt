@@ -33,7 +33,7 @@ Do not write a full threat report for one story. Otherwise list the trust-bounda
 
 Give each subagent only these inputs:
 
-1. The path of the refined draft. Paste its text only when the subagent cannot read files.
+1. The path of the refined draft. For `--check`, it is the path of the item in the materials folder. Paste its text only when the subagent cannot read files.
 2. The purpose of the item and who uses the result.
 3. The settled decisions. The lens must not reopen them.
 4. The lens checks from the table above.

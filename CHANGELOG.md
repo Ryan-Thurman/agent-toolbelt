@@ -4,7 +4,7 @@
 
 ### Added
 
-- `simplify-code` has two more scripts for steps that need no judgment. `scripts/mutation-check.py` shows that a test can fail. It runs the test, removes or replaces the protected lines, runs the test again, restores the file byte for byte, and runs the test a third time. The failure must match `--expect`. The script restores the file on a signal, and it keeps a backup copy when the restore fails. `scripts/report-path.py` prints the default report path `.atb-work/simplify-code/<scope-slug>.md`. It makes the slug from the scope or the branch, creates the folder, and adds `*` to `.atb-work/.gitignore`. `scripts/test-simplify-code-scripts.py` tests both scripts.
+- `simplify-code` has two more scripts for steps that need no judgment. `scripts/mutation-check.py` shows that a test can fail. It runs the test, removes or replaces the protected lines, runs the test again, restores the file byte for byte, and runs the test a third time. The failure must match `--expect`. The script restores the file on a signal, and it keeps a backup copy when the restore fails. If the file changes during the baseline run, the script does not mutate it and exits 2. `scripts/report-path.py` prints the default report path `.atb-work/simplify-code/<scope-slug>.md`. It makes the slug from the scope or the branch, creates the folder, and adds `*` to `.atb-work/.gitignore`. `scripts/test-simplify-code-scripts.py` tests both scripts.
 
 ## v1.7.1 - 2026-12-23
 

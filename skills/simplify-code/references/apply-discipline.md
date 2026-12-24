@@ -39,6 +39,7 @@ If you cannot answer these, you are not ready to simplify it. Mark it `review` a
   - If a removal breaks the syntax, give `--replace '<one line with its indentation>'`, for example `    return 0`.
   - Exit 0 prints `CAUGHT` and the matching output line. Exit 1 prints the reason that the check is not proven.
     Exit 2 is a setup error. If the restore failed, it names the backup copy.
+    If the file changed during the baseline run, the script does not mutate it and exits 2. Run the check again.
   - Record each command and its output. Without Python 3, do the same steps by hand.
   Read `shared/contracts/references/test-driven-development.md#Implement one behavior at a time` for the red rule.
 - **Rule of 500:** if a cleanup touches more than ~500 lines, use a codemod / AST transform, not

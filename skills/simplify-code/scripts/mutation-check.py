@@ -15,6 +15,7 @@ TEXT replaces all the lines, so give its indentation too.
 The script never runs a shell. It writes PATH only for the mutated run, and it restores
 the file on exit, on SIGINT, on SIGTERM, and on SIGHUP. Before the mutation, it prints the
 path of a backup copy on stderr. If the script is killed, copy the backup back by hand.
+If PATH changes during the baseline run, the script does not mutate it and exits 2.
 If another program changes PATH during the mutated run, the script does not overwrite it
 and names the backup.
 
@@ -112,6 +113,14 @@ def restore(path, original, mutated, backup):
     return None
 
 
+def unchanged(path, original):
+    """Return True when path is still a regular file with the original bytes."""
+    try:
+        return not path.is_symlink() and path.is_file() and path.read_bytes() == original
+    except OSError:
+        return False
+
+
 def check(args, command, path):
     first, last = line_range(args.lines)
     original = path.read_bytes()
@@ -132,6 +141,11 @@ def check(args, command, path):
     backup = Path(tempfile.mkdtemp(prefix="mutation-check-")).resolve() / path.name
     backup.write_bytes(original)
     print("backup: %s" % backup, file=sys.stderr, flush=True)
+    # The baseline run, an editor, or a formatter can change the file. Keep their edits.
+    if not unchanged(path, original):
+        shutil.rmtree(backup.parent, ignore_errors=True)
+        raise SetupError("%s changed during the baseline run, so the script did not mutate it. "
+                         "Run the check again on the new contents" % path)
     problem = None
     try:
         path.write_bytes(mutated)

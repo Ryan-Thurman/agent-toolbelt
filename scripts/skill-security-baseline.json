@@ -362,7 +362,7 @@
     {
       "path": "skills/simplify-code/scripts/mutation-check.py",
       "category": "Data Flow",
-      "pattern": "Tainted flow: 'mutated' from pathlib.Path.read_bytes (line 118, file read) → pathlib.Path.write_bytes (file write)",
+      "pattern": "Tainted flow: 'mutated' from pathlib.Path.read_bytes (line 127, file read) → pathlib.Path.write_bytes (file write)",
       "severity": "MEDIUM",
       "fingerprint": "3acf101ee57baa7e",
       "summary": "path.write_bytes(mutated)"
@@ -370,7 +370,7 @@
     {
       "path": "skills/simplify-code/scripts/mutation-check.py",
       "category": "Data Flow",
-      "pattern": "Tainted flow: 'original' from pathlib.Path.read_bytes (line 140, file read) → pathlib.Path.write_bytes (file write)",
+      "pattern": "Tainted flow: 'original' from pathlib.Path.read_bytes (line 154, file read) → pathlib.Path.write_bytes (file write)",
       "severity": "MEDIUM",
       "fingerprint": "87f141778b23f11b",
       "summary": "path.write_bytes(original)"

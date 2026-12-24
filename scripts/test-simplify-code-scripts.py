@@ -107,6 +107,19 @@ class MutationCheckTests(unittest.TestCase):
         self.assertEqual([b.read_text() for b in backups], [before])
         self.assertTrue((self.work / "calc.py").read_text().endswith("# edited\n"))
 
+    def test_a_change_during_the_baseline_is_kept_and_not_proof(self):
+        edited = CODE + "# edited\n"
+        script = ("import sys\nif 'edited' not in open('calc.py').read(): open('calc.py', 'a').write('# edited\\n')\n"
+                  "sys.exit(0 if 'total' in open('calc.py').read() else 'sum is wrong')\n")
+        done = subprocess.run(
+            [sys.executable, str(MUTATION), "--file", "calc.py", "--lines", "2-3", "--expect", "sum", "--",
+             sys.executable, "-c", script],
+            cwd=self.work, env=self.environment, capture_output=True, text=True, timeout=60)
+        self.assert_result(done, 2, "changed during the baseline run")
+        self.assertNotIn("CAUGHT", done.stdout)
+        self.assertEqual((self.work / "calc.py").read_text(), edited)
+        self.assertEqual(list(self.scratch.iterdir()), [], "a backup stayed")
+
     def test_terminate_and_hangup_restore_the_file(self):
         for number in (signal.SIGTERM, signal.SIGHUP):
             ready = self.base / ("ready-%d" % number)

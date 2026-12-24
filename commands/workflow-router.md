@@ -5,6 +5,8 @@ argument-hint: "<goal-or-current-state>"
 
 # /workflow-router
 
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`.
+
 Read the target repository's instructions and the user's requested outcome.
 Choose from workflows that are actually installed.
 

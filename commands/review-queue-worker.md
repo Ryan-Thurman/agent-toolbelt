@@ -5,6 +5,8 @@ argument-hint: "[--report-only] [--worker=id] [--max=N] [--tier=light|standard|d
 
 # /review-queue-worker
 
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`.
+
 Use `/review-queue-worker --report-only` for a trial. It reviews the pending jobs without `--comment`, posts nothing, and changes no job. Use `/enqueue-review` to add jobs.
 
 **Arguments:** `$ARGUMENTS`

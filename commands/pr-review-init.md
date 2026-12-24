@@ -5,6 +5,8 @@ argument-hint: "[--print] [--refresh]"
 
 # /pr-review-init
 
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`.
+
 Use `/pr-review-init` to draft the target repo's `.pr-review.md` from repo evidence.
 
 **Arguments:** `$ARGUMENTS`

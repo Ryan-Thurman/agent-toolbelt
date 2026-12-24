@@ -34,7 +34,7 @@ The run used a clean checkout of the Toolbelt at commit 8ac3e11 (plugin version 
 
 The obvious alternative is plugin mode only: each person runs `claude --plugin-dir <toolbelt-folder>`, or the Codex equivalent, once. This is the primary path in [Installation](../Installation.md), and it needs no change in your repositories. It costs you three things here.
 
-- The plugin exposes 44 skills, 0 commands, and 0 hooks (Installation, "Cross-host plugin"). The `/command` entries, the `AGENTS.md` and `CLAUDE.md` pointers, and the Cursor routing rule exist only with `install.sh`.
+- The plugin has no hooks, and only the Claude Code plugin has commands (Installation, "Cross-host plugin"). Commands for Cursor, the `AGENTS.md` and `CLAUDE.md` pointers, and the Cursor routing rule exist only with `install.sh`.
 - Each person installs for themselves. Nothing in the repository pins a version, so two people can run different versions. This is practice, not a statement in the Toolbelt docs.
 - Cursor's public marketplace is not approved. The Toolbelt docs say that publishing has not been performed. Cursor users need `cursor-agent --plugin-dir` or `install.sh` in any case.
 

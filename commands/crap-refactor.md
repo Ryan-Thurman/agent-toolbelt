@@ -5,6 +5,8 @@ argument-hint: "<target>"
 
 # /crap-refactor
 
+Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `workflows/` is in the Toolbelt, not in the project. The Toolbelt root is `${CLAUDE_PLUGIN_ROOT}`.
+
 Use `/crap-refactor` to apply a behavior-preserving CRAP refactor after `/do-crap-analysis` reports **REFACTOR** and the user confirms.
 
 **Arguments:** `$ARGUMENTS`

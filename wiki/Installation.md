@@ -311,7 +311,7 @@ application* in a multi-root workspace, promote those rules to **Cursor User Rul
 
 ## Cross-host plugin
 
-The repository root is the canonical skills-only plugin package. It contains
+The repository root is the canonical plugin package. It contains
 one shared `skills/` tree with 51 on-demand skills, and these manifests:
 
 | Host | Manifest | Marketplace catalog |
@@ -322,8 +322,12 @@ one shared `skills/` tree with 51 on-demand skills, and these manifests:
 | Antigravity | `plugin.json` | None |
 | Pi | The `pi` key in `package.json` | None |
 
-The Claude Code plugin has 0 commands and 0 hooks. The root `commands/` remain available through
-`install.sh`. The `cursor-hooks` pack remains available through `install.sh`, but its manifest and
+The Claude Code plugin also loads 36 commands from `commands/`: each command that has no skill of the same
+name, such as `/agent-toolbelt:code-smell` and `/agent-toolbelt:dev-plan`. A command starts one mode or step of a
+skill. The Codex and Cursor plugins load no commands, so name the skill and the step there. `install.sh` installs
+all commands for Cursor and Claude Code.
+
+No plugin has hooks. The `cursor-hooks` pack remains available through `install.sh`, but its manifest and
 scripts live under `optional/cursor-hooks/` so installing the plugin does not enable hooks automatically.
 
 The Claude and Codex catalogs also have an optional Auto Agent entry.

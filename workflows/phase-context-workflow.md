@@ -17,15 +17,16 @@ Plan the work
 
 Each step names an operation of the skill. The forms that you type depend on how the Toolbelt is loaded.
 
-| Operation | Plugin mode: name the operation to the skill | Installed commands |
+| Operation | Name the operation to the skill | Command |
 | --- | --- | --- |
 | Create a phase | `/agent-toolbelt:phase-context-workflow create phase <n> for room <room-slug>` | `/phase-create <room-slug> --phase <n> --title <title>` |
 | Start a phase | `/agent-toolbelt:phase-context-workflow start phase <n> of room <room-slug>` | `/phase-start <room-slug> --phase <n>` |
 | Close a phase | `/agent-toolbelt:phase-context-workflow close phase <n> of room <room-slug>` | `/phase-close <room-slug> --phase <n> [--tests <command-or-summary>]` |
 | Show status | `/agent-toolbelt:phase-context-workflow show status of room <room-slug>` | `/phase-status <room-slug>` |
 
-The plugin build has no slash commands for these operations.
-The installed commands exist only after `./install.sh --harness <host> phase-context-workflow <project>`.
+The skill form works in each plugin. In the Claude Code plugin, the commands have a prefix, for example `/agent-toolbelt:phase-start`.
+The Codex and Cursor plugins have no commands. `./install.sh --harness <host> phase-context-workflow <project>` installs
+the commands with no prefix for Cursor and Claude Code.
 
 Phase files stay in `.acc/phases/<room-slug>/`, which is local session state. A project that tracks them uses `docs/agent-command-center/phases/` instead.
 

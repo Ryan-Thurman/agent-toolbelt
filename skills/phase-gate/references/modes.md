@@ -37,13 +37,24 @@ path. Host detection follows `shared/contracts/references/providers.md`.
   After each fix commit in solo mode, run the checks again on the new head and build a new packet before the next review.
 - **Acceptance evidence.** If a phase criterion describes behavior that a user or a host sees,
   read `references/acceptance-evidence.md` and add its result to the packet.
-- **Materials.** Read `shared/contracts/references/materials-folder.md`. Use `.atb-work/phase-gate/<slug>/`,
-  with the PR number as the slug (`pr-123`), or the branch name when there is no PR.
-  When the acceptance criteria come from a URL or a tracker, save them as `source.md` and pass
-  `--intent=<absolute path of source.md>`. When they are in a repository file, pass that path and add a manifest row for it.
-  Save the scoped plan section as `plan-section.md`. Add a manifest row for the evidence packet at its own path.
-  In the reviewer prompt, give the folder path and the plan section path. Do not paste the plan section.
-  After each fix commit, update the packet row. The criteria and the plan section do not change between rounds.
+- **Materials.** Read `shared/contracts/references/materials-folder.md`. Use `.atb-work/phase-gate/<slug>/`.
+  The key is `pr-<number>` (`pr-123`), or the branch name when there is no PR. Make the slug from the key with
+  the slug rule of the contract (the branch `phase/2-api` gives `phase-2-api`).
+  The acceptance criteria and the scoped plan section are stable inputs (contract -> "Stable inputs").
+  Capture them once, before the first review round, and record the SHA-256 of each:
+  - Criteria from a URL or a tracker: save them as `source.md`.
+  - Criteria in a committed repository file: save the file at the head commit of the first round as `source.md`
+    (`git show <commit>:<path>`), and write `<commit>:<path>` in the Source column.
+  - Criteria in any other file on disk: copy the file as it is now to `source.md`, with its path as the Source.
+  - The plan section: save it as `plan-section.md`, with the plan path and the commit as the Source.
+
+  Pass `--intent=<absolute path of source.md>`. In the reviewer prompt, give the folder path and the plan section
+  path, and name the plan section as an intent file. Do not paste the plan section.
+  Add a manifest row for the evidence packet at its own path. After each fix commit, update the packet row.
+  Before each round and before the merge decision, compute the hashes of `source.md` and `plan-section.md` again.
+  If one is different, the verdicts of the earlier rounds are not valid. Stop, tell the user which file changed,
+  and do not merge. Capture the inputs again only when the user confirms the new criteria, then review the current
+  head again as round 1.
 - **Branch with no PR.** Team and solo flows need a PR to post to. For a branch target with no open PR,
   run as `--no-post`, print the verdict, and stop. Solo mode never merges a branch.
 - **No sub-agent tool.** The main agent runs the review in its own session, labeled

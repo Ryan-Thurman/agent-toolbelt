@@ -20,6 +20,7 @@ Audit a bounded target for security risks. Default behavior is read-only review.
    CI definitions, and supplied logs or architecture artifacts.
    Read `shared/contracts/references/materials-folder.md`. Save the request with its scope as `source.md`,
    and each supplied log, artifact, or design or threat report, in `.atb-work/security-audit/<scope-slug>/`.
+   Make `<scope-slug>` from a short scope name with the slug rule of that contract. Use the same slug for the report.
    Do not copy repository files there.
 2. Before you run any local tool, send data to a network service, or start active testing,
    read `references/audit-boundaries.md`.

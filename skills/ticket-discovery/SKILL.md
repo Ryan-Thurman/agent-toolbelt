@@ -17,7 +17,8 @@ Report only. Edit files only after the user reviews the brief and asks to contin
 ## Steps
 
 1. Read `shared/contracts/references/materials-folder.md`. Save the ticket as `source.md`, with its comments
-   and linked documents, in `.atb-work/ticket-discovery/<scope-slug>/`.
+   and linked documents, in `.atb-work/ticket-discovery/<scope-slug>/`. Make `<scope-slug>` from the ticket key,
+   or from a short scope name, with the slug rule of that contract. Use the same slug for the brief.
    Then parse the ticket into target, precedent, requested change, and success signal.
 2. Find the precedent first. Read its setup, fixtures, commands, CI hooks, and scenarios.
    If you cannot find it, report that result and recommend `tech-backlog-assessment` or a spike.

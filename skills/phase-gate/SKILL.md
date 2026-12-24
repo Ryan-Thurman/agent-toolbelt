@@ -31,7 +31,8 @@ Read `references/modes.md` before you run either flow. It owns the steps and the
 - **Give the reviewer an independent packet.** Pass the source acceptance criteria as
   `--intent=<path|url>` and the session evidence packet as `--evidence=<path>`
   (`shared/contracts/references/evidence-packet.md`). Add the base/head to the prompt.
-  Keep the criteria and the scoped plan section in the materials folder, and give the reviewer their paths
+  Keep stable copies of the criteria and the scoped plan section in the materials folder, check their hashes
+  before each round, and give the reviewer their paths
   (`references/modes.md` -> "Inputs before the review").
   Do not pass the coding agent's private reasoning or self-summary.
   Do not tell the reviewer to ignore an area, skip a finding, or cap severity. For a Phased Delivery PR, when `phased-delivery` is installed, use the

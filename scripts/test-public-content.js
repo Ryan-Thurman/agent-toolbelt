@@ -34,6 +34,7 @@ try {
   write(source, 'skills/sample/SKILL.md', '# Runtime skill\n');
   write(source, 'shared/contracts/references/runtime.md', '# Required runtime reference\n');
   write(source, '.cursor-plugin/plugin.json', fs.readFileSync(path.join(root, '.cursor-plugin/plugin.json')));
+  fs.cpSync(path.join(root, 'commands'), path.join(source, 'commands'), { recursive: true });
   fs.copyFileSync(path.join(root, 'build-cursor-plugin.sh'), path.join(source, 'build-cursor-plugin.sh'));
   write(source, 'scripts/check-public-content.js', fs.readFileSync(path.join(root, 'scripts/check-public-content.js')));
   for (const name of ['templates', 'workflows', 'examples']) fs.mkdirSync(path.join(source, name));
@@ -71,10 +72,28 @@ try {
   checkPackage(output);
   assert(fs.existsSync(path.join(output, 'skills/sample/SKILL.md')));
   assert(fs.existsSync(path.join(output, 'shared/contracts/references/runtime.md')));
+  assert(fs.existsSync(path.join(output, 'commands/code-smell.md')));
+  assert(!fs.existsSync(path.join(output, 'commands/README.md')), 'the build copies only the listed commands');
+  const build = (target) => spawnSync('bash', [path.join(source, 'build-cursor-plugin.sh'), target], { cwd: source, encoding: 'utf8' });
+  const other = path.join(temp, 'other-folder');
+  write(other, 'keep.txt', 'user file\n');
+  const copy = path.join(temp, 'source-copy');
+  fs.cpSync(output, copy, { recursive: true });
+  write(copy, 'build-cursor-plugin.sh', '# a copy of the repository, not a build\n');
+  for (const [target, kept] of [[other, 'keep.txt'], [copy, 'build-cursor-plugin.sh'], [path.join(other, 'keep.txt'), '']]) {
+    assert.strictEqual(build(target).status, 2, `the build must not replace ${target}`);
+    assert(fs.existsSync(path.join(target, kept)));
+  }
+  const link = path.join(temp, 'link');
+  fs.symlinkSync(other, link);
+  assert.strictEqual(build(`${link}/`).status, 0, 'the build replaces a symlink');
+  assert(!fs.lstatSync(link).isSymbolicLink());
+  assert(fs.existsSync(path.join(other, 'keep.txt')), 'the target of the symlink stays');
   write(source, 'skills/sample/.env', 'TOKEN=synthetic-test-value\n');
   const rejected = spawnSync('bash', [path.join(source, 'build-cursor-plugin.sh'), output], { cwd: source, encoding: 'utf8' });
   assert.notStrictEqual(rejected.status, 0, 'a credential file inside a copied skill must block the build');
   assert(rejected.stderr.includes('private content'));
+  assert(!fs.existsSync(path.join(output, 'skills/sample/.env')), 'a rejected package must not replace the output');
   fs.rmSync(path.join(source, 'skills/sample/.env'));
   run('bash', [path.join(source, 'build-cursor-plugin.sh'), output], source);
   fs.mkdirSync(path.join(output, 'docs'));

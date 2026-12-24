@@ -98,9 +98,9 @@ Install it into a project:
 
 It adds `/handoff`, `/phase-create`, `/phase-start`, `/phase-close`, and
 `/phase-status`, plus templates for `.acc/phases/<room>/` phase files,
-handoffs, and context packets. In the Claude Code plugin, add the
-prefix, for example `/agent-toolbelt:phase-start`. The Codex and Cursor plugins have
-no slash commands. Name the operation to the skill there, for example
+handoffs, and context packets. The Claude Code plugin has these commands with a
+prefix, for example `/agent-toolbelt:phase-start`. The Grok Build (Cursor) plugin has them
+without a prefix. The Codex plugin has no commands. Name the operation to the skill there, for example
 `start phase 1 of room <room-slug>`. `/phase-close` reuses the `handoff` rules
 (reference durable artifacts, lead with the next action, capture ruled-out
 paths, redact secrets, keep it compact). It saves into `.acc/phases/<room>/`,

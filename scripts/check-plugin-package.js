@@ -89,17 +89,17 @@ for (const [host, manifest] of manifests) {
 if (cursor && cursor.skills !== "./skills/") {
   errors.push("Cursor skills path must be ./skills/");
 }
-if (cursor && (!Array.isArray(cursor.commands) || cursor.commands.length !== 0)) {
-  errors.push("Cursor commands must be explicitly suppressed with an empty array");
-}
 // A command with the name of a skill adds nothing in the plugin, because the skill has that name already.
 const pluginCommands = fs.readdirSync(path.join(root, "commands"))
   .filter((file) => file.endsWith(".md") && file !== "README.md")
   .filter((file) => !fs.existsSync(path.join(root, "skills", file.slice(0, -3), "SKILL.md")))
   .map((file) => `./commands/${file}`)
   .sort();
-if (claude && JSON.stringify([...(claude.commands || [])].sort()) !== JSON.stringify(pluginCommands)) {
-  errors.push("Claude Code commands must list each command that has no skill of the same name, and no other command");
+// Grok Build (formerly Cursor) reads .cursor-plugin before .claude-plugin, so both manifests need the list.
+for (const [host, manifest] of [["Claude Code", claude], ["Cursor", cursor]]) {
+  if (manifest && JSON.stringify([...(manifest.commands || [])].sort()) !== JSON.stringify(pluginCommands)) {
+    errors.push(`${host} commands must list each command that has no skill of the same name, and no other command`);
+  }
 }
 for (const file of [...pluginCommands, `${autoAgentRoot}/commands/auto-agent-plan.md`]) {
   const text = fs.readFileSync(path.join(root, file), "utf8");
@@ -245,8 +245,12 @@ if (build.status !== 0) {
       errors.push(`Cursor default build must omit private skill: ${id}`);
     }
   }
-  if (fs.existsSync(path.join(tempRoot, "commands"))) {
-    errors.push("Cursor build must contain 0 commands (commands directory is present)");
+  const builtCommandsDir = path.join(tempRoot, "commands");
+  const builtCommands = fs.existsSync(builtCommandsDir)
+    ? fs.readdirSync(builtCommandsDir).map((file) => `./commands/${file}`).sort()
+    : [];
+  if (JSON.stringify(builtCommands) !== JSON.stringify(pluginCommands)) {
+    errors.push("Cursor build must contain the commands that its manifest lists, and no other command");
   }
   for (const relativePath of ["hooks", "rules", ".cursor", ".claude", ".agents", "docs", "evals"]) {
     if (fs.existsSync(path.join(tempRoot, relativePath))) {

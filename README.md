@@ -4,7 +4,7 @@ Agent Toolbelt is an independent, general-purpose collection of reusable skills
 for software delivery. It has no AI-SDLC or team-workspace dependency.
 
 The native plugin is the primary installation path: one canonical `skills/`
-tree of on-demand skills, and support for Claude Code, Codex, Antigravity, Cursor, and Pi (not tested).
+tree of on-demand skills, and support for Claude Code, Codex, Antigravity, Grok Build (formerly Cursor), and Pi (not tested).
 
 ## What belongs here
 
@@ -32,7 +32,8 @@ The plugin is the main way to use the Toolbelt. Install it from GitHub:
 | Codex | `codex plugin marketplace add Ryan-Thurman/agent-toolbelt`<br>`codex plugin add agent-toolbelt@agent-toolbelt` | `codex plugin marketplace upgrade agent-toolbelt`<br>`codex plugin add agent-toolbelt@agent-toolbelt` | `$` or `/skills`, then `agent-toolbelt:skill-name` |
 | Antigravity | `agy plugin install https://github.com/Ryan-Thurman/agent-toolbelt` | Run the install command again | `/skill-name` |
 | Pi (not tested) | `pi install git:github.com/Ryan-Thurman/agent-toolbelt` | `pi update --extensions` | `/skill:skill-name` |
-| Cursor (local clone) | `cursor-agent --plugin-dir /path/to/agent-toolbelt` | `git pull` in the clone | `/skill-name` |
+| Grok Build (formerly Cursor) | The desktop app loads the plugin that you installed in Claude Code. Without Claude Code, run `./build-cursor-plugin.sh ~/.cursor/plugins/local/agent-toolbelt` in a clone | Update the Claude Code plugin, or `git pull` and build again. Then restart the app | `/skill-name` |
+| Cursor CLI (local clone) | `cursor-agent --plugin-dir /path/to/agent-toolbelt` | `git pull` in the clone | `/skill-name` |
 
 Natural-language requests can also match skills.
 The [generated
@@ -257,7 +258,7 @@ agent-toolbelt/
   install.sh        single installer entry point
   install/          per-pack file lists (install/<pack>.sh) + shared install/lib.sh
   build-cursor-plugin.sh
-                    assemble a private, user-scoped Cursor plugin from the packs
+                    assemble a private, user-scoped Grok Build (Cursor) plugin
   shared/           shared contracts and references that skills load
   scripts/          catalog, portal, and release build and check scripts
   wiki/             operational and compatibility guides

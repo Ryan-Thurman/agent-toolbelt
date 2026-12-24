@@ -3,9 +3,9 @@
 
 Usage:
     toolsmith.py find WORD [WORD...] [--root DIR]... [--json]
-    toolsmith.py record --key KEY --task TASK [--eval REF] [--note TEXT] [--log FILE]
-    toolsmith.py mark --key KEY (--saved TOOL | --promoted WHERE) [--log FILE]
-    toolsmith.py status [--key KEY] [--days N] [--log FILE] [--json]
+    toolsmith.py record --key KEY --task TASK [--eval REF] [--note TEXT] [--project DIR] [--log FILE]
+    toolsmith.py mark --key KEY (--saved TOOL --scope SCOPE | --promoted WHERE) [--project DIR] [--log FILE]
+    toolsmith.py status [--key KEY] [--project DIR] [--log FILE] [--json]
 
 find      lists the tools whose manifest (tool.toml) matches every word. Exit 1 when none match.
           Roots: each --root, else the project library (.toolsmith/library at the top of the
@@ -13,15 +13,22 @@ find      lists the tools whose manifest (tool.toml) matches every word. Exit 1 
           $XDG_DATA_HOME/toolsmith/library, else ~/.local/share/toolsmith/library).
 record    appends one use of the script that KEY names. TASK names the ticket, branch, or request.
           REF names the evidence that the output was correct: a test case or a check and its result.
-mark      records that KEY is saved as a library tool, or promoted to a rule.
+mark      records that KEY is saved as a library tool in SCOPE (project or personal),
+          or that the tool is promoted to a rule.
 status    prints the verdict for each key: once, save, saved, promote, or promoted.
+
+Each row names the repository of the use: the origin remote of the Git repository that holds
+--project (default: the current folder), else the path of its Git folder. A project tool counts
+only the uses in its repository. A personal tool counts the uses in every repository, except the
+uses that a project tool of the same key already counts. A task is a task name in one repository.
 
 The log is JSON Lines at --log, else TOOLSMITH_LOG, else
 $XDG_STATE_HOME/toolsmith/uses.jsonl (default ~/.local/state/toolsmith/uses.jsonl).
 The log must not be inside a Git work tree, because it names tasks.
 
-Promotion rule: at least 3 uses in the last N days (default 30), from at least 2 different
+Promotion rule: at least 3 uses from now minus 30 days through now, from at least 2 different
 tasks, and each counted use has an eval reference. Uses without --eval do not count.
+The window is fixed. Uses with a time after now do not count.
 """
 
 import argparse
@@ -29,14 +36,17 @@ import datetime as dt
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 KEY_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+REMOTE_RE = re.compile(r"^(?:[a-z][a-z0-9+.-]*://)?(?:[^@/]+@)?([^/:]+)(?::\d+)?[:/](.+)$", re.IGNORECASE)
+SCOPES = ("project", "personal")
 SAVE_USES = 2
 PROMOTE_USES = 3
 PROMOTE_TASKS = 2
-DEFAULT_DAYS = 30
+PROMOTE_DAYS = 30
 
 
 class ToolsmithError(Exception):
@@ -62,6 +72,47 @@ def git_top(start):
         if (folder / ".git").exists():
             return folder
     return None
+
+
+def run_git(folder, *args):
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(folder), *args], capture_output=True, text=True, check=False, timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
+
+
+def normalize_remote(url):
+    """Give one name to the HTTPS and SSH forms of a remote, without credentials."""
+    text = url.strip().rstrip("/")
+    match = REMOTE_RE.match(text)
+    if match:
+        text = f"{match.group(1).lower()}/{match.group(2).strip('/')}"
+    return text[:-4] if text.endswith(".git") else text
+
+
+def repo_identity(top):
+    """Name a repository the same way in each clone and worktree: its origin remote, else its Git folder."""
+    shown = run_git(top, "rev-parse", "--show-toplevel")
+    if shown and Path(shown).resolve() == top.resolve():
+        remote = run_git(top, "config", "--get", "remote.origin.url")
+        if remote:
+            return normalize_remote(remote)
+        common = run_git(top, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        if common:
+            folder = Path(common).resolve()
+            return str(folder.parent if folder.name == ".git" else folder)
+    return str(top.resolve())
+
+
+def context_repo(project):
+    start = Path(project).expanduser() if project else Path.cwd()
+    top = git_top(start.resolve())
+    return repo_identity(top) if top is not None else None
 
 
 def default_log():
@@ -108,17 +159,46 @@ def append(path, row):
         handle.write(json.dumps(row, sort_keys=True) + "\n")
 
 
-def summarize(rows, key, days, at):
-    since = at - dt.timedelta(days=days)
-    uses = [r for r in rows if r["key"] == key and r["event"] == "use"]
-    recent = [r for r in uses if parse_time(r["time"]) >= since]
+def row_scope(row):
+    return row.get("scope", "personal")
+
+
+def summarize(rows, key, repo, at):
+    """Give the verdict for KEY as seen from REPO (None outside a Git repository).
+
+    A project save in REPO wins. Else a personal save of KEY applies. A project tool counts the
+    uses in REPO. A personal tool, or a key with no save here, counts each use that no project
+    save of KEY in another repository counts.
+    """
+    rows = [r for r in rows if r["key"] == key]
+    saves = [r for r in rows if r["event"] == "saved"]
+    project_repos = {r.get("repo") for r in saves if row_scope(r) == "project"}
+    here = [r for r in saves if row_scope(r) == "project" and r.get("repo") == repo]
+    personal = [r for r in saves if row_scope(r) == "personal"]
+    if here:
+        scope, save = "project", here[-1]
+    else:
+        scope, save = ("personal", personal[-1]) if personal else (None, None)
+
+    def counts(row):
+        if scope == "project":
+            return row.get("repo") == repo
+        return row.get("repo") not in project_repos
+
+    all_uses = [r for r in rows if r["event"] == "use"]
+    uses = [r for r in all_uses if counts(r)]
+    since = at - dt.timedelta(days=PROMOTE_DAYS)
+    recent = [r for r in uses if since <= parse_time(r["time"]) <= at]
     counted = [r for r in recent if r.get("eval")]
-    tasks = sorted({r["task"] for r in counted})
-    saved = [r["tool"] for r in rows if r["key"] == key and r["event"] == "saved"]
-    promoted = [r["where"] for r in rows if r["key"] == key and r["event"] == "promoted"]
+    tasks = sorted({(r.get("repo") or "", r["task"]) for r in counted})
+    promoted = [
+        r for r in rows
+        if r["event"] == "promoted" and scope is not None and row_scope(r) == scope
+        and (scope == "personal" or r.get("repo") == repo)
+    ]
     if promoted:
         verdict = "promoted"
-    elif not saved:
+    elif save is None:
         verdict = "save" if len(uses) >= SAVE_USES else "once"
     elif len(counted) >= PROMOTE_USES and len(tasks) >= PROMOTE_TASKS:
         verdict = "promote"
@@ -127,77 +207,116 @@ def summarize(rows, key, days, at):
     return {
         "key": key,
         "verdict": verdict,
+        "scope": scope,
+        "repo": repo,
+        "tool": save["tool"] if save else None,
         "uses": len(uses),
-        "recent_uses": len(recent),
+        "use_repos": sorted({r.get("repo") or "" for r in uses}),
+        "other_repos": sorted({r.get("repo") or "" for r in all_uses if not counts(r)}),
+        "window_days": PROMOTE_DAYS,
+        "window_start": since.isoformat(),
+        "window_end": at.isoformat(),
+        "uses_in_window": len(recent),
         "uses_with_eval": len(counted),
-        "tasks_with_eval": tasks,
-        "days": days,
-        "tool": saved[-1] if saved else None,
-        "promoted_to": promoted[-1] if promoted else None,
+        "tasks_with_eval": [{"repo": r or None, "task": t} for r, t in tasks],
+        "promoted_to": promoted[-1]["where"] if promoted else None,
     }
 
 
 def advice(summary):
     verdict = summary["verdict"]
+    if verdict == "once" and summary["uses"] == 0:
+        return "no use counts here: the uses of this key belong to a project tool of another repository"
     if verdict == "once":
         return "first use: keep the script until the task ends"
     if verdict == "save":
-        return "second use: save the script as a library tool, then run mark --saved"
+        if len(summary["use_repos"]) > 1:
+            return (f"second use, from {len(summary['use_repos'])} repositories: save the script as a personal tool, "
+                    "then run mark --saved TOOL --scope personal")
+        return "second use: save the script as a library tool, then run mark --saved TOOL --scope SCOPE"
     if verdict == "saved":
         need_uses = max(PROMOTE_USES - summary["uses_with_eval"], 0)
         need_tasks = max(PROMOTE_TASKS - len(summary["tasks_with_eval"]), 0)
-        return f"saved: promotion needs {need_uses} more use(s) with an eval and {need_tasks} more task(s)"
+        text = (f"saved ({summary['scope']}): promotion needs {need_uses} more use(s) with an eval "
+                f"and {need_tasks} more task(s) in {PROMOTE_DAYS} days")
+        if summary["scope"] == "project" and summary["other_repos"]:
+            text += f"; other repositories also use this key ({len(summary['other_repos'])}): propose the personal scope"
+        return text
     if verdict == "promote":
         return "promotion rule met: propose a rule line, then run mark --promoted after approval"
     return f"promoted to {summary['promoted_to']}"
 
 
+def task_label(item, repo):
+    if item["repo"] == repo:
+        return item["task"]
+    return f"{item['task']}@{item['repo'] or '(no repository)'}"
+
+
 def print_summary(summary):
-    tasks = ",".join(summary["tasks_with_eval"]) or "-"
+    tasks = ",".join(task_label(item, summary["repo"]) for item in summary["tasks_with_eval"]) or "-"
     print(
-        f"{summary['key']}\t{summary['verdict']}\tuses={summary['uses']}"
-        f"\twith_eval_{summary['days']}d={summary['uses_with_eval']}\ttasks={tasks}"
+        f"{summary['key']}\t{summary['verdict']}\tscope={summary['scope'] or '-'}\tuses={summary['uses']}"
+        f"\twith_eval_{PROMOTE_DAYS}d={summary['uses_with_eval']}\ttasks={tasks}"
         f"\ttool={summary['tool'] or '-'}\t{advice(summary)}"
     )
 
 
 def cmd_record(args):
     path = log_path(args.log)
+    key = check_key(args.key)
     if not args.task.strip():
         raise ToolsmithError("--task must name the ticket, branch, or request")
-    row = {"time": now().isoformat(), "event": "use", "key": check_key(args.key), "task": args.task}
+    repo = context_repo(args.project)
+    at = now()
+    row = {"time": at.isoformat(), "event": "use", "key": key, "task": args.task, "repo": repo}
     if args.eval:
         row["eval"] = args.eval
     if args.note:
         row["note"] = args.note
     append(path, row)
-    print_summary(summarize(read_log(path), args.key, args.days, now()))
+    print_summary(summarize(read_log(path), key, repo, at))
     return 0
 
 
 def cmd_mark(args):
     path = log_path(args.log)
     key = check_key(args.key)
+    repo = context_repo(args.project)
+    at = now()
     rows = read_log(path)
+    summary = summarize(rows, key, repo, at)
     if args.promoted:
-        summary = summarize(rows, key, args.days, now())
+        if args.scope:
+            raise ToolsmithError("--scope goes with --saved. A promotion uses the scope of the saved tool.")
         if summary["verdict"] != "promote":
             raise ToolsmithError(f"{key} does not meet the promotion rule: {advice(summary)}")
-        row = {"time": now().isoformat(), "event": "promoted", "key": key, "where": args.promoted}
+        row = {"time": at.isoformat(), "event": "promoted", "key": key, "where": args.promoted,
+               "scope": summary["scope"], "tool": summary["tool"]}
+        if summary["scope"] == "project":
+            row["repo"] = repo
     else:
-        if not any(r["key"] == key and r["event"] == "use" for r in rows):
+        if not args.scope:
+            raise ToolsmithError("--saved needs --scope project or --scope personal")
+        if args.scope == "project" and repo is None:
+            raise ToolsmithError("a project tool needs a Git repository. Run from the project, or give --project DIR.")
+        if summary["uses"] == 0 and not any(r["key"] == key and r["event"] == "use" and r.get("repo") == repo for r in rows):
             raise ToolsmithError(f"{key} has no recorded use. Record the uses first.")
-        row = {"time": now().isoformat(), "event": "saved", "key": key, "tool": args.saved}
+        row = {"time": at.isoformat(), "event": "saved", "key": key, "tool": args.saved, "scope": args.scope}
+        if args.scope == "project":
+            row["repo"] = repo
     append(path, row)
-    print_summary(summarize(read_log(path), key, args.days, now()))
+    print_summary(summarize(read_log(path), key, repo, at))
     return 0
 
 
 def cmd_status(args):
     path = log_path(args.log)
     rows = read_log(path)
+    repo = context_repo(args.project)
     keys = [check_key(args.key)] if args.key else sorted({r["key"] for r in rows})
-    summaries = [summarize(rows, key, args.days, now()) for key in keys]
+    at = now()
+    summaries = [summarize(rows, key, repo, at) for key in keys]
     if args.json:
         print(json.dumps(summaries, indent=2))
     else:
@@ -285,8 +404,8 @@ def parser():
     p.add_argument("--task", required=True, help="the ticket, branch, or request")
     p.add_argument("--eval", help="a test case, or a check and its result")
     p.add_argument("--note")
+    p.add_argument("--project", metavar="DIR", help="a folder of the project repository; default: the current folder")
     p.add_argument("--log")
-    p.add_argument("--days", type=int, default=DEFAULT_DAYS)
     p.set_defaults(func=cmd_record)
 
     p = sub.add_parser("mark", help="record a save or a promotion")
@@ -294,13 +413,14 @@ def parser():
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--saved", metavar="TOOL", help="the library tool name")
     group.add_argument("--promoted", metavar="WHERE", help="the file that holds the rule line")
+    p.add_argument("--scope", choices=SCOPES, help="with --saved: the library that holds the tool")
+    p.add_argument("--project", metavar="DIR", help="a folder of the project repository; default: the current folder")
     p.add_argument("--log")
-    p.add_argument("--days", type=int, default=DEFAULT_DAYS)
     p.set_defaults(func=cmd_mark)
 
     p = sub.add_parser("status", help="verdict for each key")
     p.add_argument("--key")
-    p.add_argument("--days", type=int, default=DEFAULT_DAYS)
+    p.add_argument("--project", metavar="DIR", help="a folder of the project repository; default: the current folder")
     p.add_argument("--log")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_status)

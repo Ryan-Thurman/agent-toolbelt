@@ -48,15 +48,23 @@ class ToolsmithTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0, result.stdout)
         return result
 
-    def record(self, task, eval_ref=None, key="csv-dedupe", when=None):
+    def repo(self, name):
+        folder = self.base / name
+        (folder / ".git").mkdir(parents=True, exist_ok=True)
+        return folder
+
+    def record(self, task, eval_ref=None, key="csv-dedupe", when=None, cwd=None):
         args = ["record", "--log", str(self.log), "--key", key, "--task", task]
         if eval_ref:
             args += ["--eval", eval_ref]
         env = {**self.env, "TOOLSMITH_NOW": when} if when else None
-        return self.run_helper(*args, env=env)
+        return self.run_helper(*args, env=env, cwd=cwd)
 
-    def status(self, key="csv-dedupe"):
-        out = self.run_helper("status", "--log", str(self.log), "--key", key, "--json").stdout
+    def mark(self, *args, key="csv-dedupe", cwd=None, ok=True):
+        return self.run_helper("mark", "--log", str(self.log), "--key", key, *args, cwd=cwd, ok=ok)
+
+    def status(self, key="csv-dedupe", cwd=None):
+        out = self.run_helper("status", "--log", str(self.log), "--key", key, "--json", cwd=cwd).stdout
         return json.loads(out)[0]
 
     def test_second_use_asks_to_save(self):
@@ -64,13 +72,18 @@ class ToolsmithTests(unittest.TestCase):
         self.assertIn("\tsave\t", self.record("TICKET-2").stdout)
 
     def test_mark_saved_needs_a_recorded_use(self):
-        result = self.run_helper("mark", "--log", str(self.log), "--key", "csv-dedupe", "--saved", "csv-dedupe", ok=False)
+        result = self.mark("--saved", "csv-dedupe", "--scope", "personal", ok=False)
         self.assertIn("no recorded use", result.stderr)
+
+    def test_mark_saved_needs_a_scope_and_a_repository_for_the_project_scope(self):
+        self.record("TICKET-1")
+        self.assertIn("needs --scope", self.mark("--saved", "csv-dedupe", ok=False).stderr)
+        self.assertIn("needs a Git repository", self.mark("--saved", "csv-dedupe", "--scope", "project", ok=False).stderr)
 
     def test_promotion_needs_three_uses_with_eval_from_two_tasks(self):
         self.record("TICKET-1", "test_csv_dedupe.py::test_keys")
         self.record("TICKET-1", "test_csv_dedupe.py::test_empty")
-        self.run_helper("mark", "--log", str(self.log), "--key", "csv-dedupe", "--saved", "csv-dedupe")
+        self.mark("--saved", "csv-dedupe", "--scope", "personal")
         self.record("TICKET-1", "test_csv_dedupe.py::test_quotes")
         self.assertEqual(self.status()["verdict"], "saved", "three uses from one task must not promote")
         self.record("TICKET-2")
@@ -78,26 +91,120 @@ class ToolsmithTests(unittest.TestCase):
         self.record("TICKET-2", "diff against the hand-made export: no rows differ")
         summary = self.status()
         self.assertEqual(summary["verdict"], "promote")
-        self.assertEqual(summary["tasks_with_eval"], ["TICKET-1", "TICKET-2"])
-        self.run_helper("mark", "--log", str(self.log), "--key", "csv-dedupe", "--promoted", "AGENTS.md")
+        self.assertEqual([t["task"] for t in summary["tasks_with_eval"]], ["TICKET-1", "TICKET-2"])
+        self.mark("--promoted", "AGENTS.md")
         self.assertEqual(self.status()["verdict"], "promoted")
 
     def test_promotion_counts_only_the_window(self):
         old = "2026-11-01T12:00:00+00:00"
         self.record("TICKET-1", "case-a", when=old)
         self.record("TICKET-2", "case-b", when=old)
-        self.run_helper("mark", "--log", str(self.log), "--key", "csv-dedupe", "--saved", "csv-dedupe")
+        self.mark("--saved", "csv-dedupe", "--scope", "personal")
         self.record("TICKET-3", "case-c")
         summary = self.status()
         self.assertEqual(summary["verdict"], "saved")
         self.assertEqual(summary["uses_with_eval"], 1)
 
+    def test_promotion_window_is_fixed_at_thirty_days(self):
+        old = "2026-11-01T12:00:00+00:00"
+        for task, ref in (("TICKET-1", "case-a"), ("TICKET-2", "case-b"), ("TICKET-2", "case-c")):
+            self.record(task, ref, when=old)
+        self.mark("--saved", "csv-dedupe", "--scope", "personal")
+        env = {**self.env, "TOOLSMITH_NOW": "2026-12-23T12:00:00+00:00"}
+        out = self.run_helper("status", "--log", str(self.log), "--key", "csv-dedupe", "--json", env=env).stdout
+        summary = json.loads(out)[0]
+        self.assertEqual(summary["verdict"], "saved")
+        self.assertEqual(summary["window_days"], 30)
+        self.run_helper("status", "--log", str(self.log), "--days", "60", env=env, ok=False)
+        self.mark("--promoted", "AGENTS.md", "--days", "60", ok=False)
+        self.assertIn("does not meet the promotion rule", self.mark("--promoted", "AGENTS.md", ok=False).stderr)
+
+    def test_uses_after_now_do_not_count(self):
+        future = "2027-01-10T12:00:00+00:00"
+        self.record("TICKET-1", "case-a")
+        self.mark("--saved", "csv-dedupe", "--scope", "personal")
+        self.record("TICKET-2", "case-b", when=future)
+        self.record("TICKET-3", "case-c", when=future)
+        summary = self.status()
+        self.assertEqual(summary["verdict"], "saved")
+        self.assertEqual(summary["uses_with_eval"], 1)
+        self.assertIn("does not meet the promotion rule", self.mark("--promoted", "AGENTS.md", ok=False).stderr)
+
     def test_mark_promoted_refuses_before_the_rule_is_met(self):
         self.record("TICKET-1", "case-a")
         self.record("TICKET-2", "case-b")
-        self.run_helper("mark", "--log", str(self.log), "--key", "csv-dedupe", "--saved", "csv-dedupe")
-        result = self.run_helper("mark", "--log", str(self.log), "--key", "csv-dedupe", "--promoted", "AGENTS.md", ok=False)
+        self.mark("--saved", "csv-dedupe", "--scope", "personal")
+        result = self.mark("--promoted", "AGENTS.md", ok=False)
         self.assertIn("does not meet the promotion rule", result.stderr)
+
+    def test_a_project_tool_does_not_leak_to_another_repository(self):
+        a, b = self.repo("repo-a"), self.repo("repo-b")
+        self.record("TICKET-1", "case-a", key="project-report", cwd=a)
+        self.record("TICKET-2", "case-b", key="project-report", cwd=a)
+        self.mark("--saved", "project-report", "--scope", "project", key="project-report", cwd=a)
+        self.assertIn("\tonce\t", self.record("TICKET-1", "case-c", key="project-report", cwd=b).stdout)
+        self.assertIn("\tsave\t", self.record("TICKET-2", "case-d", key="project-report", cwd=b).stdout)
+        summary = self.status(key="project-report", cwd=a)
+        self.assertEqual(summary["verdict"], "saved")
+        self.assertEqual(summary["scope"], "project")
+        self.assertEqual(summary["uses"], 2, "uses in repository B must not count for the tool of A")
+        self.assertEqual(summary["other_repos"], [str(b)])
+        self.mark("--saved", "project-report", "--scope", "project", key="project-report", cwd=b)
+        self.assertEqual(self.status(key="project-report", cwd=b)["uses"], 2)
+        elsewhere = self.run_helper("status", "--log", str(self.log), "--key", "project-report", cwd=self.repo("repo-c")).stdout
+        self.assertIn("belong to a project tool of another repository", elsewhere)
+
+    def test_a_project_promotion_does_not_leak_to_another_repository(self):
+        a, b = self.repo("repo-a"), self.repo("repo-b")
+        for task, ref in (("TICKET-1", "case-a"), ("TICKET-2", "case-b"), ("TICKET-2", "case-c")):
+            self.record(task, ref, cwd=a)
+        self.mark("--saved", "csv-dedupe", "--scope", "project", cwd=a)
+        self.mark("--promoted", "AGENTS.md", cwd=a)
+        self.assertEqual(self.status(cwd=a)["verdict"], "promoted")
+        self.record("TICKET-9", "case-d", cwd=b)
+        self.mark("--saved", "csv-dedupe", "--scope", "project", cwd=b)
+        summary = self.status(cwd=b)
+        self.assertEqual(summary["verdict"], "saved")
+        self.assertEqual(summary["uses_with_eval"], 1)
+
+    def test_a_personal_tool_is_shared_across_repositories(self):
+        a, b = self.repo("repo-a"), self.repo("repo-b")
+        self.record("TICKET-1", "case-a", cwd=a)
+        self.assertIn("from 2 repositories", self.record("TICKET-1", "case-b", cwd=b).stdout)
+        self.mark("--saved", "csv-dedupe", "--scope", "personal", cwd=b)
+        self.assertEqual(self.status(cwd=a)["verdict"], "saved")
+        self.record("TICKET-1", "case-c", cwd=a)
+        summary = self.status(cwd=b)
+        self.assertEqual(summary["verdict"], "promote", "the same task name in two repositories is two tasks")
+        self.assertEqual(sorted(t["repo"] for t in summary["tasks_with_eval"]), sorted([str(a), str(b)]))
+
+    def test_one_task_name_in_one_repository_is_one_task(self):
+        a = self.repo("repo-a")
+        for ref in ("case-a", "case-b", "case-c"):
+            self.record("TICKET-1", ref, cwd=a)
+        self.mark("--saved", "csv-dedupe", "--scope", "project", cwd=a)
+        self.assertEqual(self.status(cwd=a)["verdict"], "saved")
+
+    def test_repository_identity_is_the_origin_remote_without_credentials(self):
+        clones = []
+        for name, url in (("https", "https://user:secret@GitHub.com/owner/repo.git"),
+                          ("ssh", "git@github.com:owner/repo.git")):
+            folder = self.base / name
+            folder.mkdir()
+            subprocess.run(["git", "init", "-q", str(folder)], check=True)
+            subprocess.run(["git", "-C", str(folder), "remote", "add", "origin", url], check=True)
+            clones.append(folder)
+        self.record("TICKET-1", "case-a", cwd=clones[0])
+        self.mark("--saved", "csv-dedupe", "--scope", "project", cwd=clones[0])
+        summary = self.status(cwd=clones[1])
+        self.assertEqual(summary["repo"], "github.com/owner/repo")
+        self.assertEqual(summary["verdict"], "saved", "two clones of one repository share the project tool")
+        self.assertNotIn("secret", self.log.read_text())
+
+    def test_project_option_names_the_repository(self):
+        a = self.repo("repo-a")
+        self.run_helper("record", "--log", str(self.log), "--key", "csv-dedupe", "--task", "T1", "--project", str(a))
+        self.assertEqual(self.status(cwd=a)["uses"], 1)
 
     def test_rejects_a_bad_key(self):
         result = self.run_helper("record", "--log", str(self.log), "--key", "CSV Dedupe", "--task", "T", ok=False)

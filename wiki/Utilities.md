@@ -355,6 +355,7 @@ The line goes in the project `AGENTS.md` or in your global instructions, and the
 The skill has no command. If your instructions name a tool library command, the skill uses it.
 Otherwise it uses `.toolsmith/library/` in the project and a personal library outside Git.
 The use log is in your state folder (`~/.local/state/toolsmith/uses.jsonl` by default), not in the project.
+Each use names its repository. A project tool counts only the uses in its repository, and a personal tool counts the uses in all repositories.
 The helper script needs Python 3.11 or later.
 
 ## UI design direction

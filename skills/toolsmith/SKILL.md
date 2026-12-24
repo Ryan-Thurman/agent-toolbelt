@@ -37,6 +37,8 @@ Use the first library that you find:
 
 `scripts/toolsmith.py` in this skill folder searches the folder library and keeps the use log. Run it with `--help`.
 The commands below show its path from the skill folder. Write its full path when you run it from the project.
+Run `record`, `mark`, and `status` from the project folder, or give `--project <project folder>`,
+because the helper uses the Git repository of that folder to connect uses, saves, and promotions.
 It needs Python 3.11 or later and no packages.
 
 ## Safety rules
@@ -69,41 +71,49 @@ python3 scripts/toolsmith.py record --key csv-dedupe --task TICKET-1234 \
 ```
 
 - `--task` names the ticket, the branch, or the user request. Use the same name for each use in one task.
+  The helper adds the repository to each use, so the same task name in two repositories is two tasks.
 - `--eval` names the evidence that the output was correct: a test case of the tool, or a check and its result,
   for example "row count matches the source query: 1,204". A use without `--eval` does not count toward promotion.
 - Record a use when the script does its job for the task. Do not record each run while you fix the script.
 
-The log is in your state folder, not in the project. The command prints the verdict for the key.
+The log is in your state folder, not in the project. The command prints the verdict for the key in this repository.
+The helper names a repository by its `origin` remote, else by its Git folder, so each clone and worktree of a repository has the same name.
+A project tool counts only the uses in its repository. A personal tool counts the uses in all other repositories too, except the uses that a project tool of the same key counts.
 
 | Verdict | Meaning | Next step |
 | --- | --- | --- |
 | `once` | One use. | Keep the script until the task ends. |
-| `save` | The second use, and no saved tool. | Save the script as a tool now. |
+| `save` | The second use, and no saved tool for this repository. | Save the script as a tool now. |
 | `saved` | A saved tool. The promotion rule is not met. | Use the tool and record each use with an eval. |
 | `promote` | The saved tool meets the promotion rule. | Propose promotion. |
 | `promoted` | A rule line points to the tool. | Use the tool. |
 
+A project tool of another repository does not apply here. Its uses do not count here, and its key gives `once` and `save` again here.
+
 ## Save at the second use
 
 1. Choose the scope. Use the project scope for a job of this repository only. Use the personal scope for a job across repositories.
+   If the `save` advice says that the uses come from 2 or more repositories, use the personal scope.
 2. Save the script with the library command `new`, or by hand as `references/library-format.md` says.
    Write the manifest from what the script does: summary, use for, inputs, outputs, and source.
 3. Write tests from the real uses: one case for each use, with a small input and its expected output.
    Remove private data from each input. These cases are the evals of the saved tool.
 4. Run the tests of the tool. If a test fails, fix the script or the test before you go on.
-5. Run `python3 scripts/toolsmith.py mark --key <key> --saved <tool-name>`.
+5. Run `python3 scripts/toolsmith.py mark --key <key> --saved <tool-name> --scope <project|personal>`.
 6. Tell the user the tool name, its scope, and its folder. A project tool is part of the diff, so name it in the PR.
 
 ## Promote at the rule
 
 The promotion rule: at least 3 uses in the last 30 days, from at least 2 different tasks, and each counted use has an eval.
-`status` and `record` apply the rule and print `promote` when it is met.
+The window is fixed: from now minus 30 days through now. A use with a time after now does not count.
+Only the uses that the tool counts (see "Record each use") apply.
+`status` and `record` apply the rule and print `promote` when it is met. `mark --promoted` refuses when the rule is not met.
 
 Promotion turns the tool into a rule, so that later sessions use it without a search.
 
 1. Write one rule line: `- To <job>, run <command that runs the tool> (<inputs>). It prints <output>.`
 2. Choose the file. For a project tool, use the project `AGENTS.md`. For a personal tool, use the user's global instructions.
-   If the tasks with an eval come from more than one repository, propose to move a project tool to the personal scope.
+   If `status` says that other repositories also use the key of a project tool, propose to move the tool to the personal scope.
 3. Show the user the rule line, the file, and the uses that met the rule (the output of `status --key <key>`).
 4. After the user approves, add the line, and run `python3 scripts/toolsmith.py mark --key <key> --promoted <file>`.
 

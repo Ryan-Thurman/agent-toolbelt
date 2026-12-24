@@ -13,6 +13,8 @@ A library command that uses the same manifest fields can read these tools.
 `toolsmith.py find` searches the project root first, then the personal root. Use `--root <folder>` to search one other folder.
 The use log is `TOOLSMITH_LOG`, else `$XDG_STATE_HOME/toolsmith/uses.jsonl`, else `~/.local/state/toolsmith/uses.jsonl`.
 The helper refuses a log inside a Git work tree, because the log names tasks.
+Each row of the log names the repository of the use: its `origin` remote without credentials, else the path of its Git folder.
+A project tool counts the uses of its repository only. A personal tool counts the uses of all repositories.
 
 ## One tool
 

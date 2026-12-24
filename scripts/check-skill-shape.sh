@@ -11,6 +11,47 @@ description_limit=45
 # Set SKILL_SHAPE_STRICT_ROUTING=1 to make a warning fail the check.
 routing_warnings=0
 
+# installed_skill_files <pack> — print each file of skills/<pack>/ that
+# install/<pack>.sh installs, relative to the skill folder. It runs the pack
+# function in a subshell with _install replaced, so nothing is written.
+installed_skill_files() {
+  (
+    TARGET=/nonexistent
+    DRY_RUN=1
+    FORCE=0
+    HARNESS_ENABLED=" cursor claude codex "
+    CURRENT_PACK="$1"
+    # shellcheck source=../install/lib.sh
+    . "$ROOT/install/lib.sh"
+    _install() { printf '%s\n' "$2"; }
+    # shellcheck disable=SC1090
+    . "$ROOT/install/$1.sh"
+    "pack_${1//-/_}"
+  ) 2>/dev/null | sed -n "s#^\.agents/skills/$1/##p" | sort -u
+}
+
+# normalize_path <base> <path> — print <base>/<path> with "." and ".." segments
+# removed, for example "./references/a.md" -> "references/a.md". Return 1 when
+# the path goes above <base>'s root. It works in bash 3.2.
+normalize_path() {
+  local IFS=/ part
+  local -a parts out
+  out=()
+  read -ra parts <<< "$1/$2"
+  for part in "${parts[@]}"; do
+    case "$part" in
+      ""|.) ;;
+      ..)
+        [ "${#out[@]}" -gt 0 ] || return 1
+        unset "out[$((${#out[@]} - 1))]"
+        ;;
+      *) out+=("$part") ;;
+    esac
+  done
+  [ "${#out[@]}" -gt 0 ] || return 1
+  printf '%s\n' "${out[*]}"
+}
+
 for skill_md in "$ROOT"/skills/*/SKILL.md; do
   skill_rel="${skill_md#"$ROOT"/}"
   skill_dir="$(dirname "$skill_md")"
@@ -136,6 +177,99 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
       status=1
     fi
   done
+
+  # Each file of this skill's own references/ that SKILL.md or an installed file
+  # names must be in the install. A file that does not exist in references/ is not
+  # checked here: the path can name a file of the target project. A skill without
+  # an install file installs nothing.
+  installed=""
+  not_installed="install/$skill_name.sh is missing"
+  if [ -f "$install_file" ]; then
+    not_installed="install/$skill_name.sh does not install it"
+    installed="$(installed_skill_files "$skill_name")"
+    case $'\n'"$installed"$'\n' in
+      *$'\n'SKILL.md$'\n'*) ;;
+      *)
+        echo "! $skill_rel: install/$skill_name.sh does not install SKILL.md (or its pack function failed)" >&2
+        status=1
+        ;;
+    esac
+  fi
+  # Scan each installed file, of any type. grep -I skips binary files, so
+  # Markdown, JSON indexes, scripts and other text files are all read.
+  installed_files=()
+  while IFS= read -r source_rel; do
+    [ -n "$source_rel" ] || continue
+    [ -f "$skill_dir/$source_rel" ] && installed_files+=("$skill_dir/$source_rel")
+  done < <(printf 'SKILL.md\n%s\n' "$installed" | sort -u)
+  # The pattern takes the whole folder prefix, so a project path such as
+  # docs/references/a.md does not count as this skill's references/a.md.
+  # It accepts any extension (or none): the file test below removes each
+  # match that is not a file of this skill's references/.
+  own_pattern='([-A-Za-z0-9_.]+/)*references/[-A-Za-z0-9_./]+'
+  # A Markdown link target is read from the folder of its own file, so b.md in
+  # references/a.md is references/b.md. The "](" marks such a hit below.
+  link_pattern='\]\([-A-Za-z0-9_./]+'
+  while IFS= read -r hit; do
+    [ -n "$hit" ] || continue
+    source_rel="${hit%%:*}"
+    source_rel="${source_rel#"$skill_dir"/}"
+    raw_ref="${hit#*:}"
+    # A sentence can end just after a path, as in "Read references/a.txt.".
+    while :; do
+      case "$raw_ref" in
+        *.|*/) raw_ref="${raw_ref%?}" ;;
+        *) break ;;
+      esac
+    done
+    [ -n "$raw_ref" ] || continue
+    # Remove "." and ".." segments before the path is classified. Read the path
+    # from the skill folder, as the bare references/ form is read. A path that
+    # starts with ./ or ../ in a file below the skill folder can also be read
+    # from that file's folder, so check that reading too.
+    source_dir="$(dirname "$source_rel")"
+    case "$raw_ref" in
+      "]("*) candidates="$(normalize_path "$source_dir" "${raw_ref#"]("}" || true)" ;;
+      *) candidates="$(normalize_path . "$raw_ref" || true)" ;;
+    esac
+    case "$raw_ref" in
+      ./*|../*)
+        if [ "$source_dir" != "." ]; then
+          from_source="$(normalize_path "$source_dir" "$raw_ref" || true)"
+          if [ -n "$from_source" ] && [ "$from_source" != "$candidates" ]; then
+            candidates="$candidates"$'\n'"$from_source"
+          fi
+        fi
+        ;;
+    esac
+    while IFS= read -r own_ref; do
+      [ -n "$own_ref" ] || continue
+      own_ref="${own_ref#.agents/}"
+      case "$own_ref" in
+        references/*) ;;
+        "skills/$skill_name/references/"*) own_ref="${own_ref#"skills/$skill_name/"}" ;;
+        *) continue ;;
+      esac
+      [ -f "$skill_dir/$own_ref" ] || continue
+      case $'\n'"$installed"$'\n' in
+        *$'\n'"$own_ref"$'\n'*) ;;
+        *)
+          echo "! skills/$skill_name/$source_rel: names $own_ref but $not_installed" >&2
+          status=1
+          ;;
+      esac
+    done <<< "$candidates"
+  done < <(
+    [ "${#installed_files[@]}" -gt 0 ] || exit 0
+    {
+      grep -HIEo "$own_pattern" "${installed_files[@]}" 2>/dev/null
+      for file in "${installed_files[@]}"; do
+        if [[ "$file" == *.md ]]; then
+          grep -HIEo "$link_pattern" "$file" 2>/dev/null
+        fi
+      done
+    } | sort -u || true
+  )
 
   metadata_file="$skill_dir/agents/openai.yaml"
   if [ ! -f "$metadata_file" ]; then

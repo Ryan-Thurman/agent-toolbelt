@@ -22,6 +22,7 @@ each non-trivial hunk before deciding it is fine:
 - Are there repeated conditionals that signal a missing model / dispatcher / helper?
 - Is each new abstraction earning its keep, or is it a wrapper/identity/pass-through?
 - Did the diff add casts, `any`/`unknown`, or optionality that obscures the real invariant?
+  If the `simplify-code` skill is installed, read its `references/type-design-review.md` for type design leads.
 - Is the orchestration more sequential / less atomic than it needs to be?
 
 ## Ambition can reach beyond the diff (deep-tier carve-out for THIS facet)

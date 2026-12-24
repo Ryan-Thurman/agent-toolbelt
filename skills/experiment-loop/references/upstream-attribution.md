@@ -16,3 +16,9 @@ warranty of any kind.
 Changes in this skill: the branch guard (a protected branch, a dirty tree, and a branch without the `experiment/` prefix are refused),
 a guarded revert in place of `git checkout -- .` and `git clean -fd`, session files in an ignored folder,
 a metric runner with a median over repeated runs, a required stop condition, and an off-limits metric command.
+
+`references/measurement-rules.md` is a rewrite in the Toolbelt's own words. It draws on the `benchmark-optimization-loop`
+skill in Everything Claude Code (https://github.com/affaan-m/ECC), which is MIT licensed, copyright 2026 Affaan Mustafa.
+Taken: the required baseline (user outcome, hard constraints, independent expected results, budget), the frozen measure,
+failures kept in the count, comparison with the prior accepted winner, held-back acceptance cases, the stop rules, and the
+final rerun. Left out: the variant tables, the related-skill links, and the deployment guidance of the source.

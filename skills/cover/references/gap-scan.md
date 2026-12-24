@@ -24,7 +24,8 @@ covered by a test with no meaningful assertion is still a gap.
 - **Input domains**: malformed input, unicode/encoding, large payloads, untrusted data, concurrency
   edge cases.
 - **Contract / interface seams**: public API behavior, serialization round-trips, backward-compat
-  guarantees, side-effects and ordering that callers rely on.
+  guarantees, side-effects and ordering that callers rely on. A behavior inventory
+  (`references/behavior-inventory.md`) lists these with their test anchors.
 - **Regressions waiting to happen**: recently changed code with no new test, code with a history of
   bugs (`git log`/`git blame` churn), known-fragile modules, TODO/FIXME near logic.
 - **Weak existing tests**: tests that assert nothing meaningful, are coupled to implementation

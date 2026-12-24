@@ -33,6 +33,8 @@ Never change behavior or edit tests to make cleanup pass.
   narration-comment, and speculative-abstraction cues. Never turn generic-name cues into regex bans.
 - **Hunt silent failures.** In `/code-smell` mode, when the scan covers the errors family, read
   `references/silent-failure-hunt.md` before you detect. Skip it in other scans.
+- **Review type design.** In `/code-smell` mode, when the scan covers the state family and the scope has
+  domain types, read `references/type-design-review.md` before you detect. Skip it in other scans.
 - **Run the React rule scan** in `shared/contracts/references/typescript-react-baseline.md`.
   Require concrete impact before you apply a performance cleanup.
 - **Respect fences and boundaries.** Skip blocks between `simplify-ignore-start: <reason>` and

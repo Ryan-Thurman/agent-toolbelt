@@ -18,7 +18,8 @@ smell. Every finding still needs concrete evidence and a consequence.
 - **Coupling**: modules reaching through boundaries, feature code importing internals,
   circular-feeling dependencies.
 - **State**: redundant derived state, mutable globals, caches without invalidation, multiple
-  sources of truth.
+  sources of truth, types that allow values the domain does not allow. When you scan the state family
+  in `/code-smell` and the `simplify-code` skill is installed, read its `references/type-design-review.md`.
 - **Errors**: swallowed errors, empty catch blocks, broad catch that hides failures, inconsistent
   error mapping. When you scan the errors family in `/code-smell` and the `simplify-code` skill is installed, read its
   `references/silent-failure-hunt.md`.

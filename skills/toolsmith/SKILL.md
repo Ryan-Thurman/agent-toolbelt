@@ -78,7 +78,7 @@ python3 scripts/toolsmith.py record --key csv-dedupe --task TICKET-1234 \
 
 The log is in your state folder, not in the project. The command prints the verdict for the key in this repository.
 The helper names a repository by its `origin` remote, else by its Git folder, so each clone and worktree of a repository has the same name.
-A project tool counts only the uses in its repository. A personal tool counts the uses in all other repositories too, except the uses that a project tool of the same key counts.
+A project tool counts only the uses in its repository. A personal tool counts the uses in all repositories, except the uses that a project tool of the same key counts.
 
 | Verdict | Meaning | Next step |
 | --- | --- | --- |

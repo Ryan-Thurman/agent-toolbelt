@@ -25,7 +25,8 @@ Never edit production code to make a test pass.
   Report the proposed tests, let the user select, then apply. Each test pins current behavior,
   or intended behavior that the user agreed. For a bug, see Hand-offs.
 - **`/cover-gaps`**: detect-only scan of an area for missing or weak coverage. Do not write a test.
-  Read `references/gap-scan.md` for this mode.
+  Read `references/gap-scan.md` for this mode. When the user asks for a behavior inventory or a spec of
+  existing code, or the area has no spec, also read `references/behavior-inventory.md`.
 
 ## Principles (always)
 
@@ -88,4 +89,7 @@ The existing suite passes, or it matches the baseline with no new failing test. 
 - `references/authoring.md`: read before you apply tests: pinning detail,
   the red -> green regression lock, the falsify check, determinism rules, and apply discipline.
 - `references/gap-scan.md`: read for `/cover-gaps`: gap families, ranking, and report shape.
+- `references/behavior-inventory.md`: read for `/cover-gaps` when you mine a behavior inventory:
+  Requirement and Invariant entries with enforcement and test anchors. An entry with no test is a gap.
+- `references/upstream-attribution.md`: source and license. No step loads it.
 - `templates/regression-test-brief.md`: use it to record a single regression lock.

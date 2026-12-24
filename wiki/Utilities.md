@@ -98,7 +98,8 @@ and applies nothing, simplify-code *drives the cleanup* and applies it on opt-in
 - `/code-smell`: detect-only scan of an area, ranked by severity × confidence. It applies
   nothing. Use `/code-smell <path> --architecture` for no-code architecture/deepening
   candidates. Its errors family uses a silent-failure hunt list: empty catch blocks, fallbacks
-  that hide failures, floating promises, and lost causes.
+  that hide failures, floating promises, and lost causes. Its state family uses a type design
+  review: it checks if a domain type lets code build a value that the domain does not allow.
 
 Scripts in `skills/simplify-code/scripts/` do the steps that need no judgment.
 `leads.py` lists the files of the scope and measures function size.
@@ -161,7 +162,9 @@ code.
   tests deterministic (no real network/time/RNG, no flaky sleeps).
 - `/cover-gaps`: detect-only scan of an area for missing/weak coverage (untested branches, error
   paths, boundary conditions, regressions waiting to happen), ranked by risk × likelihood. It applies
-  nothing and hands its top gaps to `/cover`.
+  nothing and hands its top gaps to `/cover`. On request it also mines a behavior inventory: each
+  behavior that the code enforces, where the code enforces it, and the test that checks it. A behavior
+  with no test becomes a gap.
 
 It is the hand-off target from `bug-to-fix`: `/reproduce` establishes a manual or failing-test repro,
 and `/cover` turns it into the committed regression test. `/ship-it`'s readiness checklist wants that
@@ -329,6 +332,9 @@ Run `/experiment-loop <goal and metric command>`. The metric command prints a li
 The loop needs a clean working tree and works on a branch named `experiment/<goal>`. A helper script refuses `main`, the default branch, `release/*`, a detached HEAD, and a dirty tree.
 It reverts only to commits made in the session. The agent does not edit the metric command, and the loop stops at the condition that you give (default: 20 experiments).
 The session files are under `.atb-work/experiments/` and stay out of the diff. The skill pushes and merges nothing.
+Before the baseline, the plan names the user outcome, the hard constraints, and if the metric is only a proxy.
+The measure stays frozen for the session, and failed runs stay in the count.
+Before the report, the agent measures the baseline and the best kept change again, and reports held-back cases separately.
 
 ## Loop design check
 

@@ -12,6 +12,8 @@ pack_cover() {
   skill cover SKILL.md
   skill cover references/authoring.md
   skill cover references/gap-scan.md
+  skill cover references/behavior-inventory.md
+  skill cover references/upstream-attribution.md
 
   template regression-test-brief.md
 }

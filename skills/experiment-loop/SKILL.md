@@ -28,7 +28,7 @@ The loop runs on its own branch in a clean working tree. It never touches `main`
 
 ## Setup
 
-1. **Gather the plan.** Ask for what the context does not give: the goal, the metric command, the metric name, its direction (lower or higher), the files in scope, the files off limits,
+1. **Gather the plan.** Read `references/measurement-rules.md` first. Ask for what the context does not give: the goal, the metric command, the metric name, its direction (lower or higher), the files in scope, the files off limits,
    hard constraints (tests pass, no new dependency), and the stop condition (experiment count, time, or target value).
    The metric command prints a line `METRIC <name>=<number>`. If none exists, write a small script that does, and have the user approve it. Then it is off limits.
    For a noisy command that runs in under five seconds, plan 3 to 5 runs for each measurement. The helper takes the median.
@@ -58,6 +58,7 @@ Stop when the stop condition is met, when the user interrupts, or when your cont
 Before you stop for context, update `plan.md` and commit nothing that is not a kept change.
 To resume, read `plan.md`, run `status`, and read `git log --oneline` on the branch.
 
+Before you report, follow "Before you report" in `references/measurement-rules.md`.
 At the end, run `status` and show the user the result as a table: baseline, best kept value, change in percent, confidence, and the kept changes with their commits.
 Leave the branch as it is. Offer to group the kept changes into separate branches or to open a PR. Do not do either without a request.
 
@@ -71,4 +72,6 @@ The reply gives the result table, the confidence score, and the branch name. It 
 ## Reference map
 
 - `scripts/experiment_loop.py`: the branch guard, the metric runner, the keep or discard decision, the log, and the revert. Run it with `--help`.
+- `references/measurement-rules.md`: read in setup and before you report: the user outcome and proxy, hard constraints,
+  a frozen measure, failures in the count, held-back cases, early stop, and the final check.
 - `references/upstream-attribution.md`: source and license. No step loads it.

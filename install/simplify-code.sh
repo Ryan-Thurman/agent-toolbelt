@@ -9,6 +9,7 @@ pack_simplify_code() {
   skill simplify-code SKILL.md
   skill simplify-code references/apply-discipline.md
   skill simplify-code references/silent-failure-hunt.md
+  skill simplify-code references/type-design-review.md
   skill simplify-code references/upstream-attribution.md
   skill simplify-code scripts/leads.py
   skill simplify-code scripts/mutation-check.py

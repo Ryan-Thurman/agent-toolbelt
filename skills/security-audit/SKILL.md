@@ -18,6 +18,10 @@ Audit a bounded target for security risks. Default behavior is read-only review.
 1. Confirm the target scope, data sensitivity, and allowed evidence sources.
    Default sources are repository code, configuration, dependency manifests and lockfiles,
    CI definitions, and supplied logs or architecture artifacts.
+   Read `shared/contracts/references/materials-folder.md`. Save the request with its scope as `source.md`,
+   and each supplied log, artifact, or design or threat report, in `.atb-work/security-audit/<scope-slug>/`.
+   Make `<scope-slug>` from a short scope name with the slug rule of that contract. Use the same slug for the report.
+   Do not copy repository files there.
 2. Before you run any local tool, send data to a network service, or start active testing,
    read `references/audit-boundaries.md`.
 3. Inspect the target against `shared/contracts/references/security-checklist.md`.
@@ -25,7 +29,8 @@ Audit a bounded target for security risks. Default behavior is read-only review.
    - Read the manifests and lockfiles. Record the resolved versions of direct and security-relevant packages.
    - Run a lockfile audit command only when it can run without network access.
    - Record a dependency check that has no advisory data as `Not verified`, never as clean.
-     Record the tool and its version with the result.
+     Record the tool and its version with the result. Save the command and its output in `runs/` of the
+     materials folder.
    - When the target has an MCP server configuration file (for example `.mcp.json` or
      `.cursor/mcp.json`), read `references/mcp-config-review.md` and classify each server's
      package selector. This check is static. Never run a configured command.
@@ -45,6 +50,9 @@ Audit a bounded target for security risks. Default behavior is read-only review.
    exists, write `Not applicable` and the reason in that table.
 8. Stop before active testing. See Active scope.
 
+When you give part of the audit to a sub-agent, brief it with the materials folder path and the items to read.
+Do not paste a log, an artifact, or a secret search result into the brief.
+
 ## Active scope
 
 The `--active-scope <written-authorization>` argument, or the same text in the request,
@@ -56,6 +64,7 @@ gives the written authorization for active testing. It must name:
 - The stop conditions.
 
 If one item is missing, the audit stays read-only. Report the missing item.
+Add the authorization text to `source.md` in the materials folder.
 An active scope does not replace step 8. Confirm with the user immediately before each active action.
 
 ## Completion

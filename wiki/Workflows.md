@@ -252,6 +252,8 @@ When the story adds a dependency, a job, or a data change, it answers the reliab
 Every mode ends with a readiness verdict. `--check` gives the verdict without changing the item. The depth level sets the reviewers. Every level runs the builder check and a QA review. The SRE lens runs when the reliability story tier applies, and a security lens runs for authentication, personal data, or money. Deep runs the product, developer, QA, and SRE lenses.
 The verdict is a warning, and a project can make it a gate.
 It also raises knowledge that nobody can reach (for example a partner API contract) as an open item, and it repeats the review on a fixed draft until two passes in a row find no material change.
+The item, its comments, and its linked sources are saved in a local, git-ignored materials folder
+(`.atb-work/story-refinement/<item-slug>/`, with the slug made from the tracker key). Sub-agents get its path, not its content.
 Hand the criteria to `bdd-scenarios` for feature files.
 The [workflow](../workflows/feature-refinement-workflow.md) gives the stage order.
 

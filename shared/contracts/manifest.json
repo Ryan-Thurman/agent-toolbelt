@@ -425,6 +425,17 @@
         "phased-delivery",
         "pr-review"
       ]
+    },
+    {
+      "path": "references/materials-folder.md",
+      "owner": "shared/contracts",
+      "consumers": [
+        "phase-gate",
+        "pr-review",
+        "security-audit",
+        "story-refinement",
+        "ticket-discovery"
+      ]
     }
   ],
   "artifacts": [

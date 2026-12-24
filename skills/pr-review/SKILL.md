@@ -49,6 +49,9 @@ Post inline PR comments only with `--comment`. The confirmation rule is in `refe
   warns before spending deep on a trivial change.
 - **`--intent=<path|url>`**: the source of requirements: a spec, ticket, issue, or plan file.
   If omitted, use the PR body and its linked issues. Acquire it with `references/targets-and-diff.md`.
+  The materials folder holds a stable copy of each intent item, with its SHA-256, also for a file that is
+  already on disk. Sub-agents get the paths of those copies
+  (`shared/contracts/references/materials-folder.md` -> "Stable inputs").
 - **`--evidence=<path>`**: a session evidence packet from the implementer's checkout
   (`shared/contracts/references/evidence-packet.md`). It is mechanical facts about checks,
   claims, and written files. Apply it with `references/output-format.md` -> "Review coverage and limits".
@@ -85,7 +88,8 @@ A single generalist pass for fast gut-checks.
    `references/lang-checklists.md`, any `--focus` / `--focus-note`, and host-side repo-config
    overrides.
 4. Emit findings using `references/finding-schema.md`.
-5. Derive the verdict and render using `references/output-format.md`. With `--comment`, post
+5. Check the hashes of the intent items and the frozen diff (`references/targets-and-diff.md` ->
+   "Acquire intent"). Derive the verdict and render using `references/output-format.md`. With `--comment`, post
    using `references/posting.md`.
 
 ## Standard tier

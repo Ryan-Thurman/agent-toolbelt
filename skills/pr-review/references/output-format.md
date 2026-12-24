@@ -123,7 +123,8 @@ Rules:
 - Lead the summary with *what the change does*, then the overall read. Put context before criticism.
 - Keep "What's working well" short and real. Do not pad.
 - With `--benchmark`, append the token-usage footer from `benchmarking.md`. Never post that footer.
-- Save the report to `.atb-work/pr-review/<scope-slug>.md` when the user names no path. The folder
+- Save the report to `.atb-work/pr-review/<slug>.md` when the user names no path. Use the slug of the
+  materials folder (`targets-and-diff.md` -> "Acquire intent"). The folder
   and the ignore file follow `shared/contracts/references/execution.md` (Durable report location).
   Print the saved path in the result.
 

@@ -7,6 +7,7 @@ pack_ticket_discovery() {
   shared_contract references/human-readable-output.md
   shared_contract references/docs-writing.md
   shared_contract references/execution.md
+  shared_contract references/materials-folder.md
 
   template ticket-discovery-brief.md
 

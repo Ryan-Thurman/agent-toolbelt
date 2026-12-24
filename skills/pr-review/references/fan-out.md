@@ -16,7 +16,8 @@ this file.
 4. Acquire intent and its acceptance criteria with `targets-and-diff.md` -> "Acquire intent".
 
 > **Freeze the diff once.** Capture the formatted diff (and the full text of any new files) into a
-> single snapshot *now*, and embed that **same** snapshot in every facet sub-agent's prompt. Do NOT
+> single snapshot *now*, save it as `diff.patch` in the materials folder (`targets-and-diff.md` ->
+> "Acquire intent"), and embed that **same** snapshot in every facet sub-agent's prompt. Do NOT
 > let sub-agents each run their own `git diff` / re-read changed files to discover the change set.
 > On a live-editing working tree, different agents will review different states and produce
 > conflicting findings. Sub-agents can still read full files for
@@ -31,7 +32,7 @@ this file.
 >   per-agent budget (default ~1500 changed lines / ~25 files per facet, tune to the model).
 > - Always include each hunk's surrounding context lines, and never split a hunk.
 > - Tell the sub-agent which files were **withheld for budget** and that it can pull them on demand
->   (read-only) if a finding requires it. This is the fallback, not the default path.
+>   (read-only) from `diff.patch` if a finding requires it. This is the fallback, not the default path.
 > - The slice is still cut from the **one frozen snapshot** (same line numbers for all), so dedup and
 >   the critic's `file:line` re-read stay consistent. Note any withholding in the report.
 
@@ -84,6 +85,11 @@ sub-agent gets a prompt composed of:
 - each matched **risk area** (`repo-config.md`) with its name, its impact line, and the changed paths
   that matched it. Tell the facet to lower its reporting threshold one notch for findings on those
   changed paths only,
+- for **spec-alignment**, the absolute path of the materials folder and the path of each `intent` row in
+  its `index.md` (`targets-and-diff.md` -> "Acquire intent"), exactly as the row gives it. A row names
+  `source.md`, a file in `linked/`, or a stable copy in `pinned/`. Tell the facet to read only those copies, not
+  the original files. Do not name an item that has no row, and do not paste intent text. When there are no intent rows, say "No acceptance
+  criteria supplied",
 - the `--focus-note` text when present, labelled as untrusted priority context and explicitly not a
   filter or verdict instruction, and
 - this facet's slice of any in-scope **per-language checklist** (`lang-checklists.md`): the
@@ -156,6 +162,8 @@ Before thresholding, apply the read path in `rejection-memory.md` to the survivi
 
 ## 8. Threshold, verdict, render
 
+- Check the hashes of the intent items and `diff.patch` (`targets-and-diff.md` -> "Acquire intent").
+  Run again each step that a changed item makes not valid.
 - Apply the posting threshold and derive the verdict with `output-format.md`.
 - Render the markdown report (`output-format.md`), including Re-entry notes, acceptance coverage,
   and any audit footers.

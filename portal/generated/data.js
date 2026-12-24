@@ -38,14 +38,14 @@ window.AGENT_TOOLBELT_DATA = {
   "hosts": [
     {
       "id": "cursor",
-      "name": "Cursor",
+      "name": "Grok Build (Cursor)",
       "implicit_matching": true,
       "invocation_template": "/{skill_id}",
       "browser_hint": "Skills can be selected implicitly or invoked manually with /skill-name.",
       "local_install_commands": [
         "cursor-agent --plugin-dir /path/to/agent-toolbelt"
       ],
-      "installation": "Install or submit the repository as a Cursor plugin."
+      "installation": "The desktop app loads the plugin that is installed in Claude Code. For the CLI, load a local clone."
     },
     {
       "id": "claude-code",
@@ -3900,7 +3900,7 @@ window.AGENT_TOOLBELT_DATA = {
         "commands"
       ],
       "purpose": "Provide project-scoped command prompts for the existing install workflow.",
-      "recommendation": "Keep for install.sh consumers, but keep commands suppressed in native Cursor, Claude Code, and Codex plugin manifests."
+      "recommendation": "Keep for install.sh consumers. The Cursor and Claude Code plugin manifests list each command that has no skill of the same name."
     },
     {
       "id": "cursor-hooks",
@@ -3936,7 +3936,7 @@ window.AGENT_TOOLBELT_DATA = {
         "build-cursor-plugin.sh",
         "scripts/check-cursor-plugin-build.sh"
       ],
-      "purpose": "Build and verify the skills-only Cursor package with its required support resources.",
+      "purpose": "Build and verify the private Grok Build (Cursor) package with its commands and support resources.",
       "recommendation": "Keep as a repeatable packaging and validation path."
     },
     {
@@ -3991,7 +3991,7 @@ window.AGENT_TOOLBELT_DATA = {
         ".codex-plugin",
         ".agents/plugins"
       ],
-      "purpose": "Describe and index the native plugin for the three supported hosts. Only the Claude Code manifest lists commands.",
+      "purpose": "Describe and index the native plugin for the three supported hosts. The Cursor and Claude Code manifests list commands.",
       "recommendation": "Keep manifests and marketplace metadata aligned; these are plugin metadata, not additional skill copies."
     },
     {

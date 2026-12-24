@@ -5,8 +5,9 @@ description: Guidance for choosing between similar Agent Toolbelt commands and e
 # commands/
 
 `install.sh` installs these slash commands for Cursor and Claude Code.
-The Claude Code plugin loads the commands that have no skill of the same name, such as `/agent-toolbelt:code-smell`.
-For the other names, `/agent-toolbelt:<name>` starts the skill. The Codex and Cursor plugins load skills only.
+The Claude Code and Grok Build (Cursor) plugins load the commands that have no skill of the same name.
+Claude Code adds a prefix, for example `/agent-toolbelt:code-smell`. Grok Build uses `/code-smell`.
+For the other names, the same form starts the skill. The Codex plugin loads skills only.
 Each command file gives its argument syntax and names the skill to follow.
 That skill's `SKILL.md` owns the behavior.
 Each command's `description` field states its purpose.

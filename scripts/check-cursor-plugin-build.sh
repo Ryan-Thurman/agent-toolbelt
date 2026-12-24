@@ -59,8 +59,10 @@ if [ "$skill_count" -eq 0 ]; then
   echo "plugin build contains no skills" >&2
   exit 1
 fi
-if [ -d "$OUT/commands" ]; then
-  echo "skills-only plugin build must not contain commands" >&2
+command_count="$(find "$OUT/commands" -type f | wc -l | tr -d ' ')"
+listed_commands="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).commands.length' "$manifest")"
+if [ "$command_count" -ne "$listed_commands" ]; then
+  echo "plugin command count mismatch: manifest=$listed_commands build=$command_count" >&2
   exit 1
 fi
 if [ "$skill_count" -ne "$source_skill_count" ]; then
@@ -99,4 +101,4 @@ for support_dir in templates workflows examples; do
   fi
 done
 
-echo "ok: Cursor plugin build has $skill_count skills, 0 commands, valid manifest, and no default hooks/rules"
+echo "ok: Cursor plugin build has $skill_count skills, $command_count commands, valid manifest, and no default hooks/rules"

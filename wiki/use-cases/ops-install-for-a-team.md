@@ -34,9 +34,9 @@ The run used a clean checkout of the Toolbelt at commit 8ac3e11 (plugin version 
 
 The obvious alternative is plugin mode only: each person runs `claude --plugin-dir <toolbelt-folder>`, or the Codex equivalent, once. This is the primary path in [Installation](../Installation.md), and it needs no change in your repositories. It costs you three things here.
 
-- The plugin has no hooks, and only the Claude Code plugin has commands (Installation, "Cross-host plugin"). Commands for Cursor, the `AGENTS.md` and `CLAUDE.md` pointers, and the Cursor routing rule exist only with `install.sh`.
+- The plugin has no hooks, and the Codex plugin has no commands (Installation, "Cross-host plugin"). The `AGENTS.md` and `CLAUDE.md` pointers, and the Cursor routing rule exist only with `install.sh`.
 - Each person installs for themselves. Nothing in the repository pins a version, so two people can run different versions. This is practice, not a statement in the Toolbelt docs.
-- Cursor's public marketplace is not approved. The Toolbelt docs say that publishing has not been performed. Cursor users need `cursor-agent --plugin-dir` or `install.sh` in any case.
+- The Toolbelt is not in the public marketplace of Grok Build, formerly Cursor. The desktop app loads the plugin that is installed in Claude Code. A person without Claude Code needs the private build or `install.sh`.
 
 The compatibility installer answers this: use it "when a project needs local commands, templates, workflow files, rules, or opt-in hooks". With `--sweep`, one run covers the parent folder and every immediate child repository. Without it, you repeat the command for each repository, and the parent folder gets no shared files.
 

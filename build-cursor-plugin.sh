@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build a private Cursor plugin from the agent-toolbelt content.
+# Build a private Grok Build (formerly Cursor) plugin from the agent-toolbelt content.
 #
 #   ./build-cursor-plugin.sh [--with-rules] [output-dir]
 #
-# Assembles a Cursor skills plugin (skills/ [+ rules/] + .cursor-plugin/plugin.json)
+# Assembles a plugin (skills/ + commands/ [+ rules/] + .cursor-plugin/plugin.json)
 # from this repo. The repository itself is also a native Cursor, Claude Code, and
 # Codex plugin; this build is the optional frozen/user-scoped Cursor package.
 #
@@ -12,12 +12,11 @@
 # safe to globalize; pass --with-rules only if you really want always-on rules everywhere.
 #
 # This does NOT publish anything. To use it privately:
-#   ./build-cursor-plugin.sh
-#   ln -s "$(pwd)/build/cursor-plugin/agent-toolbelt" ~/.cursor/plugins/local/agent-toolbelt
-#   # then enable "agent-toolbelt" in Cursor → Settings → Plugins, and Reload Window
+#   ./build-cursor-plugin.sh ~/.cursor/plugins/local/agent-toolbelt
+#   # then quit the app and open it again
 #
-# The symlink means rebuilds are picked up live (Reload Window). Prefer `cp -R` of the
-# build output instead of a symlink if you want a frozen copy.
+# Build into that folder. The app rejects a symlink to a folder outside ~/.cursor/plugins/local.
+# The script replaces the output folder. To update, run it again.
 
 set -u
 set -o pipefail
@@ -35,14 +34,21 @@ for arg in "$@"; do
 done
 
 echo "Building Cursor plugin into: $OUT"
+# The next step deletes the output folder, so accept only a new or empty folder, or an earlier build.
+if [ -d "$OUT" ] && [ ! -L "$OUT" ] && [ -n "$(ls -A "$OUT")" ]; then
+  if [ -e "$OUT/.git" ] || ! grep -q '"name": "agent-toolbelt"' "$OUT/.cursor-plugin/plugin.json" 2>/dev/null; then
+    echo "build-cursor-plugin: $OUT is not an earlier build of this plugin. Give a new or empty folder." >&2
+    exit 2
+  fi
+fi
 rm -rf "$OUT"
-mkdir -p "$OUT/.cursor-plugin" "$OUT/skills" "$OUT/shared"
+mkdir -p "$OUT/.cursor-plugin" "$OUT/skills" "$OUT/commands" "$OUT/shared"
 [ "$WITH_RULES" = "1" ] && mkdir -p "$OUT/rules"
 
 # --- Manifest -----------------------------------------------------------------
 # Keep the assembled package on the same metadata contract as the tracked root
-# plugin. The manifest intentionally declares skills only: commands, hooks, and
-# always-on rules are opt-in project-install features, not global plugin defaults.
+# plugin. The manifest declares skills and commands. Hooks and always-on rules are
+# opt-in project-install features, not global plugin defaults.
 if [ ! -f "$ROOT/.cursor-plugin/plugin.json" ]; then
   echo "build-cursor-plugin: missing tracked Cursor manifest" >&2
   exit 1
@@ -56,6 +62,13 @@ for d in "$ROOT"/skills/*/; do
   [ -f "$d/SKILL.md" ] || continue          # only real skill folders, skip README etc.
   cp -R "$d" "$OUT/skills/" && skill_count=$((skill_count + 1))
 done
+
+# --- Commands that the manifest lists ------------------------------------------
+command_count=0
+while IFS= read -r command; do
+  cp "$ROOT/$command" "$OUT/commands/" || exit 1
+  command_count=$((command_count + 1))
+done < <(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).commands.join("\n")' "$OUT/.cursor-plugin/plugin.json")
 
 # --- Shared support contracts -------------------------------------------------
 if [ -d "$ROOT/shared/contracts" ]; then
@@ -87,8 +100,8 @@ fi
 
 node "$ROOT/scripts/check-public-content.js" --package "$OUT" || exit 1
 
-echo "Done: $skill_count skills, 0 commands, $rule_count rules$([ "$WITH_RULES" = 1 ] || echo ' (rules omitted; pass --with-rules to include always-on rules globally)')."
+echo "Done: $skill_count skills, $command_count commands, $rule_count rules$([ "$WITH_RULES" = 1 ] || echo ' (rules omitted; pass --with-rules to include always-on rules globally)')."
 echo
 echo "Install privately (user-scoped, all projects):"
-echo "  ln -s \"$OUT\" ~/.cursor/plugins/local/$NAME"
-echo "  # then enable \"$NAME\" in Cursor → Settings → Plugins, and run Developer: Reload Window"
+echo "  ./build-cursor-plugin.sh ~/.cursor/plugins/local/$NAME"
+echo "  # then quit the app and open it again"

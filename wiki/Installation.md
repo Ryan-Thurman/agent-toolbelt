@@ -9,7 +9,8 @@ root exposes 51 skills from one canonical tree. Install it from GitHub:
 | Codex | `codex plugin marketplace add Ryan-Thurman/agent-toolbelt`<br>`codex plugin add agent-toolbelt@agent-toolbelt` | `codex plugin marketplace upgrade agent-toolbelt`<br>`codex plugin add agent-toolbelt@agent-toolbelt` | `$` or `/skills`, then `agent-toolbelt:skill-name` |
 | Antigravity | `agy plugin install https://github.com/Ryan-Thurman/agent-toolbelt` | Run the install command again | `/skill-name` |
 | Pi (not tested) | `pi install git:github.com/Ryan-Thurman/agent-toolbelt` | `pi update --extensions` | `/skill:skill-name` |
-| Cursor (local clone) | `cursor-agent --plugin-dir /path/to/agent-toolbelt` | `git pull` in the clone | `/skill-name` |
+| Grok Build (formerly Cursor) | The desktop app loads the plugin that you installed in Claude Code. Without Claude Code, run `./build-cursor-plugin.sh ~/.cursor/plugins/local/agent-toolbelt` in a clone | Update the Claude Code plugin, or `git pull` and build again. Then restart the app | `/skill-name` |
+| Cursor CLI (local clone) | `cursor-agent --plugin-dir /path/to/agent-toolbelt` | `git pull` in the clone | `/skill-name` |
 
 Natural-language requests can also match skills.
 The [offline portal](../portal/generated/index.html)
@@ -41,6 +42,9 @@ Know these limits:
 - Codex can list skill names without descriptions. To include them, set `omit_skill_descriptions = false`
   under `[features]` in `~/.codex/config.toml`.
 - In one host, use the plugin or `install.sh`, not both. With both, the host lists each skill two times.
+- Grok Build is the new name of Cursor since November 2026. The files, folders, and `--harness cursor` keep the old name.
+  Its new `grok` CLI is not tested with the Toolbelt.
+- In Grok Build, use the Claude Code plugin or the private build, not both. With both, it lists each skill two times.
 
 `install.sh` is the second path, for a project that needs files in its own tree.
 
@@ -318,14 +322,16 @@ one shared `skills/` tree with 51 on-demand skills, and these manifests:
 |---|---|---|
 | Claude Code | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json` |
 | Codex | `.codex-plugin/plugin.json` | `.agents/plugins/marketplace.json` |
-| Cursor | `.cursor-plugin/plugin.json` | None |
+| Grok Build (formerly Cursor) | `.cursor-plugin/plugin.json` | None |
 | Antigravity | `plugin.json` | None |
 | Pi | The `pi` key in `package.json` | None |
 
-The Claude Code plugin also loads 36 commands from `commands/`: each command that has no skill of the same
-name, such as `/agent-toolbelt:code-smell` and `/agent-toolbelt:dev-plan`. A command starts one mode or step of a
-skill. The Codex and Cursor plugins load no commands, so name the skill and the step there. `install.sh` installs
-all commands for Cursor and Claude Code.
+The Claude Code and Grok Build plugins also load 36 commands from `commands/`: each command that has no skill of
+the same name. A command starts one mode or step of a skill. Claude Code adds a prefix, for example
+`/agent-toolbelt:code-smell`. Grok Build uses `/code-smell`. When a project has its own command of the same name,
+Grok Build shows the project command. Grok Build reads `.cursor-plugin/plugin.json` before the Claude Code manifest,
+so both manifests list the commands. The Codex plugin loads no commands, so name the skill and the step there.
+`install.sh` installs all commands for Cursor and Claude Code.
 
 No plugin has hooks. The `cursor-hooks` pack remains available through `install.sh`, but its manifest and
 scripts live under `optional/cursor-hooks/` so installing the plugin does not enable hooks automatically.
@@ -337,7 +343,7 @@ file in `commands/` to a skill. That gives 119 skills in place of 51.
 
 Cursor's public marketplace requires review and a manual submission at
 `https://cursor.com/marketplace/publish`. Publishing has not been performed.
-Until approval, use `cursor-agent --plugin-dir` or a local plugin link.
+Until approval, use the Claude Code plugin, the private build, or `cursor-agent --plugin-dir`.
 
 Validate the package and all catalogs from the repository root:
 
@@ -389,16 +395,15 @@ marketplace, load its directory in Cursor, or use the compatibility installer:
 ./install.sh --harness all auto-agent-contract /path/to/project
 ```
 
-### Private Cursor plugin build (one global install)
+### One private plugin build for all projects
 
 Instead of installing into each repo, you can bundle the toolbelt as a **private,
-user-scoped Cursor plugin**. Its skills become available in *every* project from a
+user-scoped plugin** for Grok Build, formerly Cursor. Its skills and commands become available in *every* project from a
 single install, with nothing published. `build-cursor-plugin.sh` assembles the plugin:
 
 ```sh
-./build-cursor-plugin.sh                       # skills-only frozen Cursor package
-ln -s "$(pwd)/build/cursor-plugin/agent-toolbelt" ~/.cursor/plugins/local/agent-toolbelt
-# then enable "agent-toolbelt" in Cursor → Settings → Plugins, and run Developer: Reload Window
+./build-cursor-plugin.sh ~/.cursor/plugins/local/agent-toolbelt
+# then quit the app and open it again
 ```
 
 Notes:
@@ -408,8 +413,8 @@ Notes:
 - **Rules are omitted by default**: the routing rule is `alwaysApply: true`,
   and a user-scoped plugin will fire it in *every* project. Pass `--with-rules` only
   if you want that. For scoped, per-project rules, use the per-repo `install.sh` instead.
-- **Commands** are intentionally not included in the global plugin build. Use the
-  project-scoped `install.sh --harness cursor` flow for the `/command` UX and its
-  project-local `.agents/` paths.
+- **Commands** are the 36 that the manifest lists. For project files with
+  `.agents/` paths, use `install.sh --harness cursor`.
 
-The symlink picks up rebuilds live (Reload Window). `build/` is gitignored.
+To update, run the build again. It replaces the folder only when the folder is empty or an earlier build.
+Do not use a symlink: the app rejects a link to a folder outside `~/.cursor/plugins/local`.

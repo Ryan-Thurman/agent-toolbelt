@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.7.1 - 2026-12-23
+
+### Added
+
+- The plugin loads the same 36 commands in Grok Build, the new name of Cursor, such as `/code-smell` and `/review-diff`. The Grok Build desktop app loads the plugin that is installed in Claude Code, but it reads `.cursor-plugin/plugin.json` first, and the command list there was empty. The package check compares both lists with `commands/`.
+- `build-cursor-plugin.sh` puts these commands in the private package.
+
+### Changed
+
+- The private package goes directly into `~/.cursor/plugins/local/agent-toolbelt`. The app rejects the symlink that the guide used before. `build-cursor-plugin.sh` now refuses an output folder that has other content, because it deletes the folder first.
+- The installation guide names Grok Build and gives its install steps. Files, folders, and `--harness cursor` keep the old name.
+
 ## v1.7.0 - 2026-12-23
 
 ### Added

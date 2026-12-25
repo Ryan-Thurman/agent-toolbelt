@@ -221,6 +221,25 @@ for (const relativePath of ["optional/cursor-hooks/hooks.json", "optional/cursor
   }
 }
 
+// Skills copied from MIT projects must ship their notice: the pinned source, and the license text when upstream has one.
+const copiedSkills = {
+  "use-effect-killer": true,
+  "vercel-composition-patterns": false,
+  "vercel-react-best-practices": false,
+  "vercel-react-native-skills": false,
+  "vercel-react-view-transitions": false,
+  "vercel-web-interface-guidelines": true,
+};
+for (const [id, hasLicenseText] of Object.entries(copiedSkills)) {
+  const notice = path.join(root, "skills", id, "references/upstream-attribution.md");
+  const text = fs.existsSync(notice) ? fs.readFileSync(notice, "utf8") : "";
+  if (!/https:\/\/github\.com\/\S+[0-9a-f]{40}/.test(text) || !text.includes("MIT")) {
+    errors.push(`skills/${id} must ship an upstream attribution with its pinned source and license`);
+  } else if (hasLicenseText && !text.includes("Copyright (c)")) {
+    errors.push(`skills/${id} must ship the MIT license text of its source`);
+  }
+}
+
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "agent-toolbelt-plugin-check-"));
 const build = spawnSync(path.join(root, "build-cursor-plugin.sh"), [tempRoot], {
   cwd: root,

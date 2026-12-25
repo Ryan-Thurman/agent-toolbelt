@@ -17,7 +17,7 @@
 
 ### Removed
 
-- Three check scripts that nothing ran: `scripts/check-code-quality-gate-install.sh`, `scripts/check-react-quality-install.sh`, and `scripts/check-cursor-plugin-build.sh`. `scripts/check-plugin-package.js` still builds and checks the Cursor package in CI.
+- Three check scripts that nothing ran: `scripts/check-code-quality-gate-install.sh`, `scripts/check-react-quality-install.sh`, and `scripts/check-cursor-plugin-build.sh`. `scripts/check-plugin-package.js` still builds and checks the Cursor package in CI. `scripts/test-gate-fingerprint.py` keeps the checks of the gate fingerprint, and `scripts/check-plugin-package.js` checks the attribution of copied skills.
 
 ## v1.7.1 - 2026-12-23
 

@@ -15,6 +15,10 @@
 
 - The "Mini app" bucket of `shared/contracts/references/code-mode-sorting.md` saves a script at its second use, not its third, and adds the promotion rule for a rule line.
 
+### Removed
+
+- Three check scripts that nothing ran: `scripts/check-code-quality-gate-install.sh`, `scripts/check-react-quality-install.sh`, and `scripts/check-cursor-plugin-build.sh`. `scripts/check-plugin-package.js` still builds and checks the Cursor package in CI. `scripts/test-gate-fingerprint.py` keeps the checks of the gate fingerprint, and `scripts/check-plugin-package.js` checks the attribution of copied skills.
+
 ## v1.7.1 - 2026-12-23
 
 ### Added

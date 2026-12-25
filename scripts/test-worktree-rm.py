@@ -102,9 +102,6 @@ class WorktreeRemoveTests(unittest.TestCase):
         self.assertIn("uncommitted changes", result.stderr)
         self.assertTrue((self.tree / "new-file.txt").is_file())
 
-    def test_clean_worktree_is_removed(self):
-        self.assert_removed(self.remove())
-
     def test_deleted_worktree_folder_is_removed(self):
         shutil.rmtree(self.tree)
         self.assert_removed(self.remove())

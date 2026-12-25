@@ -3009,16 +3009,15 @@
     },
     {
       "id": "cursor-build",
-      "label": "build-cursor-plugin.sh and scripts/check-cursor-plugin-build.sh",
+      "label": "build-cursor-plugin.sh",
       "kind": "build-helper",
       "lifecycle": "still-required",
       "native_skill_surface": false,
       "paths": [
-        "build-cursor-plugin.sh",
-        "scripts/check-cursor-plugin-build.sh"
+        "build-cursor-plugin.sh"
       ],
-      "purpose": "Build and verify the private Grok Build (Cursor) package with its commands and support resources.",
-      "recommendation": "Keep as a repeatable packaging and validation path."
+      "purpose": "Build the private Grok Build (Cursor) package with its commands and support resources.",
+      "recommendation": "Keep as a repeatable packaging path. scripts/check-plugin-package.js builds and checks the package in CI."
     },
     {
       "id": "plugin-checks",

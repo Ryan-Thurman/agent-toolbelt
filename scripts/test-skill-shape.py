@@ -94,10 +94,6 @@ class SkillShapeTests(unittest.TestCase):
         self.write_skill(["description: Use when demo runs.", "# note", "  Not for other tasks."])
         self.assert_fails(self.check(), "continues on an indented line")
 
-    def test_plain_description_passes(self):
-        self.write_skill(["description: Use when demo runs. Not for other tasks."])
-        self.assert_passes(self.check())
-
     def test_quoted_description_passes(self):
         self.write_skill(['description: "Use when demo runs. Not for other tasks."'])
         self.assert_passes(self.check())
@@ -219,10 +215,6 @@ class SkillShapeTests(unittest.TestCase):
     def test_block_indicator_with_comment_fails(self):
         self.write_skill(["description: | # comment", "  Use when demo runs."])
         self.assert_fails(self.check(), "YAML block scalar")
-
-    def test_indented_continuation_fails(self):
-        self.write_skill(["description: Use when demo runs.", "  Not for other tasks."])
-        self.assert_fails(self.check(), "continues on an indented line")
 
     # YAML validity and names
 

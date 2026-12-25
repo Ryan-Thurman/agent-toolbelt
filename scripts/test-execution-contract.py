@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
@@ -171,14 +172,21 @@ class ExecutionInstallTests(unittest.TestCase):
     def test_selected_packs_include_their_runtime_dependencies(self):
         managed = ["phased-delivery", "bug-to-fix", "handoff", "phase-context-workflow", "auto-agent-contract"]
         retrying = ["ticket-sync", "ship-it", "pr-review-reply", "review-on-open"]
+        packs = managed + retrying + ["pr-improve", "system-design"]
         with tempfile.TemporaryDirectory() as temp:
-            for pack in managed + retrying + ["pr-improve", "system-design"]:
+            def install(pack):
+                return subprocess.run(
+                    [str(ROOT / "install.sh"), "--harness", "all", pack, str(Path(temp) / pack)],
+                    capture_output=True, text=True,
+                )
+
+            # Each pack has its own target folder, so the installs can run together.
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                installs = dict(zip(packs, pool.map(install, packs)))
+            for pack in packs:
                 with self.subTest(pack=pack):
                     target = Path(temp) / pack
-                    installed = subprocess.run(
-                        [str(ROOT / "install.sh"), "--harness", "all", pack, str(target)],
-                        capture_output=True, text=True,
-                    )
+                    installed = installs[pack]
                     self.assertEqual(installed.returncode, 0, installed.stderr)
                     support = target / ".agents/shared/contracts"
                     refs = []

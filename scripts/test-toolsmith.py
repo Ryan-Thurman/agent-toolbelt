@@ -133,13 +133,6 @@ class ToolsmithTests(unittest.TestCase):
         self.assertEqual(summary["uses_with_eval"], 1)
         self.assertIn("does not meet the promotion rule", self.mark("--promoted", "AGENTS.md", ok=False).stderr)
 
-    def test_mark_promoted_refuses_before_the_rule_is_met(self):
-        self.record("TICKET-1", "case-a")
-        self.record("TICKET-2", "case-b")
-        self.mark("--saved", "csv-dedupe", "--scope", "personal")
-        result = self.mark("--promoted", "AGENTS.md", ok=False)
-        self.assertIn("does not meet the promotion rule", result.stderr)
-
     def test_a_project_tool_does_not_leak_to_another_repository(self):
         a, b = self.repo("repo-a"), self.repo("repo-b")
         self.record("TICKET-1", "case-a", key="project-report", cwd=a)

@@ -43,14 +43,26 @@ function writeCatalog(root, catalog) {
   fs.writeFileSync(catalogPath(root), JSON.stringify(catalog, null, 2));
 }
 
+// The negative cases share one fixture, because a copy of skills/ for each case is slow.
+const sharedRoot = makeFixture();
+process.on('exit', () => fs.rmSync(sharedRoot, { recursive: true, force: true }));
+const pristineCatalog = fs.readFileSync(catalogPath(sharedRoot));
+
+// Undo the changes that the cases make: the catalog, a removed skill, and an added command.
+function restoreFixture(root) {
+  fs.writeFileSync(catalogPath(root), pristineCatalog);
+  const skill = path.join('skills', 'cover');
+  if (!fs.existsSync(path.join(root, skill))) fs.cpSync(path.join(REPO_ROOT, skill), path.join(root, skill), { recursive: true });
+  fs.rmSync(path.join(root, 'commands', 'feature-start.md'), { force: true });
+}
+
 function expectValidationFailure(label, mutate, pattern) {
-  const root = makeFixture();
   try {
-    mutate(root);
-    const errors = validate(root);
+    mutate(sharedRoot);
+    const errors = validate(sharedRoot);
     assert(errors.some((error) => pattern.test(error)), `${label}: expected ${pattern}, got ${errors.join('; ')}`);
   } finally {
-    fs.rmSync(root, { recursive: true, force: true });
+    restoreFixture(sharedRoot);
   }
 }
 
@@ -248,6 +260,9 @@ expectValidationFailure(
   (root) => { const c = readCatalog(root); c.workflows[0].stages[1].skill = c.workflows[0].stages[0].skill; writeCatalog(root, c); },
   /duplicate stage skill IDs/
 );
+
+// A change that restoreFixture() does not undo would leak into the later cases.
+assert.deepStrictEqual(validate(sharedRoot), [], 'the shared fixture must be clean after the negative cases');
 
 {
   const root = makeFixture();

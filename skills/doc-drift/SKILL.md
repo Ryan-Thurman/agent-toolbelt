@@ -26,11 +26,20 @@ Process one doc at a time so that the output of a large folder stays readable.
 
 ## Steps
 
-1. **Collect the names.** Run `scripts/doc_claims.py --root <repo> <doc>...` from this skill folder.
+1. **Collect the names.** Before the script runs, read the project's agent instructions (`AGENTS.md`, `CLAUDE.md`).
+   If they name a reference report command for doc-drift, run it in the repository root and save its standard output
+   to `.atb-work/doc-drift/refs.json`, after you make the `.gitignore` of step 5.
+   The command can exit with a code other than 0 when it has findings. Use the file when it holds JSON.
+   With no such command, a command that is not installed, or output that is not JSON, use no report.
+   This is the normal case and not an error.
+   Then run `scripts/doc_claims.py --root <repo> <doc>...` from this skill folder.
+   With a report, run it by its full path from the repository root and add `--refs-report .atb-work/doc-drift/refs.json`.
    It lists the paths, commands, flags, and symbols that each doc names, and checks that each one exists.
    The default output lists only names that are missing or cannot be checked.
    If Python is not available, read the doc and use `git grep` for each name.
 2. **Triage each missing name.** The script gives candidates, not verdicts.
+   - A row whose evidence starts with `report:` comes from the project tool.
+     Open the doc line and check it before you list it, as for every other candidate.
    - Search for a rename: a close name, the same signature, or a `git log -S<name>` hit.
    - Check whether the name is created at install or run time, such as a generated file or an output folder.
      That is not drift. List it in one line under the table.
@@ -64,8 +73,9 @@ The report file exists and its path is in the reply.
 Every row has evidence from the code, not only from the script.
 The reply says how many names the script checked and how many rows survived triage.
 The reply says that no doc or code file changed.
+The reply says whether a reference report was used, and how many of its findings were listed.
 
 ## Reference map
 
-- `scripts/doc_claims.py`: lists and checks the names that docs mention. Run it with `--help` for options.
+- `scripts/doc_claims.py`: lists and checks the names that docs mention. It can also merge a reference report (`--refs-report`). Run it with `--help` for options.
 - `references/upstream-attribution.md`: source. No step loads it.

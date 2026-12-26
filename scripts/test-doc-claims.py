@@ -146,10 +146,22 @@ class DocClaimsTests(unittest.TestCase):
         self.assertEqual(names.count("docs/old.md"), 1)
         self.assertEqual(names.count("docs/gone.md"), 1)
 
-    def test_report_finding_for_a_found_name_is_kept(self):
+    def test_report_finding_for_a_found_name_is_suppressed(self):
         self.write("docs/dev.md", "[setup](README.md)\n")
         report = {"links": [finding(path="docs/dev.md", line=1, target="README.md")]}
-        self.assertEqual(len(self.added(report, docs=("docs/dev.md",))), 1)
+        found = {"doc": "docs/dev.md", "line": 1, "kind": "path", "name": "README.md",
+                 "status": "found", "evidence": "README.md"}
+        for args, expected in (((), []), (("--all",), [found])):
+            with self.subTest(args=args):
+                result = self.with_report(report, "--json", *args, docs=("docs/dev.md",))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout), expected)
+            with self.subTest(args=args, output="text"):
+                result = self.with_report(report, *args, docs=("docs/dev.md",))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue(result.stdout.endswith("0 reference findings from the report.\n"))
+                self.assertNotIn("| missing |", result.stdout)
+                self.assertEqual(result.stdout.count("| found |"), len(expected))
 
     def test_rows_are_sorted_by_doc_order_then_line(self):
         self.write("docs/dev.md", "`src/nope.py`\n")

@@ -211,8 +211,7 @@ def report_rows(refs, docs, rows):
     """Turn report findings for the docs in scope into rows. Report values are text only."""
     lists = refs["new"] if isinstance(refs.get("new"), dict) else refs
     in_scope = {Path(doc).as_posix(): doc for doc in docs}
-    # A name that the script found can still be a broken link, so only its open rows count as repeats.
-    seen = {(r["doc"], r["line"], r["name"]) for r in rows if r["status"] != "found"}
+    seen = {(r["doc"], r["line"], r["name"]) for r in rows}
     added = []
     for key, kind in REPORT_KINDS:
         items = lists.get(key)

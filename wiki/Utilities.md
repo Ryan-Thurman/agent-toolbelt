@@ -348,6 +348,7 @@ When the object `new` is present, the helper reads only the lists in `new`.
 Use it when the tool compares its findings with a list of accepted findings.
 `baseline.known` is the number of accepted findings, and the helper prints it under its summary.
 Each `path` is relative to the repository root, and the helper uses only the docs in scope.
+The helper skips a report finding when it already has a row with the same doc, line, and name, including rows with status `found`.
 The file limit is 5 MB.
 
 ## Experiment loop

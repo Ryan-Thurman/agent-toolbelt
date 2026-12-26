@@ -318,6 +318,38 @@ Run `/doc-drift README.md docs/`. The skill saves a table under `.atb-work/doc-d
 Each row has a claim, code evidence, a kind (`missing`, `renamed`, `changed`, or `unimplemented`), and a suggested fix.
 It edits no doc and no code. The helper needs Python 3 and Git. Without them, the skill reads the doc and uses `git grep`.
 
+### Reference report
+
+A project tool can already check Markdown links, heading anchors, and commands.
+The skill can add the findings of that tool to its candidate list.
+To turn this on, name the command in the agent instructions of the project (`AGENTS.md` or `CLAUDE.md`):
+
+```text
+doc-drift reference report: <command that prints the JSON>
+```
+
+The skill runs the command in the repository root, saves the output, and passes it to the helper with `--refs-report`.
+The command prints one JSON object in this format:
+
+```json
+{
+  "refs": {
+    "links":    [{"path": "README.md", "line": 12, "target": "docs/setup.md", "reason": "missing file"}],
+    "anchors":  [{"path": "README.md", "line": 30, "target": "#install", "reason": "missing heading"}],
+    "commands": [{"path": "docs/dev.md", "line": 8, "target": "make lint", "reason": "unknown target"}],
+    "new":      {"links": [], "anchors": [], "commands": []},
+    "baseline": {"known": 31, "new": 0, "fixed": 2}
+  }
+}
+```
+
+The three lists can be inside `refs` or at the top level, and each list is optional.
+When the object `new` is present, the helper reads only the lists in `new`.
+Use it when the tool compares its findings with a list of accepted findings.
+`baseline.known` is the number of accepted findings, and the helper prints it under its summary.
+Each `path` is relative to the repository root, and the helper uses only the docs in scope.
+The file limit is 5 MB.
+
 ## Experiment loop
 
 The `experiment-loop` skill tunes one number by trial: test time, bundle size, a benchmark score.

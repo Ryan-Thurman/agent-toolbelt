@@ -11,7 +11,7 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 RUNNERS = ("npm", "pnpm", "yarn", "bun", "make", "just", "cargo", "go", "python", "python3", "node", "bash", "sh", "uv")
 PATH_EXT = r"(?:py|js|jsx|ts|tsx|mjs|cjs|json|toml|ya?ml|sh|md|rs|go|java|kt|rb|css|html|sql|lock|cfg|ini|mdc)"
@@ -22,6 +22,9 @@ SPAN_RE = re.compile(r"`([^`\n]+)`")
 LINK_RE = re.compile(r"\]\(([^)\s#]+)(?:#[^)]*)?\)")
 FENCE_RE = re.compile(r"^(```|~~~)\s*([\w-]*)")
 COMMON_WORDS = {"true", "false", "null", "none", "yes", "no", "id", "ok", "git", "main", "master", "todo"}
+REPORT_LIMIT = 5_000_000
+REPORT_KINDS = (("links", "link"), ("anchors", "anchor"), ("commands", "command"))
+UNPRINTABLE_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff]")
 
 
 def run(args, cwd):
@@ -189,19 +192,72 @@ def scan(root, docs):
     return rows
 
 
+def load_report(name):
+    """Return the object of a reference report that holds the finding lists."""
+    with open(name, "rb") as handle:
+        data = handle.read(REPORT_LIMIT + 1)
+    if len(data) > REPORT_LIMIT:
+        raise ValueError("the reference report is larger than 5 MB")
+    try:
+        report = json.loads(data)
+    except (ValueError, RecursionError) as error:
+        raise ValueError(f"the reference report is not JSON: {error}") from error
+    if not isinstance(report, dict):
+        raise ValueError("the reference report is not a JSON object")
+    return report["refs"] if isinstance(report.get("refs"), dict) else report
+
+
+def report_rows(refs, docs, rows):
+    """Turn report findings for the docs in scope into rows. Report values are text only."""
+    lists = refs["new"] if isinstance(refs.get("new"), dict) else refs
+    in_scope = {Path(doc).as_posix(): doc for doc in docs}
+    # A name that the script found can still be a broken link, so only its open rows count as repeats.
+    seen = {(r["doc"], r["line"], r["name"]) for r in rows if r["status"] != "found"}
+    added = []
+    for key, kind in REPORT_KINDS:
+        items = lists.get(key)
+        for item in items if isinstance(items, list) else []:
+            if not isinstance(item, dict):
+                continue
+            path, target, reason, line = (item.get(k) for k in ("path", "target", "reason", "line"))
+            if not (isinstance(path, str) and path and isinstance(target, str) and target):
+                continue
+            pure = PurePosixPath(path)
+            doc = in_scope.get(pure.as_posix())
+            if doc is None or pure.is_absolute() or ".." in pure.parts:
+                continue
+            line = line if type(line) is int else 0
+            name = UNPRINTABLE_RE.sub(" ", target)
+            if (doc, line, name) in seen:
+                continue
+            seen.add((doc, line, name))
+            evidence = "report: " + UNPRINTABLE_RE.sub(" ", reason if isinstance(reason, str) else "")
+            added.append({"doc": doc, "line": line, "kind": kind, "name": name, "status": "missing", "evidence": evidence})
+    return added
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("docs", nargs="+", help="Markdown files, relative to the repository root")
     parser.add_argument("--root", default=".", help="repository root (default: current directory)")
     parser.add_argument("--all", action="store_true", help="also list names that were found")
     parser.add_argument("--json", action="store_true", help="print JSON instead of a table")
+    parser.add_argument("--refs-report", metavar="FILE", help="JSON reference report from a project tool (links, anchors, commands)")
     args = parser.parse_args(argv)
+    added = []
     try:
+        refs = None if args.refs_report is None else load_report(args.refs_report)
         rows = scan(args.root, args.docs)
+        if refs is not None:
+            root = Path(args.root).resolve()
+            docs = [str((root / doc).resolve().relative_to(root)) for doc in args.docs]
+            added = report_rows(refs, docs, rows)
     except (OSError, ValueError) as error:
         print("error: " + str(error), file=sys.stderr)
         return 2
     shown = rows if args.all else [r for r in rows if r["status"] != "found"]
+    if added:
+        shown = sorted(shown + added, key=lambda r: (docs.index(r["doc"]), r["line"]))
     if args.json:
         print(json.dumps(shown, indent=2))
     else:
@@ -210,6 +266,12 @@ def main(argv=None):
             print(f"{r['doc']}:{r['line']} | {r['kind']} | `{r['name']}` | {r['status']} | {r['evidence'] or ''}")
         missing = sum(1 for r in rows if r["status"] == "missing")
         print(f"\n{len(rows)} names checked, {missing} missing, {sum(1 for r in rows if r['status'] == 'unverifiable')} unverifiable.")
+        if refs is not None:
+            summary = f"{len(added)} reference findings from the report."
+            baseline = refs.get("baseline")
+            if isinstance(baseline, dict) and type(baseline.get("known")) in (int, float):
+                summary += f" {baseline['known']} accepted findings are not listed."
+            print(summary)
     return 0
 
 

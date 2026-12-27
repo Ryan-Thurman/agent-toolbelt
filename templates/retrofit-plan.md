@@ -39,14 +39,21 @@ cross-unit dependencies.
 
 ## Verification
 
+Test command: <command and folder>
+Before the first edit: <p> passed, <f> failed, <s> skipped (test names: <where recorded, or "not printed">)
+
 - [ ] Each site self-verified (compile/test the unit)
-- [ ] Full test suite + build/type-check green
 - [ ] Judgment sites adversarially re-checked
 - [ ] Zero remaining references to the old path (before removal)
 - [ ] Old code/tests/config/docs removed (or blockers noted)
+- [ ] Full test suite passes, except for recorded, unchanged baseline failures allowed by `shared/contracts/references/test-count-check.md`. New failures block completion.
+- [ ] Build/type-check passes
+- [ ] Test counts compared with the counts before the first edit
 
 ## Result
 
 - Transformed: <n> (<codemod> / <hand-edited>)
 - Skipped / deferred (explicit): <list with reasons>, or "none"
+- Tests: before <p> passed, <f> failed, <s> skipped. After <p> passed, <f> failed, <s> skipped. Or `test count not checked (<reason>)`
+- Existing test failures (recorded and unchanged): <list>, or "none"
 - Status: complete | partial

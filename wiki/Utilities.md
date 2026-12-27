@@ -95,6 +95,7 @@ and applies nothing, simplify-code *drives the cleanup* and applies it on opt-in
   remnants, thin wrappers, reuse, small inefficiencies), then apply the ones you select.
   Every candidate must state `rootIssue -> consequence -> benefit`, and changes are
   behavior-preserving (existing tests must pass unmodified).
+  It compares the test counts before the first edit and after the last edit.
 - `/code-smell`: detect-only scan of an area, ranked by severity × confidence. It applies
   nothing. Use `/code-smell <path> --architecture` for no-code architecture/deepening
   candidates. Its errors family uses a silent-failure hunt list: empty catch blocks, fallbacks
@@ -201,9 +202,12 @@ replacement. It is *not* a database migration and does *not* decide what the cha
 
 `/retrofit` runs **discover -> transform -> verify**: enumerate every site (grep / AST),
 classify mechanical vs. judgment, transform each in worktree isolation (a codemod
-for the mechanical bulk), and verify exhaustively: full suite green, the judgment sites
-adversarially checked, zero references to the old path before it is removed. Every site ends
+for the mechanical bulk), and verify exhaustively: the judgment sites adversarially checked,
+zero references to the old path before it is removed, then a full suite that passes except for recorded,
+unchanged baseline failures under [the shared test count rule](../shared/contracts/references/test-count-check.md).
+New failures block completion, and the report lists existing failures. Every site ends
 `done` or `skipped (reason)`, with no silent truncation.
+It compares the test counts before the first edit and after the last edit.
 
 It is a deterministic fan-out, so it maps onto the `Workflow` orchestration tool and is **explicitly
 opt-in** (it can spawn many agents). Distinct from `/simplify-code`, which makes many small *different*

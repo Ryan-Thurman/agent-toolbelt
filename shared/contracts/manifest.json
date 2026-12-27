@@ -363,6 +363,14 @@
       ]
     },
     {
+      "path": "references/test-count-check.md",
+      "owner": "shared/contracts",
+      "consumers": [
+        "retrofit",
+        "simplify-code"
+      ]
+    },
+    {
       "path": "references/test-levels.md",
       "owner": "shared/contracts",
       "consumers": [

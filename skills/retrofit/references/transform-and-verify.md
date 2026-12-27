@@ -22,6 +22,12 @@ For a library swap, add the new package first, and migrate the sites to it. Remo
 manifest and the lockfile last, after the zero-usage gate passes. Until then, both packages stay installed,
 so the build keeps working.
 
+## Record the test counts
+
+Before the first edit, and before any parallel agent starts, read `shared/contracts/references/test-count-check.md`.
+Run the full test suite one time in the main tree. Record the result in the plan file, as that file says,
+so that a resumed retrofit still has it.
+
 ## Isolate parallel work
 
 When you transform units in parallel, give each unit its own git worktree.
@@ -43,13 +49,15 @@ for the unit. Do not mark the site `done` on a build or type-check alone, and do
 After the sweep:
 - **Loop until dry**: run discovery again. Transform any new sites, then repeat until a pass finds
   no new site.
-- **Full test suite + build/type-check** green across the tree.
 - **Adversarial pass on the risky sites**: re-check every site marked `judgment`/`needs-review`:
   did the behavior difference get handled (moment mutate->dayjs immutable), the capability set up (the
   plugin registered), the edge case covered? Try to disprove "this site is correct."
 - **Zero-usage gate before removal**: before deleting the old library/API/pattern, confirm there
   are no remaining references (a fresh grep and AST search). Remove the old
   code, its tests, config, and docs only once usage is provably zero.
+- **Full test suite + build/type-check** green across the tree. Run them after the removal, or after the
+  last edit when a blocker stops the removal. Then compare the test counts as
+  `shared/contracts/references/test-count-check.md` says.
 
 ## No silent truncation
 
@@ -63,5 +71,6 @@ every site ends `done` or `skipped (reason)`.
 
 Summarize: sites transformed, codemod vs. hand-edited, judgment sites and how each was handled, the
 coexistence strategy used and whether the old path was removed (or what blocks removal), and the
-explicit skipped/deferred list. Keep the plan file as the durable record so a partial retrofit can
-resume.
+explicit skipped/deferred list. Add the test count line from `shared/contracts/references/test-count-check.md`.
+When a partial retrofit has no full suite run after its last edit, that line says `test count not checked`
+with that reason. Keep the plan file as the durable record so a partial retrofit can resume.

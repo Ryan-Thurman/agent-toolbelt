@@ -61,4 +61,5 @@ Discover  →  Transform  →  Verify + aggregate
    site. Prove the whole tree and report every skipped or deferred site explicitly.
 
 The work is complete when every discovered site is `done` or `skipped (reason)`, the full suite and
-build pass, and the old path is removed or its blockers are recorded.
+build pass, and the old path is removed or its blockers are recorded. The final report has the test count line
+from `shared/contracts/references/test-count-check.md`.

@@ -3,6 +3,7 @@
 pack_retrofit() {
   shared_contract references/human-readable-output.md
   shared_contract references/docs-writing.md
+  shared_contract references/test-count-check.md
   cmd retrofit
 
   skill retrofit SKILL.md

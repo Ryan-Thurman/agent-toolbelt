@@ -21,4 +21,5 @@ pack_simplify_code() {
   shared_contract references/react-acceptance.md
   shared_contract references/execution.md
   shared_contract references/test-driven-development.md
+  shared_contract references/test-count-check.md
 }

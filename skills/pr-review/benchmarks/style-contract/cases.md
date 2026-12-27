@@ -18,3 +18,9 @@ guidance. A reviewer must cite the stated consequence and never call code AI-gen
 
 For every positive case, verify the changed line, surrounding code, and base-branch
 style evidence. For every negative control, return no finding.
+
+## Removed-check history cases
+
+| Case | Diff cue | Expected result |
+|---|---|---|
+| removed null check | the diff deletes a `user` null check from a webhook handler. The message of the commit that added it says that some webhooks send an event with no user and crash the handler. Such an event is still possible. | one finding with the commit, the reason, and the failing case |

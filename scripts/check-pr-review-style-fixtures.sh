@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cases="$ROOT/skills/pr-review/benchmarks/style-contract/cases.md"
 status=0
 
-for name in misleading synonym units boolean ID/object tiny established narration speculative clean; do
+for name in misleading synonym units boolean ID/object tiny established narration speculative clean webhook; do
   if ! grep -q "$name" "$cases"; then
     echo "! missing style fixture coverage: $name" >&2
     status=1

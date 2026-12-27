@@ -28,6 +28,10 @@ The `pr-review` tool reviews a PR, branch, or local diff with escalating depth:
 | `standard` | normal PRs that need broad facet coverage |
 | `deep` | high-stakes, security-sensitive, or pre-merge reviews |
 
+When a diff removes or weakens a check, such as a null check, a retry, or a
+timeout, the review reads Git history to find why the check was added. It reports
+a finding only when that reason still applies.
+
 Install it into a project for Cursor, Claude Code, and Codex skill use:
 
 ```sh

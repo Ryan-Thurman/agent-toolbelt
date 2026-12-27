@@ -21,4 +21,4 @@ Run this fan-out only when the user explicitly asks for parallel agents.
    sites, pass the zero-usage gate, remove the old path, then run the final full suite and build/type-check
    and compare the test counts.
 5. **Aggregate**: report the results as "Final report" in that reference says. Reuse the verification
-   results from step 4; do not run the suite again for the report.
+   results from step 4. Do not run the suite again for the report.

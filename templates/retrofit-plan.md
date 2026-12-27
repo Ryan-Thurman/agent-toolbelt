@@ -46,7 +46,7 @@ Before the first edit: <p> passed, <f> failed, <s> skipped (test names: <where r
 - [ ] Judgment sites adversarially re-checked
 - [ ] Zero remaining references to the old path (before removal)
 - [ ] Old code/tests/config/docs removed (or blockers noted)
-- [ ] Full test suite passes, except for recorded, unchanged baseline failures allowed by `shared/contracts/references/test-count-check.md`; new failures block completion
+- [ ] Full test suite passes, except for recorded, unchanged baseline failures allowed by `shared/contracts/references/test-count-check.md`. New failures block completion.
 - [ ] Build/type-check passes
 - [ ] Test counts compared with the counts before the first edit
 

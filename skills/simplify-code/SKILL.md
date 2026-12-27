@@ -88,6 +88,6 @@ Without Python 3, read `shared/contracts/references/execution.md#Durable report 
 
 The report lists each surviving finding with its risk and action.
 After apply, the relevant tests pass, except for recorded, unchanged baseline failures allowed by
-`shared/contracts/references/test-count-check.md`. New failures block completion; list existing failures
+`shared/contracts/references/test-count-check.md`. New failures block completion. List existing failures
 in the report. The cleanup stays separate from feature or fix changes.
 After apply, the report also has the test count line from `shared/contracts/references/test-count-check.md`.

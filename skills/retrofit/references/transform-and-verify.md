@@ -57,7 +57,7 @@ After the sweep:
   code, its tests, config, and docs only once usage is provably zero.
 - **Full test suite + build/type-check** green across the tree, except for recorded, unchanged baseline
   test failures allowed by `shared/contracts/references/test-count-check.md`. New test failures block
-  completion; list existing failures in the report. The build/type-check must pass. Run them once after
+  completion. List existing failures in the report. The build/type-check must pass. Run them once after
   the removal, or after the last edit when a blocker stops the removal. Then compare the test counts
   as that shared rule says.
 

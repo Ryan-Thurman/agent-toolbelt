@@ -203,7 +203,9 @@ replacement. It is *not* a database migration and does *not* decide what the cha
 `/retrofit` runs **discover -> transform -> verify**: enumerate every site (grep / AST),
 classify mechanical vs. judgment, transform each in worktree isolation (a codemod
 for the mechanical bulk), and verify exhaustively: the judgment sites adversarially checked,
-zero references to the old path before it is removed, then a green full suite. Every site ends
+zero references to the old path before it is removed, then a full suite that passes except for recorded,
+unchanged baseline failures under [the shared test count rule](../shared/contracts/references/test-count-check.md).
+New failures block completion, and the report lists existing failures. Every site ends
 `done` or `skipped (reason)`, with no silent truncation.
 It compares the test counts before the first edit and after the last edit.
 

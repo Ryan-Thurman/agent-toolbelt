@@ -37,7 +37,8 @@ Then decide what the difference is:
 
 ## Tests that failed before
 
-A test that failed before the first edit does not stop the work when it still fails. List it in the report.
+A recorded test failure from before the first edit does not block continuation or completion when it is unchanged.
+List each existing failure in the report. New failures block completion.
 
 ## Report
 

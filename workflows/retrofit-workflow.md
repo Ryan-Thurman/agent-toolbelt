@@ -16,9 +16,9 @@ Run this fan-out only when the user explicitly asks for parallel agents.
    in `skills/retrofit/references/transform-and-verify.md` says. Then run `pipeline()` over the units: one agent per unit, `isolation: 'worktree'`
    so parallel edits do not collide, with a codemod for the mechanical bulk and per-site edits for judgment
    sites. Each unit self-verifies. Keep the tree working via the chosen coexistence strategy.
-4. **Loop until dry**: re-discover. If the first sweep missed sites, transform those too. Repeat
-   until a pass finds nothing new.
-5. **Check the whole change**: run the checks in "Verify the whole" in
-   `skills/retrofit/references/transform-and-verify.md`, with the zero-usage gate.
-6. **Remove the old path**: delete the old library, API, or pattern, with its tests, config, and docs.
-7. **Verify and aggregate**: run the full test suite and build, and compare the test counts.
+4. **Verify the whole**: follow the complete "Verify the whole" sequence in
+   `skills/retrofit/references/transform-and-verify.md` once: repeat discovery until dry, check risky
+   sites, pass the zero-usage gate, remove the old path, then run the final full suite and build/type-check
+   and compare the test counts.
+5. **Aggregate**: report the results as "Final report" in that reference says. Reuse the verification
+   results from step 4; do not run the suite again for the report.

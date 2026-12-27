@@ -11,8 +11,10 @@ How to apply simplifications safely. Load this before editing (the `/simplify-co
 ## Behavior-preserving mandate
 
 - Preserve output, errors, side-effects, and ordering.
-- **All existing tests must still pass without modification.** If applying a change requires editing
-  a test to stay green, you changed behavior. Revert it.
+- **All existing tests must still pass without modification**, except for recorded, unchanged baseline
+  failures allowed by `shared/contracts/references/test-count-check.md`. New failures block completion;
+  list existing failures in the report. If applying a change requires editing a test to stay green,
+  you changed behavior. Revert it.
   The valid reasons in `shared/contracts/references/test-count-check.md` explain a missing test.
   They do not permit an edit of a test to make it pass.
 - Submit cleanup separately from feature or bug-fix changes (its own commit/PR).

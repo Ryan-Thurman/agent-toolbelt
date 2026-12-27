@@ -55,9 +55,11 @@ After the sweep:
 - **Zero-usage gate before removal**: before deleting the old library/API/pattern, confirm there
   are no remaining references (a fresh grep and AST search). Remove the old
   code, its tests, config, and docs only once usage is provably zero.
-- **Full test suite + build/type-check** green across the tree. Run them after the removal, or after the
-  last edit when a blocker stops the removal. Then compare the test counts as
-  `shared/contracts/references/test-count-check.md` says.
+- **Full test suite + build/type-check** green across the tree, except for recorded, unchanged baseline
+  test failures allowed by `shared/contracts/references/test-count-check.md`. New test failures block
+  completion; list existing failures in the report. The build/type-check must pass. Run them once after
+  the removal, or after the last edit when a blocker stops the removal. Then compare the test counts
+  as that shared rule says.
 
 ## No silent truncation
 

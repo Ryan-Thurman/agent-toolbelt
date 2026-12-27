@@ -75,7 +75,11 @@ Code that only moves does not count.
 Do at most five lookups for each review, the highest risk first. At light tier, look up only the
 removed check with the highest risk.
 
-**Lookup.** `<base>` is the merge base. `<a>,<b>` are old-side line numbers from the hunk header.
+**Lookup.** `<base>` is the merge base. `<a>` and `<b>` are the actual first and last old-side
+lines of the removed or weakened check, calculated from the hunk body. The header gives a start
+and a count, not an ending line number. For example, `@@ -100,7 +100,5 @@` starts at old line 100
+and covers seven old-side lines. Count context and removed lines from that start, but do not
+count added lines. Select only the check's lines for blame, excluding unrelated context.
 
 1. Run `git blame -w <base> -L <a>,<b> -- '<file>'`.
 2. If that commit only moved or reformatted the line, run `git log -S '<text>' <base> -- '<file>'`
@@ -96,7 +100,10 @@ base branch. Use no network command.
 - `evidence`: the commit and `file:line`.
 
 Anchor the finding on the nearest new-side line of the same hunk. This anchor counts as a changed
-line, also when it is a context line. When the change deletes the whole file, use line 1.
+line, also when it is a context line. If no valid new-side anchor exists, including a whole-file
+deletion, retain the deletion evidence and report the issue in the summary. Include the base
+commit, old-side path and range, reason, and failing case. Do not invent a new-side line or emit
+an inline finding without a valid anchor. Follow `posting.md` for findings without an inline anchor.
 
 If the reason no longer applies, report nothing. If the history gives no reason, judge the code
 without this rule. "The history is old" and "a check was removed" are not findings.

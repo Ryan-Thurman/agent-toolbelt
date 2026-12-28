@@ -5,10 +5,25 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { build, normalizePortalPayload, plainText, readRelease, skillNeighbors, workflowFlow } = require('./build-portal');
-const { categoryBucketState, categorySkillIds, filterSkills, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose } = require('../portal/src/app');
+const { build, normalizePortalPayload, plainText, readChangelog, readRelease, skillMarks, skillNeighbors, workflowFlow } = require('./build-portal');
+const { categoryBucketState, categorySkillIds, filterSkills, inlineParts, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose } = require('../portal/src/app');
 
 const payload = normalizePortalPayload();
+
+// Unsupported engines must keep every entry visible and searchable.
+const { filterChangeGroups } = require('../portal/src/app');
+for (const supported of [false, true]) {
+  const groups = ['added', 'changed', 'removed'].map((name) => ({
+    dataset: { changeGroup: name },
+    hidden: null,
+    setAttribute(key, value) { this[key] = value; },
+    removeAttribute(key) { this[key] = null; }
+  }));
+  assert.strictEqual(filterChangeGroups(groups, 'changed', supported), supported ? 'changed' : 'all');
+  assert.deepStrictEqual(groups.map((group) => group.hidden), supported ? ['until-found', null, 'until-found'] : [null, null, null]);
+  filterChangeGroups(groups, 'all', supported);
+  assert.deepStrictEqual(groups.map((group) => group.hidden), [null, null, null]);
+}
 
 assert.deepStrictEqual(payload.discovery_tags, ['planning', 'bug-debugging', 'review', 'testing', 'security', 'refactor', 'documentation', 'release', 'automation', 'react-frontend'], 'discovery tags should be curated by the catalog');
 payload.discovery_tags.forEach((tag) => assert(payload.skills.some((skill) => skill.tags.includes(tag)), `discovery tag should be used: ${tag}`));
@@ -87,6 +102,45 @@ assert(!nearMarkup.includes('<img') && nearMarkup.includes('&lt;img'), 'markup i
 assert.strictEqual(extraPurpose('Find drift:  docs that no longer match. Report only.', 'docs that no longer match'), '', 'a purpose that the description says is not repeated');
 assert.strictEqual(extraPurpose('Review a diff.', 'Find defects before merge.'), 'Find defects before merge.', 'a different purpose stays');
 assert.strictEqual(extraPurpose('Plan phases.', 'Plan phase'), 'Plan phase', 'a part of a word is not the same words');
+
+// The "What changed" data.
+const fixtureReleases = readChangelog([
+  '# Changelog', '', '## Unreleased', '', '### Changed', '',
+  '- `alpha` reads more. Before, it read less.', '',
+  '## v2.0.0 - 2026-02-02', '', '### Fixed', '', '- A fix.', '',
+  '### Changed', '', '- `beta` is faster,', '  and smaller.', '  Before: not a second line.',
+  '- `gamma` asks first.', '  Before: It did not ask.', '',
+  '### Added', '', '- `delta` skill.', '  - One part,', '    wrapped.', '- `alpha` can also report.', '',
+  '### Changed', '', '- `delta` prints.', '',
+  '## v1.0.0 - 2026-01-01', '', 'The first release.', '',
+  '### Added', '', '- `alpha` skill.', '  Before: not an entry of Changed.', '',
+  '### Removed', '', '- The old script.', ''
+].join('\n'));
+assert.deepStrictEqual(fixtureReleases.map((release) => release.id), ['unreleased', 'v2.0.0', 'v1.0.0'], 'releases stay in file order');
+const [, second, oldest] = fixtureReleases;
+assert.deepStrictEqual(second.counts, { added: 2, changed: 3, removed: 0 }, 'each release has its counts');
+assert.deepStrictEqual(oldest.counts, { added: 1, changed: 0, removed: 1 }, 'each release has its counts');
+assert.deepStrictEqual(second.groups.map((group) => group.name), ['Added', 'Changed', 'Fixed'], 'groups of one name merge, and the counted groups come first');
+const [added, changed] = second.groups;
+assert.deepStrictEqual(added.entries[0], { id: 'change-v2-0-0-added-1', name: 'delta', text: '`delta` skill.', before: null, items: ['One part, wrapped.'] }, 'a nested item stays in its entry');
+assert.deepStrictEqual([changed.entries[0].text, changed.entries[0].before], ['`beta` is faster, and smaller. Before: not a second line.', null], 'wrapped lines join, and only the second line can hold the earlier text');
+assert.deepStrictEqual([changed.entries[1].text, changed.entries[1].before], ['`gamma` asks first.', 'It did not ask.'], 'the Before line is apart from the text');
+assert.strictEqual(fixtureReleases[0].groups[0].entries[0].before, null, '"Before," in the text gives no earlier text');
+assert.strictEqual(oldest.groups[0].entries[0].before, null, 'only an entry of Changed has an earlier text');
+assert.strictEqual(oldest.intro, 'The first release.', 'a release keeps its intro');
+assert.deepStrictEqual(readChangelog('## Unreleased\n\n## v1.0.0 - 2026-01-01\n').map((release) => release.id), ['v1.0.0'], 'an empty Unreleased is left out');
+assert.throws(() => readChangelog('## Version 2\n'), /release heading/, 'an unknown release heading fails the build');
+assert.deepStrictEqual(skillMarks(fixtureReleases, ['alpha', 'beta', 'delta']), {
+  alpha: { word: 'changed', entry: 'change-unreleased-changed-1' },
+  beta: { word: 'changed', entry: 'change-v2-0-0-changed-1' },
+  delta: { word: 'new', entry: 'change-v2-0-0-added-1' }
+}, 'a skill of an older release is not new, and an unknown name has no mark');
+assert.deepStrictEqual(inlineParts('Run `a<b>` from [the source](https://example.com/x) now.'), [
+  { type: 'text', text: 'Run ' }, { type: 'code', text: 'a<b>' }, { type: 'text', text: ' from ' },
+  { type: 'link', text: 'the source', href: 'https://example.com/x' }, { type: 'text', text: ' now.' }
+], 'code spans and https links become parts');
+const plain = '<verdict> <img src=x> **bold** [x](javascript:alert(1)) [y](b.md)';
+assert.deepStrictEqual(inlineParts(plain), [{ type: 'text', text: plain }], 'all other markup stays text');
 
 // The footer version and date come from plugin.json and the matching changelog heading.
 assert.strictEqual(payload.version, require('../plugin.json').version, 'the payload holds the version of plugin.json');

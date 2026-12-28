@@ -16,7 +16,8 @@ const PAGES = [
   { id: 'index', file: 'index.html', title: 'Agent Toolbelt — Skills for software delivery', description: 'Agent Toolbelt: reusable software delivery skills for Claude Code, Codex, Antigravity, Pi, and Grok Build (formerly Cursor).' },
   { id: 'workflows', file: 'workflows.html', title: 'Workflows — Agent Toolbelt', description: 'Agent Toolbelt workflows: sequences of skills for one task, from the first stage to the last.' },
   { id: 'use-cases', file: 'use-cases.html', title: 'Use cases — Agent Toolbelt', description: 'Agent Toolbelt use cases: the skills on real work, grouped by role.' },
-  { id: 'setup', file: 'setup.html', title: 'Setup — Agent Toolbelt', description: 'Install Agent Toolbelt in Claude Code, Codex, Antigravity, Pi, or Grok Build (formerly Cursor), and see what the plugin contains.' }
+  { id: 'setup', file: 'setup.html', title: 'Setup — Agent Toolbelt', description: 'Install Agent Toolbelt in Claude Code, Codex, Antigravity, Pi, or Grok Build (formerly Cursor), and see what the plugin contains.' },
+  { id: 'changes', file: 'changes.html', title: 'What changed — Agent Toolbelt', description: 'What changed in each Agent Toolbelt release: the added, changed, and removed skills and scripts.' }
 ];
 const SOURCE_FILES = [...STATIC_FILES, 'layout.html', ...PAGES.map((page) => `pages/${page.file}`)];
 const GENERATED_FILES = [...STATIC_FILES, ...PAGES.map((page) => page.file), 'data.js'];
@@ -29,6 +30,87 @@ function readRelease(root) {
     if (heading && heading[1] === version) return { version, released: heading[2] };
   }
   throw new Error(`CHANGELOG.md needs a heading "## v${version} - YYYY-MM-DD" for the version in plugin.json.`);
+}
+
+const COUNTED_GROUPS = ['Added', 'Changed', 'Removed'];
+
+const slug = (value) => String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function releaseRecord({ version, released, intro, groups }) {
+  const rank = (name) => (COUNTED_GROUPS.includes(name) ? COUNTED_GROUPS.indexOf(name) : COUNTED_GROUPS.length);
+  const id = version ? `v${version}` : 'unreleased';
+  const ordered = [...groups].sort(([a], [b]) => rank(a) - rank(b)).map(([name, entries]) => ({
+    name,
+    entries: entries.map((entry, index) => ({
+      id: `change-${slug(id)}-${slug(name)}-${index + 1}`,
+      name: (entry.text.match(/`([^`]+)`/) || [null, null])[1],
+      ...entry
+    }))
+  }));
+  const counts = Object.fromEntries(COUNTED_GROUPS.map((name) => [name.toLowerCase(), (groups.get(name) || []).length]));
+  return { id, version, released, intro: intro.join(' '), counts, groups: ordered };
+}
+
+// The "What changed" page shows CHANGELOG.md: releases, groups, and entries, in file order. An entry
+// of "Changed" has a "before" text only from an indented "Before:" line directly below its first line.
+function readChangelog(text) {
+  const releases = [];
+  let release = null;
+  let group = null;
+  let entry = null;
+  let item = null;
+  let first = false;
+  for (const line of String(text).split(/\r?\n/)) {
+    const afterFirst = first;
+    first = false;
+    if (line.startsWith('## ')) {
+      const heading = line.match(/^## (?:(Unreleased)|v?(\S+)\s+-\s+(\d{4}-\d{2}-\d{2}))\s*$/);
+      if (!heading) throw new Error(`CHANGELOG.md has a release heading that is not "## Unreleased" or "## vX.Y.Z - YYYY-MM-DD": ${line}`);
+      release = { version: heading[2] || null, released: heading[3] || null, intro: [], groups: new Map() };
+      releases.push(release);
+      group = entry = null;
+    } else if (!release || !line.trim()) {
+      continue;
+    } else if (line.startsWith('### ')) {
+      const name = line.slice(4).trim();
+      if (!release.groups.has(name)) release.groups.set(name, []);
+      group = { name, entries: release.groups.get(name) };
+      entry = null;
+    } else if (group && line.startsWith('- ')) {
+      entry = { text: line.slice(2).trim(), before: null, items: [] };
+      group.entries.push(entry);
+      item = null;
+      first = true;
+    } else if (!entry) {
+      release.intro.push(line.trim());
+    } else if (afterFirst && group.name === 'Changed' && /^\s+Before:/.test(line)) {
+      entry.before = line.trim().slice('Before:'.length).trim();
+    } else if (/^\s+- /.test(line)) {
+      item = entry.items.push(line.trim().slice(2).trim()) - 1;
+    } else if (item === null) {
+      entry.text += ` ${line.trim()}`;
+    } else {
+      entry.items[item] += ` ${line.trim()}`;
+    }
+  }
+  return releases.filter((found) => found.version || found.groups.size).map(releaseRecord);
+}
+
+// The word on a skill card: the skill is the first code name of an entry in one of the two newest
+// releases. It is "new" when that entry is in "Added" and no older release names the skill.
+function skillMarks(releases, skillIds) {
+  const known = new Set(skillIds);
+  const older = new Set(releases.slice(2)
+    .flatMap((release) => [release.intro, ...release.groups.flatMap((group) => group.entries.flatMap((entry) => [entry.text, ...entry.items]))])
+    .flatMap((value) => Array.from(value.matchAll(/`([^`]+)`/g), (match) => match[1])));
+  const marks = {};
+  releases.slice(0, 2).forEach((release) => release.groups.forEach((group) => group.entries.forEach((entry) => {
+    if (!known.has(entry.name)) return;
+    const word = group.name === 'Added' && !older.has(entry.name) ? 'new' : 'changed';
+    const held = marks[entry.name];
+    if (!held || (word === 'new' && held.word !== 'new')) marks[entry.name] = { word, entry: entry.id };
+  })));
+  return marks;
 }
 
 function renderPage(sourceDirectory, page, release) {
@@ -341,6 +423,7 @@ function normalizePortalPayload(root = ROOT) {
   const canonicalById = new Map(canonicalResult.skills.map((skill) => [skill.id, skill]));
   const hostPolicy = catalog.catalog.host_compatibility;
   const nameById = new Map(canonicalResult.skills.map((skill) => [skill.id, skill.display_name]));
+  const releases = readChangelog(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'));
   const skills = catalog.skills.map((entry) => {
     const canonical = canonicalById.get(entry.id);
     return {
@@ -384,7 +467,9 @@ function normalizePortalPayload(root = ROOT) {
     skills,
     workflows: catalog.workflows.map((workflow) => ({ ...workflow, flow_svg: workflowFlow(workflow, nameById) })),
     use_cases: loadUseCases(root, new Set(skills.map((skill) => skill.id))),
-    tooling_audit: catalog.tooling_audit
+    tooling_audit: catalog.tooling_audit,
+    releases,
+    skill_marks: skillMarks(releases, skills.map((skill) => skill.id))
   };
 }
 
@@ -419,4 +504,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { build, normalizePortalPayload, plainText, prepareOutputDirectory, readRelease, renderPage, skillNeighbors, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };
+module.exports = { build, normalizePortalPayload, plainText, prepareOutputDirectory, readChangelog, readRelease, renderPage, skillMarks, skillNeighbors, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };

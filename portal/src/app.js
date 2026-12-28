@@ -50,6 +50,8 @@
     'End-to-end journeys': 'lime'
   };
 
+  const changeTones = { Added: 'blue', Changed: 'violet', Removed: 'rose' };
+
   // Hashes of the earlier one-page portal, and the page that now holds each section.
   const movedSections = {
     workflows: 'workflows.html',
@@ -138,6 +140,21 @@
     return currentCategory === nextCategory ? null : nextCategory;
   }
 
+  // The changelog marks that the page draws: code spans and https links. All other markup stays text.
+  function inlineParts(text) {
+    const source = String(text == null ? '' : text);
+    const parts = [];
+    let end = 0;
+    for (const match of source.matchAll(/`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^\s()]+)\)/g)) {
+      if (match.index > end) parts.push({ type: 'text', text: source.slice(end, match.index) });
+      if (match[1] !== undefined) parts.push({ type: 'code', text: match[1] });
+      else parts.push({ type: 'link', text: match[2], href: match[3] });
+      end = match.index + match[0].length;
+    }
+    if (end < source.length) parts.push({ type: 'text', text: source.slice(end) });
+    return parts;
+  }
+
   function themeState(savedTheme, prefersDark) {
     const theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (prefersDark ? 'dark' : 'light');
     const isDark = theme === 'dark';
@@ -147,6 +164,15 @@
       buttonText: isDark ? 'Light mode' : 'Dark mode',
       ariaLabel: isDark ? 'Use light theme' : 'Use dark theme'
     };
+  }
+
+  function filterChangeGroups(groups, value, supportsUntilFound) {
+    const active = supportsUntilFound ? value : 'all';
+    groups.forEach((group) => {
+      if (active === 'all' || group.dataset.changeGroup === active) group.removeAttribute('hidden');
+      else group.setAttribute('hidden', 'until-found');
+    });
+    return active;
   }
 
   function init(data, documentOverride) {
@@ -602,6 +628,13 @@
       const category = createElement('span', 'skill-card-category', skill.category);
       head.appendChild(category);
       if (skill.documentation_completeness.status === 'specialized') head.appendChild(createElement('span', 'specialized-badge', 'Specialized'));
+      const mark = data.skill_marks[skill.id];
+      if (mark) {
+        const link = createElement('a', 'skill-mark', mark.word);
+        link.href = `changes.html#${mark.entry}`;
+        link.setAttribute('aria-label', `${mark.word}: ${skill.display_name}, see what changed`);
+        head.appendChild(link);
+      }
       card.appendChild(head);
       // The title button covers the whole card, so the card is one target.
       const title = createElement('h3');
@@ -823,6 +856,113 @@
         chips.appendChild(chip);
       });
       draw();
+    }
+
+    function appendInline(parent, text) {
+      inlineParts(text).forEach((part) => {
+        if (part.type === 'code') parent.appendChild(createElement('code', '', part.text));
+        else if (part.type === 'link') {
+          const link = createElement('a', 'inline-link');
+          appendInline(link, part.text);
+          link.href = part.href;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          parent.appendChild(link);
+        } else parent.appendChild(documentRef.createTextNode(part.text));
+      });
+      return parent;
+    }
+
+    function changeCard(entry) {
+      const card = createElement('article', 'change-card');
+      card.id = entry.id;
+      const column = (label, text) => {
+        const element = createElement('div', 'change-column');
+        if (label) element.appendChild(createElement('p', 'change-label', label));
+        element.appendChild(appendInline(createElement('p', 'change-text'), text));
+        return element;
+      };
+      const after = column(entry.before ? 'After' : '', entry.text);
+      if (entry.items.length) {
+        const list = createElement('ul', 'change-items');
+        entry.items.forEach((item) => list.appendChild(appendInline(createElement('li'), item)));
+        after.appendChild(list);
+      }
+      if (entry.before) {
+        card.classList.add('has-before');
+        card.appendChild(column('Before', entry.before));
+      }
+      card.appendChild(after);
+      return card;
+    }
+
+    function changeRelease(release) {
+      const section = createElement('section', 'change-release');
+      const heading = createElement('h2', '', release.version ? `v${release.version}` : 'Unreleased');
+      heading.id = `release-${release.id.replace(/\./g, '-')}`;
+      section.setAttribute('aria-labelledby', heading.id);
+      if (release.released) {
+        const date = createElement('time', 'change-date', release.released);
+        date.dateTime = release.released;
+        heading.append(' ', date);
+      }
+      const counts = createElement('ul', 'change-counts');
+      ['added', 'changed', 'removed'].forEach((name) => {
+        const count = createElement('li');
+        count.dataset.count = name;
+        count.append(createElement('strong', '', String(release.counts[name])), ` ${name}`);
+        counts.appendChild(count);
+      });
+      section.append(heading, counts);
+      if (release.intro) section.appendChild(appendInline(createElement('p', 'change-intro'), release.intro));
+      release.groups.forEach((group) => {
+        // The filter hides this wrapper. It has no box of its own, so a hidden group takes no space.
+        const wrapper = createElement('div', 'change-group');
+        wrapper.dataset.changeGroup = group.name.toLowerCase();
+        wrapper.dataset.categoryTone = changeTones[group.name] || 'slate';
+        const body = createElement('div', 'change-group-body');
+        body.appendChild(createElement('h3', 'change-group-title', group.name));
+        group.entries.forEach((entry) => body.appendChild(changeCard(entry)));
+        wrapper.appendChild(body);
+        section.appendChild(wrapper);
+      });
+      return section;
+    }
+
+    // beforematch is the feature signal for searchable hidden="until-found" content.
+    const supportsUntilFound = 'onbeforematch' in documentRef.createElement('div');
+
+    function setChangeFilter(value) {
+      const list = byId('change-list');
+      value = filterChangeGroups(list.querySelectorAll('.change-group'), value, supportsUntilFound);
+      byId('change-filters').querySelectorAll('.chip').forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filterValue === value)));
+    }
+
+    function renderChanges() {
+      const list = byId('change-list');
+      const chips = byId('change-filters');
+      if (!list || !chips) return;
+      byId('change-filter-note').hidden = supportsUntilFound;
+      list.replaceChildren(...data.releases.map(changeRelease));
+      chips.replaceChildren(...['All', 'Added', 'Changed', 'Removed'].map((label) => {
+        const chip = createElement('button', 'chip', label);
+        chip.type = 'button';
+        chip.dataset.filterValue = label.toLowerCase();
+        chip.disabled = !supportsUntilFound && label !== 'All';
+        chip.addEventListener('click', () => setChangeFilter(chip.dataset.filterValue));
+        return chip;
+      }));
+      // The browser found a match in a hidden group: show all, so the chips agree with the page.
+      list.addEventListener('beforematch', () => setChangeFilter('all'));
+      setChangeFilter('all');
+    }
+
+    // The browser looks for the anchor before this file draws the cards, so go to the card here.
+    function showChange(id) {
+      const card = byId(id);
+      if (!card || !card.classList.contains('change-card')) return;
+      setChangeFilter('all');
+      card.scrollIntoView({ block: 'start' });
     }
 
     function renderTooling() {
@@ -1133,6 +1273,7 @@
         return;
       }
       closeDialog(false);
+      if (page === 'changes') showChange(window.location.hash.slice(1));
       if (page !== 'workflows') return;
       if (locationHash.type === 'workflow' && workflowById.has(locationHash.id)) showWorkflow(locationHash.id, true);
       else if (locationHash.type === 'start') showWorkflow(null, false);
@@ -1297,10 +1438,11 @@
     }
     renderWorkflowView();
     renderUseCases();
+    renderChanges();
     renderTooling();
     applyHash();
     return { state, openSkill, openWorkflow, renderSkills };
   }
 
-  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterSkills, invocationFor, init, normalizeText, parseHash, serializeHash, skillSearchText, themeState };
+  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterChangeGroups, filterSkills, inlineParts, invocationFor, init, normalizeText, parseHash, serializeHash, skillSearchText, themeState };
 }));

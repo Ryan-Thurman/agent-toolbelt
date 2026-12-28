@@ -21,7 +21,7 @@ Method sources by file:
   [Archify](https://github.com/tt-a1i/archify), commit `f12ba73ab145b6461fd81f23adfa4c603d2d16f8`, which is Apache-2.0
   licensed, copyright (c) 2026 tt-a1i (Archify) and copyright (c) 2025 Cocoon AI (from its `NOTICE` file).
   The wording is new. The rule to split a view that then exceeds a size limit is the Toolbelt's.
-- `scripts/svg_check.py`: the list of checks, their tolerances, and the style of fixable messages are adapted from the geometry and self-check scripts of [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT). The code is new and no source code is copied.
+- `scripts/svg_check.py`: the list of checks, their tolerances, and the style of fixable messages are adapted from the geometry and self-check scripts of [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT). The code is new and no source code is copied. The idea to test a proposed fix comes from [Archify](https://github.com/tt-a1i/archify) (Apache-2.0), and no source code is copied.
 - `scripts/open_decisions.py`, and the endpoint and open question tables in `templates/system-design.md`: ideas from [floorplan](https://github.com/haydenschmitty/floorplan) (MIT, Copyright (c) 2026 Hayden Smith), reviewed at commit `94f81b463b7617e06d873ac71323ce71644c8399`.
   Taken: who may use each planned endpoint, a reason for a public one, open questions that name the affected parts,
   and a list of what is not decided. The code and the text are new and no source text is copied.

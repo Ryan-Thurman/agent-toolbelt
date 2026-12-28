@@ -118,6 +118,7 @@ The script also checks each inline `<svg>` element in an HTML or Markdown file.
 It reports clipped content, text that does not fit its node, overlapping nodes, connectors that pass through a node, diagonal or stacked connectors, crowded connector ends, the node and arrow budget, and the accessible SVG contract.
 The accessible SVG contract is `role="img"`, a `<title>` as the first child, a `<desc>`, unique ids, and `aria-labelledby` that names the title id and then the desc id.
 Each message names the part and gives a fix, so correct the SVG and run the script again until it reports no errors.
+A `fix:` part gives one new `viewBox`, `x`, or `y` value that the script tested alone on a copy in memory, with no new error, so apply one, run the script again, and center the label of a moved node if necessary.
 Use `--no-budget` for a sequence, state, or entity-relationship diagram, and `--json` for a list that a tool reads.
 The script estimates text width and does not render, so render the diagram after it passes.
 If rendering is unavailable, report that limit and retain the diagram source.

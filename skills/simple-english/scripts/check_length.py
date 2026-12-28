@@ -8,7 +8,8 @@ which it starts.
 
 It skips code blocks, inline code, tables, headings, quotes, link reference
 definitions, bare URLs and link targets. The text of a link counts. Each list
-item is a block of its own. It reads English only, it has no abbreviation list,
+item counts as one sentence, including wrapped text and multiple paragraphs.
+Nested items count separately. It reads English only, it has no abbreviation list,
 and it does not parse HTML, so it reads an HTML comment as text.
 
 Exit status: 0 when the input was read, also with findings. 1 with --strict and a
@@ -40,17 +41,28 @@ SENTENCE_END_RE = re.compile(r"""[.!?]+["'”’)\]*_]*(?=\s|$)""")
 
 
 def blocks(text):
-    """Return (first line number, text) for each paragraph and list item."""
+    """Return (first line number, text, is_item) for each paragraph and list item."""
     found, current = [], []
     start = 0
-    fence, fence_column = "", 0
-    items = []  # content column of each open list item
+    fence, fence_base = "", 0
+    items = []  # (content column, unique starting line) of each open list item
+    item_blocks = {}
+    current_item = None
     blank = True
     quote = table = code = False
 
     def flush():
         if current:
-            found.append((start, "\n".join(current)))
+            content = "\n".join(current)
+            if current_item in item_blocks:
+                index = item_blocks[current_item]
+                first, previous, _ = found[index]
+                gap = start - first - previous.count("\n")
+                found[index] = (first, previous + "\n" * gap + content, True)
+            else:
+                if current_item is not None:
+                    item_blocks[current_item] = len(found)
+                found.append((start, content, current_item is not None))
             current.clear()
 
     for number, raw in enumerate(text.split("\n"), 1):
@@ -59,18 +71,22 @@ def blocks(text):
         indent = len(line) - len(body)
         match = FENCE_RE.match(body)
         if fence:
-            # A line indented 4 more than the opening fence is code, not the closing fence.
-            if (match and indent < fence_column + 4 and match.group(1).startswith(fence)
-                    and not match.group(2).strip()):
+            # Fences cannot lazily continue outside their list container.
+            if body and indent < fence_base:
                 fence, blank = "", True
-            continue
+            else:
+                # Closing indentation is relative to the container, not the opener.
+                if (match and indent < fence_base + 4 and match.group(1).startswith(fence)
+                    and not match.group(2).strip()):
+                    fence, blank = "", True
+                continue
         if not body:
             flush()
             blank, quote, table = True, False, False
             continue
         after_blank, blank = blank, False
         # Indented code starts after a blank line or a heading, never inside a paragraph.
-        base = next((column for column in reversed(items) if column <= indent), 0)
+        base = next((column for column, _ in reversed(items) if column <= indent), 0)
         if indent >= base + 4 and (code or (after_blank and not current)):
             code = True
             blank = True
@@ -78,7 +94,7 @@ def blocks(text):
         code = False
         item = None if RULE_RE.match(body) else ITEM_RE.match(body)
         if after_blank or item:
-            while items and indent < items[-1]:
+            while items and indent < items[-1][0]:
                 items.pop()
         if item:
             flush()
@@ -86,7 +102,7 @@ def blocks(text):
             marker = item.group(1)
             # More than 4 spaces after the marker start code inside the item.
             width = len(marker) if len(marker) - len(marker.rstrip()) <= 4 else len(marker.rstrip()) + 1
-            items.append(indent + width)
+            items.append((indent + width, number))
             if len(marker) > width:
                 blank = code = True
                 continue
@@ -96,7 +112,8 @@ def blocks(text):
         # A backtick in the info text means an inline code span, not a fence.
         if match and not (match.group(1)[0] == "`" and "`" in match.group(2)):
             flush()
-            fence, fence_column = match.group(1), indent
+            fence = match.group(1)
+            fence_base = items[-1][0] if items else 0
             quote = table = False
             continue
         if body.startswith(">"):
@@ -108,6 +125,8 @@ def blocks(text):
             quote = table = False
             blank = True
             continue
+        if table and RULE_RE.match(body):
+            table = False
         if table:
             continue
         if SEPARATOR_RE.match(body) and ("|" in body) and current and "|" in current[-1]:
@@ -131,6 +150,7 @@ def blocks(text):
             continue
         if not current:
             start = number
+            current_item = items[-1][1] if items else None
         current.append(body)
     flush()
     return found
@@ -161,8 +181,14 @@ def sentences(block):
 def report(name, text):
     """Return one line for each finding in the text of one input."""
     findings = []
-    for start, block in blocks(text):
-        found = list(sentences(clean(block)))
+    for start, block, is_item in blocks(text):
+        cleaned = clean(block)
+        if is_item:
+            words = [word for word in cleaned.split() if any(char.isalnum() for char in word)]
+            offset = cleaned.count("\n", 0, len(cleaned) - len(cleaned.lstrip()))
+            found = [(offset, words)] if words else []
+        else:
+            found = list(sentences(cleaned))
         if len(found) > MAX_SENTENCES:
             findings.append((start, f"paragraph has {len(found)} sentences (limit {MAX_SENTENCES})"))
         for offset, words in found:

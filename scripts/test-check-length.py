@@ -107,13 +107,52 @@ class CheckLengthTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.findings(text), [])
 
+    def test_fence_closures_use_the_container_indentation(self):
+        cases = [
+            f"   ```\n    ```\n{LONG}\n```",
+            f"- Item\n\n     ```\n      ```\n  {LONG}\n  ```",
+            f"- Item\n  - Sub\n\n       ~~~\n        ~~~\n    {LONG}\n    ~~~",
+        ]
+        for text in cases:
+            with self.subTest(text=text):
+                self.assertEqual(self.findings(text), [])
+
+    def test_unclosed_list_fence_ends_with_its_container(self):
+        cases = [
+            (f"- ```\n  code\n{LONG}", 3),
+            (f"- Item\n\n     ```\n  code\n\n{LONG}", 6),
+            (f"-\n  - ~~~\n    code\n  {LONG}", 4),
+            (f"- ```\n  code\n- {LONG}", 3),
+        ]
+        for text, line in cases:
+            with self.subTest(text=text):
+                self.assertEqual(self.starts(text), [f"<stdin>:{line}"])
+
+    def test_each_list_item_counts_as_one_sentence(self):
+        for marker in ["-", "1.", "- [ ]", "  -"]:
+            with self.subTest(marker=marker):
+                findings = self.findings(f"{marker} {words(15)} {words(15, '!')}")
+                self.assertEqual(len(findings), 1)
+                self.assertIn("sentence has 30 words", findings[0])
+                self.assertEqual(self.findings(f"{marker} " + "It works. " * 7), [])
+        findings = self.findings(f"- {words(15)}\n\n  {words(15)}")
+        self.assertEqual(len(findings), 1)
+        self.assertIn("sentence has 30 words", findings[0])
+        self.assertEqual(self.findings(f"- {words(15)}\n  - {words(15)}"), [])
+
+    def test_thematic_break_ends_table_without_blank_line(self):
+        for rule in ["---", "***", "___"]:
+            with self.subTest(rule=rule):
+                self.assertEqual(self.starts(f"| A |\n| --- |\n| b |\n{rule}\n{LONG}"),
+                                 ["<stdin>:5"])
+
     def test_prose_is_still_checked(self):
         cases = {
             "after code": (f"```\ncode\n```\n{LONG}", 4),
             "after a table": (f"| A |\n| - |\n| b |\n\n{LONG}", 5),
             "after a quote": (f"> quoted\n\n{LONG}", 3),
             "list item": (f"- Short\n- {LONG}", 2),
-            "second paragraph of an item": (f"- Item\n\n  {LONG}", 3),
+            "second paragraph of an item": (f"- Item\n\n  {LONG}", 1),
             "nested item": (f"- Item\n\n    - {LONG}", 3),
             "indented continuation": (f"Text\n    {LONG}", 1),
             "after a list": (f"- Item\n\nText.\n\n  {LONG}", 5),

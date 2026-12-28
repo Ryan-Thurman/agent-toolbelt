@@ -23,6 +23,10 @@ another node is a container (a boundary or zone). A connector is a `line`,
 `marker-mid`) or with `data-role="connector"`. Put `data-svg-check="ignore"` on
 an element to leave it and its children out of every check.
 
+A `fix:` part, or the `fix` field with --json, is one new `viewBox`, `x`, or
+`y` value. The script tried it alone on a copy in memory: the finding was gone
+and no new error appeared. The script never writes a file.
+
 Text width is an estimate: 0.60 em for each character of a sans-serif font,
 0.62 em for a monospace font. Render the diagram for a final check.
 
@@ -31,6 +35,8 @@ warning does with --strict), 2 for a usage error.
 """
 
 import argparse
+import collections
+import itertools
 import json
 import math
 import re
@@ -50,6 +56,8 @@ NODE_BUDGET, CONNECTOR_BUDGET = 9, 12
 NAME_MAX = 40
 SANS_EM, MONO_EM = 0.60, 0.62
 DEFAULT_FONT_SIZE = 16.0
+MOVE_GAP = 8.0
+FIX_LIMIT = 10  # overlap findings per diagram; each try repeats every check
 NON_RENDERED = {"defs", "marker", "pattern", "clipPath", "mask", "symbol", "linearGradient",
                 "radialGradient", "filter", "title", "desc", "metadata", "style", "script"}
 SHAPES = {"rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "text", "image", "use"}
@@ -61,15 +69,16 @@ SVG_BLOCK_RE = re.compile(r"<svg\b.*?</svg\s*>", re.S | re.I)
 # ---- Parsing -------------------------------------------------------------------
 
 class Element:
-    __slots__ = ("tag", "attrs", "children", "parent", "text", "line")
+    __slots__ = ("tag", "attrs", "children", "parent", "text", "line", "order")
 
-    def __init__(self, tag, attrs, parent, line):
+    def __init__(self, tag, attrs, parent, line, order):
         self.tag = tag.split(":")[-1]
         self.attrs = dict(attrs)
         self.children = []
         self.parent = parent
         self.text = []
         self.line = line
+        self.order = order  # document order; finds this element again in a second parse
 
     def style(self):
         out = {}
@@ -105,10 +114,11 @@ class ParseError(Exception):
 def parse_svg(text, line_offset=0):
     parser = xml.parsers.expat.ParserCreate()
     root, stack = [], []
+    order = itertools.count(1)
 
     def start(tag, attrs):
         parent = stack[-1] if stack else None
-        element = Element(tag, attrs, parent, parser.CurrentLineNumber + line_offset)
+        element = Element(tag, attrs, parent, parser.CurrentLineNumber + line_offset, next(order))
         if parent is not None:
             parent.children.append(element)
         else:
@@ -441,7 +451,7 @@ def text_box(run, content, x, y):
 
 
 def build(svg):
-    nodes, connectors, texts, painted, notes = [], [], [], [], []
+    nodes, connectors, texts, painted, notes, strokes = [], [], [], [], [], []
     for element in walk(svg):
         if element.tag not in SHAPES or ignored(element):
             continue
@@ -484,6 +494,8 @@ def build(svg):
                 if not lines:
                     raise ValueError("no drawable segment")
                 painted.append((element, bbox([p for line in lines for p, _ in line])))
+                if element.tag != "polygon":
+                    strokes.append((element, lines))
                 is_connector = element.tag != "polygon" and (
                     element.prop("data-role") == "connector"
                     or any(element.prop(k) not in (None, "none") for k in ("marker-start", "marker-end", "marker-mid")))
@@ -520,7 +532,7 @@ def build(svg):
         inside = [t for t in texts if point_in(node.box, center(t.box))]
         smallest = [t for t in inside if smallest_node(nodes, center(t.box)) is node]
         node.name = (smallest or inside or [None])[0].name if (smallest or inside) else ""
-    return nodes, connectors, texts, painted, notes
+    return nodes, connectors, texts, painted, notes, strokes
 
 
 def center(box):
@@ -614,7 +626,9 @@ def check_viewbox(svg, painted, report):
         y0 = math.floor((grown[1] - 8) / 4) * 4 if grown[1] < vb[1] else vb[1]
         x1 = math.ceil((grown[2] + 8) / 4) * 4 if grown[2] > vb[2] else vb[2]
         y1 = math.ceil((grown[3] + 8) / 4) * 4 if grown[3] > vb[3] else vb[3]
-        report("error", "viewbox", svg, f'enlarge the viewBox to "{fmt(x0)} {fmt(y0)} {fmt(x1 - x0)} {fmt(y1 - y0)}", or move the clipped parts inside it')
+        value = f"{fmt(x0)} {fmt(y0)} {fmt(x1 - x0)} {fmt(y1 - y0)}"
+        report("error", "viewbox", svg, f'enlarge the viewBox to "{value}", or move the clipped parts inside it',
+               tries=((svg, "viewBox", value),))
 
 
 def check_text_fit(nodes, texts, report):
@@ -630,11 +644,29 @@ def check_text_fit(nodes, texts, report):
             report("error", "text-fit", text.element,
                    f'text "{text.name}" is about {fmt(text.box[2] - text.box[0])}px wide but {label(node)} is '
                    f"{fmt(node.box[2] - node.box[0])}px wide; widen the node to at least {fmt(math.ceil(need))}px, "
-                   "shorten the text, or break it into two lines")
+                   "shorten the text, or break it into two lines", other=node.element)
         elif text.box[1] < node.box[1] - tolerance or text.box[3] > node.box[3] + tolerance:
             report("error", "text-fit", text.element,
                    f'text "{text.name}" sticks out of the top or bottom of {label(node)} ({box_text(text.box)} against {box_text(node.box)}); '
-                   "make the node taller or move the text")
+                   "make the node taller or move the text", other=node.element)
+
+
+def overlap_moves(a, b):
+    """Return (element, attribute, value) moves that part two rects, the shortest first."""
+    moves = []
+    for moved, other in ((b, a), (a, b)):
+        element = moved.element
+        if ctm(element)[:4] != IDENTITY[:4]:
+            continue
+        for axis, name in enumerate(("x", "y")):
+            old = number(element.attrs.get(name)) if name in element.attrs else 0.0
+            if old is None:
+                continue
+            before = old + other.box[axis] - MOVE_GAP - moved.box[axis + 2]
+            after = old + other.box[axis + 2] + MOVE_GAP - moved.box[axis]
+            for value in (math.floor(round(before, 6)), math.ceil(round(after, 6))):
+                moves.append((abs(value - old), (element, name, str(value))))
+    return [move for _, move in sorted(moves, key=lambda item: item[0])]
 
 
 def check_overlap(nodes, report):
@@ -647,7 +679,8 @@ def check_overlap(nodes, report):
             dy = min(a.box[3], b.box[3]) - max(a.box[1], b.box[1])
             report("error", "overlap", b.element,
                    f"{label(a)} and {label(b)} overlap by {fmt(dx)} x {fmt(dy)}px; move one of them "
-                   f"{fmt(math.ceil(min(dx, dy)) + 8)}px apart, or nest one fully inside the other if it is a boundary")
+                   f"{fmt(math.ceil(min(dx, dy)) + 8)}px apart, or nest one fully inside the other if it is a boundary",
+                   other=a.element, tries=overlap_moves(a, b))
 
 
 def endpoints(connector):
@@ -680,7 +713,7 @@ def check_crossing(nodes, connectors, report):
             if run > 1.0:
                 report("error", "crossing", connector.element,
                        f"{label(connector)} passes through {label(node)} for {fmt(run)}px, and that node is not "
-                       "its start or end; reroute it around the node, or split the diagram")
+                       "its start or end; reroute it around the node, or split the diagram", other=node.element)
 
 
 def check_diagonal(connectors, report):
@@ -717,7 +750,8 @@ def check_stacked(connectors, report):
                 flagged.add((id(ca), id(cb)))
                 report("error", "stacked", cb.element,
                        f"{label(ca)} and {label(cb)} run on top of each other for {fmt(run)}px near "
-                       f"({fmt(p2[0])},{fmt(p2[1])}); offset one of them by at least 8px so that each line stays visible")
+                       f"({fmt(p2[0])},{fmt(p2[1])}); offset one of them by at least 8px so that each line stays visible",
+                       other=ca.element)
 
 
 def side_of(box, point):
@@ -769,19 +803,41 @@ def check_budget(nodes, connectors, report, svg):
 
 # ---- Driver --------------------------------------------------------------------
 
-def check_svg(text, source, line_offset=0, budget=True):
+def links(nodes, strokes, painted):
+    """Return what belongs to what: nested nodes, the parts on a node, and the line ends at a node.
+
+    No check reports a label or a connector that a moved rect leaves behind, so a
+    move must keep this set.
+    """
+    node_orders = {n.element.order for n in nodes}
+    found = set()
+    for node in nodes:
+        order = node.element.order
+        found.update(("holds", order, inner.element.order) for inner in nodes
+                     if inner is not node and contains(node.box, inner.box))
+        # A part that covers the whole node is a background, not a part of the node.
+        found.update(("part", order, element.order) for element, box in painted
+                     if element.order not in node_orders and point_in(node.box, center(box))
+                     and not contains(box, node.box))
+        for element, lines in strokes:
+            ends = [point for line in lines for point, _ in (line[0], line[-1])]
+            for index, point in enumerate(ends):
+                if point_in(node.box, point, ATTACH_TOLERANCE):
+                    side, distance = side_of(node.box, point)
+                    found.add(("end", order, element.order, index, side, round(distance)))
+    return found
+
+
+def run_checks(svg, budget):
+    """Run every check on a parsed diagram. Return the findings and the links."""
     findings = []
 
-    def report(severity, check, element, message):
-        line = element.line if element is not None else line_offset + 1
-        findings.append({"file": source, "line": line, "severity": severity, "check": check, "message": message})
+    def report(severity, check, element, message, other=None, tries=()):
+        key = (check, element.order, other.order if other is not None else 0, message)
+        findings.append({"severity": severity, "check": check, "element": element, "message": message,
+                         "key": key, "tries": tries})
 
-    try:
-        svg = parse_svg(text, line_offset)
-    except ParseError as error:
-        report("error", "unparsed", None, f"cannot read the SVG: {error}")
-        return findings
-    nodes, connectors, texts, painted, notes = build(svg)
+    nodes, connectors, texts, painted, notes, strokes = build(svg)
     for element, note in notes:
         report("warning", "unparsed", element, f"{note}; this shape is not fully checked")
     check_a11y(svg, report)
@@ -794,8 +850,61 @@ def check_svg(text, source, line_offset=0, budget=True):
     check_ports(nodes, connectors, report)
     if budget:
         check_budget(nodes, connectors, report, svg)
-    findings.sort(key=lambda f: (f["line"], f["check"]))
-    return findings
+    findings.sort(key=lambda f: (f["element"].line, f["check"]))
+    return findings, links(nodes, strokes, painted)
+
+
+def error_keys(findings):
+    return collections.Counter(f["key"] for f in findings if f["severity"] == "error")
+
+
+def checked_fix(text, line_offset, budget, finding, findings, linked):
+    """Return the first candidate that clears the finding and adds no error, or None."""
+    errors = error_keys(findings)
+    for element, attribute, value in finding["tries"]:
+        old = element.attrs.get(attribute)
+        root = element
+        while root.parent is not None:
+            root = root.parent
+        # The reader finds the element by tag, line, and old value, so these must name one element.
+        if sum((e.tag, e.line, e.attrs.get(attribute)) == (element.tag, element.line, old) for e in walk(root)) > 1:
+            continue
+        copy = parse_svg(text, line_offset)
+        next(e for e in walk(copy) if e.order == element.order).attrs[attribute] = value
+        after, after_linked = run_checks(copy, budget)
+        after_errors = error_keys(after)
+        if finding["key"] in after_errors or after_errors - errors:
+            continue
+        # A larger viewBox moves nothing, but it can change which rect counts as background.
+        if attribute != "viewBox" and after_linked != linked:
+            continue
+        return {"element": element.tag, "line": element.line, "attribute": attribute, "old": old, "value": value}
+    return None
+
+
+def check_svg(text, source, line_offset=0, budget=True):
+    try:
+        svg = parse_svg(text, line_offset)
+    except ParseError as error:
+        return [{"file": source, "line": line_offset + 1, "severity": "error", "check": "unparsed",
+                 "message": f"cannot read the SVG: {error}", "fix": None}]
+    findings, linked = run_checks(svg, budget)
+    out, overlaps = [], 0
+    for finding in findings:
+        overlaps += finding["check"] == "overlap"
+        skip = finding["check"] == "overlap" and overlaps > FIX_LIMIT
+        fix = None if skip else checked_fix(text, line_offset, budget, finding, findings, linked)
+        out.append({"file": source, "line": finding["element"].line, "severity": finding["severity"],
+                    "check": finding["check"], "message": finding["message"], "fix": fix})
+    return out
+
+
+def fix_text(fix):
+    if fix is None:
+        return ""
+    old, value, attribute = fix["old"], fix["value"], fix["attribute"]
+    change = f'set {attribute}="{value}"' if old is None else f'change {attribute} from "{old}" to "{value}"'
+    return f" fix: {change} on <{fix['element']}> (line {fix['line']})"
 
 
 def check_file(path, budget=True):
@@ -832,7 +941,7 @@ def main(argv=None):
         print(json.dumps(findings, indent=2))
     else:
         for f in findings:
-            print(f"{f['file']}:{f['line']}: {f['severity']} [{f['check']}] {f['message']}")
+            print(f"{f['file']}:{f['line']}: {f['severity']} [{f['check']}] {f['message']}{fix_text(f['fix'])}")
         print(f"svg_check: {diagrams} diagram(s), {errors} error(s), {warnings} warning(s)")
     return 1 if errors or (args.strict and warnings) else 0
 

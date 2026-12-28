@@ -14,7 +14,7 @@ The script collects facts and runs a static scan. A reader with only read and se
 The script then applies the verdict limits. The scanner score alone gives neither REJECT nor APPROVE.
 
 The hook inventory keeps unsupported entries with an unknown status and unresolved reads for the reader.
-Inline commands include signs of file and environment reads; their line numbers are within the command.
+Inline commands include signs of file and environment reads. Their line numbers are within the command.
 These facts are hints, not a complete shell analysis. The reader must complete unresolved reads.
 For instruction documents with a fetch, read, load, follow, download, or retrieve verb, the script lists
 all URLs and enables `--transitive` for the affected part. This conservative rule covers wrapped URLs

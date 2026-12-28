@@ -169,6 +169,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The behavior is a unit-level rule that no reader outside the team needs. Use a unit test."
       ],
       "preferred_context": "Acceptance criteria with IDs, existing feature files and step definitions, the test runner, and the test levels.",
+      "headline_output": "Gherkin feature files with a map to the existing step definitions",
       "expected_outputs": [
         "Feature files with criterion and level tags",
         "Step map against existing step definitions",
@@ -278,6 +279,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The request is a new feature or a broad refactor without a concrete defect."
       ],
       "preferred_context": "Issue report, reproduction steps, expected and actual behavior, logs, and relevant code.",
+      "headline_output": "A verified fix with its root cause and a regression test",
       "expected_outputs": [
         "Reproduction case",
         "Root-cause explanation",
@@ -381,6 +383,7 @@ window.AGENT_TOOLBELT_DATA = {
         "You only need a narrow syntax check, focused test command, or release-only checklist."
       ],
       "preferred_context": "Diff, repository conventions, validation commands, test results, and known risk areas.",
+      "headline_output": "A pre-PR quality verdict with blocking and non-blocking risks",
       "expected_outputs": [
         "Quality findings",
         "Blocking and non-blocking risks",
@@ -507,6 +510,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is to plan cases from requirements. Use test-case-design."
       ],
       "preferred_context": "Acceptance criteria, changed code paths, existing test conventions, and failure cases.",
+      "headline_output": "Tests that pin the behavior, with their run results",
       "expected_outputs": [
         "Focused tests",
         "Coverage rationale",
@@ -632,6 +636,7 @@ window.AGENT_TOOLBELT_DATA = {
         "A single failing behavior needs diagnosis rather than structural risk analysis."
       ],
       "preferred_context": "Complexity measurements, coverage reports, hotspots, and repository constraints.",
+      "headline_output": "A ranked list of complex code with weak test coverage",
       "expected_outputs": [
         "Prioritized hotspots",
         "Risk explanation",
@@ -720,6 +725,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The target is production without written approval."
       ],
       "preferred_context": "Reliability review or failure modes, journeys and their SLIs, telemetry, and the staging environment.",
+      "headline_output": "Failure-scenario cards and staging experiment plans with abort conditions",
       "expected_outputs": [
         "Scenario cards with hypothesis, steady state, fault, and verification level",
         "Given/When/Then forms and test-first cases",
@@ -825,6 +831,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is complete and needs only a user-facing summary."
       ],
       "preferred_context": "Plan, current state, changed files, decisions, checks, blockers, and next action.",
+      "headline_output": "A handoff file that lets the next session resume the work",
       "expected_outputs": [
         "Durable progress record",
         "Evidence links",
@@ -888,6 +895,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The change is small enough to complete in one uninterrupted session."
       ],
       "preferred_context": "Approved plan, phase state, acceptance criteria, evidence, and deferred scope.",
+      "headline_output": "Phase files that keep the state of long work across sessions",
       "expected_outputs": [
         "Phase state",
         "Activity log",
@@ -949,6 +957,7 @@ window.AGENT_TOOLBELT_DATA = {
         "A single PR needs one review. Use pr-review."
       ],
       "preferred_context": "Phase plan, completed work, checks, acceptance criteria, risks, and deferred items.",
+      "headline_output": "A gate decision for the phase PR, with posted findings",
       "expected_outputs": [
         "Gate decision",
         "Evidence summary",
@@ -1051,6 +1060,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is a code review of a phase PR. Use pr-review."
       ],
       "preferred_context": "Source requirement or approved tickets, acceptance criteria, dependencies, repository state, and PR branch strategy.",
+      "headline_output": "One tested, reviewable PR for each phase or ticket",
       "expected_outputs": [
         "Phase-to-PR map",
         "Implementation and verification evidence",
@@ -1212,6 +1222,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is to answer reviewer threads. Use pr-review-reply."
       ],
       "preferred_context": "Pull request diff, review findings, repository checks, and unresolved threads.",
+      "headline_output": "Review findings fixed in the PR and checked again",
       "expected_outputs": [
         "Implemented review fixes",
         "Updated tests or docs",
@@ -1302,6 +1313,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The request is only to implement a known change and no review is needed yet."
       ],
       "preferred_context": "Diff, base branch, issue or acceptance criteria, tests, and repository conventions.",
+      "headline_output": "Findings ranked by severity, with evidence and a verdict",
       "expected_outputs": [
         "Prioritized findings",
         "Evidence and severity",
@@ -1465,6 +1477,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is to fix accepted findings in code. Use pr-improve."
       ],
       "preferred_context": "Review thread, changed code, check results, and project conventions.",
+      "headline_output": "A reply for each review thread, with evidence",
       "expected_outputs": [
         "Thread responses",
         "Evidence references",
@@ -1551,6 +1564,7 @@ window.AGENT_TOOLBELT_DATA = {
         "Acceptance criteria and implementation scope are already settled."
       ],
       "preferred_context": "User problem, stakeholders, evidence, constraints, alternatives, and decision horizon.",
+      "headline_output": "An opportunity brief with evidence, assumptions, and risks",
       "expected_outputs": [
         "Problem framing",
         "Evidence and assumptions",
@@ -1653,6 +1667,7 @@ window.AGENT_TOOLBELT_DATA = {
         "An immediate release failure requires operational recovery or bug diagnosis."
       ],
       "preferred_context": "Original hypothesis, event definitions, baseline, results, exposure dates, populations, and data limits.",
+      "headline_output": "A decision to continue, revise, stop, or collect more evidence",
       "expected_outputs": [
         "Outcome comparison",
         "Uncertainty and counterevidence",
@@ -1743,6 +1758,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is to write test scenarios from existing reliability requirements. Use failure-scenario-design."
       ],
       "preferred_context": "Design document and revision, user journeys, dependencies and their owners, targets, telemetry, and deployment topology.",
+      "headline_output": "Testable reliability requirements from a failure-mode register",
       "expected_outputs": [
         "Dependency inventory and failure-mode register",
         "SLO and observability gaps with owners",
@@ -1850,6 +1866,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The repository already has a reviewed risk-area list and nothing changed."
       ],
       "preferred_context": "Schemas and models, access control code, exports and pipelines, CODEOWNERS, revert and hotfix history, and a workspace map with blast radius and integration edges.",
+      "headline_output": "A reviewed list of the paths where a defect has high impact",
       "expected_outputs": [
         "Risk-area review file with evidence for each entry",
         "Dropped candidates with reasons",
@@ -1928,6 +1945,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is a new feature with no existing surface to migrate."
       ],
       "preferred_context": "Inventory, compatibility constraints, migration stages, automated transforms, and rollback plan.",
+      "headline_output": "One migration applied at each required site, with evidence",
       "expected_outputs": [
         "Migration plan",
         "Incremental changes",
@@ -2012,6 +2030,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The request is a one-off manual code review without automation needs."
       ],
       "preferred_context": "Repository event, diff scope, permissions, review policy, and reporting destination.",
+      "headline_output": "A trigger that reviews each PR when it opens or updates",
       "expected_outputs": [
         "Trigger behavior",
         "Review scope and policy",
@@ -2099,6 +2118,7 @@ window.AGENT_TOOLBELT_DATA = {
         "There is only one small diff and no queue or persistence is needed."
       ],
       "preferred_context": "Review candidates, priority, ownership, state transitions, and persistence constraints.",
+      "headline_output": "A local queue of PR reviews that workers claim and complete",
       "expected_outputs": [
         "Queue model",
         "Prioritized review list",
@@ -2174,6 +2194,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The target is an outside package that is not installed yet. Use vet-package."
       ],
       "preferred_context": "Trust boundaries, sensitive data, dependencies, configuration, findings policy, and safe test scope.",
+      "headline_output": "Security findings with severity, evidence, and remediation",
       "expected_outputs": [
         "Security findings",
         "Severity and evidence",
@@ -2259,6 +2280,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The request is already fully specified and needs delivery rather than discovery, or is a straightforward defect fix."
       ],
       "preferred_context": "Product ask, repository behavior, tests and documentation, constraints, risks, and open decisions.",
+      "headline_output": "A shaped brief with scope limits and open questions",
       "expected_outputs": [
         "Evidence-backed current-state gap report or approved shaped brief",
         "Scope boundary and unanswered questions"
@@ -2367,6 +2389,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The code is still being shaped or has not passed its required validation."
       ],
       "preferred_context": "Release artifact, environment, deployment procedure, monitoring, rollback, and ownership.",
+      "headline_output": "A release checklist with rollout, rollback, and post-release checks",
       "expected_outputs": [
         "Release checklist",
         "Rollout and rollback plan",
@@ -2492,6 +2515,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The text is marketing or brand copy that needs persuasion."
       ],
       "preferred_context": "The draft text, its reader, and whether the user asks for Strict ASD-STE100 compliance.",
+      "headline_output": "Text in plain English, or a report of the rules that it breaks",
       "expected_outputs": [
         "Plain-English rewrite",
         "Rule-numbered check report in check mode",
@@ -2550,6 +2574,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The primary need is a new behavior or an unbounded redesign."
       ],
       "preferred_context": "Target code, behavior contract, tests, dependency graph, and a narrow cleanup boundary.",
+      "headline_output": "Simpler code with proof that its behavior did not change",
       "expected_outputs": [
         "Simplified implementation",
         "Behavior-preservation evidence",
@@ -2642,6 +2667,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The item is a defect. Use bug-to-fix."
       ],
       "preferred_context": "Ticket or story text, linked sources, repository behavior, existing tests, and the people who own open decisions.",
+      "headline_output": "A ready-to-build spec with Given/When/Then criteria",
       "expected_outputs": [
         "Refined spec with Given/When/Then criteria and negative paths",
         "Decision log and open-questions register",
@@ -2756,6 +2782,7 @@ window.AGENT_TOOLBELT_DATA = {
         "Existing conventions are clear and the task only needs a local implementation."
       ],
       "preferred_context": "Applicable policies, representative source/tests, task definitions, CI, existing doc owners, and any prior evidence checkpoint.",
+      "headline_output": "A contribution or style guide based on repository evidence",
       "expected_outputs": [
         "Contribution or style guide",
         "Classified evidence and unresolved conflicts",
@@ -2833,6 +2860,7 @@ window.AGENT_TOOLBELT_DATA = {
         "A small bounded edit needs no architecture decision, or implementation planning is already sufficient."
       ],
       "preferred_context": "Requirements, current system evidence, constraints, architecture sources, and project-owned document format.",
+      "headline_output": "A system design document with diagrams and decision records",
       "expected_outputs": [
         "Scoped architecture answers and viable options",
         "System design document and appropriate architecture views",
@@ -2941,6 +2969,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is repository-wide debt discovery or an already authorized mechanical transformation."
       ],
       "preferred_context": "Supplied item, repository evidence, alternatives, compatibility, risks, tests, and constraints.",
+      "headline_output": "A decision memo: do, defer, reject, or spike",
       "expected_outputs": [
         "Decision memo",
         "Options and confidence",
@@ -3026,6 +3055,7 @@ window.AGENT_TOOLBELT_DATA = {
         "One supplied item already needs an options decision. Use tech-backlog-assessment."
       ],
       "preferred_context": "Repository revision, scoped paths, history period, tests, dependencies, operations, and existing debt records.",
+      "headline_output": "A debt register with priorities and reasons",
       "expected_outputs": [
         "Debt register",
         "Priority and confidence reasons",
@@ -3105,6 +3135,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is to write tests or find coverage gaps in code. Use cover."
       ],
       "preferred_context": "Requirements, acceptance criteria, a pull request diff, declared risk areas, state transitions, failure modes, and test harness.",
+      "headline_output": "A test matrix with boundary and negative cases",
       "expected_outputs": [
         "Test matrix",
         "Boundary and negative cases",
@@ -3245,6 +3276,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The change has no meaningful security boundary or sensitive data flow, or the code is already built (use security-audit)."
       ],
       "preferred_context": "Architecture, assets, actors, data flows, trust boundaries, abuse cases, and mitigations.",
+      "headline_output": "A threat model with ranked abuse cases and mitigations",
       "expected_outputs": [
         "Threat model",
         "Prioritized abuse cases",
@@ -3321,6 +3353,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The issue already contains sufficient context, or the question is whether to do the work at all (use tech-backlog-assessment)."
       ],
       "preferred_context": "Ticket, repository history, related issues, code ownership, and current behavior.",
+      "headline_output": "A clarified ticket with its precedent, gaps, and open questions",
       "expected_outputs": [
         "Clarified ticket",
         "Related precedent",
@@ -3391,6 +3424,7 @@ window.AGENT_TOOLBELT_DATA = {
         "No external tracker is in scope or the source of truth is already local."
       ],
       "preferred_context": "Ticket identifiers, repository state, tracker policy, credentials boundary, and update rules.",
+      "headline_output": "Tracker tickets that match the approved ticket files",
       "expected_outputs": [
         "Sync plan or updates",
         "Traceability links",
@@ -3477,6 +3511,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The code is not React, or the effect synchronizes with a real external system and has cleanup."
       ],
       "preferred_context": "Effect bodies, dependency arrays, owning components, React version, React Compiler setting, and data-fetching library.",
+      "headline_output": "A verdict and a fix for each React effect in scope",
       "expected_outputs": [
         "Classification of every effect in scope",
         "Anti-pattern findings with concrete fixes",
@@ -3543,6 +3578,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The opportunity is already understood and only implementation planning remains."
       ],
       "preferred_context": "Research question, source IDs, dates, participant sample, and permitted evidence.",
+      "headline_output": "Evidence-linked themes with counterexamples and sample limits",
       "expected_outputs": [
         "Evidence-linked themes",
         "Counterexamples and sample limits",
@@ -3616,6 +3652,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The repository is not using the relevant frontend patterns or the issue is unrelated to component design."
       ],
       "preferred_context": "Component tree, public API, state ownership, rendering behavior, and existing design conventions.",
+      "headline_output": "A composition recommendation with a focused refactor",
       "expected_outputs": [
         "Composition recommendation",
         "Focused refactor",
@@ -3681,6 +3718,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The codebase is not React/Next.js or the review concern is unrelated to frontend performance."
       ],
       "preferred_context": "Component and route structure, data flow, bundle behavior, rendering boundaries, and measurements.",
+      "headline_output": "Ranked React and Next.js performance findings with fixes",
       "expected_outputs": [
         "Prioritized frontend findings",
         "Implementation recommendations",
@@ -3752,6 +3790,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The repository is a web-only React app."
       ],
       "preferred_context": "React Native, Expo, and library versions, list and animation code, navigation setup, and the React Compiler setting.",
+      "headline_output": "React Native and Expo findings with focused fixes",
       "expected_outputs": [
         "Applied or not-applicable record for each listed rule",
         "Evidence-backed findings",
@@ -3818,6 +3857,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The React version does not support ViewTransition, or the repository uses a different animation library for this surface."
       ],
       "preferred_context": "React or Next.js version, routing setup, the components that change, and the global stylesheet.",
+      "headline_output": "React view transitions with reduced-motion CSS",
       "expected_outputs": [
         "View transition implementation",
         "Reduced-motion CSS",
@@ -3891,6 +3931,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The change has no user interface, or the repository has a stricter design or accessibility policy for the same rules."
       ],
       "preferred_context": "Changed components and styles, the design system, copy style, and accessibility policy.",
+      "headline_output": "UI rule findings by file and line, with severity",
       "expected_outputs": [
         "file:line findings grouped by file",
         "Severity from the React acceptance contract",
@@ -3956,6 +3997,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The code is your own repository. Use security-audit."
       ],
       "preferred_context": "The exact commit, folder, or zip to install, and SkillSpector on PATH.",
+      "headline_output": "A verdict of APPROVE, CAUTION, or REJECT before you install",
       "expected_outputs": [
         "A report with hooks, MCP commands, executable files, and a not-scanned list",
         "A verdict with reasons and the files to look at"
@@ -4029,6 +4071,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The change is purely backend or a unit test provides sufficient evidence."
       ],
       "preferred_context": "Running app, test account or fixture, target flows, browser tooling, and expected states.",
+      "headline_output": "A browser test report with screenshots and logs",
       "expected_outputs": [
         "Browser test or reproduction",
         "Screenshots/logs where useful",
@@ -4122,6 +4165,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is a tiny local edit and additional worktree state would add risk."
       ],
       "preferred_context": "Repository status, branch policy, worktree path, ownership, and cleanup expectations.",
+      "headline_output": "An isolated worktree on its own branch",
       "expected_outputs": [
         "Isolated worktree",
         "Branch and ownership record",
@@ -4190,6 +4234,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The question is about the delivery process after a release. Use the delivery retrospective workflow."
       ],
       "preferred_context": "The session, and for a feature the phase plan, handoffs, PR review threads, CI runs, and branch commits.",
+      "headline_output": "A ranked table of codebase friction with a fix for each row",
       "expected_outputs": [
         "Ranked papercut table with a fix file for each row",
         "Saved report for a shared log",
@@ -4262,6 +4307,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The question is whether the plan covers its requirements. Use the plan-review command of phased-delivery."
       ],
       "preferred_context": "The plan or design, and the source requirements, acceptance criteria, and records of observed failures.",
+      "headline_output": "A smaller plan where each part serves a requirement",
       "expected_outputs": [
         "Revised plan",
         "Table that links each part to a ground and a result",
@@ -4320,6 +4366,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The question is about contribution style or conventions. Use style-guide-init."
       ],
       "preferred_context": "The docs to check and the repository they describe.",
+      "headline_output": "A table of doc claims that no longer match the code",
       "expected_outputs": [
         "Drift table with a claim, code evidence, kind, and suggested fix for each row",
         "Saved report under .atb-work/doc-drift/",
@@ -4388,6 +4435,7 @@ window.AGENT_TOOLBELT_DATA = {
         "No command measures the target, or the working tree has uncommitted changes."
       ],
       "preferred_context": "The metric command, the files that may change, the constraints, a stop condition, and a clean working tree.",
+      "headline_output": "An experiment branch with the best value and a log of each round",
       "expected_outputs": [
         "Experiment branch with one commit for each kept change",
         "Log of every round with status, metric, and confidence",
@@ -4461,6 +4509,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is to run browser flows and record test evidence. Use webapp-testing."
       ],
       "preferred_context": "The surface to change, the design tokens and shared components, target viewports, and a running app for the rendered checks.",
+      "headline_output": "A design contract with a result for each UI state",
       "expected_outputs": [
         "Design contract with evidence for each important choice",
         "State table with a result for loading, empty, error, partial, success, and permission",
@@ -4526,6 +4575,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is to run browser flows and record test evidence. Use webapp-testing."
       ],
       "preferred_context": "The page or component folder, the store or context files that the handlers use, and the user's description of the broken touchpoint.",
+      "headline_output": "A verdict for each button, with the state change that breaks it",
       "expected_outputs": [
         "Store map with the dangerous resets",
         "Trace and verdict for each touchpoint",
@@ -4585,6 +4635,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The task is an architecture document or diagram. Use system-design."
       ],
       "preferred_context": "The repository, the reader and the goal, and for a PR tour the PR branch and the changed files.",
+      "headline_output": "A guided .tour file with checked file and line anchors",
       "expected_outputs": [
         "A .tours/<persona>-<focus>.tour file in the CodeTour format",
         "Validation result for each path, line, and ref",
@@ -4646,6 +4697,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The loop tunes one metric on a branch. Use experiment-loop."
       ],
       "preferred_context": "The task, how often it repeats, how the result is checked, the tools the agent has, and the loop design if one exists.",
+      "headline_output": "A loop design with a goal, a judge, stop rules, and a human gate",
       "expected_outputs": [
         "Gate result for the four conditions",
         "Goal with a done check, boundaries, a retry cap, and an escalation",
@@ -4706,6 +4758,7 @@ window.AGENT_TOOLBELT_DATA = {
         "One skill owns the mechanical step. Move it into a script in that skill folder."
       ],
       "preferred_context": "The task name, the script and its inputs, the tool library command or folder, and the evidence that the output was correct.",
+      "headline_output": "A saved tool that the next task can use again",
       "expected_outputs": [
         "A matching saved tool, or a new script recorded in the use log",
         "A saved tool with a manifest and tests from the real uses",
@@ -4781,6 +4834,7 @@ window.AGENT_TOOLBELT_DATA = {
         "The file is already known and the task is to explain it. Use code-tour."
       ],
       "preferred_context": "The screenshot and the repository that draws the screen.",
+      "headline_output": "The path and line of the code behind a picture of a screen",
       "expected_outputs": [
         "path:line matches with the words, the way each was found, and a confidence",
         "Not found with the searched words and places"
@@ -4814,6 +4868,139 @@ window.AGENT_TOOLBELT_DATA = {
       "neighbors": [],
       "source_path": "skills/screenshot-to-code/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/screenshot-to-code/SKILL.md"
+    }
+  ],
+  "choosers": [
+    {
+      "title": "Review a change",
+      "skills": [
+        "pr-review",
+        "code-quality-gate",
+        "phase-gate",
+        "pr-improve",
+        "pr-review-reply",
+        "review-on-open",
+        "review-queue",
+        "doc-drift"
+      ],
+      "rows": [
+        {
+          "question": "You have a diff or a pull request and want findings",
+          "skill": "pr-review"
+        },
+        {
+          "question": "You want a quality verdict on a branch before you open the pull request",
+          "skill": "code-quality-gate"
+        },
+        {
+          "question": "Each phase PR needs a review before the next phase starts",
+          "skill": "phase-gate"
+        },
+        {
+          "question": "The review has findings and you want them fixed in the code",
+          "skill": "pr-improve"
+        },
+        {
+          "question": "Reviewers left comments that need replies",
+          "skill": "pr-review-reply"
+        },
+        {
+          "question": "You want a review of each pull request when it opens",
+          "skill": "review-on-open"
+        },
+        {
+          "question": "Many pull requests wait for review, and more than one session does the work",
+          "skill": "review-queue"
+        },
+        {
+          "question": "The code changed and the docs can be out of date",
+          "skill": "doc-drift"
+        }
+      ]
+    },
+    {
+      "title": "Test a change",
+      "skills": [
+        "test-case-design",
+        "cover",
+        "bdd-scenarios",
+        "webapp-testing",
+        "failure-scenario-design",
+        "risk-area-mapping"
+      ],
+      "rows": [
+        {
+          "question": "You need to plan the cases before you write tests",
+          "skill": "test-case-design"
+        },
+        {
+          "question": "You need tests in code for a fix or a feature",
+          "skill": "cover"
+        },
+        {
+          "question": "You have Given/When/Then criteria and want them to run as scenarios",
+          "skill": "bdd-scenarios"
+        },
+        {
+          "question": "A web UI change needs a check in the browser",
+          "skill": "webapp-testing"
+        },
+        {
+          "question": "You need a chaos experiment or game day plan for staging",
+          "skill": "failure-scenario-design"
+        },
+        {
+          "question": "You do not know which paths have the highest risk",
+          "skill": "risk-area-mapping"
+        }
+      ]
+    },
+    {
+      "title": "Plan the work",
+      "skills": [
+        "product-discovery",
+        "shape-up",
+        "story-refinement",
+        "ticket-discovery",
+        "tech-backlog-assessment",
+        "system-design",
+        "plan-simplify",
+        "phased-delivery"
+      ],
+      "rows": [
+        {
+          "question": "The user problem or the evidence is not clear",
+          "skill": "product-discovery"
+        },
+        {
+          "question": "A feature needs scope and limits before delivery",
+          "skill": "shape-up"
+        },
+        {
+          "question": "A ticket is almost ready but has open questions or vague criteria",
+          "skill": "story-refinement"
+        },
+        {
+          "question": "A ticket asks you to copy a pattern from another area",
+          "skill": "ticket-discovery"
+        },
+        {
+          "question": "You must decide whether to do a technical item at all",
+          "skill": "tech-backlog-assessment"
+        },
+        {
+          "question": "The work needs an architecture decision or a design document",
+          "skill": "system-design"
+        },
+        {
+          "question": "A drafted plan has more parts than its requirements need",
+          "skill": "plan-simplify"
+        },
+        {
+          "question": "The requirements are clear and you want phases with one PR each",
+          "skill": "phased-delivery"
+        }
+      ]
     }
   ],
   "workflows": [
@@ -6465,7 +6652,7 @@ window.AGENT_TOOLBELT_DATA = {
       "intro": "",
       "counts": {
         "added": 31,
-        "changed": 14,
+        "changed": 15,
         "removed": 1
       },
       "groups": [
@@ -6696,97 +6883,104 @@ window.AGENT_TOOLBELT_DATA = {
           "entries": [
             {
               "id": "change-unreleased-changed-1",
+              "name": "headline_output",
+              "text": "The portal skill library shows the cards under a heading for each category, and a \"Which one?\" table compares similar skills for review, test, and planning work. Each skill has one result line, `headline_output` in the catalog, which the card and the workflow stage both show. A search stays one ranked list.",
+              "before": "The cards were one list in catalog order, and a card and a workflow stage could show different results for the same skill.",
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-2",
               "name": null,
               "text": "The portal ranks skill search results by where each word matches: the name first, then tags, then the \"use when\" rules, then outputs and prompts, then the rest. The first result says where it matched, including outputs, prompts, and other skill text. Common words such as \"how\" and \"the\" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.",
               "before": "Results kept the catalog order, a short word also matched inside other words, and the search field was below the introduction.",
               "items": []
             },
             {
-              "id": "change-unreleased-changed-2",
+              "id": "change-unreleased-changed-3",
               "name": "touches",
               "text": "The portal skill dialog starts with the name, one line, and the invocation for the host that you choose, with an example prompt and a copy button. A new \"What it touches\" block shows what goes in, what comes out, and the `touches` lists of the catalog. A strip for each workflow shows the skills before and after the skill, in place of the workflow membership and related skill lists. A skill that is not a stage of a workflow still shows its related skills.",
               "before": "The dialog showed the workflow membership and related skill lists.",
               "items": []
             },
             {
-              "id": "change-unreleased-changed-3",
+              "id": "change-unreleased-changed-4",
               "name": "agent-review",
               "text": "The review workflow template now fails closed. The job `agent-review` is green only when the head commit has a posted review from an accepted account with the verdict `APPROVE`, and a draft, a fork PR, or a Dependabot PR is red. The actions and Claude Code have fixed versions, the checkout keeps no token, and the job has time limits. The head-SHA review marker has a new field, `verdict=<verdict>`. Merge the new Toolbelt files to the base branch before you copy the new workflow. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-4",
+              "id": "change-unreleased-changed-5",
               "name": "experiment-loop",
               "text": "`experiment-loop` measures a noise band before the first round. The new `baseline` command runs the metric command on unchanged code, and `evaluate` keeps a change only for a gain larger than the band. `init --guard` stores metrics that must not get worse. After 5 failures in a row (`--max-failures`), `log` prints `STOP` and `status` shows `stop`. A log without a band works as before. The confidence score is now information only.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-5",
+              "id": "change-unreleased-changed-6",
               "name": null,
               "text": "The portal draws each workflow as a flow strip above its stage list, with an arrow for each catalog next step and branch lines below the row. A click on a box moves to that stage, and \"Compare with\" shows a second strip and names the skills that both use. The overview cards name the first and last skill and count the stages and gates instead of showing dots.",
               "before": "The overview cards showed dots.",
               "items": []
             },
             {
-              "id": "change-unreleased-changed-6",
+              "id": "change-unreleased-changed-7",
               "name": "gate: \"human\"",
               "text": "A workflow stage in the catalog accepts `gate: \"human\"` for a stage where a person approves or decides. The catalog validator refuses other values.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-7",
+              "id": "change-unreleased-changed-8",
               "name": "pr-review",
               "text": "`pr-review` tells its facet sub-agents and its judges to say that they used an MCP server or tool only when their tool list holds it and they called it. The tools that a sub-agent gets do not change. The idea comes from codebase-memory-mcp (MIT).",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-8",
+              "id": "change-unreleased-changed-9",
               "name": "pr-review",
               "text": "`pr-review` reports how many lines of each changed file it read. A facet now returns one object with `findings` and `filesRead`, and a bare findings array stays valid as \"not reported\". The report has a \"Lines read\" table at every tier, with the highest count of all facets. A file with 0 lines read gets no finding, and an in-scope file of this kind is an approval-blocking gap. The counts are the statement of the reviewer, and no check measures them.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-9",
+              "id": "change-unreleased-changed-10",
               "name": "vet-package",
               "text": "`vet-package` gives at most CAUTION when the scanner gave no report for any part, for example when SkillSpector is not installed. Before, a full read by the reader could give APPROVE. The report also shows the scanner version.",
               "before": "A full read by the reader could give APPROVE.",
               "items": []
             },
             {
-              "id": "change-unreleased-changed-10",
+              "id": "change-unreleased-changed-11",
               "name": "$agent-toolbelt:skill-name",
               "text": "The portal shows the install from GitHub for each host, then the update commands, then the commands for development from a clone. Each block has its own copy button. Claude Code is the first host, and the portal adds Pi (not tested in Pi). The Codex invocation form is now `$agent-toolbelt:skill-name`, as in the README. On a phone, an \"Install\" link in the first screen goes to the setup page. `scripts/validate-catalog.js` fails when the README host table and the catalog differ.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-11",
+              "id": "change-unreleased-changed-12",
               "name": "vet-package",
               "text": "`vet-package` and its tests turn off Python bytecode writes so helper imports do not add generated files to the skill security scan.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-12",
+              "id": "change-unreleased-changed-13",
               "name": "vet-package",
               "text": "`vet-package` passes no value of the parent environment to Git or to the scanner. One file of the skill starts both. A repository that needs an SSH agent, a password, or a proxy must be cloned first. The option `--osv-db` gives the scanner the path of a local vulnerability list.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-13",
+              "id": "change-unreleased-changed-14",
               "name": "commands/",
               "text": "The skill security scan also scans `commands/` and `shared/`, which the plugin ships to each project. Each of the three folders has a time limit of 600 seconds. A folder whose scan does not finish or fails is \"not scanned\", and the check fails. The scanner pin moves to SkillSpector 2.14.0.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-14",
+              "id": "change-unreleased-changed-15",
               "name": "shared/contracts/references/code-mode-sorting.md",
               "text": "The \"Mini app\" bucket of `shared/contracts/references/code-mode-sorting.md` saves a script at its second use, not its third, and adds the promotion rule for a rule line.",
               "before": "The bucket saved a script at its third use.",

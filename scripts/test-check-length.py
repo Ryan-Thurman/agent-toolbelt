@@ -331,6 +331,15 @@ class CheckLengthTests(unittest.TestCase):
             (f"Short.\n[a](/u\n'{words(2, '')}').\n{LONG}", [4]),
         ])
 
+    def test_a_title_without_a_destination_is_no_link(self):
+        # `[a]( "two words")` is no link for CommonMark: `"two` is read as the destination.
+        # markdown-it, micromark and GitHub show the reader all of it. An empty <> makes it a link.
+        for title in (f'"{LONG}"', f"'{LONG}'", f"({LONG})"):
+            for link in ("[a]( %s)", "[a](%s)", "![a]( %s)", "[a](\n%s\n)"):
+                with self.subTest(link=link, title=title[0]):
+                    self.check_lines([(link % title, [1])])
+            self.check_lines([(f"[a](<> {title})", []), (f"![a](<>\n{title})", [])])
+
     def test_reference_links_need_a_definition(self):
         label = words(20, "").replace(" ", "-")  # one long word
         text = " ".join(["word"] * 20)

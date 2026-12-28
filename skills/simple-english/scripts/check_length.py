@@ -103,6 +103,7 @@ def definition(text):
 def link_end(text, at, inner, labels):
     """Return where a link ends whose text `inner` closes before `at`, or None."""
     if text.startswith("(", at):
+        # What comes first is the destination, also a quote: [a]( "two words") is no link.
         end = destination_end(text, space_end(text, at + 1))
         if end is not None:
             end = space_end(text, title_end(text, end) or end)

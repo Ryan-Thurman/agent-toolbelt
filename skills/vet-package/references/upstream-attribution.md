@@ -4,8 +4,8 @@ Parts of this skill are adapted from the `skill-inspector` skill of NVIDIA Skill
 
 - Source: https://github.com/NVIDIA/SkillSpector
 - Commit: `c41a67a6e4a1832d0af964e4880f3f930863f602`
-- File: `skills/skill-inspector/SKILL.md`
-- License: Apache License 2.0. The license text is in `apache-2.0.txt` in this folder.
+- File: `SKILL.md` of the skill `skill-inspector`
+- License: Apache License 2.0. The license text is in [LICENSE](../LICENSE) in the skill folder.
   The upstream repository has no `NOTICE` file.
 
 ## Adapted

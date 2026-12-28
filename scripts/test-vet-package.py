@@ -60,7 +60,8 @@ DENY_LIST_ISSUE = [{"id": "E2", "category": "data-exfiltration", "pattern": "Cre
 
 class VetPackageTest(unittest.TestCase):
     def test_git_environment_excludes_credentials_and_runtime_injection(self):
-        helper = runpy.run_path(str(HELPER))
+        with patch.object(sys, "path", [str(HELPER.parent), *sys.path]):
+            helper = runpy.run_path(str(HELPER.with_name("vet_package_fetch.py")))
         safe = {"PATH": "/usr/bin:/bin", "HOME": "/tmp/vet-home",
                 "TMPDIR": "/tmp", "LANG": "C", "SSH_AUTH_SOCK": "/tmp/agent.sock"}
         hostile = {"ANTHROPIC_API_KEY": "secret", "AWS_SECRET_ACCESS_KEY": "secret",

@@ -1,0 +1,248 @@
+"""Split package files and collect bounded static scan results."""
+
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+from pathlib import Path, PurePosixPath
+
+from vet_package_common import (
+    ARCHIVE_SUFFIXES,
+    BINARY_MAGIC,
+    ENV_ALLOWED,
+    FETCH_PATTERN,
+    INSTRUCTION_SUFFIXES,
+    MAX_REPORT_BYTES,
+    SCANNER_VERSION,
+    SKIPPED_DIRS,
+    SPLIT_PATTERN,
+    clean,
+    join,
+    read_bytes,
+    read_text,
+    under,
+    walk_files,
+)
+
+# ---- Parts and the scanner ----------------------------------------------------
+
+
+def classify_files(package_dir, max_file_bytes):
+    """Return (files to scan with sizes, rows for files that the scanner does not read)."""
+    scan_files, rows, skipped_dirs = {}, [], {}
+    for rel in walk_files(package_dir):
+        size = package_dir.joinpath(rel).stat().st_size
+        parts = rel.split("/")
+        folder = next((i for i, name in enumerate(parts[:-1]) if name in SKIPPED_DIRS), None)
+        if folder is not None:
+            entry = skipped_dirs.setdefault("/".join(parts[: folder + 1]), [0, 0])
+            entry[0] += 1
+            entry[1] += size
+            continue
+        if rel.lower().endswith(ARCHIVE_SUFFIXES):
+            rows.append((rel, f"archive, the scanner does not read it ({size} bytes)"))
+            continue
+        head = read_bytes(package_dir / rel, 4)
+        magic = BINARY_MAGIC.get(head) or ("PE" if head[:2] == b"MZ" else None)
+        if magic:
+            rows.append((rel, f"{magic} binary file, the code cannot be read as text ({size} bytes)"))
+        if size > max_file_bytes:
+            rows.append((rel, f"left out: {size} bytes is above the file limit of {max_file_bytes}"))
+            continue
+        scan_files[rel] = size
+    for folder, (count, size) in skipped_dirs.items():
+        rows.append((folder, f"the scanner does not read this folder ({count} files, {size} bytes)"))
+    return scan_files, rows
+
+
+def split_parts(files, part_max_bytes, part_max_files):
+    """Each outermost folder with a SKILL.md is one part. All other files are the package root part."""
+    skill_dirs = sorted(
+        {str(PurePosixPath(rel).parent) for rel in files if PurePosixPath(rel).name.lower() == "skill.md"},
+        key=lambda d: (d != ".", d.count("/"), d),
+    )
+    roots = []
+    for folder in skill_dirs:
+        if not any(under(folder, root) for root in roots):
+            roots.append(folder)
+    groups = {root: [] for root in roots}
+    for rel in files:
+        owner = next((root for root in roots if under(rel, root)), ".")
+        groups.setdefault(owner, []).append(rel)
+    parts = []
+    for base, members in sorted(groups.items()):
+        relative = [rel if base == "." else rel[len(base) + 1:] for rel in members]
+        # Skill folders are apart from the root part, so links from the root to them break.
+        cut = base == "." and len(groups) > 1
+        large = len(members) > part_max_files or sum(files[m] for m in members) > part_max_bytes
+        folders = sorted({r.split("/")[0] for r in relative if "/" in r})
+        if large and folders:
+            for first in [None, *folders]:
+                chosen = [r for r in relative if (r.split("/")[0] if "/" in r else None) == first]
+                if chosen:
+                    name = base if first is None else join(base, first)
+                    parts.append({"name": name, "base": base, "files": chosen, "split": True})
+        else:
+            parts.append({"name": base, "base": base, "files": relative, "split": cut})
+    return parts
+
+
+def fetch_instructions(package_dir, files):
+    found = []
+    for rel in files:
+        if PurePosixPath(rel).suffix.lower() not in INSTRUCTION_SUFFIXES:
+            continue
+        text = read_text(package_dir / rel)
+        # Wrapped links and reference definitions need document context. Include
+        # all URLs conservatively when the document contains an instruction verb.
+        if not FETCH_PATTERN.search(text):
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            for match in re.finditer(r"https?://[^\s<>\"'`)\]]+", line):
+                found.append({"file": rel, "line": number, "url": match.group(0)})
+    return found
+
+
+def kill_group(process):
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def run_scanner(scanner, part_dir, report_path, transitive, timeout, cwd):
+    """Run the scanner on one part. Return (report, None) or (None, reason)."""
+    command = [scanner, "scan", str(part_dir), "--no-llm", "--fail-on-incomplete",
+               "--format", "json", "--output", str(report_path)]
+    if transitive:
+        command.append("--transitive")
+    env = {k: os.environ[k] for k in ENV_ALLOWED if k in os.environ}
+    with tempfile.TemporaryFile() as log:
+        try:
+            process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=log,
+                                       stderr=subprocess.STDOUT, start_new_session=True)
+        except OSError as exc:
+            return None, f"the scanner did not start: {exc.strerror}"
+        try:
+            returncode = process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return None, f"time limit: no result after {timeout} seconds"
+        finally:
+            kill_group(process)
+            process.wait()
+        log.seek(max(0, log.seek(0, os.SEEK_END) - 300))
+        tail = clean(log.read().decode("utf-8", "replace").strip(), 300)
+    if returncode not in (0, 1):
+        return None, f"the scanner failed with exit code {returncode}: {tail}"
+    try:
+        report = json.loads(read_bytes(report_path, MAX_REPORT_BYTES).decode("utf-8"))
+    except (OSError, ValueError):
+        return None, f"the scanner wrote no valid JSON report (exit code {returncode})"
+    if not (isinstance(report, dict) and isinstance(report.get("issues"), list)
+            and isinstance(report.get("components"), list)
+            and isinstance(report.get("analysis_completeness"), dict)):
+        return None, "the scanner report does not have the expected shape"
+    return report, None
+
+
+def coverage_gaps(report, part_files):
+    """Return (path or None, reason) for all that the report says, or shows, was not analyzed."""
+    completeness = report["analysis_completeness"]
+    listed = {c.get("path") for c in report["components"] if isinstance(c, dict)}
+    gaps = [(rel, "the scanner did not list this file") for rel in part_files if rel not in listed]
+    named = bool(gaps)
+    for key in ("ledger_exceptions", "scope_exclusions"):
+        for row in completeness.get(key) or []:
+            if not isinstance(row, dict):
+                continue
+            path = row.get("path")
+            path = path if isinstance(path, str) and path not in ("", ".") and row.get("scope") != "rule_set" else None
+            reason = f"scanner: {row.get('reason_code', 'exception')}: {row.get('message', '')}"
+            gaps.append((path, clean(reason, 300)))
+            named = named or path is not None
+    if completeness.get("execution_successful") is not True:
+        gaps.append((None, "the scanner did not complete the scan"))
+    elif completeness.get("is_complete") is not True and not named:
+        gaps.append((None, "the scanner reports partial analysis and names no file"))
+    return gaps
+
+
+def findings_of(report, part):
+    found = []
+    for issue in report["issues"]:
+        if not isinstance(issue, dict):
+            continue
+        location = issue.get("location") if isinstance(issue.get("location"), dict) else {}
+        file = location.get("file")
+        local = file in part["files"]
+        found.append({
+            "part": part["name"],
+            "severity": str(issue.get("severity", "")).upper(),
+            "rule": clean(issue.get("id", ""), 40),
+            "category": clean(issue.get("category", ""), 80),
+            "pattern": clean(issue.get("pattern", ""), 120),
+            "file": join(part["base"], file) if local else clean(file or "", 300),
+            "in_package": local,
+            "line": location.get("start_line"),
+            "message": clean(issue.get("finding") or issue.get("explanation") or "", 300),
+            "possible_split_result": part["split"] and issue.get("pattern") == SPLIT_PATTERN,
+        })
+    return found
+
+
+def scan_parts(parts, package_dir, work, out, scanner, timeout, fetches):
+    results, findings, gaps = [], [], []
+    for number, part in enumerate(parts, 1):
+        # The scanner sees the folder name of a skill, as an install does.
+        folder_name = "package" if part["base"] == "." else PurePosixPath(part["base"]).name
+        part_dir = work / "parts" / str(number) / "scan" / folder_name
+        for rel in part["files"]:
+            target = part_dir / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(package_dir / join(part["base"], rel), target)
+        members = {join(part["base"], rel) for rel in part["files"]}
+        transitive = any(f["file"] in members for f in fetches)
+        record = {"id": f"P{number}", "part": part["name"], "files": len(part["files"]),
+                  "split": part["split"], "transitive": transitive, "score": None}
+        print(f"part {number}/{len(parts)}: {clean(part['name'])}", file=sys.stderr)
+        if scanner is None:
+            report, reason = None, f"SkillSpector is not installed (version {SCANNER_VERSION})"
+        else:
+            report, reason = run_scanner(scanner, part_dir, work / "parts" / str(number) / "report.json",
+                                         transitive, timeout, out)
+        if report is None:
+            record.update(status="not scanned", reason=reason)
+            gaps.append((part["name"], f"part not scanned: {reason}", sorted(members)))
+        else:
+            risk = report.get("risk_assessment")
+            record.update(status="scanned", score=risk.get("score") if isinstance(risk, dict) else None)
+            findings.extend(findings_of(report, part))
+            for path, why in coverage_gaps(report, part["files"]):
+                if path is None:
+                    gaps.append((part["name"], why, sorted(members)))
+                    record["status"] = "partly scanned"
+                else:
+                    gaps.append((join(part["base"], path), why, None))
+                    record["status"] = "partly scanned"
+        results.append(record)
+    return results, findings, gaps
+
+
+def not_scanned_rows(gaps):
+    """One row for each path, with all its reasons."""
+    rows = {}
+    for path, reason, files in gaps:
+        key = (path, files is not None)
+        row = rows.setdefault(key, {"path": path, "reasons": []})
+        if files is not None:
+            row["files"] = sorted(set(row.get("files", [])) | set(files))
+        if reason not in row["reasons"]:
+            row["reasons"].append(reason)
+    ordered = sorted(rows.values(), key=lambda r: (r["path"], "files" in r))
+    return [{"id": f"N{i}", **row} for i, row in enumerate(ordered, 1)]
+
+

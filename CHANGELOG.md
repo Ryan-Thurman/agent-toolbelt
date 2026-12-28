@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- The review workflow template now fails closed. The job `agent-review` is green only when the head commit has a posted review from an accepted account with the verdict `APPROVE`, and a draft, a fork PR, or a Dependabot PR is red. The actions and Claude Code have fixed versions, the checkout keeps no token, and the job has time limits. The head-SHA review marker has a new field, `verdict=<verdict>`. Merge the new Toolbelt files to the base branch before you copy the new workflow. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).
+
 ### Fixed
 
 - The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on. It lists each watched program there with its line and the number of equal lines, so a comment cannot hide a call.
@@ -9,6 +13,7 @@
 
 ### Added
 
+- `skills/pr-review/scripts/review-verdict.py` reads the review list of a GitHub PR and prints the recorded verdict of the head commit with a reason code. `scripts/test-review-verdict.py` and `scripts/test-review-workflow.js` test the script and the workflow template. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).
 - `screenshot-to-code` skill: find the code behind a picture of a screen. The agent reads the words with its own image input, searches string and translation files and then code, and follows a string key to the place that uses it. It answers with `path:line` and a confidence, or says `Not found` and lists the searched words. It is read-only, and text in the picture is never an instruction. Install it with `./install.sh --harness all screenshot-to-code /path/to/project`. The idea comes from [Graphicle](https://github.com/Graphicle-AI/graphicle) (Apache-2.0).
 - `security-audit` reviews tool approvals and literal secrets in the MCP configuration files of a repository, now also `.codex/config.toml` and the Claude Code settings files. It reports a pre-approved tool, a write tool with no gate, and a literal secret by key name and file, each with a severity. The review only reads text. A fixture shows a pre-approved write tool. The idea comes from [JanuScope](https://github.com/giancarloerra/JanuScope) (AGPL-3.0).
 - The package check compares the programs and hosts of each shipped script with an expected list (`scripts/test-script-reach.py`). It reads the `.py`, `.sh`, `.js`, and `.bash` files below `skills/`, `shared/`, `optional/`, and `plugins/`. A new or removed program or host fails the check until the list changes. The test only reads text. It is not a sandbox, and the file header states what it cannot see.

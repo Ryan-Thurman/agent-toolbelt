@@ -27,6 +27,7 @@ pack_pr_review() {
     references/triggers.md \
     scripts/check-lines.py \
     scripts/fingerprint.py \
+    scripts/review-verdict.py \
     scripts/tier-signals.py
   do
     skill pr-review "$f"

@@ -24,6 +24,7 @@ step() {
 }
 
 step release-version     node "$ROOT/scripts/test-release-version.js"
+step review-workflow     node "$ROOT/scripts/test-review-workflow.js"
 step public-content      node "$ROOT/scripts/check-public-content.js" "$ROOT"
 step public-content-test node "$ROOT/scripts/test-public-content.js"
 step leak-sanitizer      node "$ROOT/scripts/sanitize-public-content.js" "$ROOT"
@@ -47,6 +48,7 @@ step check-lines         python3 "$ROOT/scripts/test-check-lines.py"
 step merge-check         python3 "$ROOT/scripts/test-merge-check.py"
 step red-green           python3 "$ROOT/scripts/test-red-green.py"
 step fingerprint         python3 "$ROOT/scripts/test-fingerprint.py"
+step review-verdict      python3 "$ROOT/scripts/test-review-verdict.py"
 step gate-fingerprint    python3 "$ROOT/scripts/test-gate-fingerprint.py"
 step simplify-code-leads python3 "$ROOT/scripts/test-simplify-code-leads.py"
 step simplify-code-scripts python3 "$ROOT/scripts/test-simplify-code-scripts.py"

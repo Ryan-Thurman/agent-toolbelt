@@ -117,7 +117,9 @@ test('workflows page shows the index, then one workflow at a time', async ({ pag
   const cards = page.locator('#start-here-list .start-card');
   await expect(cards).toHaveCount(11);
   await expect(page.locator('#workflow-detail')).toBeHidden();
-  await expect(cards.first().locator('.stage-dot')).toHaveCount(6);
+  await expect(cards.first().locator('.start-card-first')).toHaveText('User Research Synthesis');
+  await expect(cards.first().locator('.start-card-last')).toHaveText('Product Outcome Review');
+  await expect(cards.first().locator('.start-card-count')).toHaveText('6 stages, 3 gates');
   await checkLayout(page);
   await capture(page, testInfo, 'workflows');
   await checkAccessibility(page, testInfo, 'workflow-index');
@@ -145,6 +147,89 @@ test('workflows page shows the index, then one workflow at a time', async ({ pag
   await expect(cards).toHaveCount(11);
   await expect(page.locator('#start-here-list')).toBeVisible();
   await expect(page.locator('#workflow-detail')).toBeHidden();
+  expect(errors).toEqual([]);
+  expect(remoteRequests).toEqual([]);
+});
+
+// Two boxes overlap, or a text line is wider than its box.
+const stripProblems = (page) => page.locator('#workflow-list .flow-strip').evaluateAll((strips) => strips.flatMap((strip) => {
+  const boxes = Array.from(strip.querySelectorAll('.flow-box'), (box) => box.getBoundingClientRect());
+  const overlaps = boxes.flatMap((a, i) => boxes.slice(i + 1)
+    .filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
+    .map(() => `boxes overlap: ${i}`));
+  const wide = Array.from(strip.querySelectorAll('.flow-stage text')).filter((text) => {
+    const box = text.parentNode.querySelector('.flow-box').getBoundingClientRect();
+    const line = text.getBoundingClientRect();
+    return line.width && (line.left < box.left || line.right > box.right);
+  }).map((text) => `text is wider than its box: ${text.textContent}`);
+  return [...overlaps, ...wide];
+}));
+
+test('each workflow strip fits its boxes at phone and desktop width', async ({ page }) => {
+  await page.goto(pageURL('workflows.html'));
+  const workflows = await page.evaluate(() => window.AGENT_TOOLBELT_DATA.workflows.map(({ id, stages }) => ({ id, stages: stages.length })));
+  expect(workflows).toHaveLength(11);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const { id, stages } of workflows) {
+      await page.goto(`${pageURL('workflows.html')}#workflow/${id}`);
+      await expect(page.locator(`#workflow-${id} .flow-primary .flow-box`)).toHaveCount(stages);
+      expect(await stripProblems(page), `${id} at ${width}px`).toEqual([]);
+      await checkLayout(page);
+    }
+  }
+});
+
+test('workflow strip boxes move to their stage and mark it in both places', async ({ page }) => {
+  await page.goto(`${pageURL('workflows.html')}#workflow/feature-delivery`);
+  const workflow = page.locator('#workflow-feature-delivery');
+  const boxes = workflow.locator('.flow-primary').getByRole('button');
+  const items = workflow.locator('.workflow-stage');
+  await expect(boxes).toHaveCount(8);
+  for (const [index, key] of [[4, null], [6, 'Enter'], [2, ' ']]) {
+    if (key) await boxes.nth(index).press(key);
+    else await boxes.nth(index).click();
+    await expect(page.locator(`#feature-delivery-stage-${index + 1}`)).toBeFocused();
+    await expect(page.locator(`#feature-delivery-stage-${index + 1}`)).toBeInViewport();
+    await expect(boxes.nth(index)).toHaveAttribute('aria-current', 'step');
+    await expect(items.nth(index)).toHaveAttribute('aria-current', 'step');
+    await expect(items.nth(index).locator('.stage-current')).toBeVisible();
+    await expect(workflow.locator('[aria-current="step"]')).toHaveCount(2);
+  }
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page).toHaveURL(/#workflow\/feature-delivery$/);
+});
+
+test('workflow strip comparison names the shared skills and passes the accessibility scan', async ({ page }, testInfo) => {
+  const { errors, remoteRequests } = diagnostics.get(page);
+  for (const id of ['security-sensitive-change', 'codebase-improvement']) {
+    await page.goto(`${pageURL('workflows.html')}#workflow/${id}`);
+    const strip = page.locator(`#workflow-${id} .workflow-flow`);
+    await strip.scrollIntoViewIfNeeded();
+    await capture(page, testInfo, `strip-${id}`);
+    await strip.screenshot({ path: path.resolve(__dirname, '../../.atb-work/portal/screenshots', testInfo.project.name, `strip-only-${id}.png`) });
+  }
+  await checkAccessibility(page, testInfo, 'workflow-strip');
+  await page.goto(`${pageURL('workflows.html')}#workflow/bug-fixing`);
+  const workflow = page.locator('#workflow-bug-fixing');
+  await checkAccessibility(page, testInfo, 'workflow-strip-bug-fixing');
+  const select = workflow.getByLabel('Compare with');
+  await select.focus();
+  await select.selectOption('pr-review');
+  await expect(select).toBeFocused();
+  await expect(workflow.locator('.flow-strip')).toHaveCount(2);
+  await expect(workflow.locator('.flow-compare-summary')).toHaveText('Both use: PR Review.');
+  await expect(workflow.locator('.flow-stage.is-shared .flow-shared')).toHaveText(['in both', 'in both']);
+  await expect(workflow.locator('.flow-stage.is-shared .flow-shared').first()).toBeVisible();
+  await expect(workflow.locator('.flow-primary').getByRole('button', { name: /in both workflows/ })).toHaveCount(1);
+  expect(await stripProblems(page)).toEqual([]);
+  await checkLayout(page);
+  await capture(page, testInfo, 'workflow-compare');
+  await checkAccessibility(page, testInfo, 'workflow-strip-compare');
+  await select.selectOption('');
+  await expect(workflow.locator('.flow-strip')).toHaveCount(1);
+  await expect(workflow.locator('.is-shared')).toHaveCount(0);
+  await expect(workflow.getByRole('button', { name: /in both workflows/ })).toHaveCount(0);
   expect(errors).toEqual([]);
   expect(remoteRequests).toEqual([]);
 });

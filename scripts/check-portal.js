@@ -59,9 +59,10 @@ function checkNeighbors(skill, workflows) {
   });
 }
 
-// The page shows every release of the changelog. Only an empty "Unreleased" is left out.
+// The committed page shows every release of the changelog and never its "Unreleased" part.
 function checkChanges(payload, changelog, skillIds) {
-  const sections = changelog.split(/^## /m).slice(1).filter((section) => !/^Unreleased\s*$/.test(section.trim()));
+  assert(payload.releases.every((release) => release.version), 'generated portal must not hold the "Unreleased" part of CHANGELOG.md: build it again without --unreleased');
+  const sections = changelog.split(/^## /m).slice(1).filter((section) => !/^Unreleased\s*$/.test(section.split('\n')[0]));
   assert.strictEqual(payload.releases.length, sections.length, 'generated portal must hold each release of CHANGELOG.md');
   const ids = payload.releases.flatMap((release) => release.groups.flatMap((group) => Array.from(group.entries, (entry) => entry.id)));
   assert.strictEqual(new Set(ids).size, ids.length, 'change entry IDs must be unique');

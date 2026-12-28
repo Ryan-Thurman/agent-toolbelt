@@ -5,6 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 const { build, loadCommands, loadUseCases, useCaseHtml, normalizePortalPayload, plainText, readChangelog, readRelease, skillMarks, skillNeighbors, workflowFlow } = require('./build-portal');
 const { categoryBucketState, categorySkillIds, filterCommands, filterSkills, inlineParts, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose, rankSkills } = require('../portal/src/app');
 
@@ -129,7 +130,7 @@ assert.strictEqual(extraPurpose('Review a diff.', 'Find defects before merge.'),
 assert.strictEqual(extraPurpose('Plan phases.', 'Plan phase'), 'Plan phase', 'a part of a word is not the same words');
 
 // The "What changed" data.
-const fixtureReleases = readChangelog([
+const fixtureChangelog = [
   '# Changelog', '', '## Unreleased', '', '### Changed', '',
   '- `alpha` reads more. Before, it read less.', '',
   '## v2.0.0 - 2026-02-02', '', '### Fixed', '', '- A fix.', '',
@@ -140,7 +141,8 @@ const fixtureReleases = readChangelog([
   '## v1.0.0 - 2026-01-01', '', 'The first release.', '',
   '### Added', '', '- `alpha` skill.', '  Before: not an entry of Changed.', '',
   '### Removed', '', '- The old script.', ''
-].join('\n'));
+].join('\n');
+const fixtureReleases = readChangelog(fixtureChangelog, { unreleased: true });
 assert.deepStrictEqual(fixtureReleases.map((release) => release.id), ['unreleased', 'v2.0.0', 'v1.0.0'], 'releases stay in file order');
 const [, second, oldest] = fixtureReleases;
 assert.deepStrictEqual(second.counts, { added: 2, changed: 3, removed: 0 }, 'each release has its counts');
@@ -153,13 +155,23 @@ assert.deepStrictEqual([changed.entries[1].text, changed.entries[1].before], ['`
 assert.strictEqual(fixtureReleases[0].groups[0].entries[0].before, null, '"Before," in the text gives no earlier text');
 assert.strictEqual(oldest.groups[0].entries[0].before, null, 'only an entry of Changed has an earlier text');
 assert.strictEqual(oldest.intro, 'The first release.', 'a release keeps its intro');
-assert.deepStrictEqual(readChangelog('## Unreleased\n\n## v1.0.0 - 2026-01-01\n').map((release) => release.id), ['v1.0.0'], 'an empty Unreleased is left out');
+assert.deepStrictEqual(readChangelog('## Unreleased\n\n## v1.0.0 - 2026-01-01\n', { unreleased: true }).map((release) => release.id), ['v1.0.0'], 'an empty Unreleased is left out');
 assert.throws(() => readChangelog('## Version 2\n'), /release heading/, 'an unknown release heading fails the build');
 assert.deepStrictEqual(skillMarks(fixtureReleases, ['alpha', 'beta', 'delta']), {
   alpha: { word: 'changed', entry: 'change-unreleased-changed-1' },
   beta: { word: 'changed', entry: 'change-v2-0-0-changed-1' },
   delta: { word: 'new', entry: 'change-v2-0-0-added-1' }
 }, 'a skill of an older release is not new, and an unknown name has no mark');
+const releasedOnly = readChangelog(fixtureChangelog);
+assert.deepStrictEqual(releasedOnly, fixtureReleases.slice(1), 'without the option, "Unreleased" is left out and each released entry keeps its ID');
+assert.deepStrictEqual(skillMarks(releasedOnly, ['alpha']), { alpha: { word: 'new', entry: 'change-v2-0-0-added-2' } }, 'a mark links to a released entry');
+const threeReleases = readChangelog([
+  '## Unreleased', '### Added', '- `alpha` skill.',
+  '## v3.0.0 - 2026-03-03', '### Changed', '- `beta` is faster.',
+  '## v2.0.0 - 2026-02-02', '### Changed', '- `gamma` asks first.',
+  '## v1.0.0 - 2026-01-01', '### Added', '- `delta` skill.'
+].join('\n'));
+assert.deepStrictEqual(Object.keys(skillMarks(threeReleases, ['alpha', 'beta', 'gamma', 'delta'])).sort(), ['beta', 'gamma'], 'the marks come from the two newest releases');
 assert.deepStrictEqual(inlineParts('Run `a<b>` from [the source](https://example.com/x) now.'), [
   { type: 'text', text: 'Run ' }, { type: 'code', text: 'a<b>' }, { type: 'text', text: ' from ' },
   { type: 'link', text: 'the source', href: 'https://example.com/x' }, { type: 'text', text: ' now.' }
@@ -194,6 +206,51 @@ try {
   assert.strictEqual(fs.readFileSync(path.join(tempOutput, 'unrelated-sentinel.txt'), 'utf8'), 'preserve me', 'portal build must preserve unrelated output files');
 } finally {
   fs.rmSync(tempOutput, { recursive: true, force: true });
+}
+
+// An "Unreleased" entry changes no committed file, and only a preview shows it. The scripts are a
+// copy and not a link: they take the repository root from their real path.
+const previewRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-toolbelt-portal-unreleased-'));
+try {
+  const repository = path.join(__dirname, '..');
+  const copied = ['.git', '.atb-work', 'node_modules', 'scripts', 'portal', 'CHANGELOG.md'];
+  fs.readdirSync(repository).filter((name) => !copied.includes(name))
+    .forEach((name) => fs.symlinkSync(path.join(repository, name), path.join(previewRoot, name)));
+  fs.cpSync(__dirname, path.join(previewRoot, 'scripts'), { recursive: true });
+  fs.mkdirSync(path.join(previewRoot, 'portal'));
+  fs.symlinkSync(path.join(repository, 'portal', 'src'), path.join(previewRoot, 'portal', 'src'));
+
+  const released = fs.readFileSync(path.join(repository, 'CHANGELOG.md'), 'utf8').replace(/^## Unreleased[^]*?(?=^## )/m, '');
+  const changelog = (text) => fs.writeFileSync(path.join(previewRoot, 'CHANGELOG.md'), text);
+  const generated = path.join(previewRoot, 'portal', 'generated');
+  const preview = path.join(previewRoot, '.atb-work', 'portal', 'preview');
+  const run = (script, ...args) => spawnSync(process.execPath, [path.join(previewRoot, 'scripts', script), ...args], { encoding: 'utf8' });
+  const passes = (script, ...args) => {
+    const result = run(script, ...args);
+    assert.strictEqual(result.status, 0, `${script} ${args.join(' ')}: ${result.stderr}`);
+  };
+  const files = () => fs.readdirSync(generated).sort().map((name) => [name, fs.readFileSync(path.join(generated, name), 'base64')]);
+
+  changelog(released);
+  passes('build-portal.js');
+  const before = files();
+  changelog(released.replace(/^## /m, '## Unreleased\n\n### Added\n\n- `pr-review` has a new entry.\n\n## '));
+  passes('build-portal.js');
+  assert.deepStrictEqual(files(), before, 'an "Unreleased" entry changes no generated file');
+  passes('check-portal.js');
+
+  passes('build-portal.js', '--unreleased');
+  assert.deepStrictEqual(files(), before, 'the preview leaves portal/generated alone');
+  assert(fs.readFileSync(path.join(preview, 'data.js'), 'utf8').includes('change-unreleased-added-1'), 'the preview holds the "Unreleased" entry');
+
+  const refused = run('check-portal.js', preview);
+  assert.strictEqual(refused.status, 1, 'the check refuses data with an unreleased part');
+  assert(/^Portal output check failed: .*"Unreleased".*\n$/.test(refused.stderr), `the check says why in one line: ${refused.stderr}`);
+
+  assert.strictEqual(run('build-portal.js', '--unreleased', generated).status, 1, 'the preview takes no output path');
+  assert.deepStrictEqual(files(), before, 'a refused build writes nothing');
+} finally {
+  fs.rmSync(previewRoot, { recursive: true, force: true });
 }
 
 // The library without a search.

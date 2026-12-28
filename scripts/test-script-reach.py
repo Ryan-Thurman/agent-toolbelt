@@ -4,10 +4,10 @@
 The scan reads each .py, .sh, .js and .bash file below skills/, shared/, optional/ and plugins/.
 A new program, a new host, or a removed one fails until EXPECTED in this file changes.
 
-- Python: the syntax tree. The first word of each process call is listed, or "from caller" when the
-  command is not a literal. Watched program names in the literals of a call are listed too, and so is
-  each string anywhere in the file that has one at its start or after a shell separator, for calls
-  through a local wrapper.
+- Python: the syntax tree. The first word of each argument of a process call that can name the program is
+  listed. When it is not a plain literal, "from caller" and the first word of each string in it are listed.
+  Watched program names in the literals of a call are listed too, and so is each string anywhere in the
+  file that has one at its start or after a shell separator, for calls through a local wrapper.
 - Shell and JavaScript: each word of the watch list, also in a string, a template, a regex or a heredoc.
   Two small lexers remove the comments first: in JavaScript "//" and "/* */", in shell a "#" at the start
   of a word outside quotes, "${...}", arithmetic and heredoc bodies. A "-->" line of JavaScript is a comment too.
@@ -49,6 +49,8 @@ SUFFIXES = (".py", ".sh", ".js", ".bash")
 WATCHED = ("git", "gh", "az", "curl", "wget", "ssh", "scp", "nc", "rsync", "sqlite3", "node", "npm",
            "npx", "pip", "docker", "claude", "codex", "osascript", "open")
 FROM_CALLER = "from caller"
+# The parameters of the functions in PROCESS_CALL that can name the program.
+COMMAND_KEYWORDS = ("args", "argv", "cmd", "command", "executable", "file", "path", "program")
 
 # Not after a letter, a dot or an option dash. An escaped newline or tab before the word does not count.
 WATCH = re.compile(r"(?:(?<![\w.])(?<![\w\s-]-)|(?<=\\[nrt]))(?:" + "|".join(WATCHED) + r")(?![\w-])")
@@ -156,16 +158,39 @@ def literal(node):
     return node.value if isinstance(node.value, str) else node.value.decode("latin-1")
 
 
-def command_name(call, name):
-    # os.spawn* takes the mode first.
-    position = 1 if name.startswith("os.spawn") else 0
-    keywords = {keyword.arg: keyword.value for keyword in call.keywords}
-    # "executable" replaces the first word, and os.exec* and os.spawn* start "path" or "file", not "args".
-    command = keywords.get("executable") or (call.args[position] if len(call.args) > position else next(
-        (keywords[k] for k in ("path", "file", "program", "args", "argv", "cmd", "command") if k in keywords), None))
-    if isinstance(command, (ast.List, ast.Tuple)) and command.elts:
-        command = command.elts[0]
-    return first_word(literal(command) or "") or FROM_CALLER
+def started(node):
+    """The programs that a command can start. A part that is not a plain literal adds "from caller"
+    and the first word of each string in it, so that no literal can change without a notice."""
+    if literal(node) is not None:
+        return {first_word(literal(node)) or FROM_CALLER}
+    if isinstance(node, (ast.List, ast.Tuple)) and node.elts:
+        programs = set()
+        for part in node.elts:                 # "*prefix" can be empty, then the next element is the program
+            programs |= started(part.value if isinstance(part, ast.Starred) else part)
+            if not isinstance(part, ast.Starred):
+                break
+        return programs
+    if isinstance(node, ast.BinOp):
+        left = started(node.left)
+        return left | started(node.right) if FROM_CALLER in left else left
+    if isinstance(node, ast.IfExp):
+        return started(node.body) | started(node.orelse)
+    if isinstance(node, ast.BoolOp):
+        return set().union(*map(started, node.values))
+    words = {first_word(literal(part)) for part in ast.walk(node) if literal(part) is not None}
+    return words - {""} | {FROM_CALLER}
+
+
+def command_names(call, name):
+    """Read each argument that can name the program, whichever of them wins at run time."""
+    # os.spawn* takes the mode first. The third argument of a subprocess call is "executable".
+    first = 1 if name.startswith("os.spawn") else 0
+    commands = call.args[first:first + 1] + (call.args[2:3] if name.startswith("subprocess.") else [])
+    if any(isinstance(part, ast.Starred) for part in call.args[:3]):
+        commands = call.args                   # the positions are not known
+    commands = commands + [k.value for k in call.keywords if k.arg is None or k.arg in COMMAND_KEYWORDS]
+    commands = [part for part in commands if not (isinstance(part, ast.Constant) and part.value is None)]
+    return set().union(*map(started, commands)) or {FROM_CALLER}
 
 
 def python_programs(text):
@@ -179,7 +204,7 @@ def python_programs(text):
             name = dotted(node.func, imports)
             if not PROCESS_CALL.fullmatch(name):
                 continue
-            programs.add(command_name(node, name))
+            programs.update(command_names(node, name))
             for part in ast.walk(node):
                 programs.update(WATCH.findall(literal(part) or ""))
     return programs
@@ -669,7 +694,16 @@ class ScriptReachTests(unittest.TestCase):
                      'subprocess.run(["a"], executable="/bin/{}")', 'os.system(command="{} x")', 'os.popen(cmd="{} x")',
                      'os.execvp(args=["a"], file="{}")', 'os.spawnv(mode=0, args=["a"], path="/bin/{}")',
                      'os.posix_spawn(argv=["a"], path="/bin/{}", env=e)', 'pty.spawn(argv=["{}"])', 'pty.spawn("{}")',
-                     'asyncio.create_subprocess_exec(program="{}")', 'asyncio.create_subprocess_shell(cmd="{} x")'):
+                     'asyncio.create_subprocess_exec(program="{}")', 'asyncio.create_subprocess_shell(cmd="{} x")',
+                     'subprocess.run(["{}"], executable=None)', 'subprocess.run(["{}"], executable="b")',
+                     'subprocess.Popen(["a"], -1, "/bin/{}")', 'subprocess.Popen(["{}"], -1, None)',
+                     'subprocess.run(["{}"] + rest)', 'subprocess.run(prefix + ["{}"])',
+                     'subprocess.run([*prefix, "{}"])',
+                     'subprocess.run(["a"] if x else ["{}"])', 'subprocess.run([tool or "{}"])',
+                     'subprocess.run([f"/bin/{{x}}/{}"])', 'subprocess.run(shlex.split("{} x"))',
+                     'subprocess.run(*[["{}"]])', 'subprocess.run(**dict(args=["{}"]))',
+                     'subprocess.run((c := ["{}"]))',
+                     'asyncio.create_subprocess_exec("a", executable="{}")', 'os.spawnv(0, "{}", ["a"])'):
             with self.subTest(call=call):
                 before, after = (self.fixture("a.py", "import asyncio, os, pty, subprocess\n" + call.format(name))
                                  for name in ("one", "two"))

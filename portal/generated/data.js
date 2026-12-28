@@ -1,6 +1,8 @@
 window.AGENT_TOOLBELT_DATA = {
-  "generated_from": "catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml",
+  "generated_from": "catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml + plugin.json + CHANGELOG.md",
   "repository_url": "https://github.com/Ryan-Thurman/agent-toolbelt",
+  "version": "1.7.1",
+  "released": "2026-12-23",
   "title": "Agent Toolbelt",
   "description": "General-purpose software delivery skills for planning, building, testing, reviewing, and shipping.",
   "categories": [

@@ -5,7 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { build, normalizePortalPayload, plainText, skillNeighbors, workflowFlow } = require('./build-portal');
+const { build, normalizePortalPayload, plainText, readRelease, skillNeighbors, workflowFlow } = require('./build-portal');
 const { categoryBucketState, categorySkillIds, filterSkills, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose } = require('../portal/src/app');
 
 const payload = normalizePortalPayload();
@@ -87,6 +87,26 @@ assert(!nearMarkup.includes('<img') && nearMarkup.includes('&lt;img'), 'markup i
 assert.strictEqual(extraPurpose('Find drift:  docs that no longer match. Report only.', 'docs that no longer match'), '', 'a purpose that the description says is not repeated');
 assert.strictEqual(extraPurpose('Review a diff.', 'Find defects before merge.'), 'Find defects before merge.', 'a different purpose stays');
 assert.strictEqual(extraPurpose('Plan phases.', 'Plan phase'), 'Plan phase', 'a part of a word is not the same words');
+
+// The footer version and date come from plugin.json and the matching changelog heading.
+assert.strictEqual(payload.version, require('../plugin.json').version, 'the payload holds the version of plugin.json');
+assert(/^\d{4}-\d{2}-\d{2}$/.test(payload.released), 'the payload holds the release date');
+const releaseRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-toolbelt-portal-release-'));
+try {
+  const changelog = (text) => fs.writeFileSync(path.join(releaseRoot, 'CHANGELOG.md'), text);
+  const output = path.join(releaseRoot, 'output');
+  const missing = /CHANGELOG\.md needs a heading "## v1\.2\.3 - YYYY-MM-DD"/;
+  fs.writeFileSync(path.join(releaseRoot, 'plugin.json'), '{ "version": "1.2.3" }');
+  changelog('# Changelog\n\n## v1.2.30 - 2026-01-03\n\n## v1.2.3 - 2026-01-02\n');
+  assert.deepStrictEqual(readRelease(releaseRoot), { version: '1.2.3', released: '2026-01-02' }, 'a longer version does not match');
+  ['## v1.2.30 - 2026-01-03\n', '## v1.2.3\n\n2026-01-02\n'].forEach((text) => {
+    changelog(text);
+    assert.throws(() => build(output, releaseRoot), missing, 'a version with no dated heading fails the build');
+    assert(!fs.existsSync(output), 'a failed build writes no output');
+  });
+} finally {
+  fs.rmSync(releaseRoot, { recursive: true, force: true });
+}
 
 const tempOutput = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-toolbelt-portal-sentinel-'));
 try {

@@ -32,6 +32,21 @@ covered by a test with no meaningful assertion is still a gap.
   detail (will rot, not protect), match source text or private names, or are flaky/skipped. `/cover` can strengthen these by adding
   assertions.
 
+## Test value questions
+
+Ask these questions for each new test and each slow test in the scope:
+
+1. Which real mistake makes this test fail?
+2. Does a refactor with the same behavior make it fail?
+3. Which other check (test, type check, lint rule) already catches the mistake?
+
+A slow test is one that the run output shows as slow. Set no time limit, and do not start a run only to
+find slow tests. With no such output, ask the questions for new tests only.
+
+A bad answer is one of these: no real mistake, a failure on a refactor with the same behavior, or a mistake
+that another check already catches. Report it as a **Weak existing tests** row, with the answer in the
+`gap` column. This is a report only. Delete or weaken no test without a yes from the user.
+
 ## Ranking: risk × likelihood
 
 Rank each gap by **risk** (blast radius if it breaks) **×** **likelihood** (chance it breaks

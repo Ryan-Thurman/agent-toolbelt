@@ -10,6 +10,10 @@ Set `"facet": "tests"` on every finding.
 - missing edge/boundary/error-case coverage for the changed code (empty, null, large, failure).
 - a bug-fix with no regression test capturing the bug.
 - tests that were deleted or weakened by the diff without justification.
+- a new test in the diff with a bad answer to one of these questions: Which real mistake makes it fail?
+  Does a refactor with the same behavior make it fail? Which other check (test, type check, lint rule)
+  already catches the mistake? Name the mistake, refactor, or check as evidence. This finding is always a
+  `nit`, never a blocker. Ask for no deletion or weaker test without a yes from the author.
 
 ## Do NOT flag
 

@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- The script reach check keeps complete IPv6 hosts and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`. Inline shell comments and JavaScript line and block comments no longer count as program calls; quoted strings still count.
 - The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.
 
 ### Added

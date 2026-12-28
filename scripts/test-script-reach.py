@@ -8,8 +8,8 @@ A new program, a new host, or a removed one fails until EXPECTED in this file ch
   command is not a literal. Watched program names in the literals of a call are listed too, and so is
   each string anywhere in the file that has one at its start or after a shell separator, for calls
   through a local wrapper.
-- Shell and JavaScript: each word of the watch list, without the comments that start a line. A word in
-  a message is listed too.
+- Shell and JavaScript: each word of the watch list, without line or block comments. Quoted strings
+  are preserved, so a word in a message is listed too.
 - All files: the host of each URL and git@ address, also in a comment.
 
 The test cannot see:
@@ -30,6 +30,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOTS = ("skills", "shared", "optional", "plugins")
@@ -40,13 +41,11 @@ FROM_CALLER = "from caller"
 
 # Not after a letter, a dot or an option dash. An escaped newline or tab before the word does not count.
 WATCH = re.compile(r"(?:(?<![\w.])(?<![\w\s-]-)|(?<=\\[nrt]))(?:" + "|".join(WATCHED) + r")(?![\w-])")
-HOST = re.compile(
-    r"""\b[a-z][a-z0-9+.-]*://(?:[^/\s@"']*@)?([^/\s:"'`<>()\\,;]+)|\bgit@([^/\s:"'`<>()\\,;]+)""",
+URL_AUTHORITY = re.compile(
+    r"""\b[a-z][a-z0-9+.-]*://[^/\s?#"'`<>()\\,;]+""",
     re.I,
 )
-# Only a comment that starts a line is removed. A "#" or "/*" later in a line can be inside a string.
-SHELL_COMMENT = re.compile(r"(?m)^[ \t]*#(?!!).*$")
-JS_COMMENT = re.compile(r"(?ms)^[ \t]*/\*.*?\*/|^[ \t]*//[^\n]*")
+GIT_HOST = re.compile(r"""\bgit@([^/\s:"'`<>()\\,;]+)""")
 # A pipe counts only with spaces, so that an "a|b" search pattern is not a command.
 SEPARATOR = re.compile(r"&&|\|\||\s\|\s|;|\n|\$\(")
 PROCESS_CALL = re.compile(
@@ -121,8 +120,6 @@ def command_name(call, name):
         (k.value for k in call.keywords if k.arg in ("args", "cmd", "command", "program", "path", "file")), None)
     if isinstance(command, (ast.List, ast.Tuple)) and command.elts:
         command = command.elts[0]
-    if isinstance(command, ast.JoinedStr) and command.values:
-        command = command.values[0]
     if isinstance(command, ast.Constant) and isinstance(command.value, str):
         return first_word(command.value) or FROM_CALLER
     return FROM_CALLER
@@ -153,6 +150,50 @@ def scanned(root):
                 yield path
 
 
+def without_comments(text, javascript=False):
+    """Remove comments outside quotes, retaining whitespace between adjacent tokens."""
+    result = []
+    quote = None
+    i = 0
+    while i < len(text):
+        char = text[i]
+        if char == "\\" and (javascript or quote != "'"):
+            result.append(text[i:i + 2])
+            i += 2
+            continue
+        if quote:
+            if char == quote:
+                quote = None
+        elif char in "\"'`":
+            quote = char
+        else:
+            shell_comment = (not javascript and char == "#" and
+                             (i == 0 or text[i - 1].isspace() or text[i - 1] in ";|&()<>"))
+            if shell_comment or (javascript and text.startswith("//", i)):
+                end = text.find("\n", i)
+                i = len(text) if end == -1 else end
+                result.append(" ")
+                continue
+            if javascript and text.startswith("/*", i):
+                end = text.find("*/", i + 2)
+                end = len(text) if end == -1 else end + 2
+                result.append(" " + "\n" * text[i:end].count("\n"))
+                i = end
+                continue
+        result.append(char)
+        i += 1
+    return "".join(result)
+
+
+def hosts_in(text):
+    hosts = {host.lower() for host in GIT_HOST.findall(text)}
+    for authority in URL_AUTHORITY.findall(text):
+        host = urlsplit(authority).hostname
+        if host:
+            hosts.add(host.lower())
+    return hosts
+
+
 def reach(root):
     """Return {path: (programs, hosts)} for each shipped script that has at least one of them."""
     found = {}
@@ -161,9 +202,8 @@ def reach(root):
         if path.suffix == ".py":
             programs = python_programs(text)
         else:
-            comment = JS_COMMENT if path.suffix == ".js" else SHELL_COMMENT
-            programs = set(WATCH.findall(comment.sub("", text)))
-        hosts = {(url or address).lower() for url, address in HOST.findall(text)}
+            programs = set(WATCH.findall(without_comments(text, path.suffix == ".js")))
+        hosts = hosts_in(text)
         if programs or hosts:
             found[path.relative_to(root).as_posix()] = (sorted(programs), sorted(hosts))
     return found
@@ -249,6 +289,59 @@ class ScriptReachTests(unittest.TestCase):
 
     def test_command_that_is_not_a_literal(self):
         self.assertEqual([FROM_CALLER], self.fixture("a.py", "import os\nos.system(command)\n")[0])
+
+    def test_interpolated_commands_are_from_caller(self):
+        for command in ('[f"git{suffix}"]', 'f"git {arguments}"', '[f"git {arguments}"]'):
+            with self.subTest(command=command):
+                before = self.fixture("a.py", 'import subprocess\nsubprocess.run(["git"])\n')
+                after = self.fixture("a.py", f'import subprocess\nsubprocess.run({command})\n')
+                self.assertIn(FROM_CALLER, after[0])
+                self.assertIn("skills/a.py: new program from caller",
+                              differences({"skills/a.py": before}, {"skills/a.py": after}))
+
+    def test_url_authorities(self):
+        for url, host in (
+            ("https://[2001:db8::1]/x", "2001:db8::1"),
+            ("https://user:pass@[2001:db8::2]:443/x", "2001:db8::2"),
+            ("https://example.com?key=value", "example.com"),
+            ("https://example.com#section", "example.com"),
+            ("https://example.com?user=@other.example", "example.com"),
+            ("https://example.com#user=@other.example", "example.com"),
+            ("https://user:pass@Example.com:443", "example.com"),
+        ):
+            with self.subTest(url=url):
+                self.assertEqual([host], self.fixture("a.sh", f'url="{url}"\n')[1])
+
+    def test_changed_ipv6_destination(self):
+        before = self.fixture("a.sh", 'url="https://[2001:db8::1]/x"\n')
+        after = self.fixture("a.sh", 'url="https://[2001:db8::2]/x"\n')
+        self.assertEqual(["skills/a.sh: new host 2001:db8::2", "skills/a.sh: gone host 2001:db8::1"],
+                         differences({"skills/a.sh": before}, {"skills/a.sh": after}))
+
+    def test_inline_comments_are_not_calls(self):
+        for name, comment in (("a.sh", ": # curl x\n"),
+                              ("a.js", "const x = 1; // curl x\n"),
+                              ("a.js", "const x = 1; /* curl x */\n")):
+            with self.subTest(comment=comment):
+                after = self.fixture(name, comment)
+                before = self.fixture(name, 'curl x\n' + comment)
+                self.assertEqual([], after[0])
+                self.assertEqual([f"skills/{name}: gone program curl"],
+                                 differences({f"skills/{name}": before}, {f"skills/{name}": after}))
+
+    def test_comment_markers_in_strings_preserve_calls(self):
+        for name, source in (
+            ("a.sh", 'echo "# curl" # wget\n'),
+            ("a.bash", "echo '# curl' # wget\n"),
+            ("a.sh", 'echo \\#; curl x # wget\n'),
+            ("a.js", 'const x = "// curl"; // wget\n'),
+            ("a.js", "const x = '/* curl */'; /* wget */\n"),
+            ("a.js", 'const x = `// curl`; // wget\n'),
+            ("a.js", 'const x = "a\\\" // curl"; // wget\n'),
+            ("a.js", '/* wget\n wget */ exec("curl x");\n'),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(["curl"], self.fixture(name, source)[0])
 
     def test_full_line_comment_is_not_a_call(self):
         self.assertEqual([], self.fixture("a.sh", "  # curl x\n")[0])

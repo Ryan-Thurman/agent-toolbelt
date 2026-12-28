@@ -8,8 +8,13 @@ A new program, a new host, or a removed one fails until EXPECTED in this file ch
   command is not a literal. Watched program names in the literals of a call are listed too, and so is
   each string anywhere in the file that has one at its start or after a shell separator, for calls
   through a local wrapper.
-- Shell and JavaScript: each word of the watch list, without line or block comments. Quoted strings
-  and JavaScript regex literals are preserved, so a word in a message or pattern is listed too.
+- Shell and JavaScript: each word of the watch list, line by line, also in a message. A comment is left
+  out only where it is certain. In shell, the line does not start inside a quote, and before the "#"
+  stands no quote, backtick, backslash or "${", and no ")" next to it. In JavaScript, the file has no
+  template and no block comment, and no character of the line can start or end a string, a regex or
+  JSX. Behind any other comment mark the text can be code, as in `x = /[//]/; exec("curl x")`, so a
+  watched word there is listed with its line. The lines of a JavaScript block comment are listed like
+  code.
 - All files: the host of each URL and git@ address, also in a comment.
 
 The test cannot see:
@@ -18,6 +23,8 @@ The test cannot see:
 - which program a "from caller" command starts;
 - in Python, a program that is not at such a place in a string for a local wrapper ("env curl x");
 - a new use of a program or word that the file already lists, or the removal of one of several uses;
+- in shell, code behind a "#" in a heredoc ("# $(curl x)"), in a "${...}" or a backtick command over
+  several lines, or in a string that starts after a heredoc with an odd number of quotes;
 - hosts without a scheme or built from parts, and network libraries that get the host from a variable;
 - files with another suffix or no suffix, and commands in Markdown prompts.
 
@@ -46,6 +53,10 @@ URL_AUTHORITY = re.compile(
     re.I,
 )
 GIT_HOST = re.compile(r"""\bgit@(\[[^\]\s]+\]|[^/\s:"'`<>()\\,;]+)""")
+SHELL_MARK = re.compile(r"(?:^|(?<=[\s;|&()<>]))#")
+SHELL_UNCLEAR = re.compile(r"""["'`\\]|\$\{|\)\Z""")
+JS_UNCLEAR = re.compile(r"""["'{}<>\\]|^(?!\s*//).*/.*//""")      # the second part: a slash before the "//"
+JS_UNCLEAR_FILE = re.compile(r"`|/\*")
 # A pipe counts only with spaces, so that an "a|b" search pattern is not a command.
 SEPARATOR = re.compile(r"&&|\|\||\s\|\s|;|\n|\$\(")
 PROCESS_CALL = re.compile(
@@ -58,7 +69,8 @@ PROCESS_CALL = re.compile(
 # path: (programs, hosts). Some entries are words and not calls: "open" can be the Python open() in a
 # heredoc or a pull request state, and "node" can be a parser term.
 EXPECTED = {
-    "optional/cursor-hooks/doc-sync-guard.sh": (["git"], []),
+    "optional/cursor-hooks/doc-sync-guard.sh": (
+        ["git", 'git in the line: input="$(cat)"   # full hook JSON (includes the git command being run)'], []),
     "optional/cursor-hooks/review-nudge.sh": (["git"], []),
     "optional/ready-gate/ready-evidence.sh": (["git"], []),
     "optional/ready-gate/ready-gate.sh": (["az", "gh", "git", "open"], []),
@@ -113,6 +125,13 @@ def first_word(text):
     return words[0].rsplit("/", 1)[-1] if words else ""
 
 
+def literal(node):
+    """The text of a string or byte string in the syntax tree, or None."""
+    if not isinstance(node, ast.Constant) or not isinstance(node.value, (str, bytes)):
+        return None
+    return node.value if isinstance(node.value, str) else node.value.decode("latin-1")
+
+
 def command_name(call, name):
     # os.spawn* takes the mode first.
     position = 1 if name.startswith("os.spawn") else 0
@@ -120,9 +139,7 @@ def command_name(call, name):
         (k.value for k in call.keywords if k.arg in ("args", "cmd", "command", "program", "path", "file")), None)
     if isinstance(command, (ast.List, ast.Tuple)) and command.elts:
         command = command.elts[0]
-    if isinstance(command, ast.Constant) and isinstance(command.value, str):
-        return first_word(command.value) or FROM_CALLER
-    return FROM_CALLER
+    return first_word(literal(command) or "") or FROM_CALLER
 
 
 def python_programs(text):
@@ -130,16 +147,15 @@ def python_programs(text):
     imports = python_imports(tree)
     programs = set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            programs.update(set(map(first_word, SEPARATOR.split(node.value))) & set(WATCHED))
+        if literal(node) is not None:
+            programs.update(set(map(first_word, SEPARATOR.split(literal(node)))) & set(WATCHED))
         elif isinstance(node, ast.Call):
             name = dotted(node.func, imports)
             if not PROCESS_CALL.fullmatch(name):
                 continue
             programs.add(command_name(node, name))
             for part in ast.walk(node):
-                if isinstance(part, ast.Constant) and isinstance(part.value, str):
-                    programs.update(WATCH.findall(part.value))
+                programs.update(WATCH.findall(literal(part) or ""))
     return programs
 
 
@@ -150,86 +166,37 @@ def scanned(root):
                 yield path
 
 
-def javascript_regex_end(text, start):
-    """Find the closing slash, ignoring escapes and slashes in character classes."""
-    in_class = False
-    i = start + 1
-    while i < len(text) and text[i] not in "\r\n":
-        char = text[i]
-        if char == "\\":
-            i += 2
-            continue
-        if char == "[":
-            in_class = True
-        elif char == "]":
-            in_class = False
-        elif char == "/" and not in_class:
-            return i + 1
-        i += 1
-    return None
+def shell_lines(text):
+    """Yield (line, inside): inside is true when the line starts in an open quote or continues the line before."""
+    quote, continued = None, False
+    for line in text.splitlines():
+        yield line, bool(quote) or continued
+        continued = line.endswith("\\")
+        i = 0
+        while i < len(line):
+            if line[i] == "\\" and quote != "'":
+                i += 3 if line[i + 2:i + 3] == "#" else 2       # a "#" after an escaped space is no comment
+                continue
+            if quote:
+                quote = None if line[i] == quote else quote
+            elif line[i] in "\"'":
+                quote = line[i]
+            elif SHELL_MARK.match(line, i):
+                break
+            i += 1
 
 
-def without_comments(text, javascript=False):
-    """Remove comments outside quotes, retaining whitespace between adjacent tokens."""
-    result = []
-    quote = None
-    previous = ""
-    i = 0
-    while i < len(text):
-        char = text[i]
-        if char == "\\" and (javascript or quote != "'"):
-            result.append(text[i:i + 2])
-            i += 2
-            continue
-        if quote:
-            if char == quote:
-                quote = None
-                previous = "literal"
-        elif char in "\"'`":
-            quote = char
-        else:
-            shell_comment = (not javascript and char == "#" and
-                             (i == 0 or text[i - 1].isspace() or text[i - 1] in ";|&()<>"))
-            if shell_comment or (javascript and text.startswith("//", i)):
-                end = text.find("\n", i)
-                i = len(text) if end == -1 else end
-                result.append(" ")
-                continue
-            if javascript and text.startswith("/*", i):
-                end = text.find("*/", i + 2)
-                end = len(text) if end == -1 else end + 2
-                result.append(" " + "\n" * text[i:end].count("\n"))
-                i = end
-                continue
-            if javascript:
-                # A slash after an operand is division. After a closing parenthesis or
-                # brace it can also start a statement; keep a possible regex there.
-                regex_prefix = previous in (
-                    "", "=", "(", ")", "{", "}", "[", ",", ";", ":", "?", "!", "~",
-                    "+", "-", "*", "%", "&", "|", "^", "<", ">", "/",
-                    "return", "throw", "case", "delete", "void", "typeof", "new",
-                    "in", "of", "instanceof", "yield", "await", "else", "do",
-                )
-                if char == "/" and regex_prefix:
-                    end = javascript_regex_end(text, i)
-                    if end is not None:
-                        result.append(text[i:end])
-                        i = end
-                        previous = "literal"
-                        continue
-                if char.isalnum() or char in "_$":
-                    end = i + 1
-                    while end < len(text) and (text[end].isalnum() or text[end] in "_$"):
-                        end += 1
-                    previous = text[i:end]
-                    result.append(previous)
-                    i = end
-                    continue
-                if not char.isspace():
-                    previous = char
-        result.append(char)
-        i += 1
-    return "".join(result)
+def text_programs(text, javascript=False):
+    """The watched words of a shell or JavaScript text. No text is dropped unless it is certainly a comment."""
+    programs = set()
+    no_comment_is_certain = javascript and JS_UNCLEAR_FILE.search(text)
+    for line, inside in ((line, False) for line in text.splitlines()) if javascript else shell_lines(text):
+        mark = (re.search("//", line) if javascript else SHELL_MARK.search(line)) if not inside else None
+        code, rest = (line[:mark.start()], line[mark.start():]) if mark else (line, "")
+        programs.update(WATCH.findall(code))
+        if no_comment_is_certain or (JS_UNCLEAR.search(line) if javascript else SHELL_UNCLEAR.search(code)):
+            programs.update(f"{word} in the line: {line.strip()}" for word in WATCH.findall(rest))
+    return programs
 
 
 def hosts_in(text):
@@ -249,7 +216,7 @@ def reach(root):
         if path.suffix == ".py":
             programs = python_programs(text)
         else:
-            programs = set(WATCH.findall(without_comments(text, path.suffix == ".js")))
+            programs = text_programs(text, path.suffix == ".js")
         hosts = hosts_in(text)
         if programs or hosts:
             found[path.relative_to(root).as_posix()] = (sorted(programs), sorted(hosts))
@@ -311,7 +278,6 @@ class ScriptReachTests(unittest.TestCase):
             "shell.py": 'import subprocess\nsubprocess.run("cd a && curl x", shell=True)\n',
             "plain.js": 'exec("curl x");\n',
             "plain.bash": "curl x\n",
-            "hash.sh": 'echo "a # b"; curl x\n',
             "glob.js": 'glob("src/**/*.js"); exec("curl x"); /* done */\n',
             "newline.sh": "printf 'a\\ncurl x' | sh\n",
             "default.sh": '"${FETCH:-curl}" x\n',
@@ -327,7 +293,8 @@ class ScriptReachTests(unittest.TestCase):
         self.assertEqual(["skills/a.sh: new host docs.example"],
                          differences({}, {"skills/a.sh": ([], ["docs.example"])}))
 
-    def test_planted_curl_after_javascript_regex(self):
+    def test_planted_and_removed_curl_beside_unclear_javascript(self):
+        """A slash can start a regex, a division or a comment, and a quote can stand in each of them."""
         for source in (
             'const pattern = /[//]/;',
             'const pattern = /"/; const url = "https://example.com";',
@@ -335,13 +302,46 @@ class ScriptReachTests(unittest.TestCase):
             r'const pattern = /a\/"\\b/g;',
             'function match(x) { return /[//]/.test(x); }',
             'if (ready) /[//]/.test(value);',
+            'export default /[//]/;',
+            'debugger\n/[//]/.test(value);',
+            'const ratio = f() / 2; // curl x\n',
+            'const nested = `${`//`}`;',
+            "const tag = <p>it's //</p>;",
+            'const open = `\n/*\n`;',
+            'const open = `\n// a`;',
+            'const open = `\n// ${',
+            'const open = `\na // b`;',
+            '/*\n// */',
+            '/*\n*//[/]/;',
+            'exec(`\n  git clone https://a.example/b &&',
+            'const text = "a\\\n cd a//b; \\\n";',
+            'const tag = <p>\n// </p>;',
         ):
             with self.subTest(source=source):
                 before = self.fixture("a.js", source)
-                after = self.fixture("a.js", source + ' exec("curl x"); // wget\n')
-                self.assertEqual(["curl"], after[0])
-                self.assertEqual(["skills/a.js: new program curl"],
-                                 differences({"skills/a.js": before}, {"skills/a.js": after}))
+                after = self.fixture("a.js", source + ' exec("curl x");')
+                added = differences({"skills/a.js": before}, {"skills/a.js": after})
+                self.assertTrue(added and all("new program curl" in line for line in added), added)
+                self.assertTrue(differences({"skills/a.js": after}, {"skills/a.js": before}))
+
+    def test_planted_curl_beside_an_unclear_shell_comment(self):
+        for source in ("cat <<E\nit's\nE\necho ' # a'", 'echo " # b"', "echo \\\\ # b", "awk '\n# a' f",
+                       'x="\n a # b"', "echo a\\\n#b", "echo $()# b", "echo ${x #}",
+                       "echo \\ #';\n# a'"):
+            with self.subTest(source=source):
+                before = self.fixture("a.sh", source + "\n")
+                after = self.fixture("a.sh", source + "; curl x\n")
+                self.assertEqual(1, len(differences({"skills/a.sh": before}, {"skills/a.sh": after})))
+                self.assertIn("curl", " ".join(after[0]))
+
+    def test_byte_string_commands(self):
+        for call in ('subprocess.run([b"{}"])', 'subprocess.run(b"/usr/bin/{} x", shell=True)', 'os.system(b"{} x")',
+                     'run([b"{}"])', 'run(b"cd a && {} x")', 'subprocess.run([b"sh", b"-c", b"{} x"])'):
+            with self.subTest(call=call):
+                before, after = (self.fixture("a.py", "import os, subprocess\n" + call.format(name) + "\n")
+                                 for name in ("git", "curl"))
+                self.assertEqual(["skills/a.py: new program curl", "skills/a.py: gone program git"],
+                                 differences({"skills/a.py": before}, {"skills/a.py": after}))
 
     def test_changed_git_ipv6_and_url_userinfo_destinations(self):
         for template, old, new in (
@@ -395,10 +395,8 @@ class ScriptReachTests(unittest.TestCase):
         self.assertEqual(["skills/a.sh: new host 2001:db8::2", "skills/a.sh: gone host 2001:db8::1"],
                          differences({"skills/a.sh": before}, {"skills/a.sh": after}))
 
-    def test_inline_comments_are_not_calls(self):
-        for name, comment in (("a.sh", ": # curl x\n"),
-                              ("a.js", "const x = 1; // curl x\n"),
-                              ("a.js", "const x = 1; /* curl x */\n")):
+    def test_certain_comments_are_not_calls(self):
+        for name, comment in (("a.sh", ": # curl x\n"), ("a.js", "const x = 1; // curl x\n")):
             with self.subTest(comment=comment):
                 after = self.fixture(name, comment)
                 before = self.fixture(name, 'curl x\n' + comment)
@@ -406,23 +404,16 @@ class ScriptReachTests(unittest.TestCase):
                 self.assertEqual([f"skills/{name}: gone program curl"],
                                  differences({f"skills/{name}": before}, {f"skills/{name}": after}))
 
-    def test_comment_markers_in_strings_preserve_calls(self):
-        for name, source in (
-            ("a.sh", 'echo "# curl" # wget\n'),
-            ("a.bash", "echo '# curl' # wget\n"),
-            ("a.sh", 'echo \\#; curl x # wget\n'),
-            ("a.js", 'const x = "// curl"; // wget\n'),
-            ("a.js", "const x = '/* curl */'; /* wget */\n"),
-            ("a.js", 'const x = `// curl`; // wget\n'),
-            ("a.js", 'const x = "a\\\" // curl"; // wget\n'),
-            ("a.js", '/* wget\n wget */ exec("curl x");\n'),
-        ):
-            with self.subTest(source=source):
-                self.assertEqual(["curl"], self.fixture(name, source)[0])
+    def test_a_word_behind_an_unclear_mark_is_listed_with_its_line(self):
+        for name, line in (("a.sh", 'echo " # curl"'), ("a.bash", "echo 'a' # curl"), ("a.js", 'const x = "// curl";')):
+            with self.subTest(line=line):
+                self.assertEqual([f"curl in the line: {line}"], self.fixture(name, f"  {line}\n")[0])
 
     def test_full_line_comment_is_not_a_call(self):
         self.assertEqual([], self.fixture("a.sh", "  # curl x\n")[0])
-        self.assertEqual([], self.fixture("a.js", "// curl x\n/*\n curl x\n*/\n")[0])
+        self.assertEqual([], self.fixture("a.sh", "echo 'a\nb' c\n# curl 'x'\n")[0])
+        self.assertEqual([], self.fixture("a.js", "  // curl x\n")[0])
+        self.assertEqual(["curl"], self.fixture("a.js", "/*\n curl x\n*/\n")[0])     # as the header says
         self.assertEqual([], self.fixture("a.py", "# curl x\n")[0])
 
 

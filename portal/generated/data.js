@@ -6473,7 +6473,7 @@ window.AGENT_TOOLBELT_DATA = {
             {
               "id": "change-unreleased-added-1",
               "name": "changes.html",
-              "text": "The portal has a \"What changed\" page (`changes.html`) that the build makes from this changelog, with one block for each release, the counts of added, changed, and removed entries, and a filter. A skill card says \"new\" or \"changed\" when one of the two newest releases starts an entry with the skill, and links to the entry. An entry of \"Changed\" can have a second line that starts with `Before:`, and then the page shows it as a before and after card.",
+              "text": "The portal has a \"What changed\" page (`changes.html`) that the build makes from this changelog, with one block for each release, the counts of added, changed, and removed entries, and a filter. In browsers without searchable hidden content, filtering is disabled and all entries stay visible for browser search. A skill card says \"new\" or \"changed\" when one of the two newest releases starts an entry with the skill, and links to the entry. An entry of \"Changed\" can have a second line that starts with `Before:`, and then the page shows it as a before and after card.",
               "before": null,
               "items": []
             },

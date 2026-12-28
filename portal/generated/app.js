@@ -166,6 +166,15 @@
     };
   }
 
+  function filterChangeGroups(groups, value, supportsUntilFound) {
+    const active = supportsUntilFound ? value : 'all';
+    groups.forEach((group) => {
+      if (active === 'all' || group.dataset.changeGroup === active) group.removeAttribute('hidden');
+      else group.setAttribute('hidden', 'until-found');
+    });
+    return active;
+  }
+
   function init(data, documentOverride) {
     const documentRef = documentOverride || (typeof document !== 'undefined' ? document : null);
     if (!data || !documentRef) return null;
@@ -920,25 +929,26 @@
       return section;
     }
 
-    // "until-found" keeps a hidden group in the page, so the search of the browser still finds it.
+    // beforematch is the feature signal for searchable hidden="until-found" content.
+    const supportsUntilFound = 'onbeforematch' in documentRef.createElement('div');
+
     function setChangeFilter(value) {
       const list = byId('change-list');
+      value = filterChangeGroups(list.querySelectorAll('.change-group'), value, supportsUntilFound);
       byId('change-filters').querySelectorAll('.chip').forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filterValue === value)));
-      list.querySelectorAll('.change-group').forEach((group) => {
-        if (value === 'all' || group.dataset.changeGroup === value) group.removeAttribute('hidden');
-        else group.setAttribute('hidden', 'until-found');
-      });
     }
 
     function renderChanges() {
       const list = byId('change-list');
       const chips = byId('change-filters');
       if (!list || !chips) return;
+      byId('change-filter-note').hidden = supportsUntilFound;
       list.replaceChildren(...data.releases.map(changeRelease));
       chips.replaceChildren(...['All', 'Added', 'Changed', 'Removed'].map((label) => {
         const chip = createElement('button', 'chip', label);
         chip.type = 'button';
         chip.dataset.filterValue = label.toLowerCase();
+        chip.disabled = !supportsUntilFound && label !== 'All';
         chip.addEventListener('click', () => setChangeFilter(chip.dataset.filterValue));
         return chip;
       }));
@@ -1434,5 +1444,5 @@
     return { state, openSkill, openWorkflow, renderSkills };
   }
 
-  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterSkills, inlineParts, invocationFor, init, normalizeText, parseHash, serializeHash, skillSearchText, themeState };
+  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterChangeGroups, filterSkills, inlineParts, invocationFor, init, normalizeText, parseHash, serializeHash, skillSearchText, themeState };
 }));

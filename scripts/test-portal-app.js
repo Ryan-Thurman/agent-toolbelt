@@ -10,6 +10,21 @@ const { categoryBucketState, categorySkillIds, filterSkills, inlineParts, invoca
 
 const payload = normalizePortalPayload();
 
+// Unsupported engines must keep every entry visible and searchable.
+const { filterChangeGroups } = require('../portal/src/app');
+for (const supported of [false, true]) {
+  const groups = ['added', 'changed', 'removed'].map((name) => ({
+    dataset: { changeGroup: name },
+    hidden: null,
+    setAttribute(key, value) { this[key] = value; },
+    removeAttribute(key) { this[key] = null; }
+  }));
+  assert.strictEqual(filterChangeGroups(groups, 'changed', supported), supported ? 'changed' : 'all');
+  assert.deepStrictEqual(groups.map((group) => group.hidden), supported ? ['until-found', null, 'until-found'] : [null, null, null]);
+  filterChangeGroups(groups, 'all', supported);
+  assert.deepStrictEqual(groups.map((group) => group.hidden), [null, null, null]);
+}
+
 assert.deepStrictEqual(payload.discovery_tags, ['planning', 'bug-debugging', 'review', 'testing', 'security', 'refactor', 'documentation', 'release', 'automation', 'react-frontend'], 'discovery tags should be curated by the catalog');
 payload.discovery_tags.forEach((tag) => assert(payload.skills.some((skill) => skill.tags.includes(tag)), `discovery tag should be used: ${tag}`));
 assert.deepStrictEqual(Object.keys(payload.category_guidance), payload.categories, 'each catalog category should have one guidance summary');

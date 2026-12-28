@@ -581,9 +581,29 @@ test('what changed filter hides groups and keeps them for the browser search', a
   await expect(page.locator('.change-release h2').nth(1)).toBeVisible();
   await checkAccessibility(page, testInfo, 'changes-fixture-filtered');
 
-  await groups.first().evaluate((element) => element.dispatchEvent(new Event('beforematch', { bubbles: true })));
+  // Use Chromium's native search instead of dispatching a synthetic beforematch event.
+  expect(await page.evaluate(() => window.find('screenshot-to-code'))).toBe(true);
   await expect(chips.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
   expect(await hidden()).toEqual([null, null, null, null]);
+});
+
+test('what changed keeps entries searchable when until-found is unsupported', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    // Older browsers have no beforematch event handler property.
+    delete HTMLElement.prototype.onbeforematch;
+  });
+  await page.goto(fixturePortal(testInfo)('changes.html'));
+  expect(await page.evaluate(() => 'onbeforematch' in document.createElement('div'))).toBe(false);
+  const chips = page.locator('#change-filters');
+  for (const name of ['Added', 'Changed', 'Removed']) {
+    await expect(chips.getByRole('button', { name, exact: true })).toBeDisabled();
+  }
+  await expect(chips.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Filtering is unavailable in this browser. All entries stay visible so browser search can find them.')).toBeVisible();
+  await expect(page.locator('.change-group[hidden]')).toHaveCount(0);
+  for (const card of await page.locator('.change-card').all()) await expect(card).toBeVisible();
+  expect(await page.evaluate(() => window.find('screenshot-to-code'))).toBe(true);
+  await checkAccessibility(page, testInfo, 'changes-unsupported');
 });
 
 test('what changed marks a skill card and the mark opens the entry', async ({ page }, testInfo) => {

@@ -27,7 +27,9 @@ Audit a bounded target for security risks. Default behavior is read-only review.
    The configuration of the target can name programs that Git starts.
    Start each of your own Git commands in the target with these options:
    `git -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium --no-optional-locks --no-lazy-fetch --no-pager`.
-   - Add `--no-textconv --no-ext-diff` to each `git log`, because `git log` runs text conversion programs by default.
+   This common prefix alone does not make arbitrary Git commands safe. Apply the command restrictions below as well.
+   - Add `--no-textconv --no-ext-diff` to each `git log`, `git show`, and `git whatchanged`,
+     because these commands can run text conversion programs when they display patches.
    - Keep `format.pretty=medium`. A configured format can start the signature program in a `git log` without `--format`.
    - If your Git version rejects `--no-lazy-fetch`, remove that option and set the environment variable
      `GIT_ALLOW_PROTOCOL=none` for the command. Do not use `GIT_NO_LAZY_FETCH=1` alone,

@@ -11,10 +11,10 @@ A new program, a new host, or a removed one fails until EXPECTED in this file ch
 - Shell and JavaScript: each word of the watch list, also in a string, a template, a regex or a heredoc.
   Two small lexers remove the comments first: in JavaScript "//" and "/* */", in shell a "#" at the start
   of a word outside quotes, "${...}", arithmetic and heredoc bodies. A "-->" line of JavaScript is a comment too.
-  A "#!" line is not removed.
-- Where a lexer cannot know what is a comment, it removes none from that place on. From the first comment mark
-  there, each watched word is listed with its line and the number of equal lines, and never as the word alone.
-  So a comment there cannot hide a call. This applies to open quotes, brackets or heredocs and:
+  A "#!" line is not removed. Its words are listed with the line.
+- Where a lexer cannot know what is a comment, it removes none from that place on. Each watched word there is
+  listed with its line and the number of equal lines, and never as the word alone. So a comment there cannot
+  hide a call. This applies to open quotes, brackets or heredocs and:
   in JavaScript, a "/" after "}", "++", "--", a word of UNSURE_WORDS, the string of an import or a name at
   the end of a line, "<!--", and JSX; in shell, "$[", "$((" that does not end with "))", a "(" after one of
   "?*+@!", a "'" in a "${...}" inside double quotes, and a backtick command with a backslash or a heredoc
@@ -57,9 +57,6 @@ URL_AUTHORITY = re.compile(
     re.I,
 )
 GIT_HOST = re.compile(r"""\bgit@(\[[^\]\s]+\]|[^/\s:"'`<>()\\,;]+)""")
-# The comment marks that are searched where a lexer cannot tell.
-SHELL_MARK = re.compile(r"(?:^|(?<=[\s;|&()<>`]))#")
-JS_MARK = re.compile(r"//|/\*")
 
 JS_TOKEN = re.compile(r"""
     (?P<space>[\s\ufeff]+)
@@ -496,15 +493,16 @@ class Shell:
 def text_programs(text, javascript=False):
     """The watched words of a shell or JavaScript text, without its comments."""
     comments, unclear = javascript_comments(text) if javascript else Shell(text).scan()
+    first = re.match(r"\ufeff?#![^\n\r\u2028\u2029]*" if javascript else r"#![^\n]*", text)
+    if first:                             # it starts a program, and must not hide a call of the same program
+        unclear.append(first.span())
     code = list(text)
     for start, end in comments:
         code[start:end] = " " * (end - start)
     code = "".join(code)
-    pattern = JS_MARK if javascript else SHELL_MARK
-    unsure = [(mark.start(), stop) for start, stop in unclear for mark in [pattern.search(text, start, stop)] if mark]
     programs, lines = set(), Counter()
     for word in WATCH.finditer(code):
-        if any(start <= word.start() < stop for start, stop in unsure):
+        if any(start <= word.start() < stop for start, stop in unclear):
             line = text[text.rfind("\n", 0, word.start()) + 1:].split("\n", 1)[0].strip()
             lines[f"{word[0]} in the line: {line}"] += 1
         else:
@@ -632,12 +630,15 @@ class ScriptReachTests(unittest.TestCase):
             'const ratio = {} / 2;\n/*\n curl x\n*/\n',
             'const element = <div/>;\n/*\n curl x\n*/\n',
             '--> curl x\n',
+            '<!-- curl x\n',
+            'const ratio = {} / 2;\n--> curl x\n',
+            'const element = <div/>;\n--> curl x\n',
         ):
             with self.subTest(source=source):
                 before = self.fixture("a.js", source)
                 after = self.fixture("a.js", source + ' exec("curl x");')
                 added = differences({"skills/a.js": before}, {"skills/a.js": after})
-                self.assertTrue(added and all("new program curl" in line for line in added), added)
+                self.assertTrue(any("new program curl" in line for line in added), added)
                 self.assertTrue(differences({"skills/a.js": after}, {"skills/a.js": before}))
 
     def test_planted_curl_behind_a_hash_that_is_no_comment(self):
@@ -654,6 +655,7 @@ class ScriptReachTests(unittest.TestCase):
         for name, source, call in (
             ("a.sh", "x=$[1] # curl x\n", "curl x\n"), ("a.sh", "x=$[1] # a\ncat <<E\ncurl x\nE\n", "curl x\n"),
             ("a.js", "const ratio = {} / 2;\n/*\n f(`curl`);\n*/\n", "f(`curl`);\n"),
+            ("a.js", "#!/usr/bin/env curl\n", "f(`curl`);\n"), ("a.sh", "#!/usr/bin/env curl\n", "curl x\n"),
         ):
             with self.subTest(source=source):
                 before, after = self.fixture(name, source), self.fixture(name, source + call)
@@ -765,7 +767,7 @@ class ScriptReachTests(unittest.TestCase):
                 removed = self.fixture(name, source.replace("curl", "true"))
                 self.assertTrue(differences({name: self.fixture(name, source)}, {name: removed}))
 
-    def test_a_word_behind_a_mark_that_cannot_be_decided_is_listed_with_its_line(self):
+    def test_a_word_in_an_unclear_part_is_listed_with_its_line(self):
         for name, line in (("a.sh", 'echo "x # curl'), ("a.bash", "x=$[1] # curl"), ("a.js", "x = {} / 2; // curl"),
                            ("a.sh", "x=`a \\$b # curl`")):
             with self.subTest(line=line):

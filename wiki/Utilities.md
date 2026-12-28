@@ -360,7 +360,8 @@ The file limit is 5 MB.
 
 The `experiment-loop` skill tunes one number by trial: test time, bundle size, a benchmark score.
 Each round has one hypothesis, one change, one run of a fixed metric command, and a keep or revert decision.
-The agent logs every round and shows a confidence score that compares the gain with the noise of the runs.
+Before the first round, the loop measures a noise band on the unchanged code, and it keeps only a gain larger than that band.
+Guard metrics must not get worse. The agent logs every round. The confidence score is information only.
 
 ```sh
 ./install.sh --harness all experiment-loop /path/to/project
@@ -368,7 +369,7 @@ The agent logs every round and shows a confidence score that compares the gain w
 
 Run `/experiment-loop <goal and metric command>`. The metric command prints a line `METRIC <name>=<number>`.
 The loop needs a clean working tree and works on a branch named `experiment/<goal>`. A helper script refuses `main`, the default branch, `release/*`, a detached HEAD, and a dirty tree.
-It reverts only to commits made in the session. The agent does not edit the metric command, and the loop stops at the condition that you give (default: 20 experiments).
+It reverts only to commits made in the session. The agent does not edit the metric command, and the loop stops at the condition that you give (default: 20 experiments) or after 5 failures in a row.
 The session files are under `.atb-work/experiments/` and stay out of the diff. The skill pushes and merges nothing.
 Before the baseline, the plan names the user outcome, the hard constraints, and if the metric is only a proxy.
 The measure stays frozen for the session, and failed runs stay in the count.

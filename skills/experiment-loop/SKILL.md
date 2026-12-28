@@ -29,24 +29,28 @@ The loop runs on its own branch in a clean working tree. It never touches `main`
 ## Setup
 
 1. **Gather the plan.** Read `references/measurement-rules.md` first. Ask for what the context does not give: the goal, the metric command, the metric name, its direction (lower or higher), the files in scope, the files off limits,
-   hard constraints (tests pass, no new dependency), and the stop condition (experiment count, time, or target value).
+   hard constraints (tests pass, no new dependency), the guard metrics (numbers that must not get worse, each with a direction), and the stop condition (experiment count, time, or target value).
    The metric command prints a line `METRIC <name>=<number>`. If none exists, write a small script that does, and have the user approve it. Then it is off limits.
+   The command also prints one `METRIC` line for each guard metric.
    For a noisy command that runs in under five seconds, plan 3 to 5 runs for each measurement. The helper takes the median.
 2. **Create the branch** `experiment/<goal>` from the current clean commit, then run `preflight`.
 3. **Write the session files** in `.atb-work/experiments/<slug>/`. Ensure `.atb-work/` has a `.gitignore` that contains `*`, so the files survive a revert and stay out of the diff.
-   - `plan.md`: goal, metric command, metric name and direction, files in scope, off limits, constraints, stop condition, and a "What has been tried" section.
+   - `plan.md`: goal, metric command, metric name and direction, files in scope, off limits, constraints, guard metrics, stop condition, and a "What has been tried" section.
    - `ideas.md`: hypotheses that you have not tried.
    Then run `scripts/experiment_loop.py init --log .atb-work/experiments/<slug>/log.jsonl --name <slug> --metric-name <name> --direction <lower|higher>`.
-4. **Measure the baseline** with `measure`, and record it with `log --status keep --description baseline`.
+   Add `--guard <name>:<lower|higher>` for each guard metric. Add `--max-failures <n>` to change the limit of 5 failures in a row.
+4. **Measure the baseline** with `scripts/experiment_loop.py baseline --log <log> [--runs N] -- <metric command>`, before you change any code.
+   It runs the command 5 times by default, and 3 times or more. It records the noise band (the largest value minus the smallest one) and writes the baseline row.
+   Do not log the baseline again.
 
 ## One round
 
 1. Read `plan.md` and `ideas.md`. Pick one hypothesis. Save `BASE=$(git rev-parse HEAD)`.
 2. Make the smallest change that tests it. Edit only files in scope.
-3. Run `scripts/experiment_loop.py measure --metric-name <name> [--runs N] -- <metric command>`. A crash or a timeout is status `crash`.
+3. Run `scripts/experiment_loop.py measure --metric-name <name> [--guard <name>] [--runs N] -- <metric command>`, with `--guard` for each guard metric. A crash or a timeout is status `crash`.
 4. If a checks command exists and the measurement succeeded, run it. A failure is status `checks_failed`.
-5. Run `evaluate --log <log> --metric <value>`. It says `keep` or `discard` and shows the confidence score.
-   If the gain is within noise (confidence under 1.0x), measure again before you keep it.
+5. Run `evaluate --log <log> --metric <value> [--guard <name>=<value>]`, with each guard line that `measure` printed. Follow its `keep` or `discard`.
+   It keeps only a gain larger than the noise band with no guard worse than its own band. The confidence score is information only.
    Keep a change that leaves the metric equal and removes code.
 6. On keep: commit the change, then `log --status keep --commit <sha>`.
    On discard, crash, or checks failure: `log` the result with a `--note` JSON that holds the hypothesis and why it failed, then `revert --to $BASE`.
@@ -54,7 +58,7 @@ The loop runs on its own branch in a clean working tree. It never touches `main`
 
 ## Stop and finish
 
-Stop when the stop condition is met, when the user interrupts, or when your context runs low.
+Stop when the stop condition is met, when `log` prints `STOP` or `status` shows `"stop": true`, when the user interrupts, or when your context runs low.
 Before you stop for context, update `plan.md` and commit nothing that is not a kept change.
 To resume, read `plan.md`, run `status`, and read `git log --oneline` on the branch.
 

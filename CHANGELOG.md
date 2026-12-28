@@ -29,6 +29,7 @@
 
 ### Changed
 
+- `experiment-loop` measures a noise band before the first round. The new `baseline` command runs the metric command on unchanged code, and `evaluate` keeps a change only for a gain larger than the band. `init --guard` stores metrics that must not get worse. After 5 failures in a row (`--max-failures`), `log` prints `STOP` and `status` shows `stop`. A log without a band works as before. The confidence score is now information only.
 - The portal draws each workflow as a flow strip above its stage list, with an arrow for each catalog next step and branch lines below the row. A click on a box moves to that stage, and "Compare with" shows a second strip and names the skills that both use. The overview cards name the first and last skill and count the stages and gates instead of showing dots.
 - A workflow stage in the catalog accepts `gate: "human"` for a stage where a person approves or decides. The catalog validator refuses other values.
 - `pr-review` tells its facet sub-agents and its judges to say that they used an MCP server or tool only when their tool list holds it and they called it. The tools that a sub-agent gets do not change. The idea comes from codebase-memory-mcp (MIT).

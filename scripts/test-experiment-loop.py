@@ -121,6 +121,145 @@ class ExperimentLoopTests(unittest.TestCase):
         self.start()
         self.assertIn("exists", self.run_helper("init", "--log", self.log, "--name", "t", "--metric-name", "m", ok=False).stderr)
 
+    def metric_script(self, *runs, crash_on=None):
+        """Each call prints the next dict of metrics. The files stay outside the repo."""
+        folder = Path(self.temp.name)
+        (folder / "count").write_text("0")
+        script = folder / "metric.py"
+        script.write_text(
+            "from pathlib import Path\n"
+            "count = Path(__file__).with_name('count')\n"
+            "n = int(count.read_text())\n"
+            "count.write_text(str(n + 1))\n"
+            f"if n == {crash_on!r}:\n"
+            "    raise SystemExit(3)\n"
+            f"runs = {list(runs)!r}\n"
+            "for name, value in runs[n % len(runs)].items():\n"
+            "    print(f'METRIC {name}={value}')\n"
+        )
+        return ["--", sys.executable, str(script)]
+
+    def session(self, *runs, direction="lower", extra=()):
+        self.git("checkout", "-q", "-b", "experiment/t")
+        self.run_helper("init", "--log", self.log, "--name", "t", "--metric-name", "m", "--direction", direction, *extra)
+        self.run_helper("baseline", "--log", self.log, "--runs", str(len(runs)), *self.metric_script(*runs))
+
+    def evaluate(self, metric, *guards, ok=True):
+        args = [arg for guard in guards for arg in ("--guard", guard)]
+        return self.run_helper("evaluate", "--log", self.log, "--metric", str(metric), *args, ok=ok)
+
+    def decision(self, metric, *guards):
+        lines = self.evaluate(metric, *guards).stdout.splitlines()
+        return next(line.removeprefix("DECISION: ") for line in lines if line.startswith("DECISION: "))
+
+    def record(self, status, metric=10):
+        return self.run_helper("log", "--log", self.log, "--metric", str(metric), "--status", status, "--description", "t").stdout
+
+    def state(self):
+        return json.loads(self.run_helper("status", "--log", self.log).stdout)
+
+    def test_baseline_writes_the_band_and_the_baseline_row(self):
+        self.session({"m": 10}, {"m": 10.4}, {"m": 9.9})
+        _, band, row = [json.loads(line) for line in (self.repo / self.log).read_text().splitlines()]
+        self.assertEqual((band["type"], band["values"], band["median"], band["band"]), ("band", [10.0, 10.4, 9.9], 10.0, 0.5))
+        self.assertEqual((row["run"], row["status"], row["description"], row["metric"]), (1, "keep", "baseline", 10.0))
+        self.assertEqual(self.state()["runs"], 1)
+
+    def test_a_gain_must_be_larger_than_the_band(self):
+        self.session({"m": 9.8}, {"m": 10}, {"m": 10.1})
+        self.assertEqual(self.decision(9.8), "discard (inside the noise band)")
+        self.assertEqual(self.decision(9.7), "discard (inside the noise band)")  # equal to the band
+        self.assertEqual(self.decision(9.6), "keep")
+        self.assertEqual(self.decision(10), "discard")
+
+    def test_the_band_applies_when_higher_is_better(self):
+        self.session({"m": 9}, {"m": 10}, {"m": 11}, direction="higher")
+        self.assertEqual(self.decision(12), "discard (inside the noise band)")
+        self.assertEqual(self.decision(13), "keep")
+
+    def test_a_zero_band_keeps_any_gain_and_not_an_unchanged_long_metric(self):
+        self.session(*[{"m": 1234565}] * 3)
+        printed = self.run_helper("measure", "--metric-name", "m", *self.metric_script({"m": 1234565})).stdout.strip()
+        self.assertEqual(self.decision(printed), "discard")
+        self.assertEqual(self.decision(1234550), "keep")
+
+    def test_guards_compare_with_the_baseline_and_their_own_band(self):
+        runs = [{"m": 10, "size": size, "score": score} for size, score in ((100, 50), (102, 50), (101, 50))]
+        self.session(*runs, extra=("--guard", "size:lower", "--guard", "score:higher"))
+        self.assertEqual(self.decision(5, "size=103", "score=50"), "keep")
+        self.assertIn("guard size got worse", self.decision(5, "size=104", "score=50"))
+        self.assertIn("guard score got worse", self.decision(5, "size=101", "score=49"))
+        self.assertIn("size", self.evaluate(5, "score=50", ok=False).stderr)
+        for bad in ("other=1", "score=50", "size=nan", "size=x"):
+            self.assertIn("error:", self.evaluate(5, "size=101", "score=50", bad, ok=False).stderr)
+
+    def test_guards_need_a_baseline(self):
+        self.git("checkout", "-q", "-b", "experiment/t")
+        self.run_helper("init", "--log", self.log, "--name", "t", "--metric-name", "m", "--guard", "size:lower")
+        self.assertIn("baseline", self.evaluate(5, "size=1", ok=False).stderr)
+
+    def test_init_refuses_bad_guards_and_limits(self):
+        self.git("checkout", "-q", "-b", "experiment/t")
+        for extra in (["--guard", "size"], ["--guard", ":lower"], ["--guard", "m:lower"],
+                      ["--guard", "a:lower", "--guard", "a:higher"], ["--max-failures", "0"]):
+            self.run_helper("init", "--log", self.log, "--name", "t", "--metric-name", "m", *extra, ok=False)
+            self.assertFalse((self.repo / self.log).exists())
+
+    def test_measure_prints_each_guard_after_the_metric(self):
+        runs = [{"m": 7, "size": 1234565}] * 3
+        self.session(*runs, extra=("--guard", "size:lower"))
+        result = self.run_helper("measure", "--metric-name", "m", "--guard", "size", *self.metric_script(*runs))
+        self.assertEqual(result.stdout.splitlines(), ["7", "size=1234565"])
+        self.assertEqual(self.decision(6, result.stdout.splitlines()[1]), "keep")
+
+    def test_baseline_refuses_changed_code_a_used_log_and_few_runs(self):
+        self.start()
+        command = self.metric_script({"m": 10})
+        baseline = ("baseline", "--log", self.log)
+        self.assertIn("at least 3", self.run_helper(*baseline, "--runs", "2", *command, ok=False).stderr)
+        self.write("value.txt", "9\n")
+        self.assertIn("uncommitted", self.run_helper(*baseline, *command, ok=False).stderr)
+        self.git("commit", "-qam", "try 9")
+        self.assertIn("start commit", self.run_helper(*baseline, *command, ok=False).stderr)
+        self.git("checkout", "-q", "-B", "experiment/t", "HEAD~1")
+        self.run_helper(*baseline, *command)
+        self.assertIn("already has", self.run_helper(*baseline, *command, ok=False).stderr)
+
+    def test_a_crash_in_baseline_leaves_the_log_as_it_was(self):
+        self.start()
+        before = (self.repo / self.log).read_bytes()
+        result = self.run_helper("baseline", "--log", self.log, *self.metric_script({"m": 10}, crash_on=2), ok=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual((self.repo / self.log).read_bytes(), before)
+
+    def test_failures_in_a_row_stop_the_loop_until_a_kept_round(self):
+        self.session(*[{"m": 10}] * 3)
+        for status in ("discard", "crash", "checks_failed", "discard"):
+            self.assertNotIn("STOP", self.record(status))
+        self.assertIn("STOP: 5 failures in a row", self.record("crash"))
+        self.assertEqual((self.state()["failuresInARow"], self.state()["stop"]), (5, True))
+        self.assertNotIn("STOP", self.record("keep", 9))
+        self.assertEqual((self.state()["failuresInARow"], self.state()["stop"]), (0, False))
+
+    def test_max_failures_sets_the_limit(self):
+        self.session(*[{"m": 10}] * 3, extra=("--max-failures", "2"))
+        self.assertNotIn("STOP", self.record("discard"))
+        self.assertIn("STOP: 2 failures in a row", self.record("discard"))
+
+    def test_an_older_log_has_no_band_and_no_limit(self):
+        self.start()
+        path = self.repo / self.log
+        config = json.loads(path.read_text())
+        del config["guards"], config["maxFailures"]
+        path.write_text(json.dumps(config) + "\n")
+        self.record("keep")
+        result = self.evaluate(9.999).stdout
+        self.assertIn("no noise band", result)
+        self.assertIn("DECISION: keep", result)
+        for _ in range(6):
+            self.assertNotIn("STOP", self.record("discard"))
+        self.assertFalse(self.state()["stop"])
+
 
 if __name__ == "__main__":
     unittest.main()

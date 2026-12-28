@@ -346,26 +346,6 @@ try {
   restoreFixture(sharedRoot);
 }
 
-const editChoosers = (change) => (root) => {
-  const catalog = readCatalog(root);
-  change(catalog.choosers[0]);
-  writeCatalog(root, catalog);
-};
-const editHeadline = (value) => (root) => {
-  const catalog = readCatalog(root);
-  catalog.skills[0].headline_output = value;
-  writeCatalog(root, catalog);
-};
-expectValidationFailure('no headline', editHeadline(undefined), /missing required metadata headline_output/);
-expectValidationFailure('long headline', editHeadline('x'.repeat(81)), /headline_output is longer than 80 characters/);
-expectValidationFailure('unknown chooser skill', editChoosers((chooser) => {
-  chooser.skills.push('no-such-skill');
-  chooser.rows.push({ question: 'Which?', skill: 'no-such-skill' });
-}), /chooser Review a change: unknown skill no-such-skill/);
-expectValidationFailure('chooser skill with no row', editChoosers((chooser) => { chooser.rows.shift(); }), /chooser Review a change: no row names the skill pr-review/);
-expectValidationFailure('row skill that is not listed', editChoosers((chooser) => { chooser.rows[0].skill = 'cover'; }), /row 1: skill cover is not in the skills of this chooser/);
-expectValidationFailure('malformed chooser', editChoosers((chooser) => { chooser.rows = [null]; chooser.skills = 'pr-review'; }), /row 1: must be an object/);
-
 // A change that restoreFixture() does not undo would leak into the later cases.
 assert.deepStrictEqual(validate(sharedRoot), [], 'the shared fixture must be clean after the negative cases');
 

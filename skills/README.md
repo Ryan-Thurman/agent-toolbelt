@@ -130,8 +130,6 @@ Use this checklist when creating or updating a skill:
   instead.
 
 - Fill the `touches` field of the catalog entry. See [What a skill touches](#what-a-skill-touches).
-- Write the `headline_output` line of the catalog entry, and add a row to a similar group. See
-  [Result line and "Which one?" tables](#result-line-and-which-one-tables).
 
 Applied check:
 
@@ -145,25 +143,6 @@ Applied check:
   and output. Keep `## On-demand references` as navigation only. Reviewer safety
   lives in `references/review-rubric.md`, and provider, posting, tier, and schema
   mechanics belong in the other referenced files.
-
-## Result line and "Which one?" tables
-
-`headline_output` is the one result that a user gets from the skill, in at most
-80 characters. The skill card and each workflow stage show this line. The skill
-dialog still lists all `expected_outputs`.
-
-`choosers` in `catalog/agent-toolbelt.json` holds the tables that compare similar
-skills. Each entry has a `title`, a list of `skills`, and `rows`. Each row has a
-`question`, which states the situation of the reader, and the `skill` that fits.
-Write the question from the `use_when` and `avoid_when` lines of the skill.
-
-The library shows a table under the category of the first skill in `skills`. A
-search shows no table. When a new skill is similar to the skills of a table, add
-it to `skills` and add a row.
-
-`scripts/validate-catalog.js` requires the line and checks its length. It makes
-sure that each skill of a table exists and is in at least one row. It cannot test
-whether a line or a question is true, so a reviewer reads them.
 
 ## What a skill touches
 

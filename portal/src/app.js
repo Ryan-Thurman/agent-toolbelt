@@ -186,17 +186,6 @@
     return currentCategory === nextCategory ? null : nextCategory;
   }
 
-  // The library without a search: each category that has a shown skill, in the order of the catalog.
-  // A chooser shows one time, in the category of its first skill. Its other skills can be in other categories.
-  function librarySections(shown, data) {
-    const categoryOf = new Map(data.skills.map((skill) => [skill.id, skill.category]));
-    return data.categories.map((category) => ({
-      category,
-      skills: shown.filter((skill) => skill.category === category),
-      choosers: (data.choosers || []).filter((chooser) => categoryOf.get(chooser.skills[0]) === category)
-    })).filter((section) => section.skills.length);
-  }
-
   // The changelog marks that the page draws: code spans and https links. All other markup stays text.
   function inlineParts(text) {
     const source = String(text == null ? '' : text);
@@ -676,7 +665,7 @@
       data.discovery_tags.forEach((tag) => tags.appendChild(makeChip(`#${tag}`, tag, 'tag', state.tags.includes(tag))));
     }
 
-    function renderSkillCard(skill, reason, headingTag) {
+    function renderSkillCard(skill, reason) {
       const card = createElement('article', 'skill-card');
       card.dataset.skillId = skill.id;
       applyCategory(card, skill.category);
@@ -694,7 +683,7 @@
       }
       card.appendChild(head);
       // The title button covers the whole card, so the card is one target.
-      const title = createElement(headingTag);
+      const title = createElement('h3');
       const open = createElement('button', 'card-open', skill.display_name);
       open.type = 'button';
       open.dataset.openSkill = skill.id;
@@ -705,39 +694,10 @@
       card.appendChild(createElement('p', 'skill-purpose', skill.short_description));
       const output = createElement('div', 'skill-output');
       output.appendChild(createElement('span', 'output-label', 'Result'));
-      output.appendChild(createElement('p', '', skill.headline_output));
+      const outputs = skill.expected_outputs || [];
+      output.appendChild(createElement('p', '', outputs[outputs.length - 1] || skill.primary_purpose));
       card.appendChild(output);
       return card;
-    }
-
-    function renderChooser(chooser) {
-      const table = createElement('table', 'chooser');
-      table.appendChild(createElement('caption', '', `Which one? ${chooser.title}`));
-      const head = table.appendChild(createElement('thead')).appendChild(createElement('tr'));
-      ['Your situation', 'Skill'].forEach((label) => {
-        const cell = createElement('th', '', label);
-        cell.scope = 'col';
-        head.appendChild(cell);
-      });
-      const body = table.appendChild(createElement('tbody'));
-      chooser.rows.forEach((row) => {
-        const line = body.appendChild(createElement('tr'));
-        line.appendChild(createElement('td', '', row.question));
-        line.appendChild(createElement('td')).appendChild(skillChip(row.skill));
-      });
-      return table;
-    }
-
-    function renderSkillGroup({ category, skills, choosers }, index) {
-      const section = createElement('section', 'skill-group');
-      applyCategory(section, category);
-      const heading = createElement('h3', 'skill-group-title', category);
-      heading.id = `skill-group-${index + 1}`;
-      section.setAttribute('aria-labelledby', heading.id);
-      const cards = createElement('div', 'skills-grid');
-      skills.forEach((skill) => cards.appendChild(renderSkillCard(skill, '', 'h4')));
-      section.append(heading, ...choosers.map(renderChooser), cards);
-      return section;
     }
 
     function renderSkills() {
@@ -745,12 +705,7 @@
       const grid = byId('skills-grid');
       const empty = byId('empty-state');
       grid.replaceChildren();
-      // A query of common words only ranks nothing, so it keeps the categories.
-      if (queryTerms(state.query).length) {
-        results.forEach(({ skill, reason }, index) => grid.appendChild(renderSkillCard(skill, index === 0 ? reason : '', 'h3')));
-      } else {
-        grid.append(...librarySections(results.map((result) => result.skill), data).map(renderSkillGroup));
-      }
+      results.forEach(({ skill, reason }, index) => grid.appendChild(renderSkillCard(skill, index === 0 ? reason : '')));
       empty.hidden = results.length !== 0;
       const summary = byId('result-summary');
       summary.textContent = results.length === data.skills.length && state.category === 'all' && !state.tags.length
@@ -818,10 +773,9 @@
         stageElement.appendChild(main);
 
         const aside = createElement('div', 'stage-aside');
-        if (skill) {
-          // The card shows the same field, so one skill never has two result lines.
+        if (skill && skill.expected_outputs.length) {
           const output = createElement('div', 'stage-output');
-          output.append(createElement('span', 'stage-label', 'Output'), createElement('p', '', skill.headline_output));
+          output.append(createElement('span', 'stage-label', 'Output'), createElement('p', '', skill.expected_outputs[0]));
           aside.appendChild(output);
         }
         const prompt = createElement('details', 'stage-prompt');
@@ -1539,5 +1493,5 @@
     return { state, openSkill, openWorkflow, renderSkills };
   }
 
-  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterChangeGroups, filterSkills, inlineParts, invocationFor, init, librarySections, normalizeText, parseHash, rankSkills, serializeHash, skillSearchText, themeState };
+  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterChangeGroups, filterSkills, inlineParts, invocationFor, init, normalizeText, parseHash, rankSkills, serializeHash, skillSearchText, themeState };
 }));

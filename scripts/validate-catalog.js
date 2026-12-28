@@ -9,9 +9,7 @@ const EXPECTED_SKILL_COUNT = 54;
 const SUPPORTED_HOSTS = new Set(['cursor', 'claude-code', 'codex', 'antigravity', 'pi']);
 const LIFECYCLES = new Set(['still-required', 'optional-compatibility', 'deprecated', 'removable']);
 const DOC_STATUSES = new Set(['complete', 'partial', 'specialized', 'missing']);
-const REQUIRED_SKILL_SCALARS = ['id', 'category', 'primary_purpose', 'preferred_context', 'headline_output'];
-// One line on a card: a longer text wraps to a third line and reads as a description.
-const MAX_HEADLINE_LENGTH = 80;
+const REQUIRED_SKILL_SCALARS = ['id', 'category', 'primary_purpose', 'preferred_context'];
 const REQUIRED_NONEMPTY_ARRAYS = ['tags', 'use_when', 'avoid_when', 'expected_outputs', 'example_prompts'];
 const OPTIONAL_ARRAYS = ['related_skills', 'workflow_membership', 'recommended_changes'];
 
@@ -79,46 +77,6 @@ function validateStringArray(errors, prefix, key, value, allowEmpty) {
     return false;
   }
   return true;
-}
-
-function validateChoosers(errors, choosers, canonicalIds) {
-  if (!Array.isArray(choosers)) {
-    errors.push('catalog.choosers must be an array');
-    return;
-  }
-  const titles = new Set();
-  for (const [index, chooser] of choosers.entries()) {
-    if (!chooser || typeof chooser !== 'object') {
-      errors.push(`chooser ${index + 1}: must be an object`);
-      continue;
-    }
-    const prefix = `chooser ${isNonEmptyString(chooser.title) ? chooser.title : index + 1}`;
-    if (!isNonEmptyString(chooser.title)) errors.push(`${prefix}: title must be a non-empty string`);
-    if (titles.has(chooser.title)) errors.push(`${prefix}: duplicate title`);
-    titles.add(chooser.title);
-    const listed = validateStringArray(errors, prefix, 'skills', chooser.skills, false) ? chooser.skills : [];
-    if (!unique(listed)) errors.push(`${prefix}: duplicate skills`);
-    for (const id of listed) {
-      if (!canonicalIds.has(id)) errors.push(`${prefix}: unknown skill ${id}`);
-    }
-    if (!Array.isArray(chooser.rows) || !chooser.rows.length) {
-      errors.push(`${prefix}: rows must be a non-empty array`);
-      continue;
-    }
-    const answered = new Set();
-    for (const [position, row] of chooser.rows.entries()) {
-      if (!row || typeof row !== 'object') {
-        errors.push(`${prefix} row ${position + 1}: must be an object`);
-        continue;
-      }
-      if (!isNonEmptyString(row.question)) errors.push(`${prefix} row ${position + 1}: question must be a non-empty string`);
-      if (!listed.includes(row.skill)) errors.push(`${prefix} row ${position + 1}: skill ${row.skill} is not in the skills of this chooser`);
-      answered.add(row.skill);
-    }
-    for (const id of listed) {
-      if (!answered.has(id)) errors.push(`${prefix}: no row names the skill ${id}`);
-    }
-  }
 }
 
 function validateHostClaim(errors, prefix, claim) {
@@ -299,7 +257,7 @@ function validate(root = ROOT) {
       const prefix = `skill ${skill.id || '<missing id>'}`;
       const required = [
         'id', 'category', 'tags', 'primary_purpose', 'use_when', 'avoid_when',
-        'preferred_context', 'headline_output', 'expected_outputs', 'touches', 'example_prompts', 'related_skills',
+        'preferred_context', 'expected_outputs', 'touches', 'example_prompts', 'related_skills',
         'workflow_membership', 'documentation_completeness', 'recommended_changes'
       ];
       for (const key of required) {
@@ -307,9 +265,6 @@ function validate(root = ROOT) {
       }
       for (const key of REQUIRED_SKILL_SCALARS) {
         if (!isNonEmptyString(skill[key])) errors.push(`${prefix}: ${key} must be a non-empty string`);
-      }
-      if (isNonEmptyString(skill.headline_output) && skill.headline_output.length > MAX_HEADLINE_LENGTH) {
-        errors.push(`${prefix}: headline_output is longer than ${MAX_HEADLINE_LENGTH} characters`);
       }
       validateTouches(errors, prefix, skill, scriptReach);
       if (!categorySet.has(skill.category)) errors.push(`${prefix}: invalid category ${skill.category}`);
@@ -344,8 +299,6 @@ function validate(root = ROOT) {
       }
     }
   }
-
-  validateChoosers(errors, catalog.choosers, canonicalIds);
 
   const workflows = asArray(catalog.workflows);
   const workflowIds = new Set();

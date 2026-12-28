@@ -101,14 +101,15 @@ class SkillShapeTests(unittest.TestCase):
 
     # Allowed tools
 
-    def test_file_read_skills_keep_host_approval(self):
-        # These command-only declarations fail the static least-privilege scan.
-        # Leave approval to the host instead of adding a wider read grant.
-        for name in ("doc-drift", "system-design"):
+    def test_file_read_skills_declare_only_their_read_only_script(self):
+        for name, script in (("doc-drift", "doc_claims.py"), ("system-design", "svg_check.py")):
             with self.subTest(skill=name):
                 skill = SCRIPTS.parent / "skills" / name / "SKILL.md"
                 frontmatter = skill.read_text().split("---", 2)[1]
-                self.assertNotRegex(frontmatter, r"(?m)^(allowed-tools|permissions):")
+                expected = f'  - Bash(python3 "${{CLAUDE_SKILL_DIR}}/scripts/{script}" *)'
+                self.assertIn("allowed-tools:\n" + expected + "\n", frontmatter)
+                self.assertEqual(frontmatter.split("allowed-tools:\n", 1)[1].splitlines(), [expected])
+                self.assertNotRegex(frontmatter, r"(?m)^permissions:")
 
     ENTRY = '  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/check.py" *)'
 

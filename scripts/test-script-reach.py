@@ -159,24 +159,14 @@ def literal(node):
 
 
 def started(node):
-    """The programs that a command can start. A part that is not a plain literal adds "from caller"
-    and the first word of each string in it, so that no literal can change without a notice."""
-    if literal(node) is not None:
-        return {first_word(literal(node)) or FROM_CALLER}
-    if isinstance(node, (ast.List, ast.Tuple)) and node.elts:
-        programs = set()
-        for part in node.elts:                 # "*prefix" can be empty, then the next element is the program
-            programs |= started(part.value if isinstance(part, ast.Starred) else part)
-            if not isinstance(part, ast.Starred):
-                break
-        return programs
-    if isinstance(node, ast.BinOp):
-        left = started(node.left)
-        return left | started(node.right) if FROM_CALLER in left else left
-    if isinstance(node, ast.IfExp):
-        return started(node.body) | started(node.orelse)
-    if isinstance(node, ast.BoolOp):
-        return set().union(*map(started, node.values))
+    """The programs that a command can start. Only a plain literal, or a list or tuple that starts with one,
+    is known. Everything else adds "from caller" and the first word of each string in it, so that no
+    literal can change without a notice."""
+    first = node.elts[0] if isinstance(node, (ast.List, ast.Tuple)) and node.elts else node
+    if literal(first) is not None:
+        return {first_word(literal(first)) or FROM_CALLER}
+    if first is not node and not isinstance(first, ast.Starred):
+        node = first                           # the other elements are arguments
     words = {first_word(literal(part)) for part in ast.walk(node) if literal(part) is not None}
     return words - {""} | {FROM_CALLER}
 
@@ -703,12 +693,23 @@ class ScriptReachTests(unittest.TestCase):
                      'subprocess.run([f"/bin/{{x}}/{}"])', 'subprocess.run(shlex.split("{} x"))',
                      'subprocess.run(*[["{}"]])', 'subprocess.run(**dict(args=["{}"]))',
                      'subprocess.run((c := ["{}"]))',
+                     'subprocess.run(["a"] * count + ["{}"])', 'subprocess.run(["a" + "{}"])',
+                     'subprocess.run(["%s" % "{}"])', 'subprocess.run(["a", "b"][x:] or ["{}"])',
                      'asyncio.create_subprocess_exec("a", executable="{}")', 'os.spawnv(0, "{}", ["a"])'):
             with self.subTest(call=call):
                 before, after = (self.fixture("a.py", "import asyncio, os, pty, subprocess\n" + call.format(name))
                                  for name in ("one", "two"))
                 self.assertEqual(["skills/a.py: new program two", "skills/a.py: gone program one"],
                                  differences({"skills/a.py": before}, {"skills/a.py": after}))
+
+    def test_a_command_that_is_not_a_plain_literal_is_marked(self):
+        for command in ('["git" + suffix]', '["git"] + rest', '["git"] * count', '["git"] if x else ["git"]',
+                        '["git"] or rest', '[f"git{x}"]', '["git{}".format(x)]', '[*["git"]]', '("git" "%s" % x)'):
+            with self.subTest(command=command):
+                self.assertIn(FROM_CALLER, self.fixture("a.py", f"import subprocess\nsubprocess.run({command})\n")[0])
+        for command in ('["git", *rest]', '("git", x)', '"git x"', 'b"git"', '["/usr/bin/git"]'):
+            with self.subTest(command=command):
+                self.assertEqual(["git"], self.fixture("a.py", f"import subprocess\nsubprocess.run({command})\n")[0])
 
     def test_byte_string_commands(self):
         for call in ('subprocess.run([b"{}"])', 'subprocess.run(b"/usr/bin/{} x", shell=True)', 'os.system(b"{} x")',

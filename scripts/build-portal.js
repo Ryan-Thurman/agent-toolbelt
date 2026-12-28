@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ROOT, discoverCanonicalSkills, loadCatalog } = require('./catalog-lib');
+const { ROOT, discoverCanonicalSkills, loadCatalog, workflowGraph } = require('./catalog-lib');
 const { validate } = require('./validate-catalog');
 
 const REPOSITORY_URL = 'https://github.com/Ryan-Thurman/agent-toolbelt';
@@ -152,23 +152,12 @@ function assignLanes(edges) {
 
 function workflowFlow(workflow, nameById) {
   const { boxWidth, gap, pad, point, lineHeight, laneHeight } = FLOW;
-  const stages = workflow.stages;
+  const { stages, edges, outside } = workflowGraph(workflow);
   const name = (skill) => nameById.get(skill) || skill;
   const perRow = stages.length > FLOW.maxRow ? Math.ceil(stages.length / 2) : stages.length;
   const names = stages.map((stage) => wrapName(name(stage.skill)));
   // Number, name lines, "you decide", and "in both".
   const boxHeight = 6 + lineHeight * (Math.max(...names.map((lines) => lines.length)) + 3) + 7;
-
-  const edges = [];
-  const outside = [];
-  stages.forEach((stage, from) => {
-    if (!stage.next_steps.length && from + 1 < stages.length) edges.push({ from, to: from + 1 });
-    stage.next_steps.forEach((skill) => {
-      const to = stages.findIndex((other) => other.skill === skill);
-      if (to < 0) outside.push({ from, skill });
-      else edges.push({ from, to });
-    });
-  });
 
   const row = (index) => Math.floor(index / perRow);
   const left = (index) => pad + (index % perRow) * (boxWidth + gap);
@@ -220,7 +209,7 @@ function workflowFlow(workflow, nameById) {
     const x = left(index);
     const y = rowTops[row(index)];
     const middle = x + boxWidth / 2;
-    const isGate = stage.gate === 'human';
+    const { isGate } = stage;
     const shape = isGate
       ? `<polygon class="flow-box flow-gate" points="${x},${y + boxHeight / 2} ${x + point},${y} ${x + boxWidth - point},${y} ${x + boxWidth},${y + boxHeight / 2} ${x + boxWidth - point},${y + boxHeight} ${x + point},${y + boxHeight}"/>`
       : `<rect class="flow-box" x="${x}" y="${y}" width="${boxWidth}" height="${boxHeight}" rx="6"/>`;
@@ -236,7 +225,7 @@ function workflowFlow(workflow, nameById) {
     ].join('');
   });
 
-  const order = stages.map((stage, index) => `${index + 1}. ${name(stage.skill)}${stage.gate === 'human' ? ' (you decide)' : ''}`);
+  const order = stages.map((stage, index) => `${index + 1}. ${name(stage.skill)}${stage.isGate ? ' (you decide)' : ''}`);
   const sentences = [`Stages in order: ${order.join('; ')}.`];
   const branches = edges.filter((edge) => !edge.main).map((edge) => `${name(stages[edge.from].skill)} to ${name(stages[edge.to].skill)}`);
   if (branches.length) sentences.push(`Branches: ${branches.join('; ')}.`);

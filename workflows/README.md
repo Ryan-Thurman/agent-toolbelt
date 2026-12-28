@@ -10,6 +10,8 @@ The [offline portal](../portal/generated/index.html) owns discovery and examples
 `catalog/agent-toolbelt.json` owns the stage lists.
 `scripts/build-workflow-stages.js` writes each stage table between the `catalog stages` markers.
 Do not edit a table by hand. `scripts/check-catalog.sh` fails when a table does not match the catalog.
+After you change a workflow in the catalog, run `node scripts/build-wiki-diagrams.js`.
+The script updates the diagrams in [wiki/Workflows.md](../wiki/Workflows.md).
 
 - `idea-to-release-workflow.md` - one feature from idea to accepted release through seven gated stages,
   with delivery modes for human teams and agent pods.

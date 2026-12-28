@@ -102,12 +102,27 @@ sub-agent gets a prompt composed of:
 - this facet's slice of any in-scope **per-language checklist** (`lang-checklists.md`): the
   language-specific traps for the languages the diff touches.
 
-Instruct each to return **only** its JSON findings array (schema in `finding-schema.md`), `[]` if
-clean. Give them read-only tools (read/grep/glob). Collect all arrays.
+Instruct each to return **only** its JSON object with `findings` and `filesRead` (schema in
+`finding-schema.md`), with an empty `findings` array if clean. Give them read-only tools
+(read/grep/glob). Collect all results. A bare findings array is also valid output, with its lines
+read "not reported".
 
 ## 3. Aggregate + dedup
 
-Merge all facet findings into one list, then dedup:
+**Merge the lines read** first, for each changed file in the frozen diff:
+
+- take the highest `linesRead` that any facet reported. Do not add the counts of different facets.
+- in an object with `filesRead`, a changed file with no entry counts as 0. A bare array, or an object
+  with no `filesRead`, counts as "not reported".
+- if no facet reported a count, record `not reported`, which is not 0.
+- if the facets give different `linesTotal` values or `null`, get the number from the reviewed revision.
+- a deleted or binary file, or a file with no text lines to review, is `n/a` and the next rule does
+  not apply to it.
+- if the highest count is 0, remove each finding on that file before it becomes a candidate, and
+  record the file as a gap (`output-format.md` -> "Lines read"). The candidate ledger does not count
+  such a finding.
+
+Then merge all facet findings into one list, and dedup:
 
 - two findings are duplicates if they target the **same file and overlapping lines** and describe
   the **same underlying issue** (similar title/root cause).
@@ -173,7 +188,7 @@ Before thresholding, apply the read path in `rejection-memory.md` to the survivi
   Run again each step that a changed item makes not valid.
 - Apply the posting threshold and derive the verdict with `output-format.md`.
 - Render the markdown report (`output-format.md`), including Re-entry notes, acceptance coverage,
-  and any audit footers.
+  the "Lines read" table, and any audit footers.
 - If the user passed `--comment` and the target is a PR, post the findings inline per `posting.md`.
 
 ## Failure handling
@@ -188,6 +203,9 @@ is not a clean result.
 Use this path only when the host has no sub-agent tool. Run each selected facet
 yourself, one pass at a time. Each pass uses the same frozen snapshot, the same
 `facets/<facet>.md` file, and the same reachability sketch that a sub-agent gets.
+Record the lines that you read in each pass, in the same `filesRead` shape, and
+merge them as in section 3. Do not write a count above 0 for a file that you did
+not open and whose diff you did not read.
 Then run the critic step (§4) on the merged list. The verdict rules stay the same.
 
 Label the report `Self-review: facets not independent` in the coverage line,

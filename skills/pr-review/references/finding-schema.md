@@ -1,7 +1,8 @@
 # Finding schema
 
-Every facet emits a list of findings in this shape. The aggregator merges/dedups them, and the host
-(not the model) derives the verdict from them. **Emit an empty list if the change is clean.**
+The block below is one entry of the `findings` array that a facet returns (see "Facet output"). The
+aggregator merges/dedups the entries, and the host (not the model) derives the verdict from them.
+**Emit an empty list if the change is clean.**
 
 ```jsonc
 {
@@ -37,3 +38,22 @@ Every facet emits a list of findings in this shape. The aggregator merges/dedups
   finding without a real consequence must not be emitted.
 - **`confidence`** below ~0.5 means "worth a question, not an assertion": render it as a question
   in the report, not a blocker.
+
+## Facet output
+
+```jsonc
+{
+  "findings": [],
+  "filesRead": [
+    { "file": "src/auth/session.ts", "linesRead": 180, "linesTotal": 412 }
+  ]
+}
+```
+
+- **`linesRead`** is the number of different new-side lines that the facet saw, in the supplied diff
+  or with a read tool. A search that returns only file names reads no lines.
+- **`linesTotal`** is the number of lines in the file at the reviewed revision. It is `null` when it is
+  not known.
+- **Both are `null`** for a deleted or binary file, or a file with no text lines to review.
+- **A bare findings array stays valid.** It means that the facet did not report its lines read.
+- **A file with `linesRead` 0** gets no finding from that facet.

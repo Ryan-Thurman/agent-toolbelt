@@ -12,6 +12,7 @@
 
 ### Fixed
 
+- The tool lists of the CI review now allow the scripts that pick the tier and make the comment fingerprint. `pr-review` skips its line check in a run that denies `Write`, and `scripts/test-review-workflow.js` compares the lists with the skill. The installed CI reference explains that this test belongs to the source repository and is not part of the pack. To update a repository that uses the template, merge the new Toolbelt files to the base branch, and then copy the new workflow file.
 - The `phase-context-workflow` pack installs the handoff path helper with the handoff skill, so its fixed-file command works after installation.
 - `handoff` keeps the ordinary handoff when HEAD cannot resolve to a commit, including in a new repository with no commits. It leaves the fixed file untouched and reports why the fixed copy could not be written. The commit header uses only a successful commit lookup.
 - The portal navigation uses its own row through tablet widths and smaller gaps on phones. Smaller spaces around the phone hero and library heading keep the search field on the first screen at 390 × 844.

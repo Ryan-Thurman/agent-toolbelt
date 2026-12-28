@@ -19,6 +19,9 @@ python3 skills/pr-review/scripts/tier-signals.py "$range"
 python3 skills/pr-review/scripts/tier-signals.py --diff < <diff-file>
 ```
 
+In a run that denies `Write`, such as the review workflow of `review-on-open`, do not save the diff.
+Pipe it: `gh pr diff <n> | python3 skills/pr-review/scripts/tier-signals.py --diff`.
+
 It prints `files`, `added`, `prod_files`, `prod_added`, `low_risk_only`, and `hot_path_hits`.
 `--numstat` reads `git diff --numstat` text on stdin. A file count of 0 for a change that is not empty
 is a script failure. You still decide the items in `undecided`:

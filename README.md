@@ -88,7 +88,8 @@ To rebuild or open the offline portal:
 open portal/generated/index.html   # macOS; use your browser on other hosts
 ```
 
-The portal has four pages: the skill library (`index.html`), `workflows.html`, `use-cases.html`, and `setup.html`.
+The portal has five pages: the skill library (`index.html`), `workflows.html`, `use-cases.html`, `setup.html`, and `changes.html`.
+The "What changed" page comes from `CHANGELOG.md`, so build the portal again after you edit the changelog. An entry of "Changed" can have a second line, indented, that starts with `Before:` and states the earlier behavior.
 The build puts each fragment in `portal/src/pages/` into `portal/src/layout.html`, which holds the header, the footer, and the skill dialog.
 To add a page, add a fragment and an entry in `PAGES` in `scripts/build-portal.js`, and a link in the layout navigation.
 

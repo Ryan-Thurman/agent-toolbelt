@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- The `phase-context-workflow` pack installs the handoff path helper with the handoff skill, so its fixed-file command works after installation.
+- `handoff` keeps the ordinary handoff when HEAD cannot resolve to a commit, including in a new repository with no commits. It leaves the fixed file untouched and reports why the fixed copy could not be written. The commit header uses only a successful commit lookup.
 - The portal navigation uses its own row through tablet widths and smaller gaps on phones. Smaller spaces around the phone hero and library heading keep the search field on the first screen at 390 × 844.
 - The review queue accepts only digits as a job ID, a lease, a maximum number of attempts, and a findings count, also when the value comes from the environment. `claim`, `complete`, and `requeue` refuse any other value that they use, with exit code 1, and change no job. Before, a prepared job ID, lease, or maximum could change more jobs than the caller named. A negative or empty `--lease` is now refused too.
 - The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on. It lists each watched program there with its line and the number of equal lines, so a comment cannot hide a call.
@@ -17,6 +19,7 @@
 
 ### Added
 
+- `handoff` also writes each handoff of a Git repository to one fixed file, `~/.agent-handoffs/<slug>.md`, so that the next session can find it. All worktrees of a repository share the file, its first two lines hold the time and the commit, and a new handoff replaces it. `skills/handoff/scripts/handoff_path.py` prints the path and starts no program. `scripts/test-handoff-path.py` tests it. The idea comes from [ai-memory](https://github.com/akitaonrails/ai-memory) (MIT).
 - The portal has a "What changed" page (`changes.html`) that the build makes from this changelog, with one block for each release, the counts of added, changed, and removed entries, and a filter. In browsers without searchable hidden content, filtering is disabled and all entries stay visible for browser search. A skill card says "new" or "changed" when one of the two newest releases starts an entry with the skill, and links to the entry. An entry of "Changed" can have a second line that starts with `Before:`, and then the page shows it as a before and after card.
 - The footer of each portal page shows the version and its release date. The portal build fails when `CHANGELOG.md` has no dated heading for the version in `plugin.json`.
 - `ship-it` and `retrofit` ask for proof that a change behind a feature flag does nothing when the flag is off. The old tests run with the flag off and then on, and no old test file changes. A failure with the flag off stops the work, and a test edit never fixes it. One line says that both runs passed, or which run failed or did not happen. The idea comes from [mem0](https://github.com/mem0ai/mem0) (Apache-2.0).

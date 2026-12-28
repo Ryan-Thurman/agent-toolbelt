@@ -31,11 +31,12 @@ A good handoff stops the next session from repeating known work and dead ends.
   save it to that skill's phase handoff path. Otherwise, write a unique file in
   the OS temporary directory (`$TMPDIR`, else `/tmp` on Unix, and `%TEMP%` on
   Windows). Use the host's temporary-file API when available.
-- **Write the fixed file too.** Also write the handoff to the one fixed file of the repository. Run
+- **Write the fixed file too.** Also write the handoff to the one fixed file of the repository,
+  `~/.agent-handoffs/<slug>.md`. Run
   `python3 skills/handoff/scripts/handoff_path.py <project folder>` to get its path, and create its
   folder if the folder is missing. The first two lines of this file are `written: <ISO time with zone>`
   (for example from `date -u +%Y-%m-%dT%H:%M:%SZ`) and `commit: <full SHA>` (from
-  `git rev-parse --verify HEAD^{commit}`, run in the project folder). Check that this command succeeds
+  `git rev-parse --verify 'HEAD^{commit}'`, run in the project folder). Check that this command succeeds
   before writing the fixed file. If HEAD cannot resolve to a commit, such as in a repository with
   no commits, keep the ordinary handoff, do not create or replace the fixed file, and report why
   the fixed copy could not be written. Never use a failed command's output as the SHA.

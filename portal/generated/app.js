@@ -60,7 +60,7 @@
     'start-here': 'workflows.html',
     'use-cases': 'use-cases.html',
     hosts: 'setup.html',
-    capabilities: 'setup.html#capabilities'
+    capabilities: 'setup.html#commands'
   };
 
   function normalizeText(value) {
@@ -175,6 +175,13 @@
   // The primary purpose, or nothing when the description already says it in the same words.
   function extraPurpose(description, purpose) {
     return words(description).includes(words(purpose)) ? '' : purpose;
+  }
+
+  // A reader can type the command with its slash.
+  function filterCommands(commands, query) {
+    const needle = String(query || '').trim().toLowerCase().replace(/^\//, '');
+    return commands.filter((command) => [command.name, command.description, command.skill || '']
+      .some((value) => value.toLowerCase().includes(needle)));
   }
 
   function categorySkillIds(skills, category) {
@@ -448,7 +455,6 @@
 
     function renderHosts() {
       setText('skill-count', data.skills.length);
-      setText('plugin-skill-count', data.skills.length);
       setText('workflow-count', data.workflows.length);
       setText('host-count', data.hosts.length);
       const hosts = byId('hero-hosts');
@@ -1058,46 +1064,49 @@
       card.scrollIntoView({ block: 'start' });
     }
 
-    function renderTooling() {
-      const target = byId('tooling-groups');
+    function renderCommands() {
+      const target = byId('command-list');
       if (!target) return;
-      target.replaceChildren();
-      const order = ['still-required', 'optional-compatibility', 'deprecated', 'removable'];
-      const labels = {
-        'still-required': 'Still required',
-        'optional-compatibility': 'Optional compatibility',
-        deprecated: 'Deprecated',
-        removable: 'Removable'
-      };
-      const groups = new Map(order.map((lifecycle) => [lifecycle, []]));
-      data.tooling_audit.forEach((entry) => {
-        if (!groups.has(entry.lifecycle)) groups.set(entry.lifecycle, []);
-        groups.get(entry.lifecycle).push(entry);
-      });
-      order.forEach((lifecycle) => {
-        const entries = groups.get(lifecycle);
-        if (!entries || !entries.length) return;
-        const group = createElement('section', 'tooling-group');
-        const heading = createElement('div', 'tooling-group-title');
-        heading.appendChild(createElement('span', '', labels[lifecycle] || lifecycle));
-        heading.appendChild(createElement('span', 'lifecycle-label', `${entries.length} surfaces`));
-        heading.lastChild.dataset.lifecycle = lifecycle;
-        group.appendChild(heading);
-        const list = createElement('div', 'tooling-items');
-        entries.forEach((entry) => {
-          const surface = createElement('details', 'tooling-surface');
-          surface.appendChild(createElement('summary', '', entry.label));
-          surface.appendChild(createElement('p', '', entry.purpose));
-          const recommendation = createElement('p');
-          recommendation.appendChild(createElement('strong', '', 'Recommendation: '));
-          recommendation.appendChild(documentRef.createTextNode(entry.recommendation));
-          surface.appendChild(recommendation);
-          list.appendChild(surface);
+      const input = byId('command-filter');
+      const draw = () => {
+        const shown = filterCommands(data.commands, input.value);
+        setText('command-count', shown.length === data.commands.length
+          ? `${shown.length} commands`
+          : `${shown.length} of ${data.commands.length} commands`);
+        if (!shown.length) {
+          target.replaceChildren(createElement('p', 'command-empty', 'No commands match this filter.'));
+          return;
+        }
+        const table = createElement('table', 'command-table');
+        table.setAttribute('aria-labelledby', 'commands-title');
+        const head = table.appendChild(createElement('thead')).appendChild(createElement('tr'));
+        ['Command', 'What it does', 'Skill'].forEach((label) => {
+          const cell = createElement('th', '', label);
+          cell.scope = 'col';
+          head.appendChild(cell);
         });
-        group.appendChild(list);
-        target.appendChild(group);
-      });
-      setText('tooling-count', `${data.tooling_audit.length} cataloged surfaces`);
+        const body = table.appendChild(createElement('tbody'));
+        shown.forEach((command) => {
+          const line = body.appendChild(createElement('tr'));
+          line.appendChild(createElement('td')).appendChild(createElement('code', '', `/${command.name}`));
+          line.appendChild(createElement('td', '', command.description));
+          const skill = line.appendChild(createElement('td'));
+          if (command.skill) skill.appendChild(skillChip(command.skill));
+        });
+        target.replaceChildren(table);
+      };
+      input.addEventListener('input', draw);
+      draw();
+    }
+
+    function renderOptionalPlugins() {
+      const target = byId('optional-plugin-list');
+      if (!target) return;
+      target.replaceChildren(...data.optional_plugins.map((plugin) => {
+        const item = createElement('li');
+        item.append(createElement('code', '', plugin.name), ` ${plugin.description}`);
+        return item;
+      }));
     }
 
     function detailBlock(title, className) {
@@ -1227,7 +1236,16 @@
       if (skill.documentation_completeness.status === 'specialized') header.appendChild(createElement('span', 'specialized-badge', 'Specialized compatibility skill'));
       detail.appendChild(header);
       detail.appendChild(createElement('p', 'detail-description', skill.short_description));
-      detail.append(invocationBlock(skill), touchesBlock(skill));
+      detail.appendChild(invocationBlock(skill));
+      // Below the invocation: a skill can have many commands, and the host and Copy controls stay in the first view.
+      const commands = data.commands.filter((command) => command.skill === skill.id);
+      if (commands.length) {
+        const line = createElement('p', 'detail-commands');
+        line.appendChild(createElement('strong', '', 'Commands'));
+        commands.forEach((command) => line.append(' ', createElement('code', '', `/${command.name}`)));
+        detail.appendChild(line);
+      }
+      detail.appendChild(touchesBlock(skill));
 
       const grid = createElement('div', 'detail-grid');
       const use = detailBlock('Use when');
@@ -1534,10 +1552,11 @@
     renderWorkflowView();
     renderUseCases();
     renderChanges();
-    renderTooling();
+    renderCommands();
+    renderOptionalPlugins();
     applyHash();
     return { state, openSkill, openWorkflow, renderSkills };
   }
 
-  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterChangeGroups, filterSkills, inlineParts, invocationFor, init, librarySections, normalizeText, parseHash, rankSkills, serializeHash, skillSearchText, themeState };
+  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterChangeGroups, filterCommands, filterSkills, inlineParts, invocationFor, init, librarySections, normalizeText, parseHash, rankSkills, serializeHash, skillSearchText, themeState };
 }));

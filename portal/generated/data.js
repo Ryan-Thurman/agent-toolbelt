@@ -1,5 +1,5 @@
 window.AGENT_TOOLBELT_DATA = {
-  "generated_from": "catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml + plugin.json + CHANGELOG.md",
+  "generated_from": "catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml + plugin.json + CHANGELOG.md + commands/*.md + plugins/*/.claude-plugin/plugin.json",
   "repository_url": "https://github.com/Ryan-Thurman/agent-toolbelt",
   "version": "1.7.1",
   "released": "2026-12-23",
@@ -6346,302 +6346,347 @@ window.AGENT_TOOLBELT_DATA = {
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/wiki/use-cases/journey-modernize-a-legacy-area.md"
     }
   ],
-  "tooling_audit": [
+  "commands": [
     {
-      "id": "auto-agent-package",
-      "label": "Optional Auto Agent plugin",
-      "kind": "optional-plugin",
-      "lifecycle": "optional-compatibility",
-      "native_skill_surface": false,
-      "paths": [
-        "plugins/agent-toolbelt-auto-agent",
-        "install/auto-agent-contract.sh"
-      ],
-      "absent_paths": [
-        "skills/auto-agent-contract",
-        "skills/auto-agent-dev-lite",
-        "commands/auto-agent-plan.md"
-      ],
-      "purpose": "Keep unattended runner contracts available as an explicit opt-in package, separate from standard skill discovery and all-pack installation.",
-      "recommendation": "Maintain independent plugin validation and require explicit installation for private runner workflows."
+      "name": "bdd-scenarios",
+      "description": "Write or review Gherkin feature files from acceptance criteria, with a step map and a traceability table",
+      "skill": "bdd-scenarios"
     },
     {
-      "id": "project-installer",
-      "label": "install.sh, install/*.sh, and install/lib.sh",
-      "kind": "installer",
-      "lifecycle": "still-required",
-      "native_skill_surface": false,
-      "paths": [
-        "install.sh",
-        "install",
-        "install/lib.sh"
-      ],
-      "purpose": "Install project-scoped commands, templates, workflows, and compatibility files for existing repositories.",
-      "recommendation": "Keep as the legacy/project installer; it remains separate from native plugin skill discovery."
+      "name": "bug-intake",
+      "description": "Triage a bug report and start a durable investigation — classify severity, capture the intake schema, dedup against prior bugs, and seed the investigation file. Use when a bug ticket or defect report first arrives.",
+      "skill": "bug-to-fix"
     },
     {
-      "id": "command-surface",
-      "label": "commands/",
-      "kind": "commands",
-      "lifecycle": "optional-compatibility",
-      "native_skill_surface": false,
-      "paths": [
-        "commands"
-      ],
-      "purpose": "Provide project-scoped command prompts for the existing install workflow.",
-      "recommendation": "Keep for install.sh consumers. The Cursor and Claude Code plugin manifests list each command that has no skill of the same name."
+      "name": "code-quality-gate",
+      "description": "Run a focused pre-PR quality gate when policy, user request, or risk calls for it",
+      "skill": "code-quality-gate"
     },
     {
-      "id": "cursor-hooks",
-      "label": "optional/cursor-hooks/",
-      "kind": "hooks",
-      "lifecycle": "optional-compatibility",
-      "native_skill_surface": false,
-      "paths": [
-        "optional/cursor-hooks"
-      ],
-      "purpose": "Preserve opt-in Cursor hook behavior without enabling hooks through native plugin discovery.",
-      "recommendation": "Keep opt-in and project-installer-managed; do not make it a default plugin component."
+      "name": "code-smell",
+      "description": "Scan a path or area of code for structural smells (complexity, duplication, coupling, state, errors, performance, maintainability, architecture) ranked by severity and confidence. Detect-only — never edits code. Use to survey an area before refactoring.",
+      "skill": "simplify-code"
     },
     {
-      "id": "ready-gate",
-      "label": "optional/ready-gate/",
-      "kind": "hooks",
-      "lifecycle": "optional-compatibility",
-      "native_skill_surface": false,
-      "paths": [
-        "optional/ready-gate"
-      ],
-      "purpose": "Offer an opt-in hook that blocks a non-draft PR open or ready command until readiness evidence is recorded for the current commit.",
-      "recommendation": "Keep opt-in and project-installer-managed; do not make it a default plugin component."
+      "name": "cover",
+      "description": "Author or strengthen tests for a diff, a module, or a bug reproduction",
+      "skill": "cover"
     },
     {
-      "id": "cursor-build",
-      "label": "build-cursor-plugin.sh",
-      "kind": "build-helper",
-      "lifecycle": "still-required",
-      "native_skill_surface": false,
-      "paths": [
-        "build-cursor-plugin.sh"
-      ],
-      "purpose": "Build the private Grok Build (Cursor) package with its commands and support resources.",
-      "recommendation": "Keep as a repeatable packaging path. scripts/check-plugin-package.js builds and checks the package in CI."
+      "name": "cover-gaps",
+      "description": "Scan a diff or area for missing or weak test coverage — untested branches, error paths, boundary conditions, and regressions waiting to happen — ranked by risk × likelihood. Detect-only: writes no tests. Use to survey coverage before authoring tests with /cover.",
+      "skill": "cover"
     },
     {
-      "id": "plugin-checks",
-      "label": "scripts/check-plugin-package.js and scripts/check-plugin-package.sh",
-      "kind": "validator",
-      "lifecycle": "still-required",
-      "native_skill_surface": false,
-      "paths": [
-        "scripts/check-plugin-package.js",
-        "scripts/check-plugin-package.sh",
-        "scripts/check-catalog.sh",
-        "scripts/check-portal.sh"
-      ],
-      "purpose": "Validate native manifests, catalogs, package inventory, and host-specific plugin contracts.",
-      "recommendation": "Keep as release checks."
+      "name": "crap-config",
+      "description": "Set up CRAP analysis for this repo — wizard that hydrates .crap-analysis.json with analysis, coverage, verify commands, output paths, and threshold. Use before the first /do-crap-analysis run.",
+      "skill": "crap-analysis"
     },
     {
-      "id": "skill-sync",
-      "label": "scripts/check-skill-shape.sh and scripts/check-skill-sync.sh",
-      "kind": "validator",
-      "lifecycle": "still-required",
-      "native_skill_surface": false,
-      "paths": [
-        "scripts/check-skill-shape.sh",
-        "scripts/check-skill-sync.sh"
-      ],
-      "purpose": "Protect canonical skill shape and the repository's internal compatibility mirror.",
-      "recommendation": "Keep until the installer and sync contract no longer requires the mirror."
+      "name": "crap-refactor",
+      "description": "Apply behavior-preserving CRAP refactor for a target — reads the refactor brief, edits source/tests, runs verify once, and re-reviews the report. Apply on opt-in only after /do-crap-analysis flagged REFACTOR.",
+      "skill": "crap-analysis"
     },
     {
-      "id": "internal-skill-copy",
-      "label": ".agents/skills/phased-delivery/",
-      "kind": "internal-copy",
-      "lifecycle": "optional-compatibility",
-      "native_skill_surface": false,
-      "paths": [
-        ".agents/skills/phased-delivery"
-      ],
-      "purpose": "Maintain the repository-local Phased Delivery skill copy used by existing tooling and checks.",
-      "recommendation": "Keep only for the established compatibility contract; do not add additional duplicated skill trees."
+      "name": "dev-fix-review-issues",
+      "description": "Fix scoped findings on the current phase or ticket PR",
+      "skill": "phased-delivery"
     },
     {
-      "id": "native-plugin-metadata",
-      "label": ".cursor-plugin/, .claude-plugin/, .codex-plugin/, and .agents/plugins/",
-      "kind": "host-metadata",
-      "lifecycle": "still-required",
-      "native_skill_surface": false,
-      "paths": [
-        ".cursor-plugin",
-        ".claude-plugin",
-        ".codex-plugin",
-        ".agents/plugins"
-      ],
-      "purpose": "Describe and index the native plugin for the three supported hosts. The Cursor and Claude Code manifests list commands.",
-      "recommendation": "Keep manifests and marketplace metadata aligned; these are plugin metadata, not additional skill copies."
+      "name": "dev-implement-task",
+      "description": "Implement a bounded step within the current phased-delivery PR",
+      "skill": "phased-delivery"
     },
     {
-      "id": "legacy-root-hooks",
-      "label": "root hooks/ discovery",
-      "kind": "hooks",
-      "lifecycle": "deprecated",
-      "native_skill_surface": false,
-      "absent_paths": [
-        "hooks/hooks.json",
-        "hooks/doc-sync-guard.sh",
-        "hooks/review-nudge.sh"
-      ],
-      "purpose": "Historical root-level hook discovery that could unintentionally enable behavior in plugin contexts.",
-      "recommendation": "Do not restore; the optional/cursor-hooks location preserves explicit compatibility behavior."
+      "name": "dev-intake",
+      "description": "Clarify a raw requirement before phased delivery when no approved source exists",
+      "skill": "phased-delivery"
     },
     {
-      "id": "old-plugin-duplicates",
-      "label": "Committed duplicated plugin skill trees",
-      "kind": "internal-copy",
-      "lifecycle": "removable",
-      "native_skill_surface": false,
-      "absent_paths": [
-        ".cursor/skills",
-        ".claude/skills",
-        ".agents/skills/agent-toolbelt"
-      ],
-      "purpose": "Avoid duplicate copies that drift from skills/*/SKILL.md.",
-      "recommendation": "Do not add; use host manifests, build validation, and the canonical root skill tree."
+      "name": "dev-phase-review",
+      "description": "Review one completed phase or ticket on its branch before you open its PR",
+      "skill": "phased-delivery"
     },
     {
-      "id": "macos-installer-wrapper",
-      "label": "install.command",
-      "kind": "installer-wrapper",
-      "lifecycle": "optional-compatibility",
-      "native_skill_surface": false,
-      "paths": [
-        "install.command"
-      ],
-      "purpose": "Offer a double-click macOS entry point for the project-scoped installer.",
-      "recommendation": "Keep as an optional convenience; direct install.sh remains the documented cross-platform path."
+      "name": "dev-plan",
+      "description": "Plan a requirement or ticket set as one reviewable PR per phase",
+      "skill": "phased-delivery"
     },
     {
-      "id": "contributor-harness-config",
-      "label": ".cursor/commands/ and .cursor/rules/",
-      "kind": "contributor-configuration",
-      "lifecycle": "optional-compatibility",
-      "native_skill_surface": false,
-      "paths": [
-        ".cursor/commands"
-      ],
-      "optional_paths": [
-        ".cursor/rules"
-      ],
-      "purpose": "Provide repo-local contributor and developer configuration for maintaining the collection.",
-      "recommendation": "Keep as repository contributor configuration; do not treat it as native plugin payload."
+      "name": "dev-pr-review",
+      "description": "Check an open phase or ticket PR before human review",
+      "skill": "phased-delivery"
     },
     {
-      "id": "support-content",
-      "label": "templates/, workflows/, and examples/",
-      "kind": "support-content",
-      "lifecycle": "still-required",
-      "native_skill_surface": false,
-      "paths": [
-        "templates",
-        "workflows",
-        "examples"
-      ],
-      "purpose": "Supply referenced templates, workflow playbooks, and worked examples used by skills and the project installer.",
-      "recommendation": "Keep canonical support content; validate references and avoid duplicating it in the portal."
+      "name": "dev-start-phase",
+      "description": "Prepare the next phase or ticket PR for implementation",
+      "skill": "phased-delivery"
     },
     {
-      "id": "operational-documentation",
-      "label": "wiki/",
-      "kind": "documentation",
-      "lifecycle": "still-required",
-      "native_skill_surface": false,
-      "paths": [
-        "wiki"
-      ],
-      "purpose": "Supply essential installation and operational instructions.",
-      "recommendation": "Keep usage instructions in the wiki. Keep maintainer reports and evaluation material local."
+      "name": "do-crap-analysis",
+      "description": "Run CRAP analysis on branch changes — orchestrator loads the base-branch config, runs configured coverage and analysis commands once, and reviews the report deterministically. Detect-only; never edits source.",
+      "skill": "crap-analysis"
     },
     {
-      "id": "maintainer-research",
-      "label": "Local maintainer material",
-      "kind": "maintainer-research",
-      "lifecycle": "optional-compatibility",
-      "native_skill_surface": false,
-      "optional_paths": [
-        "notes",
-        "repos"
-      ],
-      "purpose": "Hold local maintainer research and source material when these ignored directories are present.",
-      "recommendation": "Keep research, handoff documents, and evaluations outside the repository or in ignored scratch output."
+      "name": "doc-drift",
+      "description": "Report where docs no longer match the code they name (renamed symbols, moved paths, removed commands and flags, changed behavior). Detect-only.",
+      "skill": "doc-drift"
     },
     {
-      "id": "portal-catalog",
-      "label": "catalog/ and portal/",
-      "kind": "discovery-tooling",
-      "lifecycle": "still-required",
-      "native_skill_surface": false,
-      "paths": [
-        "catalog",
-        "portal"
-      ],
-      "purpose": "Provide deterministic discovery metadata and the offline capability portal.",
-      "recommendation": "Derive discovery content from canonical skill metadata. Generate optional maintainer reports outside published content."
+      "name": "enqueue-review",
+      "description": "Push a PR onto the local review queue for a worker agent to review later. The producer half of the review-queue pack — idempotent on the head SHA. Use after opening/updating a PR, or to hand a PR to the review worker.",
+      "skill": "review-queue"
     },
     {
-      "id": "project-workflow-boundary",
-      "label": "Project-owned delivery boundary",
-      "kind": "documentation",
-      "lifecycle": "still-required",
-      "native_skill_surface": false,
-      "paths": [
-        "README.md"
-      ],
-      "absent_paths": [
-        "skills/ai-feature-delivery",
-        "install/ai-feature-delivery.sh",
-        "workflows/ai-feature-delivery-lifecycle.md",
-        "workflows/cursor-first-ai-feature-delivery.md",
-        "commands/feature-start.md",
-        "commands/feature-fleshout.md",
-        "commands/steward-review.md",
-        "commands/draft-pings.md",
-        "commands/sdd-draft.md",
-        "commands/doc-impact.md",
-        "commands/doc-delta.md",
-        "commands/refine-to-tickets.md",
-        "commands/start-dev-from-feature.md",
-        "commands/dev-doc-delta-check.md",
-        "commands/pr-traceability-review.md",
-        "commands/gate-check.md",
-        "commands/qa-handoff.md",
-        "commands/release-manifest.md",
-        "commands/release-doc-check.md",
-        "templates/feature-master-record.md",
-        "templates/sdd-template.md",
-        "templates/doc-impact-template.md",
-        "templates/clarification-queue-template.md",
-        "templates/steward-review-template.md",
-        "templates/refinement-ticket-template.md",
-        "templates/pr-traceability-review-template.md",
-        "templates/gate-check-template.md",
-        "templates/qa-handoff-template.md",
-        "templates/release-manifest-template.md",
-        "templates/implementation-plan-template.md",
-        "templates/cursor-rules-000-core-process.mdc",
-        "templates/cursor-rules-010-doc-control.mdc",
-        "templates/cursor-rules-020-gates.mdc",
-        "templates/cursor-rules-030-traceability.mdc",
-        "templates/cursor-rules-040-stakeholder-pings.mdc",
-        "templates/cursor-rules-050-pr-review.mdc",
-        "templates/cursor-rules-100-dev-core.mdc",
-        "templates/cursor-rules-130-testing.mdc",
-        "templates/cursor-rules-150-pr-hygiene.mdc",
-        "templates/cursor-rules-200-dev-feature-traceability.mdc"
-      ],
-      "purpose": "Define shared capability ownership and preserve project-owned delivery requirements.",
-      "recommendation": "Use project-owned adapters for forms, approvals, and controlled records; import shared skills without replacing those adapters."
+      "name": "experiment-loop",
+      "description": "Tune one metric by trial on a dedicated experiment branch. Each round changes, measures, and keeps or reverts the change. Never touches main.",
+      "skill": "experiment-loop"
+    },
+    {
+      "name": "failure-scenario-design",
+      "description": "Plan failure scenarios and staging chaos experiments as cards with Given/When/Then forms and test-first cases",
+      "skill": "failure-scenario-design"
+    },
+    {
+      "name": "fix-plan",
+      "description": "Turn a confirmed root cause into a bounded fix contract. Write the fix brief, bound the blast radius, and define the verification. Use after RCA confirms the cause.",
+      "skill": "bug-to-fix"
+    },
+    {
+      "name": "handoff",
+      "description": "Write a resumable handoff so a fresh agent or person can continue the work without context loss. Use before a context reset, when pausing a long task, or when transferring work between sessions, agents, or people.",
+      "skill": "handoff"
+    },
+    {
+      "name": "implementation-plan",
+      "description": "Alias for /dev-plan. Plan a task or approved tickets as one reviewable PR per phase",
+      "skill": "phased-delivery"
+    },
+    {
+      "name": "papercuts",
+      "description": "Report the codebase friction that slowed this session or a feature, as a ranked table of fixes for a shared team log.",
+      "skill": "papercuts"
+    },
+    {
+      "name": "phase-close",
+      "description": "Close a phase by writing a durable handoff before clearing or compacting context",
+      "skill": "phase-context-workflow"
+    },
+    {
+      "name": "phase-create",
+      "description": "Create or update a durable phase file for a room or project",
+      "skill": "phase-context-workflow"
+    },
+    {
+      "name": "phase-gate",
+      "description": "In-loop PR-review gate for a phased build — a fresh subagent reviews the phase PR and posts the review as PR comments (GitHub/Azure), then either stops for human merge (team, default) or, with --merge, the main agent fixes blockers and should-fix findings, re-reviews, and merges (solo).",
+      "skill": "phase-gate"
+    },
+    {
+      "name": "phase-start",
+      "description": "Create a context packet for starting or resuming a phase from durable files",
+      "skill": "phase-context-workflow"
+    },
+    {
+      "name": "phase-status",
+      "description": "Show phase files and handoff state for a room or project",
+      "skill": "phase-context-workflow"
+    },
+    {
+      "name": "plan-review",
+      "description": "Review an implementation plan for requirement coverage, decisions, dependencies, and verification",
+      "skill": "phased-delivery"
+    },
+    {
+      "name": "plan-simplify",
+      "description": "Simplify a plan or design. Link each moving part to a requirement, a failure, or a constraint, and cut or defer the rest with a trigger.",
+      "skill": "plan-simplify"
+    },
+    {
+      "name": "pr-improve",
+      "description": "Fix accepted PR findings in bounded rounds with a frozen baseline, ledger, and rereview.",
+      "skill": "pr-improve"
+    },
+    {
+      "name": "pr-ready-check",
+      "description": "Assess whether a change has the evidence needed to open a pull request",
+      "skill": "pr-review"
+    },
+    {
+      "name": "pr-review",
+      "description": "Tiered multi-agent PR/code review (light/standard/deep) — bugs, security, perf, tests, maintainability, standards",
+      "skill": "pr-review"
+    },
+    {
+      "name": "pr-review-init",
+      "description": "Draft a per-repo .pr-review.md review-priorities config by mining the repo — docs, git burn history, review threads, rejection memory",
+      "skill": "pr-review"
+    },
+    {
+      "name": "pr-review-reply",
+      "description": "Round-trip a PR review — read the human reviewer's threads, triage each against code changed since the review, and reply per-thread. Posting is opt-in and idempotent.",
+      "skill": "pr-review-reply"
+    },
+    {
+      "name": "product-discovery",
+      "description": "Frame a product opportunity with evidence, risks, assumptions, experiments, and success thresholds before shape-up.",
+      "skill": "product-discovery"
+    },
+    {
+      "name": "product-outcome-review",
+      "description": "Review whether an experiment or release improved its original customer problem",
+      "skill": "product-outcome-review"
+    },
+    {
+      "name": "rca",
+      "description": "Root-cause a reproduced bug — investigate, trace to the origin, confirm adversarially. Use after a bug is reproduced, or with --diagnose for a root-cause analysis that makes no source edits.",
+      "skill": "bug-to-fix"
+    },
+    {
+      "name": "reliability-review",
+      "description": "Review a design or plan for failure modes, SLOs, dependencies, recovery, capacity, and observability, or run a production readiness review",
+      "skill": "reliability-review"
+    },
+    {
+      "name": "reproduce",
+      "description": "Establish a reliable reproduction of a bug before root-causing — confirm a manual reproduction (QA/reporter) or build an automated failing test. Use after bug intake, before RCA.",
+      "skill": "bug-to-fix"
+    },
+    {
+      "name": "retrofit",
+      "description": "Apply one defined change across every site that needs it — library swap, API rename, framework upgrade, pattern replacement — discovering all sites, transforming each in isolation, and verifying exhaustively. Opt-in; can fan out many agents.",
+      "skill": "retrofit"
+    },
+    {
+      "name": "review-diff",
+      "description": "Review your local diff before you push or open a PR. Reports findings only and never posts",
+      "skill": "pr-review"
+    },
+    {
+      "name": "review-on-open",
+      "description": "Auto-review trigger for pr-review — poll open PRs and run /pr-review --comment on the ones not yet reviewed at their current head SHA (drive on an interval with /loop or /schedule). Event-driven GitHub Actions path ships as a template.",
+      "skill": "review-on-open"
+    },
+    {
+      "name": "review-queue-worker",
+      "description": "Drain the local review queue — claim pending PR-review jobs and run /pr-review --comment on each in a fresh sub-agent. One pass; repeat with a local /loop. The consumer half of the review-queue pack.",
+      "skill": "review-queue"
+    },
+    {
+      "name": "risk-areas",
+      "description": "Draft risk areas, the paths where a defect has high impact, for one repo or a folder of repos, then apply the approved entries",
+      "skill": "risk-area-mapping"
+    },
+    {
+      "name": "role-review",
+      "description": "Review a supplied artifact from a selected product, engineering, design, QA, security, or release perspective",
+      "skill": "pr-review"
+    },
+    {
+      "name": "security-audit",
+      "description": "Conduct a bounded, read-only security audit of code, configuration, dependencies, and secret exposure.",
+      "skill": "security-audit"
+    },
+    {
+      "name": "shape-up",
+      "description": "Compare a product ask with current system behavior and expose gaps, or interrogate a vague request into an approved brief before delivery.",
+      "skill": "shape-up"
+    },
+    {
+      "name": "ship-it",
+      "description": "Prepare a merged/approved change for release — readiness check, rollback plan, release notes, and a rollout/monitor plan. Pipeline-aware: hands off when an external CI/CD owns the deploy, or walks the rollout when you own it.",
+      "skill": "ship-it"
+    },
+    {
+      "name": "simplify-code",
+      "description": "Actively simplify a diff or area of code — propose high-conviction cleanups (dead code, debug remnants, thin wrappers, reuse, small inefficiencies) and apply them on opt-in. Use after a feature or to slim a diff before PR.",
+      "skill": "simplify-code"
+    },
+    {
+      "name": "story-refinement",
+      "description": "Refine a ticket or story into a ready-to-build spec with Given/When/Then criteria, owner questions, and a readiness verdict",
+      "skill": "story-refinement"
+    },
+    {
+      "name": "style-guide-init",
+      "description": "Derive contribution guidance from repository evidence, check and refresh it against changes, or set up one quality command for local use and CI.",
+      "skill": "style-guide-init"
+    },
+    {
+      "name": "system-design",
+      "description": "Work through architecture questions and produce design documents, diagrams, or decision records",
+      "skill": "system-design"
+    },
+    {
+      "name": "tech-assess",
+      "description": "Assess a technical backlog item before implementation — decide do/defer/reject/spike, compare options, dependency choices, risks, and test strategy.",
+      "skill": "tech-backlog-assessment"
+    },
+    {
+      "name": "tech-debt-discovery",
+      "description": "Find and prioritize evidence-backed technical debt across a repository",
+      "skill": "tech-debt-discovery"
+    },
+    {
+      "name": "test-case-design",
+      "description": "Design prioritized, traceable QA test cases from requirements, risks, or a code change without writing tests.",
+      "skill": "test-case-design"
+    },
+    {
+      "name": "threat-model",
+      "description": "Model assets, trust boundaries, attacker paths, mitigations, and verification before building.",
+      "skill": "threat-model"
+    },
+    {
+      "name": "ticket-discover",
+      "description": "Turn a vague implementation ticket with an existing precedent into a concrete discovery brief, gap analysis, test plan, and next workflow.",
+      "skill": "ticket-discovery"
+    },
+    {
+      "name": "ticket-sync",
+      "description": "Publish ticket files to the repo's configured tracker — GitHub Issues, Jira, or Azure Boards — with a dry-run preview, recorded tracker keys, and a manifest when offline.",
+      "skill": "ticket-sync"
+    },
+    {
+      "name": "to-issues",
+      "description": "Slice an approved brief into vertical-slice tickets — each a narrow but complete path through every layer, demoable on its own, published in dependency order. Use after /shape-up to break a brief into independent issues.",
+      "skill": "shape-up"
+    },
+    {
+      "name": "user-research-synthesis",
+      "description": "Synthesize supplied customer research into evidence-linked themes and counterexamples",
+      "skill": "user-research-synthesis"
+    },
+    {
+      "name": "web-interface-review",
+      "description": "Review web UI code against the Web Interface Guidelines, for a diff or an existing page",
+      "skill": "vercel-web-interface-guidelines"
+    },
+    {
+      "name": "webapp-test",
+      "description": "Plan or run browser/webapp verification for a user-facing change",
+      "skill": "webapp-testing"
+    },
+    {
+      "name": "workflow-router",
+      "description": "Choose the smallest installed workflow for the current task",
+      "skill": null
+    },
+    {
+      "name": "worktree",
+      "description": "Create, list, or remove an isolated git worktree so multiple agents can work a shared polyrepo directory without clobbering each other's branch. One worktree per task, on its own branch, with collision-safe naming. Wraps the worktree pack's CLI.",
+      "skill": "worktree"
+    },
+    {
+      "name": "write-tests",
+      "description": "Alias for /cover — propose or author tests for observable behavior using the existing test framework",
+      "skill": "cover"
+    }
+  ],
+  "optional_plugins": [
+    {
+      "name": "agent-toolbelt-auto-agent",
+      "description": "Optional unattended agent-runner skills for Agent Toolbelt."
     }
   ],
   "releases": [

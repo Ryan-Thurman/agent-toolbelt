@@ -72,6 +72,20 @@ function checkChanges(payload, changelog, skillIds) {
   });
 }
 
+// Lists the command files itself, not through the build, so that a fault there cannot hide a missing file.
+function checkCommands(payload, root, skillIds) {
+  const files = fs.readdirSync(path.join(root, 'commands')).filter((file) => file.endsWith('.md') && file !== 'README.md').map((file) => file.slice(0, -'.md'.length));
+  assert.strictEqual(JSON.stringify(Array.from(payload.commands, (command) => command.name).sort()), JSON.stringify(files.sort()), 'generated portal must list each command file one time');
+  payload.commands.forEach((command) => assert(command.skill === null || skillIds.has(command.skill), `command names an unknown skill: ${command.name}`));
+  const plugins = fs.readdirSync(path.join(root, 'plugins'))
+    .map((entry) => path.join(root, 'plugins', entry, '.claude-plugin', 'plugin.json'))
+    .filter((manifest) => fs.existsSync(manifest))
+    .map((manifest) => JSON.parse(fs.readFileSync(manifest, 'utf8')))
+    .map(({ name, description }) => ({ name, description }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  assert.strictEqual(JSON.stringify(payload.optional_plugins), JSON.stringify(plugins), 'generated optional plugins must be the plugin manifests');
+}
+
 function check(outputDirectory, root = ROOT) {
   const output = path.resolve(outputDirectory);
   GENERATED_FILES.forEach((file) => assert(fs.existsSync(path.join(output, file)), `missing generated portal file: ${file}`));
@@ -121,6 +135,11 @@ function check(outputDirectory, root = ROOT) {
     assert(fs.existsSync(path.join(root, useCase.source_path)), `use-case source is missing: ${useCase.source_path}`);
     useCase.skills.forEach((id) => assert(skillIds.has(id), `use case ${useCase.slug} names an unknown skill: ${id}`));
   });
+  checkCommands(payload, root, skillIds);
+  assert(!('tooling_audit' in payload), 'the maintainer inventory must stay out of the portal');
+  const setup = pages.get('setup.html');
+  assert(setup.includes('id="command-filter"') && setup.includes('id="command-list"'), 'the setup page must include the command filter and table target');
+  assert(!/cataloged surfaces|compatibility inventory|legacy surfaces|removable/i.test(`${allPages}\n${app}`), 'the portal must not show the maintainer inventory');
   checkChanges(payload, fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), skillIds);
   assert.strictEqual(JSON.stringify(Object.keys(payload.category_guidance)), JSON.stringify(Array.from(payload.categories)), 'generated category guidance must cover the catalog taxonomy exactly');
   payload.categories.forEach((category) => assert(payload.category_guidance[category].trim(), `generated category guidance is empty: ${category}`));

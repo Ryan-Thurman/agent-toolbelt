@@ -6,8 +6,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { build, normalizePortalPayload, plainText, readChangelog, readRelease, skillMarks, skillNeighbors, workflowFlow } = require('./build-portal');
-const { categoryBucketState, categorySkillIds, filterSkills, inlineParts, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose, rankSkills } = require('../portal/src/app');
+const { build, loadCommands, normalizePortalPayload, plainText, readChangelog, readRelease, skillMarks, skillNeighbors, workflowFlow } = require('./build-portal');
+const { categoryBucketState, categorySkillIds, filterCommands, filterSkills, inlineParts, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose, rankSkills } = require('../portal/src/app');
 
 const payload = normalizePortalPayload();
 
@@ -265,5 +265,33 @@ const onlySecurity = librarySections(filterSkills(payload.skills, { category: 'S
 assert.deepStrictEqual(onlySecurity.map((section) => section.category), ['Security & Risk'], 'a category with no shown skill is left out');
 const reviewRows = payload.choosers.find((chooser) => chooser.title === 'Review a change').rows.map((row) => row.skill);
 categorySkillIds(payload.skills, 'Review & Quality').forEach((id) => assert(reviewRows.includes(id), `the review table has no row for ${id}`));
+
+// The command table.
+const commandRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-toolbelt-portal-commands-'));
+try {
+  fs.mkdirSync(path.join(commandRoot, 'commands'));
+  const write = (name, text) => fs.writeFileSync(path.join(commandRoot, 'commands', name), text);
+  write('README.md', '---\ndescription: A guide.\n---\n');
+  write('quoted.md', '---\ndescription: "Quoted: text."\n---\n\nUse the `other` skill for a wider job.\n\nFollow the producer lane of the `known` skill.\n');
+  write('bare.md', '---\nargument-hint: x\n---\n\nFollow the `gone` skill.\n');
+  write('plain.md', 'No front matter. Read the `known` skill.\n');
+  assert.deepStrictEqual(loadCommands(commandRoot, new Set(['known', 'other'])), [
+    { name: 'bare', description: '', skill: null },
+    { name: 'plain', description: '', skill: null },
+    { name: 'quoted', description: 'Quoted: text.', skill: 'known' }
+  ]);
+} finally {
+  fs.rmSync(commandRoot, { recursive: true, force: true });
+}
+const commandSkill = (name) => payload.commands.find((command) => command.name === name).skill;
+assert.strictEqual(commandSkill('pr-review'), 'pr-review');
+assert.strictEqual(commandSkill('code-smell'), 'simplify-code');
+assert.strictEqual(commandSkill('workflow-router'), null);
+const found = (query) => filterCommands(payload.commands, query).map((command) => command.name);
+assert(found('/PR-Review').includes('pr-review'), 'a leading slash and the letter case do not matter');
+assert(found('smells').includes('code-smell'), 'the filter reads the description');
+assert(found('simplify-code').includes('code-smell'), 'the filter reads the skill');
+assert.strictEqual(found('').length, payload.commands.length);
+assert.deepStrictEqual(found('no-such-command'), []);
 
 console.log('Portal app helper tests passed: search, combined filters, clear/no-result, hashes, related identifiers, and host invocations.');

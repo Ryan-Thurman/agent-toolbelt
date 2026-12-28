@@ -274,7 +274,7 @@ test('use cases page groups by role, filters, and links to skill details', async
   expect(errors).toEqual([]);
 });
 
-test('setup page shows host install commands and the plugin contents', async ({ page }, testInfo) => {
+test('setup page shows host install commands', async ({ page }, testInfo) => {
   const { errors, remoteRequests } = diagnostics.get(page);
   await page.goto(pageURL('setup.html'));
   await expect(page.getByRole('navigation', { name: 'Primary navigation' }).locator('[aria-current="page"]')).toHaveText('Setup');
@@ -291,13 +291,61 @@ test('setup page shows host install commands and the plugin contents', async ({ 
   }
   await expect(hostCards.filter({ has: page.getByRole('heading', { name: 'Claude Code' }) })).toContainText('claude --plugin-dir /path/to/agent-toolbelt');
   await expect(hostCards.filter({ has: page.getByRole('heading', { name: 'Pi', exact: true }) })).not.toContainText('For development from a clone');
-  await expect(page.locator('#plugin-skill-count')).toHaveText('54');
-  await expect(page.locator('#tooling-groups .tooling-group').first()).toBeVisible();
   await checkLayout(page);
   await capture(page, testInfo, 'setup');
   await checkAccessibility(page, testInfo, 'setup');
   expect(errors).toEqual([]);
   expect(remoteRequests).toEqual([]);
+});
+
+test('setup page lists each command and the optional plugins, not the inventory', async ({ page }, testInfo) => {
+  const { errors } = diagnostics.get(page);
+  await page.goto(pageURL('setup.html'));
+  const folder = path.resolve(__dirname, '../../commands');
+  const names = fs.readdirSync(folder).filter((file) => file.endsWith('.md') && file !== 'README.md').map((file) => `/${file.slice(0, -3)}`).sort();
+  const rows = page.locator('.command-table tbody tr');
+  await expect(rows).toHaveCount(names.length);
+  expect((await rows.locator('td:first-child').allTextContents()).sort()).toEqual(names);
+  await expect(page.locator('#optional-plugin-list li')).toContainText(['agent-toolbelt-auto-agent']);
+  await expect(page.locator('body')).not.toContainText(/cataloged surfaces|compatibility inventory|legacy surfaces|removable/i);
+  await checkLayout(page);
+  await capture(page, testInfo, 'setup-commands');
+  await checkAccessibility(page, testInfo, 'setup-commands');
+  expect(errors).toEqual([]);
+});
+
+test('setup page filters the commands', async ({ page }) => {
+  await page.goto(pageURL('setup.html'));
+  const rows = page.locator('.command-table tbody tr');
+  const total = await rows.count();
+  const filter = page.getByRole('searchbox', { name: 'Filter commands' });
+  await filter.fill('/code-smell');
+  await expect(rows).toHaveCount(1);
+  await expect(page.locator('#command-count')).toHaveText(`1 of ${total} commands`);
+  await filter.fill('no-such-command');
+  await expect(page.locator('#command-list')).toHaveText('No commands match this filter.');
+  await filter.fill('');
+  await expect(rows).toHaveCount(total);
+});
+
+test('setup page links a command to its skill dialog', async ({ page }) => {
+  await page.goto(pageURL('setup.html'));
+  await page.getByRole('searchbox', { name: 'Filter commands' }).fill('/code-smell');
+  await page.locator('.command-table .skill-chip').click();
+  await expect(page.getByRole('dialog').locator('#detail-title')).toHaveText('Simplify Code');
+  await expect(page.locator('.detail-commands code')).toContainText(['/code-smell', '/simplify-code']);
+});
+
+test('setup page shows a command with no description by its name', async ({ page }) => {
+  await page.goto(pageURL('setup.html'));
+  await page.evaluate(() => window.AGENT_TOOLBELT_DATA.commands.push({ name: 'bare-command', description: '', skill: null }));
+  await page.getByRole('searchbox', { name: 'Filter commands' }).fill('bare-command');
+  await expect(page.locator('.command-table tbody td')).toHaveText(['/bare-command', '', '']);
+});
+
+test('setup page receives the old capabilities link', async ({ page }) => {
+  await page.goto(`${portalURL}#capabilities`);
+  await expect(page).toHaveURL(/setup\.html#commands$/);
 });
 
 test('links to the earlier one-page portal reach the new pages', async ({ page }) => {

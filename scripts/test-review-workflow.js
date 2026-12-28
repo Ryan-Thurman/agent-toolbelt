@@ -47,6 +47,11 @@ assert.deepStrictEqual(documented, [install.trim(), install.trim()]);
 
 assert(job.steps.every((step) => !('continue-on-error' in step)));
 
+const draft = job.steps[0];
+assert.strictEqual(draft.name, 'Stop for a draft');
+assert.strictEqual(draft.id, 'draft');
+assert.strictEqual(draft.if, 'github.event.pull_request.draft == true');
+
 const last = job.steps[job.steps.length - 1];
 assert.strictEqual(last.name, 'Read the verdict for the head commit');
 assert.strictEqual(last.if, "${{ !cancelled() && steps.draft.outcome != 'failure' }}");
@@ -54,7 +59,7 @@ const review = job.steps.find((step) => step.name === 'Review the PR');
 assert(job.steps.indexOf(review) < job.steps.length - 1);
 assert.strictEqual(typeof review['timeout-minutes'], 'number');
 
-// Run the shell text of the last step against a stub gh. No host is contacted.
+// Run the template shell steps against stubs. No host or model is contacted.
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'toolbelt-review-workflow-'));
 try {
   const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
@@ -62,6 +67,34 @@ try {
   const tools = path.join(root, 'bin');
   fs.mkdirSync(project);
   fs.mkdirSync(tools);
+  const draftResult = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', draft.run], {
+    cwd: project, env: environment, encoding: 'utf8'
+  });
+  assert.strictEqual(draftResult.status, 1, draftResult.stdout + draftResult.stderr);
+  assert.match(draftResult.stdout, /::error::agent review: red reason=draft\./);
+
+  const claudeCalled = path.join(root, 'claude-called');
+  fs.writeFileSync(path.join(tools, 'claude'), '#!/bin/sh\n: > "$CLAUDE_CALLED"\n', { mode: 0o755 });
+  const reviewEnvironment = {
+    ...environment,
+    PATH: `${tools}${path.delimiter}${environment.PATH}`,
+    ANTHROPIC_API_KEY: '',
+    GH_TOKEN: '',
+    PR: '1',
+    CLAUDE_CALLED: claudeCalled
+  };
+  // Verify the stub can record a call before testing that the guard prevents it.
+  const stubResult = spawnSync('claude', [], { cwd: project, env: reviewEnvironment });
+  assert.strictEqual(stubResult.status, 0);
+  assert(fs.existsSync(claudeCalled));
+  fs.unlinkSync(claudeCalled);
+  const noKey = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', review.run], {
+    cwd: project, env: reviewEnvironment, encoding: 'utf8'
+  });
+  assert.strictEqual(noKey.status, 1, noKey.stdout + noKey.stderr);
+  assert.match(noKey.stdout, /::error::This run has no ANTHROPIC_API_KEY/);
+  assert(!fs.existsSync(claudeCalled), 'the missing-key guard must stop before Claude runs');
+
   const git = (...args) => execFileSync('git', args, {
     cwd: project, env: environment, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']
   }).trim();
@@ -127,6 +160,28 @@ try {
   assert.match(empty.summary, /^review-verdict: red reason=no-record /);
   assert.match(empty.stdout, /::error::review-verdict: red/);
 
+  // Forks and Dependabot have no key. The verdict step still reads the empty record.
+  const afterNoKey = run('after-no-key', [], installed);
+  assert.strictEqual(afterNoKey.status, 1, afterNoKey.stdout + afterNoKey.stderr);
+  assert.match(afterNoKey.summary, /^review-verdict: red reason=no-record /);
+  assert(!fs.existsSync(claudeCalled));
+
+  // A rerun reads the existing record for the same head without posting another review.
+  for (const verdict of ['approve', 'request-changes', 'needs-discussion']) {
+    const records = [{
+      ...approval[0], body: `<!-- pr-review:head=${head} tier=light verdict=${verdict} -->`
+    }];
+    const first = run(`${verdict}-first`, records, installed);
+    const repeated = run(`${verdict}-rerun`, records, installed);
+    const colour = verdict === 'approve' ? 'green' : 'red';
+    assert.strictEqual(first.status, verdict === 'approve' ? 0 : 1, first.stdout + first.stderr);
+    assert.strictEqual(first.summary,
+      `review-verdict: ${colour} reason=${verdict} head=${head} review=1 tier=light\n`);
+    assert.strictEqual(repeated.status, first.status, repeated.stdout + repeated.stderr);
+    assert.strictEqual(repeated.summary, first.summary);
+    assert.strictEqual(repeated.stdout, first.stdout);
+  }
+
   const missing = run('no-script', approval, without);
   assert.strictEqual(missing.status, 1, missing.stdout + missing.stderr);
   assert.match(missing.stdout, /reason=no-script/);
@@ -138,4 +193,4 @@ try {
   fs.rmSync(root, { recursive: true, force: true });
 }
 
-console.log('Review workflow checks passed: trigger, permissions, pins, job result, documented copy, and the verdict step.');
+console.log('Review workflow checks passed: trigger, permissions, pins, documented copy, draft, missing key, verdict, and same-head reruns.');

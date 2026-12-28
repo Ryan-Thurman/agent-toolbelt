@@ -109,6 +109,8 @@ dropped-findings recheck.
 ## Bundled scripts
 
 Run each script from the target repository. If `${CLAUDE_SKILL_DIR}` is not replaced, use the folder that contains this SKILL.md.
+The review workflow of `review-on-open` allows a script only by its path from the repository root. If the folder is
+not replaced there, write `python3 .agents/skills/pr-review/scripts/<name>.py`, without quotes.
 
 - Tier signals: `python3 "${CLAUDE_SKILL_DIR}/scripts/tier-signals.py" "$range"`.
   `references/auto-tier.md` defines `$range` and the input for a GitHub PR.

@@ -17,9 +17,14 @@ async function capture(page, testInfo, name) {
   await testInfo.attach(name, { path: target, contentType: 'image/png' });
 }
 
-async function checkAccessibility(page, testInfo, name) {
-  // With reduced motion, each element changes to the dark theme through a short transition. Scan the final colors.
+// With reduced motion, each element changes its style through a very short transition: after a new theme or a new
+// window width, the page shows the old style for a moment. Without transitions, it shows the final style at once.
+async function endTransitions(page) {
   await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+}
+
+async function checkAccessibility(page, testInfo, name) {
+  await endTransitions(page);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   await testInfo.attach(`${name}-accessibility`, {
     body: JSON.stringify({ violations: results.violations, incomplete: results.incomplete }, null, 2),
@@ -29,6 +34,7 @@ async function checkAccessibility(page, testInfo, name) {
 }
 
 async function checkLayout(page) {
+  await endTransitions(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 

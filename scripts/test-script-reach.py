@@ -8,13 +8,15 @@ A new program, a new host, or a removed one fails until EXPECTED in this file ch
   command is not a literal. Watched program names in the literals of a call are listed too, and so is
   each string anywhere in the file that has one at its start or after a shell separator, for calls
   through a local wrapper.
-- Shell and JavaScript: each word of the watch list, line by line, also in a message. A comment is left
-  out only where it is certain. In shell, the line does not start inside a quote, and before the "#"
-  stands no quote, backtick, backslash or "${", and no ")" next to it. In JavaScript, the file has no
-  template and no block comment, and no character of the line can start or end a string, a regex or
-  JSX. Behind any other comment mark the text can be code, as in `x = /[//]/; exec("curl x")`, so a
-  watched word there is listed with its line. The lines of a JavaScript block comment are listed like
-  code.
+- Shell and JavaScript: each word of the watch list, also in a string, a template, a regex or a heredoc.
+  Two small lexers remove the comments first: in JavaScript "//" and "/* */", in shell a "#" at the start
+  of a word outside quotes, "${...}", arithmetic and heredoc bodies. A "#!" line and a "-->" line are not removed.
+- Where a lexer cannot know what is a comment, it removes none from that place on. A watched word behind a
+  comment mark there is listed with its line. This applies to open quotes, brackets or heredocs and:
+  in JavaScript, a "/" after "}", "++", "--", a word of UNSURE_WORDS, the string of an import or a name at
+  the end of a line, "<!--", and JSX; in shell, "$[", "$((" that does not end with "))", a "(" after one of
+  "?*+@!", a "'" in a "${...}" inside double quotes, and a backtick command with a backslash or a heredoc
+  (only that command).
 - All files: the host of each URL and git@ address, also in a comment.
 
 The test cannot see:
@@ -23,11 +25,10 @@ The test cannot see:
 - which program a "from caller" command starts;
 - in Python, a program that is not at such a place in a string for a local wrapper ("env curl x");
 - a new use of a program or word that the file already lists, or the removal of one of several uses;
-- in shell, code behind a "#" in a heredoc ("# $(curl x)"), in a "${...}" or a backtick command over
-  several lines, or in a string that starts after a heredoc with an odd number of quotes;
 - hosts without a scheme or built from parts, and network libraries that get the host from a variable;
 - files with another suffix or no suffix, and commands in Markdown prompts.
 
+The lexers are not full parsers. Text that no parser accepts can lose a word without a notice.
 The test only reads text. It is not a sandbox.
 """
 
@@ -53,10 +54,34 @@ URL_AUTHORITY = re.compile(
     re.I,
 )
 GIT_HOST = re.compile(r"""\bgit@(\[[^\]\s]+\]|[^/\s:"'`<>()\\,;]+)""")
-SHELL_MARK = re.compile(r"(?:^|(?<=[\s;|&()<>]))#")
-SHELL_UNCLEAR = re.compile(r"""["'`\\]|\$\{|\)\Z""")
-JS_UNCLEAR = re.compile(r"""["'{}<>\\]|^(?!\s*//).*/.*//""")      # the second part: a slash before the "//"
-JS_UNCLEAR_FILE = re.compile(r"`|/\*")
+# The comment marks that are searched where a lexer cannot tell.
+SHELL_MARK = re.compile(r"(?:^|(?<=[\s;|&()<>`]))#")
+JS_MARK = re.compile(r"//|/\*")
+
+JS_TOKEN = re.compile(r"""
+    (?P<space>[\s\ufeff]+)
+  | (?P<comment>//[^\n\r\u2028\u2029]*|/\*(?s:.*?)\*/)
+  | (?P<string>"(?:\\\r\n|\\(?s:.)|[^"\\\n\r])*"|'(?:\\\r\n|\\(?s:.)|[^'\\\n\r])*')
+  | (?P<number>\.?\d(?:[\w.]|(?<=[eE])[+-])*)
+  | (?P<word>\#?(?:\\u\{[0-9a-fA-F]+\}|\\u[0-9a-fA-F]{4}|[^\s\ufeff!-\#%-/:-@\[-^`{-~])+)
+  | (?P<mark><!--|\.\.\.|\?\.(?!\d)|\+\+|--|<<=?|<=|=>|[^"'\\/])
+""", re.X)
+JS_REGEX = re.compile(r"""/(?![*/])(?:\\[^\n\r\u2028\u2029]|\[(?:\\[^\n\r\u2028\u2029]|[^\]\\\n\r\u2028\u2029])*\]
+                      |[^/\\\[\n\r\u2028\u2029])+/[\w$]*""", re.X)
+JS_TEMPLATE = re.compile(r"(?:\\(?s:.)|\$(?!\{)|[^`\\$])*(`|\$\{)")
+LINE_END = re.compile(r"[\n\r\u2028\u2029]")
+# A "/" after one of these words starts a regex.
+REGEX_WORDS = frozenset(("return throw case delete void typeof new in instanceof else do default extends "
+                         "debugger break continue export").split())
+# After these a "/" can be a regex or a division.
+UNSURE_WORDS = frozenset("of yield await let async static get set".split())
+
+SHELL_META = " \t\n;|&()<>"
+SHELL_KEYWORD = re.compile(r"(?:case|esac|then|do|else|elif|if|while|until|time|!|\{|\[\[|\]\])(?=[ \t\n;|&()<>]|$)")
+HEREDOC = re.compile(r"""<<(-?)[ \t]*((?:\\.|'[^'\n]*'|"[^"\\\n]*"|[^ \t\n;|&()<>\\'"`$])+)(?=[ \t\n;|&()<>]|$)""")
+BACKTICKS = re.compile(r"`((?:\\(?s:.)|[^`\\])*)`")
+SINGLE = re.compile(r"'[^']*'")
+ANSI = re.compile(r"\$'(?:\\(?s:.)|[^'\\])*'")
 # A pipe counts only with spaces, so that an "a|b" search pattern is not a command.
 SEPARATOR = re.compile(r"&&|\|\||\s\|\s|;|\n|\$\(")
 PROCESS_CALL = re.compile(
@@ -69,8 +94,7 @@ PROCESS_CALL = re.compile(
 # path: (programs, hosts). Some entries are words and not calls: "open" can be the Python open() in a
 # heredoc or a pull request state, and "node" can be a parser term.
 EXPECTED = {
-    "optional/cursor-hooks/doc-sync-guard.sh": (
-        ["git", 'git in the line: input="$(cat)"   # full hook JSON (includes the git command being run)'], []),
+    "optional/cursor-hooks/doc-sync-guard.sh": (["git"], []),
     "optional/cursor-hooks/review-nudge.sh": (["git"], []),
     "optional/ready-gate/ready-evidence.sh": (["git"], []),
     "optional/ready-gate/ready-gate.sh": (["az", "gh", "git", "open"], []),
@@ -166,36 +190,321 @@ def scanned(root):
                 yield path
 
 
-def shell_lines(text):
-    """Yield (line, inside): inside is true when the line starts in an open quote or continues the line before."""
-    quote, continued = None, False
-    for line in text.splitlines():
-        yield line, bool(quote) or continued
-        continued = line.endswith("\\")
-        i = 0
-        while i < len(line):
-            if line[i] == "\\" and quote != "'":
-                i += 3 if line[i + 2:i + 3] == "#" else 2       # a "#" after an escaped space is no comment
+class Unclear(Exception):
+    """From here a lexer cannot tell what is a comment."""
+
+
+def javascript_comments(text):
+    """Return the spans of the comments, and the span in which they cannot be told apart from code."""
+    comments, opened = [], []             # opened: (bracket, position, a regex can follow its end)
+    position, slash = 0, "regex"          # what a "/" here is: "regex", "division" or "unsure"
+    second, last, new_line = "", "", True
+    named = False                         # the last token is a name
+    if text.startswith(("#!", "\ufeff#!")):
+        position = len(text.splitlines()[0])
+    try:
+        while position < len(text):
+            character = text[position]
+            template = character == "`"
+            if character == "}" and opened and opened[-1][0] == "${":
+                opened.pop()
+                template = True
+            if template:
+                part = JS_TEMPLATE.match(text, position + 1)
+                if not part:
+                    raise Unclear
+                if part[1] == "${":
+                    opened.append(("${", position, False))
+                slash = "regex" if part[1] == "${" else "division"
+                position, second, last, new_line, named = part.end(), last, "`", False, False
                 continue
-            if quote:
-                quote = None if line[i] == quote else quote
-            elif line[i] in "\"'":
-                quote = line[i]
-            elif SHELL_MARK.match(line, i):
-                break
+            token = JS_TOKEN.match(text, position)
+            if character == "/" and not (token and token.lastgroup == "comment"):
+                # "var a" can end at the end of a line, so that the "/" starts a regex.
+                if text.startswith("/*", position) or slash == "unsure" or named and new_line:
+                    raise Unclear
+                if slash == "regex":
+                    token = JS_REGEX.match(text, position)
+                    if not token:
+                        raise Unclear
+                    position, slash, second, last = token.end(), "division", last, "/re/"
+                else:
+                    position, slash, second, last = position + 1, "regex", last, "/"
+                new_line = named = False
+                continue
+            if not token:
+                raise Unclear
+            kind, value = token.lastgroup, token[0]
+            if kind in ("space", "comment"):
+                if kind == "comment":
+                    comments.append(token.span())
+                new_line = new_line or bool(LINE_END.search(value))
+                position = token.end()
+                continue
+            if new_line and text.startswith("-->", position):
+                end = LINE_END.search(text, position)
+                position = end.start() if end else len(text)     # a comment in a script: kept as text
+                continue
+            if kind == "string":
+                slash = "unsure" if last in ("from", "import") else "division"
+            elif kind == "number":
+                slash = "division"
+            elif kind == "word":
+                if last in (".", "?.") or value.startswith("#"):
+                    value, slash = "." + value, "division"
+                elif last in ("break", "continue") and not new_line:
+                    slash = "regex"                              # a label
+                else:
+                    slash = ("regex" if value in REGEX_WORDS else
+                             "unsure" if value in UNSURE_WORDS else "division")
+            else:
+                if value == "<!--" or value == "<" and slash != "division":      # or JSX
+                    raise Unclear
+                if value in ("(", "[", "{"):
+                    control = value == "(" and (last in ("if", "while", "for", "with")
+                                                or (second, last) == ("for", "await"))
+                    opened.append((value, position, control))
+                    slash = "regex"
+                elif value in (")", "]", "}"):
+                    if not opened or opened[-1][0] != {")": "(", "]": "[", "}": "{"}[value]:
+                        raise Unclear
+                    control = opened.pop()[2]
+                    slash = "unsure" if value == "}" else "regex" if control else "division"
+                else:
+                    slash = "unsure" if value in ("++", "--") else "regex"
+            position, second, last, new_line, named = token.end(), last, value, False, kind == "word"
+        if opened:
+            raise Unclear
+    except (Unclear, RecursionError):
+        start = opened[0][1] if opened else position
+        return [span for span in comments if span[0] < start], [(start, len(text))]
+    return comments, []
+
+
+class Shell:
+    """Find the comments of a shell text. Each method takes a position and returns the one behind its part."""
+
+    def __init__(self, text):
+        self.text, self.comments, self.unclear = text, [], []
+        self.stop = 0           # where the outermost open part starts
+
+    def scan(self):
+        try:
+            self.command(0, nested=False)
+        except (Unclear, RecursionError):
+            self.comments = [span for span in self.comments if span[0] < self.stop]
+            self.unclear.append((self.stop, len(self.text)))
+        return self.comments, self.unclear
+
+    def command(self, i, nested=True):
+        """Commands, to the end of the text or, when nested, to the ")" that closes them."""
+        text = self.text
+        parens, heredocs = [], []          # parens: (position, what is open: "(", "array" or "case")
+        start, first, test = True, True, False     # at the start of a word, of a command; inside [[ ]]
+        while i < len(text):
+            if not nested:
+                self.stop = parens[0][0] if parens else i
+            character, keyword = text[i], start and SHELL_KEYWORD.match(text, i)
+            if keyword:
+                word = keyword[0]
+                if word == "]]":
+                    test = False
+                elif first and word == "case":
+                    parens.append((i, "case"))
+                elif first and word == "esac":
+                    if not parens or parens.pop()[1] != "case":
+                        raise Unclear
+                elif first:
+                    test = word == "[["
+                first = first and word not in ("case", "esac", "[[", "]]")
+                i, start = keyword.end(), False
+            elif character == "#" and start:
+                end = text.find("\n", i)
+                end = len(text) if end < 0 else end
+                if i or not text.startswith("#!"):
+                    self.comments.append((i, end))
+                i = end
+            elif character == "\\":
+                if text[i + 1:i + 2] != "\n":              # a continued line changes nothing
+                    start = first = False
+                i += 2
+            elif character == "\n":
+                i = self.bodies(i + 1, heredocs, nested)
+                start = first = True
+            elif character in " \t":
+                i, start = i + 1, True
+            elif character in ";|&":
+                i, start, first = i + 1, True, True
+            elif text.startswith("<<<", i):
+                i, start, first = i + 3, True, False
+            elif text.startswith("<<", i):
+                found = HEREDOC.match(text, i)
+                if not found:
+                    raise Unclear
+                delimiter = re.sub(r"""\\(.)|['"]""", r"\1", found[2])
+                heredocs.append((delimiter, bool(found[1]), delimiter != found[2]))
+                i, start, first = found.end(), False, False
+            elif text.startswith(("<(", ">("), i):
+                i, start, first = self.command(i + 2), False, False
+            elif character in "<>":
+                i, start, first = i + 1, True, False
+            elif character == "(":
+                if i and text[i - 1] in "?*+@!":           # a pattern of extglob
+                    raise Unclear
+                if start and text.startswith("((", i):
+                    i, first = self.arithmetic(i + 2), False
+                else:
+                    kind = "array" if text[i - 1:i] == "=" else "("
+                    parens.append((i, kind))
+                    i, start, first = i + 1, True, kind == "("
+            elif character == ")":
+                if parens:                                 # in a "case" it ends a pattern
+                    start = parens[-1][1] == "case" or parens.pop()[1] == "("
+                elif nested and not heredocs:
+                    return i + 1
+                else:
+                    raise Unclear
+                i, first = i + 1, True
+            elif test and text.startswith("=~", i):
+                i, start = self.pattern(i + 2), False
+            else:
+                end = self.quoted(i)
+                if heredocs and "\n" in text[i:end]:
+                    if character in "$`<>":                # a heredoc that waits, and lines of an inner command
+                        raise Unclear
+                i, start, first = end, False, False
+        if parens and not nested:
+            self.stop = parens[0][0]
+        if nested or parens or heredocs:
+            raise Unclear
+        return i
+
+    def quoted(self, i):
+        """One character, or the quoted or expanded part that starts here."""
+        character = self.text[i]
+        if character == "\\":
+            return i + 2
+        if character == "'":
+            return self.match(SINGLE, i).end()
+        if character == '"':
+            return self.double(i + 1)
+        if ANSI.match(self.text, i):
+            return ANSI.match(self.text, i).end()
+        return self.expansion(i, False)
+
+    def match(self, pattern, i):
+        found = pattern.match(self.text, i)
+        if not found:
+            raise Unclear
+        return found
+
+    def expansion(self, i, in_quotes):
+        text = self.text
+        if text[i] == "`":
+            return self.backticks(i)
+        if text.startswith("$((", i):
+            return self.arithmetic(i + 3)
+        if text.startswith("$(", i):
+            return self.command(i + 2)
+        if text.startswith("${", i):
+            return self.parameter(i + 2, in_quotes)
+        if text.startswith("$[", i):
+            raise Unclear
+        return i + 2 if text[i] == "$" and re.match(r"[#$?!@*0-9-]", text[i + 1:i + 2]) else i + 1
+
+    def double(self, i):
+        while i < len(self.text):
+            if self.text[i] == '"':
+                return i + 1
+            i = i + 2 if self.text[i] == "\\" else self.expansion(i, True)
+        raise Unclear
+
+    def parameter(self, i, in_quotes):
+        if self.text[i:i + 1] in ("", " ", "\t", "\n", "|"):
+            raise Unclear
+        while i < len(self.text):
+            if self.text[i] == "}":
+                return i + 1
+            if in_quotes and (self.text[i] == "'" or self.text.startswith("$'", i)):
+                raise Unclear
+            i = self.quoted(i)
+        raise Unclear
+
+    def arithmetic(self, i):
+        depth = 0
+        while i < len(self.text):
+            if self.text[i] == "(":
+                depth += 1
+            elif self.text[i] == ")":
+                if not depth:
+                    if self.text.startswith("))", i):
+                        return i + 2
+                    raise Unclear
+                depth -= 1
+            i = self.quoted(i)
+        raise Unclear
+
+    def pattern(self, i):
+        """The regex behind "=~", where "#" is no comment."""
+        while self.text[i:i + 1] in (" ", "\t"):
             i += 1
+        depth = 0
+        while i < len(self.text) and (depth or self.text[i] not in " \t\n"):
+            depth += {"(": 1, ")": -1}.get(self.text[i], 0)
+            i = self.quoted(i)
+        return i
+
+    def backticks(self, i):
+        found = self.match(BACKTICKS, i)
+        inner = Shell(found[1])
+        if "\\" in found[1] or "<<" in found[1]:
+            self.unclear.append(found.span(1))
+        else:
+            for spans, target in zip(inner.scan(), (self.comments, self.unclear)):
+                target.extend((found.start(1) + a, found.start(1) + b) for a, b in spans)
+        return found.end()
+
+    def bodies(self, i, heredocs, nested):
+        """Pass the bodies of the heredocs of the line before. Their text is code."""
+        text = self.text
+        for delimiter, tabs, quoted in heredocs:
+            while True:
+                if i >= len(text):
+                    raise Unclear
+                line = ""
+                while i < len(text):
+                    end = text.find("\n", i)
+                    end = len(text) if end < 0 else end
+                    line, i = line + text[i:end], end + 1
+                    if quoted or (len(line) - len(line.rstrip("\\"))) % 2 == 0:
+                        break
+                    line = line[:-1]
+                line = line.lstrip("\t") if tabs else line
+                if line == delimiter:
+                    break
+                if nested and line.startswith(delimiter) and line[len(delimiter):].lstrip(" \t").startswith(")"):
+                    raise Unclear
+        heredocs.clear()
+        return i
 
 
 def text_programs(text, javascript=False):
-    """The watched words of a shell or JavaScript text. No text is dropped unless it is certainly a comment."""
-    programs = set()
-    no_comment_is_certain = javascript and JS_UNCLEAR_FILE.search(text)
-    for line, inside in ((line, False) for line in text.splitlines()) if javascript else shell_lines(text):
-        mark = (re.search("//", line) if javascript else SHELL_MARK.search(line)) if not inside else None
-        code, rest = (line[:mark.start()], line[mark.start():]) if mark else (line, "")
-        programs.update(WATCH.findall(code))
-        if no_comment_is_certain or (JS_UNCLEAR.search(line) if javascript else SHELL_UNCLEAR.search(code)):
-            programs.update(f"{word} in the line: {line.strip()}" for word in WATCH.findall(rest))
+    """The watched words of a shell or JavaScript text, without its comments."""
+    comments, unclear = javascript_comments(text) if javascript else Shell(text).scan()
+    code = list(text)
+    for start, end in comments:
+        code[start:end] = " " * (end - start)
+    code = "".join(code)
+    pattern = JS_MARK if javascript else SHELL_MARK
+    programs, position = set(), 0
+    for line in text.splitlines(keepends=True):
+        end = position + len(line)
+        marks = [mark.start() for start, stop in unclear if start < end and stop > position
+                 for mark in [pattern.search(text, max(start, position), min(stop, end))] if mark]
+        mark = min(marks, default=end)
+        programs.update(WATCH.findall(code[position:mark]))
+        programs.update(f"{word} in the line: {line.strip()}" for word in WATCH.findall(code[mark:end]))
+        position = end
     return programs
 
 
@@ -212,7 +521,7 @@ def reach(root):
     """Return {path: (programs, hosts)} for each shipped script that has at least one of them."""
     found = {}
     for path in scanned(root):
-        text = path.read_text(encoding="utf-8")
+        text = path.read_bytes().decode("utf-8")     # a "\r" stays: it is no line end for a shell
         if path.suffix == ".py":
             programs = python_programs(text)
         else:
@@ -324,8 +633,8 @@ class ScriptReachTests(unittest.TestCase):
                 self.assertTrue(added and all("new program curl" in line for line in added), added)
                 self.assertTrue(differences({"skills/a.js": after}, {"skills/a.js": before}))
 
-    def test_planted_curl_beside_an_unclear_shell_comment(self):
-        for source in ("cat <<E\nit's\nE\necho ' # a'", 'echo " # b"', "echo \\\\ # b", "awk '\n# a' f",
+    def test_planted_curl_behind_a_hash_that_is_no_comment(self):
+        for source in ("cat <<E\nit's\nE\necho ' # a'", 'echo " # b"', "awk '\n# a' f",
                        'x="\n a # b"', "echo a\\\n#b", "echo $()# b", "echo ${x #}",
                        "echo \\ #';\n# a'"):
             with self.subTest(source=source):
@@ -395,25 +704,54 @@ class ScriptReachTests(unittest.TestCase):
         self.assertEqual(["skills/a.sh: new host 2001:db8::2", "skills/a.sh: gone host 2001:db8::1"],
                          differences({"skills/a.sh": before}, {"skills/a.sh": after}))
 
-    def test_certain_comments_are_not_calls(self):
-        for name, comment in (("a.sh", ": # curl x\n"), ("a.js", "const x = 1; // curl x\n")):
-            with self.subTest(comment=comment):
-                after = self.fixture(name, comment)
-                before = self.fixture(name, 'curl x\n' + comment)
-                self.assertEqual([], after[0])
-                self.assertEqual([f"skills/{name}: gone program curl"],
-                                 differences({f"skills/{name}": before}, {f"skills/{name}": after}))
+    def assert_comment_and_call(self, name, source):
+        """The source names curl only in a comment: a planted call and a removed call both show."""
+        call = 'exec("curl x");' if name.endswith(".js") else "curl x"
+        without, with_call = self.fixture(name, source), self.fixture(name, f"{source}\n{call}\n")
+        self.assertNotIn("curl", " ".join(without[0]))
+        self.assertIn("curl", with_call[0])
+        self.assertTrue(differences({name: without}, {name: with_call}))
+        self.assertTrue(differences({name: with_call}, {name: without}))
 
-    def test_a_word_behind_an_unclear_mark_is_listed_with_its_line(self):
-        for name, line in (("a.sh", 'echo " # curl"'), ("a.bash", "echo 'a' # curl"), ("a.js", 'const x = "// curl";')):
+    def test_real_comments_are_not_calls(self):
+        for name, source in (
+            ("a.sh", ": # curl x\n"), ("a.sh", "  # curl x\n"), ("a.sh", 'x="a" # curl\n'),
+            ("a.bash", "echo 'a' # curl\n"), ("a.sh", "echo \\\\ # curl\n"),
+            ("a.sh", "echo 'a\nb' c\n# curl 'x'\n"), ("a.sh", "x=$(ls # curl )\n)\n"), ("a.sh", "x=`ls # curl`\n"),
+            ("a.sh", "((x=16#ff)) # curl\n"), ("a.sh", "cat <<A <<-'B' # curl\na\nA\n\tb\n\tB\n# curl\n"),
+            ("a.sh", "[[ $x =~ ^(#|a)$ ]] # curl\n"), ("a.sh", "x=$(case $y in a) ls ;; esac) # curl\n"),
+            ("a.sh", "(case $y in a) ls ;; b|c) ls ;; esac) # curl\n"),
+            ("a.sh", "cat <<< 'x' # curl\n"),
+            ("a.js", "// curl x\n"), ("a.js", "/* curl x */\n"), ("a.js", "/*\n curl x\n*/\n"),
+            ("a.js", "const x = 1; // curl x\n"), ("a.js", "const r = f() / 2; // curl x\n"),
+            ("a.js", 'const s = "a"; // curl\n'), ("a.js", "f(a, /* curl */ b);\n"),
+            ("a.js", "const t = `a ${ {b: `c`}.b } //`;\n// curl x\n"),
+            ("a.js", "if (a) /[//]/.test(v); // curl\n"), ("a.js", "for await (const a of b) /x/.test(a); // curl\n"),
+        ):
+            with self.subTest(source=source):
+                self.assert_comment_and_call(name, source)
+
+    def test_text_that_runs_is_not_a_comment(self):
+        for name, source in (
+            ("a.sh", "cat <<EOF\n# $(curl x)\nEOF\n"), ("a.sh", "echo ${x:-\n# $(curl x)\n}\n"),
+            ("a.sh", 'cat <<EOF\n"\nEOF\necho "\n# $(curl x)\n"\n'), ("a.sh", 'echo "$(echo case) # $(curl x)"\n'),
+            ("a.sh", "echo a\r# $(curl x)\n"), ("a.sh", "#!/usr/bin/env curl\n"),
+            ("a.js", 'export default /[//]/; exec("curl x");'), ("a.js", 'debugger\n/[//]/.test(v); exec("curl x");'),
+            ("a.js", 'const p = /"/; exec("curl x"); // "'), ("a.js", 'a: for (;;) break a\n/[//]/; exec("curl x");'),
+            ("a.js", 'import a from "b"\n/[//]/; exec("curl x");'), ("a.js", 'x = <a>//{exec("curl x")}</a>;'),
+            ("a.js", 'x = a <!-- /*\nexec("curl x"); // */'),
+            ("a.js", 'let a\n/[//]/.test(v); exec("curl x");'), ("a.js", 'var a, b\n/[//]/.test(v); exec("curl x");'),
+        ):
+            with self.subTest(source=source):
+                self.assertIn("curl", " ".join(self.fixture(name, source)[0]))
+                removed = self.fixture(name, source.replace("curl", "true"))
+                self.assertTrue(differences({name: self.fixture(name, source)}, {name: removed}))
+
+    def test_a_word_behind_a_mark_that_cannot_be_decided_is_listed_with_its_line(self):
+        for name, line in (("a.sh", 'echo "x # curl'), ("a.bash", "x=$[1] # curl"), ("a.js", "x = {} / 2; // curl"),
+                           ("a.sh", "x=`a \\$b # curl`")):
             with self.subTest(line=line):
                 self.assertEqual([f"curl in the line: {line}"], self.fixture(name, f"  {line}\n")[0])
-
-    def test_full_line_comment_is_not_a_call(self):
-        self.assertEqual([], self.fixture("a.sh", "  # curl x\n")[0])
-        self.assertEqual([], self.fixture("a.sh", "echo 'a\nb' c\n# curl 'x'\n")[0])
-        self.assertEqual([], self.fixture("a.js", "  // curl x\n")[0])
-        self.assertEqual(["curl"], self.fixture("a.js", "/*\n curl x\n*/\n")[0])     # as the header says
         self.assertEqual([], self.fixture("a.py", "# curl x\n")[0])
 
 

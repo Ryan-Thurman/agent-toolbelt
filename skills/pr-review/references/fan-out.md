@@ -153,6 +153,8 @@ python3 skills/pr-review/scripts/check-lines.py <folder>/diff.raw.patch <folder>
 ```
 
 - The `kept` and `flagged` findings go on to verification.
+- Quoted code must match text within the supplied line range, with whitespace preserved.
+  A mismatch goes to `flagged`, even when the cited lines are unchanged.
 - Record each `outside` finding in the candidate ledger as dropped, with the reason "outside the diff".
   The drop audit of the deep tier can restore it (`deep-tier.md` section 4).
 - If an `outside` finding was the target of a merge, run the script on its merged duplicates too, and

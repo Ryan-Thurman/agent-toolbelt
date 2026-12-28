@@ -144,9 +144,41 @@ new file mode 100644
         self.assertEqual(self.verdicts(findings), ["flagged"] * 5)
         self.assertEqual(self.verdicts([{"file": "app.py", "lineStart": 3}]), ["kept"])
 
-    def test_a_quote_over_several_lines_ignores_indentation(self):
-        quote = "    total  =  one + two\n\tthree = 3"
-        self.assertEqual(self.verdicts([finding(3, existingCode=quote)]), ["kept"])
+    def test_a_quote_over_several_lines_matches_within_the_cited_range(self):
+        quote = "total = one + two\nthree = 3"
+        self.assertEqual(self.verdicts([finding(3, 4, existingCode=quote)]), ["kept"])
+
+    def test_quotes_beyond_the_cited_range_are_flagged_inside_and_outside(self):
+        findings = [finding(3, existingCode="total = one + two\nthree = 3"),
+                    finding(5, existingCode="four = 4\nfive = 5")]
+        report = self.run_script(findings)
+        self.assertEqual(report, {"kept": [], "outside": [], "flagged": [
+            {"finding": item, "reason": "existingCode is not at the cited lines"}
+            for item in findings]})
+
+    def test_literal_whitespace_mismatches_are_flagged_inside_and_outside(self):
+        for literal in ['"a  b"', '"a\tb"', '"""a\nb"""']:
+            with self.subTest(literal=literal):
+                text = "value = " + literal
+                diff = DIFF.replace("total = one + two", text.replace("\n", "\n+"))
+                diff = diff.replace("four = 4", text.replace("\n", "\n "))
+                if "\n" in literal:
+                    diff = diff.replace("@@ -1,5 +1,6 @@", "@@ -1,6 +1,8 @@")
+                    diff = diff.replace("@@ -6,6 +7,4 @@", "@@ -7,6 +9,4 @@")
+                (self.root / "other.py").write_text(text + "\n", encoding="utf-8")
+                width = text.count("\n")
+                findings = [finding(3, 3 + width, existingCode='value = "a b"'),
+                            finding(5 + width, 5 + 2 * width, existingCode='value = "a b"'),
+                            finding(1, 1 + width, file="other.py", existingCode='value = "a b"')]
+                if width:
+                    for item in findings:
+                        item["existingCode"] = 'value = """a b"""'
+                report = self.run_script(findings, diff)
+                self.assertEqual(report, {"kept": [], "outside": [], "flagged": [
+                    {"finding": item, "reason": "existingCode is not at the cited lines"}
+                    for item in findings]})
+                exact = [{**item, "existingCode": text} for item in findings]
+                self.assertEqual(self.verdicts(exact, diff), ["kept", "outside", "outside"])
 
     def test_the_diff_comes_before_the_file_at_the_root(self):
         (self.root / "app.py").write_text("stale\n" * 20, encoding="utf-8")

@@ -151,10 +151,6 @@ def parse_diff(data):
     return paths
 
 
-def collapse(text):
-    return " ".join(text.split())
-
-
 def file_lines(root, path):
     """Return the lines of a file inside the repository root, or an empty list."""
     real_root = os.path.realpath(root)
@@ -173,7 +169,6 @@ def file_lines(root, path):
 
 def quote_problem(quote, start, end, entry, root, path):
     """Return why the quote is not confirmed at the lines, or None when it is there."""
-    end = max(end, start + len(quote.strip("\n").split("\n")) - 1)
     shown = entry["text"] if entry else {}
     found, on_disk, complete = [], None, True
     for number in range(start, end + 1):
@@ -187,7 +182,8 @@ def quote_problem(quote, start, end, entry, root, path):
             complete = False
             break
         found.append(on_disk[number - 1])
-    if collapse(quote) in collapse("\n".join(found)):
+    # Preserve whitespace, including spaces and newlines inside string literals.
+    if quote in "\n".join(found):
         return None
     return NOT_THERE if complete else NO_TEXT
 

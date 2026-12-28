@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- `handoff` keeps the ordinary handoff when HEAD cannot resolve to a commit, including in a new repository with no commits. It leaves the fixed file untouched and reports why the fixed copy could not be written. The commit header uses only a successful commit lookup.
 - The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on. It lists each watched program there with its line and the number of equal lines, so a comment cannot hide a call.
 - The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.
 

@@ -34,7 +34,11 @@ A good handoff stops the next session from repeating known work and dead ends.
 - **Write the fixed file too.** Also write the handoff to the one fixed file of the repository. Run
   `python3 skills/handoff/scripts/handoff_path.py <project folder>` to get its path, and create its
   folder if the folder is missing. The first two lines of this file are `written: <ISO time with zone>`
-  (for example from `date -u +%Y-%m-%dT%H:%M:%SZ`) and `commit: <full SHA>` (from `git rev-parse HEAD`).
+  (for example from `date -u +%Y-%m-%dT%H:%M:%SZ`) and `commit: <full SHA>` (from
+  `git rev-parse --verify HEAD^{commit}`, run in the project folder). Check that this command succeeds
+  before writing the fixed file. If HEAD cannot resolve to a commit, such as in a repository with
+  no commits, keep the ordinary handoff, do not create or replace the fixed file, and report why
+  the fixed copy could not be written. Never use a failed command's output as the SHA.
   The same handoff text follows them. A new handoff replaces the file. All worktrees of a repository
   share it, and a session start hook can read it. If the folder is outside a Git repository (exit 1),
   write no fixed file and say so. If the script fails in another way, write no fixed file and report
@@ -60,7 +64,8 @@ Include relevant lesson candidates in the handoff or authorized project knowledg
 4. **Record verification**: the commands run, their outcomes, and checks still needed. If the
    underlying code changes after a check, mark that result stale.
 5. **List suggested next skills/commands** for the next session to invoke, and any blockers.
-6. **Save the handoff** and the fixed file by the Rules, and report both paths.
+6. **Save the handoff** and the fixed file by the Rules. Report the ordinary handoff path and
+   either the fixed file path or why the fixed copy could not be written.
 
 ## Resume protocol (for whoever picks it up)
 

@@ -4,6 +4,8 @@
 import hashlib
 import os
 from pathlib import Path
+import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -78,6 +80,27 @@ class HandoffPathTests(unittest.TestCase):
         self.assertNotEqual(paths[0], paths[1])
         for path in paths:
             self.assertTrue(Path(path).name.startswith("app-"), path)
+
+    def test_documented_commit_command_rejects_unborn_head(self):
+        skill = (ROOT / "skills/handoff/SKILL.md").read_text()
+        command = shlex.split(re.search(r"`(git rev-parse [^`]+)`", skill).group(1))
+        main = self.folder("new-project")
+        self.git(main, "init", "-q")
+        self.assertEqual(self.path_of(main), self.expected("new-project", main / ".git"))
+        result = subprocess.run(command, cwd=main, env=self.env,
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+
+        self.git(main, "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                 "commit", "-q", "--allow-empty", "-m", "first")
+        result = subprocess.run(command, cwd=main, env=self.env,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        expected = subprocess.run(["git", "rev-parse", "--verify", "HEAD^{commit}"],
+                                  cwd=main, env=self.env, capture_output=True,
+                                  text=True, check=True)
+        self.assertEqual(result.stdout, expected.stdout)
 
     def test_outside_a_repository_gives_a_message(self):
         result = self.run_path(self.folder("plain"))

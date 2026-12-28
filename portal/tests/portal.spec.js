@@ -377,6 +377,8 @@ test('phone first screen has the install link and the search field', async ({ pa
 });
 
 test('primary navigation fits across its responsive breakpoints', async ({ page }) => {
+  // The fonts of another system can be wider, so check one wide font on each system.
+  await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
   for (const width of [320, 390, 600, 601, 700, 701, 800, 801, 900, 901]) {
     await page.setViewportSize({ width, height: 844 });
     await checkLayout(page);

@@ -57,6 +57,7 @@ step skill-shape-test    python3 "$ROOT/scripts/test-skill-shape.py"
 step skill-sync          "$ROOT/scripts/check-skill-sync.sh"
 step worktree-rm         python3 "$ROOT/scripts/test-worktree-rm.py"
 step crap-analysis       "$ROOT/scripts/test-crap-analysis.sh"
+step review-queue        "$ROOT/scripts/test-review-queue.sh"
 step react-rule-scan     python3 "$ROOT/scripts/test-react-rule-scan.py"
 step react-rule-routing  python3 "$ROOT/scripts/build-react-rule-routing.py" --check
 step writing-rules       python3 "$ROOT/scripts/check-writing-rules.py"

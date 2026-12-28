@@ -6802,13 +6802,20 @@ window.AGENT_TOOLBELT_DATA = {
             },
             {
               "id": "change-unreleased-fixed-2",
+              "name": "claim",
+              "text": "The review queue accepts only digits as a job ID, a lease, a maximum number of attempts, and a findings count, also when the value comes from the environment. `claim`, `complete`, and `requeue` refuse any other value that they use, with exit code 1, and change no job. Before, a prepared job ID, lease, or maximum could change more jobs than the caller named. A negative or empty `--lease` is now refused too.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-fixed-3",
               "name": "git@",
               "text": "The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on. It lists each watched program there with its line and the number of equal lines, so a comment cannot hide a call.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-fixed-3",
+              "id": "change-unreleased-fixed-4",
               "name": null,
               "text": "The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.",
               "before": null,

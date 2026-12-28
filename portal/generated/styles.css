@@ -165,7 +165,7 @@ h1.page-title { margin-bottom: 10px; font-size: clamp(26px, 2.8vw, 34px); letter
 .task-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .task-shortcut { position: relative; display: flex; min-height: 118px; flex-direction: column; align-items: start; gap: 6px; border: 1px solid var(--task-line); border-radius: var(--radius); padding: 14px; background: var(--task-surface); color: var(--ink); text-align: left; transition: border-color .15s ease, box-shadow .15s ease; }
 .task-shortcut:hover { border-color: var(--tone-line); background: var(--task-hover); box-shadow: var(--shadow); }
-.task-identity { display: flex; align-items: center; gap: 7px; padding-right: 8px; }
+.task-identity { display: flex; max-width: 100%; align-items: center; gap: 7px; padding-right: 8px; }
 .task-shortcut .category-icon { width: 26px; height: 26px; border-radius: 6px; background: var(--tone-soft); }
 .task-shortcut .category-icon svg { width: 16px; height: 16px; }
 .task-category { color: var(--tone-ink); font-size: 11px; font-weight: 600; line-height: 1.35; text-align: left; }

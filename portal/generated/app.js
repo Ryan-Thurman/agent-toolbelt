@@ -146,7 +146,7 @@
   function init(data, documentOverride) {
     const documentRef = documentOverride || (typeof document !== 'undefined' ? document : null);
     if (!data || !documentRef) return null;
-    const state = { ...clearFilters(), expandedCategory: null, workflow: null };
+    const state = { ...clearFilters(), expandedCategory: null, workflow: null, stage: 0, compare: '' };
     const byId = (id) => documentRef.getElementById(id);
     const page = documentRef.body.dataset.page || 'index';
     const on = (id, type, handler) => { const element = byId(id); if (element) element.addEventListener(type, handler); };
@@ -185,17 +185,101 @@
       return categoryVisuals[firstSkill && firstSkill.category] || categoryVisuals['Agent Operations'];
     }
 
-    // One dot for each stage, in the color of the stage category.
-    function stageDots(workflow) {
-      const dots = createElement('span', 'stage-dots');
-      dots.setAttribute('aria-hidden', 'true');
-      workflow.stages.forEach((stage) => {
-        const dot = createElement('span', 'stage-dot');
-        const skill = skillById.get(stage.skill);
-        if (skill) applyCategory(dot, skill.category);
-        dots.appendChild(dot);
+    function workflowCounts(workflow) {
+      const gates = workflow.stages.filter((stage) => stage.gate === 'human').length;
+      const stages = workflow.stages.length;
+      return `${stages} stage${stages === 1 ? '' : 's'}, ${gates} gate${gates === 1 ? '' : 's'}`;
+    }
+
+    function skillName(skillId) {
+      const skill = skillById.get(skillId);
+      return skill ? skill.display_name : skillId;
+    }
+
+    // One scroll container with the strip that the build wrote. The build escapes all text in it.
+    function flowScroller(workflow) {
+      const scroller = createElement('div', 'flow-scroll');
+      scroller.setAttribute('role', 'region');
+      scroller.setAttribute('aria-label', `${workflow.name} flow`);
+      scroller.tabIndex = 0;
+      scroller.innerHTML = workflow.flow_svg;
+      return scroller;
+    }
+
+    function stageLabel(workflow, index) {
+      const stage = workflow.stages[index];
+      return `Stage ${index + 1}: ${skillName(stage.skill)}${stage.gate === 'human' ? ', you decide' : ''}`;
+    }
+
+    // Mark the current stage on its box and on its list item. With move, go to the list item.
+    function setStage(article, index, move) {
+      state.stage = index;
+      const boxes = article.querySelectorAll('.flow-primary .flow-stage');
+      const items = article.querySelectorAll('.workflow-stage');
+      [boxes, items].forEach((elements) => elements.forEach((element, position) => {
+        element.classList.toggle('is-current', position === index);
+        if (position === index) element.setAttribute('aria-current', 'step');
+        else element.removeAttribute('aria-current');
+      }));
+      if (move && items[index]) items[index].querySelector('.stage-skill').focus();
+    }
+
+    // Draw the second strip and mark the skills that both workflows use.
+    function drawComparison(article, workflow) {
+      const slot = article.querySelector('.flow-compare-slot');
+      const other = workflowById.get(state.compare);
+      slot.replaceChildren();
+      const own = new Set(workflow.stages.map((stage) => stage.skill));
+      const shared = new Set(other ? other.stages.map((stage) => stage.skill).filter((id) => own.has(id)) : []);
+      if (other) {
+        slot.append(createElement('h3', 'flow-compare-name', other.name), flowScroller(other));
+        const names = workflow.stages.filter((stage) => shared.has(stage.skill)).map((stage) => skillName(stage.skill));
+        slot.appendChild(createElement('p', 'flow-compare-summary', names.length ? `Both use: ${names.join(', ')}.` : 'No skill is in both.'));
+      }
+      article.querySelectorAll('.flow-stage').forEach((box) => box.classList.toggle('is-shared', shared.has(box.dataset.skill)));
+      article.querySelectorAll('.flow-primary .flow-stage').forEach((box, index) => {
+        const both = shared.has(box.dataset.skill) ? ', in both workflows' : '';
+        box.setAttribute('aria-label', `${stageLabel(workflow, index)}${both}`);
       });
-      return dots;
+    }
+
+    function renderFlow(article, workflow) {
+      const section = createElement('div', 'workflow-flow');
+      const primary = flowScroller(workflow);
+      primary.classList.add('flow-primary');
+      // The boxes of this strip are buttons, so the picture is a group and not one image.
+      primary.querySelector('svg').setAttribute('role', 'group');
+      const activate = (event) => {
+        const box = event.target.closest('.flow-stage');
+        if (!box) return;
+        event.preventDefault();
+        setStage(article, Number(box.dataset.flowStage), true);
+      };
+      primary.querySelectorAll('.flow-stage').forEach((box) => {
+        box.setAttribute('role', 'button');
+        box.setAttribute('tabindex', '0');
+      });
+      primary.addEventListener('click', activate);
+      primary.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') activate(event);
+      });
+      section.append(primary, createElement('p', 'flow-legend', 'A box with pointed sides and the words “you decide” is a gate: a person decides there.'));
+
+      const label = createElement('label', 'flow-compare', 'Compare with');
+      const select = createElement('select', 'flow-select');
+      [{ id: '', name: 'No comparison' }, ...data.workflows.filter((entry) => entry.id !== workflow.id)].forEach((entry) => {
+        const option = createElement('option', '', entry.name);
+        option.value = entry.id;
+        select.appendChild(option);
+      });
+      select.value = state.compare;
+      select.addEventListener('change', () => {
+        state.compare = select.value;
+        drawComparison(article, workflow);
+      });
+      label.appendChild(select);
+      section.append(label, createElement('div', 'flow-compare-slot'));
+      return section;
     }
 
     function skillChip(skillId) {
@@ -409,7 +493,15 @@
         top.appendChild(createElement('p', '', workflow.purpose));
         link.appendChild(top);
         const footer = createElement('span', 'start-card-footer');
-        footer.append(stageDots(workflow), createElement('span', 'start-card-count', `${workflow.stages.length} stages →`));
+        const path = createElement('span', 'start-card-path');
+        const arrow = createElement('span', '', '→');
+        arrow.setAttribute('aria-hidden', 'true');
+        path.append(
+          createElement('span', 'start-card-first', skillName(workflow.stages[0].skill)), ' ', arrow,
+          createElement('span', 'sr-only', 'to'), ' ',
+          createElement('span', 'start-card-last', skillName(workflow.stages[workflow.stages.length - 1].skill))
+        );
+        footer.append(path, createElement('span', 'start-card-count', workflowCounts(workflow)));
         link.appendChild(footer);
         target.appendChild(link);
       });
@@ -552,7 +644,7 @@
       header.appendChild(headerCopy);
       const meta = createElement('div', 'workflow-meta');
       const count = createElement('span', 'workflow-count');
-      count.append(stageDots(workflow), createElement('span', '', `${workflow.stages.length} stages`));
+      count.textContent = workflowCounts(workflow);
       meta.appendChild(count);
       if (firstSkill) {
         const first = createElement('button', 'workflow-start', 'View first skill →');
@@ -562,6 +654,7 @@
       }
       header.appendChild(meta);
       article.appendChild(header);
+      article.appendChild(renderFlow(article, workflow));
       const stages = createElement('ol', 'workflow-stages');
       stages.setAttribute('role', 'list');
       stages.setAttribute('aria-label', `${workflow.name} stages`);
@@ -582,6 +675,7 @@
         title.appendChild(stageButton);
         stageElement.setAttribute('aria-labelledby', stageButton.id);
         main.appendChild(title);
+        main.appendChild(createElement('span', 'stage-current', 'Current stage'));
         if (skill) {
           const identity = createElement('div', 'stage-identity');
           identity.append(categoryIcon(skill.category), createElement('span', 'stage-category', skill.category));
@@ -624,6 +718,8 @@
         stages.appendChild(stageElement);
       });
       article.appendChild(stages);
+      drawComparison(article, workflow);
+      setStage(article, state.stage, false);
       return article;
     }
 
@@ -928,7 +1024,9 @@
     }
 
     function showWorkflow(id, moveFocus) {
-      state.workflow = workflowById.has(id) ? id : null;
+      const next = workflowById.has(id) ? id : null;
+      if (next !== state.workflow) Object.assign(state, { stage: 0, compare: '' });
+      state.workflow = next;
       renderWorkflowView();
       if (!state.workflow) return;
       const heading = byId(`workflow-title-${state.workflow}`);

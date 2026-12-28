@@ -41,6 +41,7 @@ The loop runs on its own branch in a clean working tree. It never touches `main`
    Add `--guard <name>:<lower|higher>` for each guard metric. Add `--max-failures <n>` to change the limit of 5 failures in a row.
 4. **Measure the baseline** with `scripts/experiment_loop.py baseline --log <log> [--runs N] -- <metric command>`, before you change any code.
    It runs the command 5 times by default, and 3 times or more. It records the noise band (the largest value minus the smallest one) and writes the baseline row.
+   Primary and guard bands retain the exact decimal spread of the parsed values, so float rounding cannot change a boundary decision.
    Do not log the baseline again.
 
 ## One round

@@ -204,6 +204,47 @@ class ExperimentLoopTests(unittest.TestCase):
     def test_precise_higher_metrics_across_kept_rounds(self):
         self.check_precision_across_kept_rounds("higher", -1)
 
+    def check_nonrepresentable_band(self, direction, sign):
+        low, high = 0.12345678901234566, 1.2345678901234567
+        self.session(*[{"m": sign * v} for v in (low, high, high)], direction=direction)
+        entries = [json.loads(line) for line in (self.repo / self.log).read_text().splitlines()]
+        self.assertEqual(entries[1]["bandExact"], "1.11111110111111104")
+        self.assertEqual(self.decision(sign * low), "discard (inside the noise band)")
+        self.assertEqual(self.decision(sign * 0.1234567890123457), "discard (inside the noise band)")
+        self.assertEqual(self.decision(sign * 0.1234567890123456), "keep")
+        # Move the best kept value to the opposite end of the same interval.
+        self.assertEqual(self.decision(sign * -low), "keep")
+        self.record("keep", sign * -low)
+        self.assertEqual(self.decision(sign * -high), "discard (inside the noise band)")
+        self.assertEqual(self.decision(sign * -1.234567890123457), "keep")
+        # Logs written before bandExact existed retain their original samples.
+        path = self.repo / self.log
+        entries = [json.loads(line) for line in path.read_text().splitlines()]
+        del entries[1]["bandExact"]
+        path.write_text("".join(json.dumps(entry) + "\n" for entry in entries))
+        self.assertEqual(self.decision(sign * -high), "discard (inside the noise band)")
+
+    def test_nonrepresentable_lower_band_across_kept_rounds(self):
+        self.check_nonrepresentable_band("lower", 1)
+
+    def test_nonrepresentable_higher_band_across_kept_rounds(self):
+        self.check_nonrepresentable_band("higher", -1)
+
+    def test_nonrepresentable_guard_bands_in_both_directions(self):
+        low, high = 0.12345678901234566, 1.2345678901234567
+        self.session(*[{"m": 10, "size": v, "score": -v} for v in (low, low, high)],
+                     extra=("--guard", "size:lower", "--guard", "score:higher"))
+        self.assertEqual(self.decision(9, f"size={high}", f"score={-high}"), "keep")
+        self.record("keep", 9)
+        path = self.repo / self.log
+        entries = [json.loads(line) for line in path.read_text().splitlines()]
+        for guard in entries[1]["guards"].values():
+            self.assertEqual(guard.pop("bandExact"), "1.11111110111111104")
+        path.write_text("".join(json.dumps(entry) + "\n" for entry in entries))
+        self.assertEqual(self.decision(8, f"size={high}", f"score={-high}"), "keep")
+        self.assertIn("guard size got worse", self.decision(8, "size=1.234567890123457", f"score={-high}"))
+        self.assertIn("guard score got worse", self.decision(8, f"size={high}", "score=-1.234567890123457"))
+
     def test_measure_preserves_precision_and_numeric_first_line_before_guards(self):
         result = self.run_helper("measure", "--metric-name", "m", "--guard", "size", "--runs", "2",
                                  *self.metric_script({"m": 999985.2, "size": 1000005.1},

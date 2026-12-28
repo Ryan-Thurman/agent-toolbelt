@@ -31,7 +31,7 @@ import statistics
 import subprocess
 import sys
 import time
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from pathlib import Path
 
 PROTECTED = {"main", "master", "trunk", "develop", "dev", "production", "prod", "release"}
@@ -98,7 +98,16 @@ def require_config(path):
 
 def dec(value):
     """Decimal form of a float, so that a difference equal to the band stays equal."""
-    return Decimal(repr(value))
+    return Decimal(str(value))
+
+
+def difference(left, right):
+    """Subtract without rounding, even when the values have distant exponents."""
+    left, right = dec(left), dec(right)
+    with localcontext() as context:
+        context.prec = max(left.adjusted(), right.adjusted()) - min(
+            left.as_tuple().exponent, right.as_tuple().exponent) + 2
+        return left - right
 
 
 def median_of(values):
@@ -106,11 +115,22 @@ def median_of(values):
 
 
 def spread_of(values):
-    return float(max(map(dec, values)) - min(map(dec, values)))
+    return difference(max(values), min(values))
+
+
+def noise_band(stored):
+    """Use the exact spread; older logs can recover it from their samples."""
+    if "bandExact" in stored:
+        return dec(stored["bandExact"])
+    if "values" in stored:
+        return spread_of(stored["values"])
+    return dec(stored["band"])
 
 
 def plain(value):
     """Full precision, without a trailing '.0'."""
+    if isinstance(value, Decimal):
+        return str(value)
     return repr(value).removesuffix(".0")
 
 
@@ -236,7 +256,9 @@ def cmd_baseline(args):
     if not all(math.isfinite(v) for series in values.values() for v in series):
         print("crash: a METRIC value is not a finite number", file=sys.stderr)
         return 2
-    stats = {name: {"values": series, "median": median_of(series), "band": spread_of(series)}
+    # Keep the numeric field for readers of existing logs; decisions use the exact text.
+    stats = {name: {"values": series, "median": median_of(series),
+                    "band": float(spread_of(series)), "bandExact": str(spread_of(series))}
              for name, series in values.items()}
     main_stats = stats[metric]
     entry = {"type": "band", **main_stats, "guards": {name: stats[name] for name in guards}}
@@ -244,9 +266,9 @@ def cmd_baseline(args):
                   main_stats["median"], "keep", "baseline")
     with open(args.log, "a") as handle:
         handle.write(json.dumps(entry) + "\n" + json.dumps(row) + "\n")
-    print(f"baseline: {metric}={plain(main_stats['median'])}, noise band {plain(main_stats['band'])} from {args.runs} runs")
+    print(f"baseline: {metric}={plain(main_stats['median'])}, noise band {plain(noise_band(main_stats))} from {args.runs} runs")
     for name in guards:
-        print(f"  guard {name}={plain(stats[name]['median'])}, noise band {plain(stats[name]['band'])}")
+        print(f"  guard {name}={plain(stats[name]['median'])}, noise band {plain(noise_band(stats[name]))}")
 
 
 def cmd_measure(args):
@@ -291,12 +313,11 @@ def worse_guards(config, band, found):
     for guard in config.get("guards", []):
         name = guard["name"]
         stored = band["guards"][name]
-        loss = dec(found[name]) - dec(stored["median"])
-        if guard["direction"] == "higher":
-            loss = -loss
-        if loss > dec(stored["band"]):
+        loss = (difference(found[name], stored["median"]) if guard["direction"] == "lower"
+                else difference(stored["median"], found[name]))
+        if loss > noise_band(stored):
             reasons.append(f"guard {name} got worse: {plain(found[name])} vs baseline {plain(stored['median'])}, "
-                           f"noise band {plain(stored['band'])}")
+                           f"noise band {plain(noise_band(stored))}")
     return reasons
 
 
@@ -318,20 +339,19 @@ def cmd_evaluate(args):
     if band:
         if not math.isfinite(args.metric):
             raise SystemExit("error: --metric needs a finite number")
-        gain = dec(base) - dec(args.metric)
-        if direction == "higher":
-            gain = -gain
+        gain = (difference(base, args.metric) if direction == "lower"
+                else difference(args.metric, base))
         reasons = worse_guards(config, band, found)
         if reasons:
             decision = "discard (" + "; ".join(reasons) + ")"
-        elif improved and gain <= dec(band["band"]):
+        elif improved and gain <= noise_band(band):
             decision = "discard (inside the noise band)"
     delta = args.metric - base
     pct = f"{delta / base * 100:+.1f}%" if base else "n/a"
     print("DECISION: " + decision)
     print(f"  metric {args.metric:g} vs {'best kept' if best is not None else 'baseline'} {base:g} ({delta:+.4g}, {pct}); {direction} is better")
     if band:
-        print(f"  noise band {plain(band['band'])}; a gain must be larger")
+        print(f"  noise band {plain(noise_band(band))}; a gain must be larger")
     score = confidence(rows + [{"metric": args.metric, "status": "keep"}], direction)
     if score is not None:
         print(f"  confidence {score}x ({label(score)})" + (", information only" if band else ""))

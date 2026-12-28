@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- `experiment-loop` preserves the baseline median and prints measured medians at full precision, with the numeric first line followed by guard values. Gains inside or equal to the noise band no longer become keeps through display rounding, including comparisons with later kept values.
+- `experiment-loop` preserves the baseline median and prints measured medians at full precision, with the numeric first line followed by guard values. Primary and guard bands also store their exact decimal spread for comparisons. Gains inside or equal to the noise band no longer become keeps through display or float rounding, including comparisons with later kept values. Guard losses equal to their band remain allowed.
 - The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.
 
 ### Added

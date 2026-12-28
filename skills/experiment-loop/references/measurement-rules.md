@@ -16,6 +16,8 @@ Write these in `plan.md`. Do not measure the baseline until each one has a value
   `baseline` measures the noise band of the metric and of each guard from at least 3 runs of unchanged code.
   The baseline stores the median without display rounding. `measure` prints the full precision of the
   parsed numeric median on its first line, followed by each guard as `NAME=VALUE`.
+  Each stored band has a numeric `band` for compatibility and a decimal string `bandExact` for decisions.
+  Comparisons use the exact spread of the parsed values. For older logs, the helper recovers that spread from the stored samples when available.
 - **Expected results.** If the metric compares output with expected output, the expected output must come from a source other than the code under test.
   Do not copy expected results from a candidate run.
 - **The budget.** The stop condition, and also the most time or money that the loop can spend.

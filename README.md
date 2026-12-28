@@ -90,7 +90,7 @@ open portal/generated/index.html   # macOS; use your browser on other hosts
 
 The portal has five pages: the skill library (`index.html`), `workflows.html`, `use-cases.html`, `setup.html`, and `changes.html`.
 The commands table and the optional plugins of the setup page come from `commands/*.md` and `plugins/*/.claude-plugin/plugin.json`, so build the portal again after you edit them.
-The "What changed" page comes from `CHANGELOG.md`, so build the portal again after you edit the changelog. An entry of "Changed" can have a second line, indented, that starts with `Before:` and states the earlier behavior.
+The "What changed" page comes from the released parts of `CHANGELOG.md`. The build leaves the "Unreleased" part out, so a new entry there needs no build. After you edit a released part, build the portal again. To preview the "Unreleased" entries, run `node scripts/build-portal.js --unreleased`, which writes to the ignored folder `.atb-work/portal/preview`. An entry of "Changed" can have a second line, indented, that starts with `Before:` and states the earlier behavior.
 The build puts each fragment in `portal/src/pages/` into `portal/src/layout.html`, which holds the header, the footer, and the skill dialog.
 To add a page, add a fragment and an entry in `PAGES` in `scripts/build-portal.js`, and a link in the layout navigation.
 

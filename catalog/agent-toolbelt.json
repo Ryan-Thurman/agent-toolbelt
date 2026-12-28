@@ -971,7 +971,8 @@
       "avoid_when": [
         "The task is general quality review with no security-sensitive surface.",
         "The design is not built yet. Use threat-model.",
-        "The task is the security facet of one diff. Use pr-review."
+        "The task is the security facet of one diff. Use pr-review.",
+        "The target is an outside package that is not installed yet. Use vet-package."
       ],
       "preferred_context": "Trust boundaries, sensitive data, dependencies, configuration, findings policy, and safe test scope.",
       "expected_outputs": [
@@ -1853,6 +1854,42 @@
       "workflow_membership": [
         "codebase-improvement"
       ],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": []
+    },
+    {
+      "id": "vet-package",
+      "category": "Security & Risk",
+      "tags": [
+        "security",
+        "supply-chain",
+        "install-check",
+        "read-only"
+      ],
+      "primary_purpose": "Check an outside skill, plugin, or package before it is installed: hooks, MCP commands, executable files, a static scan, a limited source review, and a verdict of APPROVE, CAUTION, or REJECT.",
+      "use_when": [
+        "The user wants to install or update a skill, plugin, or package from outside."
+      ],
+      "avoid_when": [
+        "The code is your own repository. Use security-audit."
+      ],
+      "preferred_context": "The exact commit, folder, or zip to install, and SkillSpector on PATH.",
+      "expected_outputs": [
+        "A report with hooks, MCP commands, executable files, and a not-scanned list",
+        "A verdict with reasons and the files to look at"
+      ],
+      "example_prompts": [
+        "Check this plugin repository before I install it.",
+        "Is it safe to add the skill in this zip file?"
+      ],
+      "related_skills": [
+        "security-audit",
+        "threat-model"
+      ],
+      "workflow_membership": [],
       "documentation_completeness": {
         "status": "complete",
         "notes": "Canonical skill and agent metadata are present."

@@ -56,6 +56,7 @@
         "vercel-react-native-skills",
         "vercel-react-view-transitions",
         "vercel-web-interface-guidelines",
+        "vet-package",
         "webapp-testing",
         "worktree"
       ]
@@ -114,6 +115,7 @@
         "vercel-react-native-skills",
         "vercel-react-view-transitions",
         "vercel-web-interface-guidelines",
+        "vet-package",
         "webapp-testing",
         "worktree"
       ]
@@ -445,7 +447,8 @@
         "pr-review",
         "security-audit",
         "story-refinement",
-        "ticket-discovery"
+        "ticket-discovery",
+        "vet-package"
       ]
     }
   ],

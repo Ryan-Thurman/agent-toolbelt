@@ -1085,7 +1085,8 @@ window.AGENT_TOOLBELT_DATA = {
       "avoid_when": [
         "The task is general quality review with no security-sensitive surface.",
         "The design is not built yet. Use threat-model.",
-        "The task is the security facet of one diff. Use pr-review."
+        "The task is the security facet of one diff. Use pr-review.",
+        "The target is an outside package that is not installed yet. Use vet-package."
       ],
       "preferred_context": "Trust boundaries, sensitive data, dependencies, configuration, findings policy, and safe test scope.",
       "expected_outputs": [
@@ -2094,6 +2095,48 @@ window.AGENT_TOOLBELT_DATA = {
       "recommended_changes": [],
       "source_path": "skills/vercel-web-interface-guidelines/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/vercel-web-interface-guidelines/SKILL.md"
+    },
+    {
+      "id": "vet-package",
+      "display_name": "Vet package",
+      "short_description": "Check an outside skill, plugin, or package before you install it.",
+      "default_prompt": "Check this package before I install it, and give a verdict with evidence.",
+      "description": "Check an outside skill, plugin, or package and give APPROVE, CAUTION, or REJECT with evidence. Use before you install or update one. Not for your own code (use security-audit).",
+      "category": "Security & Risk",
+      "tags": [
+        "security",
+        "supply-chain",
+        "install-check",
+        "read-only"
+      ],
+      "primary_purpose": "Check an outside skill, plugin, or package before it is installed: hooks, MCP commands, executable files, a static scan, a limited source review, and a verdict of APPROVE, CAUTION, or REJECT.",
+      "use_when": [
+        "The user wants to install or update a skill, plugin, or package from outside."
+      ],
+      "avoid_when": [
+        "The code is your own repository. Use security-audit."
+      ],
+      "preferred_context": "The exact commit, folder, or zip to install, and SkillSpector on PATH.",
+      "expected_outputs": [
+        "A report with hooks, MCP commands, executable files, and a not-scanned list",
+        "A verdict with reasons and the files to look at"
+      ],
+      "example_prompts": [
+        "Check this plugin repository before I install it.",
+        "Is it safe to add the skill in this zip file?"
+      ],
+      "related_skills": [
+        "security-audit",
+        "threat-model"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/vet-package/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/vet-package/SKILL.md"
     },
     {
       "id": "webapp-testing",

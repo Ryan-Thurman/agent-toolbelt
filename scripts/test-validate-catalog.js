@@ -210,7 +210,7 @@ expectValidationFailure(
     fs.rmSync(path.join(root, 'skills', 'cover'), { recursive: true });
     writeCatalog(root, c);
   },
-  /canonical skill count is 51; expected 52/
+  /canonical skill count is 52; expected 53/
 );
 
 expectValidationFailure(

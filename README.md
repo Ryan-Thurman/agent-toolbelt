@@ -76,7 +76,8 @@ npx playwright install chromium
 ```
 
 The package check runs the fixture tests for the skill security scan. The SkillSpector
-scan itself runs in CI. To run it locally, install `skillspector==2.13.7` and run
+scan itself runs in CI. It scans `skills/`, `commands/`, and `shared/`, and each folder has
+a time limit of 600 seconds. To run it locally, install `skillspector==2.14.0` and run
 `python3 scripts/check-skill-security.py`. The script prints a skip message when SkillSpector
 is not installed. See the [installation guide](wiki/Installation.md#skill-security-scan).
 

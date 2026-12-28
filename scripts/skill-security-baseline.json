@@ -2,10 +2,14 @@
   "schema": 1,
   "scanner": {
     "name": "skillspector",
-    "version": "2.13.7",
+    "version": "2.14.0",
     "mode": "static (--no-llm)"
   },
-  "scan_root": "skills",
+  "scan_roots": [
+    "skills",
+    "commands",
+    "shared"
+  ],
   "findings": [
     {
       "path": "skills/bug-to-fix/SKILL.md",

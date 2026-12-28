@@ -287,16 +287,16 @@
     }
 
     // A terminal-style Copy button. The status span gives screen readers the result.
-    function installCopyButton(host) {
+    function installCopyButton(host, commands, kind) {
       const button = createElement('button', 'install-copy');
       button.type = 'button';
-      button.dataset.copyText = host.local_install_commands.join('\n');
+      button.dataset.copyText = commands.join('\n');
       button.appendChild(createElement('span', 'install-copy-label', 'Copy'));
       const status = createElement('span', 'copy-status');
       status.setAttribute('role', 'status');
       status.setAttribute('aria-live', 'polite');
       button.appendChild(status);
-      button.setAttribute('aria-label', `Copy ${host.name} install commands`);
+      button.setAttribute('aria-label', `Copy ${host.name} ${kind} commands`);
       return button;
     }
 
@@ -331,13 +331,14 @@
         });
         if (focus) tabButtons[index].focus();
         panel.setAttribute('aria-labelledby', tabButtons[index].id);
-        panel.replaceChildren(...host.local_install_commands.map((command) => createElement('code', 'install-line', command)));
+        panel.replaceChildren(...host.install_commands.map((command) => createElement('code', 'install-line', command)));
         panel.querySelectorAll('.install-line').forEach((line) => {
           const prompt = createElement('span', 'install-prompt', '$');
           prompt.setAttribute('aria-hidden', 'true');
           line.prepend(prompt);
         });
-        copySlot.replaceChildren(installCopyButton(host));
+        copySlot.replaceChildren(installCopyButton(host, host.install_commands, 'install'));
+        setText('hero-install-note', host.installation.join(' '));
       };
       tabs.addEventListener('click', (event) => {
         const tab = event.target.closest('[data-install-host]');
@@ -356,22 +357,35 @@
       select(0, false);
     }
 
+    function hostCommandBlock(host, label, commands, kind, note) {
+      const block = createElement('div', 'host-block');
+      block.appendChild(createElement('h4', '', label));
+      if (note) block.appendChild(createElement('p', 'host-block-note', note));
+      if (commands.length) {
+        const commandList = createElement('div', 'host-command-list');
+        commands.forEach((command) => commandList.appendChild(createElement('code', 'host-command', command)));
+        commandList.appendChild(installCopyButton(host, commands, kind));
+        block.appendChild(commandList);
+      }
+      return block;
+    }
+
     function renderHostSetup() {
       const target = byId('host-setup-list');
       if (!target) return;
       target.replaceChildren();
       data.hosts.forEach((host) => {
         const card = createElement('article', 'host-setup-card');
-        card.appendChild(createElement('p', 'eyebrow', host.name));
-        card.appendChild(createElement('h3', '', host.installation));
+        card.appendChild(createElement('h3', '', host.name));
+        const steps = createElement('ol', 'host-steps');
+        host.installation.forEach((step) => steps.appendChild(createElement('li', '', step)));
+        card.appendChild(steps);
         card.appendChild(createElement('p', 'host-browser-note', host.browser_hint));
-        const commandList = createElement('div', 'host-command-list');
-        host.local_install_commands.forEach((command) => {
-          const commandRow = createElement('code', 'host-command', command);
-          commandList.appendChild(commandRow);
-        });
-        commandList.appendChild(installCopyButton(host));
-        card.appendChild(commandList);
+        card.appendChild(hostCommandBlock(host, 'Install', host.install_commands, 'install'));
+        card.appendChild(hostCommandBlock(host, 'Update', host.update_commands, 'update', host.update_note));
+        if (host.local_install_commands.length) {
+          card.appendChild(hostCommandBlock(host, 'For development from a clone', host.local_install_commands, 'development'));
+        }
         const invocation = createElement('p', 'host-invocation-note');
         invocation.appendChild(createElement('span', '', 'Try a skill: '));
         invocation.appendChild(createElement('code', '', invocationFor(host, 'skill-name')));

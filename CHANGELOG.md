@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.
+
 ### Added
 
 - `pr-review` looks up why a removed check was added (`references/review-rubric.md` -> "Removed checks: look up the reason"). When a diff removes or weakens a check, such as a null check, a retry, or a timeout, the review finds the commit that added it with `git blame` or `git log -S`. It reports a finding only when the reason of that commit still applies. It does at most five lookups for each review, and one at light tier. It uses no network command. The idea comes from [relore](https://github.com/huggingface/relore) (Apache-2.0).
@@ -16,6 +20,7 @@
 
 ### Changed
 
+- The portal shows the install from GitHub for each host, then the update commands, then the commands for development from a clone. Each block has its own copy button. Claude Code is the first host, and the portal adds Pi (not tested in Pi). The Codex invocation form is now `$agent-toolbelt:skill-name`, as in the README. On a phone, an "Install" link in the first screen goes to the setup page. `scripts/validate-catalog.js` fails when the README host table and the catalog differ.
 - The skill security scan also scans `commands/` and `shared/`, which the plugin ships to each project. Each of the three folders has a time limit of 600 seconds. A folder whose scan does not finish or fails is "not scanned", and the check fails. The scanner pin moves to SkillSpector 2.14.0.
 - The "Mini app" bucket of `shared/contracts/references/code-mode-sorting.md` saves a script at its second use, not its third, and adds the promotion rule for a rule line.
 

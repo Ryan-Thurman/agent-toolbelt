@@ -14,7 +14,10 @@ root exposes 52 skills from one canonical tree. Install it from GitHub:
 
 Natural-language requests can also match skills.
 The [offline portal](../portal/generated/index.html)
-owns discovery and examples.
+owns discovery and examples. Its setup page shows the same install and update
+commands. The catalog check fails when the README table and the catalog differ.
+On wider screens, the install tabs wrap to keep each host visible. On phones,
+the Install link opens the setup page.
 
 When an update reaches you:
 

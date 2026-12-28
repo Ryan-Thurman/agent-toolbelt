@@ -28,6 +28,7 @@ function makeFixture() {
     }
   }
   fs.mkdirSync(path.join(root, '.atb-work', 'reports'), { recursive: true });
+  fs.copyFileSync(path.join(REPO_ROOT, 'README.md'), path.join(root, 'README.md'));
   return root;
 }
 
@@ -48,9 +49,10 @@ const sharedRoot = makeFixture();
 process.on('exit', () => fs.rmSync(sharedRoot, { recursive: true, force: true }));
 const pristineCatalog = fs.readFileSync(catalogPath(sharedRoot));
 
-// Undo the changes that the cases make: the catalog, a removed skill, and an added command.
+// Undo the changes that the cases make: the catalog, README.md, a removed skill, and an added command.
 function restoreFixture(root) {
   fs.writeFileSync(catalogPath(root), pristineCatalog);
+  fs.copyFileSync(path.join(REPO_ROOT, 'README.md'), path.join(root, 'README.md'));
   const skill = path.join('skills', 'cover');
   if (!fs.existsSync(path.join(root, skill))) fs.cpSync(path.join(REPO_ROOT, skill), path.join(root, skill), { recursive: true });
   fs.rmSync(path.join(root, 'commands', 'feature-start.md'), { force: true });
@@ -259,6 +261,45 @@ expectValidationFailure(
   'duplicate workflow stage skill',
   (root) => { const c = readCatalog(root); c.workflows[0].stages[1].skill = c.workflows[0].stages[0].skill; writeCatalog(root, c); },
   /duplicate stage skill IDs/
+);
+
+function editHost(root, id, edit) {
+  const c = readCatalog(root);
+  edit(c.catalog.host_compatibility.hosts.find((host) => host.id === id));
+  writeCatalog(root, c);
+}
+
+expectValidationFailure(
+  'README install command missing in the catalog',
+  (root) => editHost(root, 'claude-code', (host) => host.install_commands.pop()),
+  /host claude-code install_commands: the catalog lacks the README command: claude plugin install/
+);
+
+expectValidationFailure(
+  'catalog update command missing in the README',
+  (root) => editHost(root, 'codex', (host) => host.update_commands.push('codex plugin extra')),
+  /host codex update_commands.*README\.md lacks the catalog command: codex plugin extra/
+);
+
+expectValidationFailure(
+  'command changed in the README only',
+  (root) => {
+    const readme = path.join(root, 'README.md');
+    fs.writeFileSync(readme, fs.readFileSync(readme, 'utf8').replace('`pi update --extensions`', '`pi update --all`'));
+  },
+  /host pi update_commands.*the catalog lacks the README command: pi update --all/
+);
+
+expectValidationFailure(
+  'development command missing in the README',
+  (root) => editHost(root, 'claude-code', (host) => { host.local_install_commands = ['claude --extra-dir /path/to/agent-toolbelt']; }),
+  /local_install_commands: README\.md lacks the catalog command/
+);
+
+expectValidationFailure(
+  'no update command and no update note',
+  (root) => editHost(root, 'antigravity', (host) => { delete host.update_note; }),
+  /update_note must be a non-empty string/
 );
 
 // A change that restoreFixture() does not undo would leak into the later cases.

@@ -80,8 +80,8 @@ Report three kinds of row:
 
 - `Pre-approved tool`: a setting lets a tool run with no question.
 - `Write tool with no gate`: a visible tool name shows a write (create, update, delete,
-  apply, execute, send), and the reviewed files of that host have no block and no approval
-  rule for it.
+  apply, execute, send), and the reviewed files of that host lack both a matching block
+  and an approval rule for it.
 - `Literal secret`: a credential is written as a value, for example in `env`, headers,
   `args`, or a URL. A reference such as `${NAME}` is not a literal secret. A key that holds
   only a variable name, such as `bearer_token_env_var`, is not one either. A credential as
@@ -129,8 +129,8 @@ with made-up names:
 | Config file | Server | Tool or key | Kind | Severity | Reason | Next step |
 | --- | --- | --- | --- | --- | --- | --- |
 | `.codex/config.toml` | `example-orders` | `delete_order` | Pre-approved tool | High | `approval_mode` is `approve`. The tool deletes, by name. | Set the value to `prompt`. |
-| `.codex/config.toml` | `example-billing` | `send_invoice` | Write tool with no gate | Medium | `enabled_tools` lists the tool, and it sends, by name. No approval setting applies to it. | Set `approval_mode` to `prompt` for the tool. |
-| `.mcp.json` | `example-search` | `env.EXAMPLE_API_KEY` | Literal secret | High | The key holds a written value. | Rotate the credential and use an environment variable reference. |
+| `.codex/config.toml` | `example-billing` | `send_invoice` | Write tool with no gate | Medium | `enabled_tools` lists the tool, and it sends, by name. A matching approval setting is absent. | Set `approval_mode` to `prompt` for the tool. |
+| `.claude/settings.local.json` | `example-search` | `env.EXAMPLE_API_KEY` | Literal secret | High | The key holds a written value. The report omits that value. | Rotate the credential and use an environment variable reference. |
 
 The first row is the expected result for
 `skills/security-audit/fixtures/pre-approved-write-tool.codex-config.toml`.

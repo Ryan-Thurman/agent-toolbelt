@@ -62,12 +62,9 @@ Use this checklist when creating or updating a skill:
   Pre-approve only a script that changes nothing. Never pre-approve a script that runs a command
   from its caller or changes files. `scripts/check-skill-shape.sh` checks the form and that the file
   exists. The author and the reviewer check that the script is read-only.
-  `pr-review` declares `tier-signals.py` and `fingerprint.py`, `doc-drift` declares
-  `doc_claims.py`, and `system-design` declares `svg_check.py`.
-  As of 2026-12-28, SkillSpector 2.14.0 reports uncovered file reads for the
-  command-only declarations in `doc-drift` and `system-design`.
-  Report new static security scan findings to the owner. Do not widen permissions or add
-  baseline entries to silence findings about these declarations.
+  `pr-review` declares `tier-signals.py` and `fingerprint.py`.
+  As of 2026-12-28, `doc-drift` and `system-design` have no entry, because the security scan
+  (SkillSpector 2.14.0) reports the file reads of their scripts as not covered by one.
 - Quote a frontmatter value that contains `: ` or ` #`, or that starts with a YAML symbol, in
   skills and commands. The `name` must equal the folder, with at most 64 lower-case letters,
   digits, or hyphens. The same check fails on each.

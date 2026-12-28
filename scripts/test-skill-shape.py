@@ -6,6 +6,7 @@ Each test builds a small skill tree in a temporary folder, copies the checker
 into that folder, and runs it. The permission regression also reads the shipped skills.
 """
 
+import re
 import shutil
 import subprocess
 import tempfile
@@ -101,19 +102,17 @@ class SkillShapeTests(unittest.TestCase):
 
     # Allowed tools
 
-    def test_read_only_script_declarations(self):
-        for name, script in (("doc-drift", "doc_claims.py"), ("system-design", "svg_check.py")):
-            with self.subTest(skill=name):
-                skill = SCRIPTS.parent / "skills" / name / "SKILL.md"
-                frontmatter = skill.read_text().split("---", 2)[1]
-                declarations = [
-                    line for line in frontmatter.splitlines()
-                    if line and not line.startswith(("name:", "description:"))
-                ]
-                self.assertEqual(declarations, [
-                    "allowed-tools:",
-                    f'  - Bash(python3 "${{CLAUDE_SKILL_DIR}}/scripts/{script}" *)',
-                ])
+    def test_shipped_declarations(self):
+        declared = {
+            path.parent.name: re.findall(r"^  - (.*)$", path.read_text().split("---", 2)[1], re.M)
+            for path in (SCRIPTS.parent / "skills").glob("*/SKILL.md")
+        }
+        self.assertEqual({name: entries for name, entries in declared.items() if entries}, {
+            "pr-review": [
+                f'Bash(python3 "${{CLAUDE_SKILL_DIR}}/scripts/{script}" *)'
+                for script in ("tier-signals.py", "fingerprint.py")
+            ],
+        })
 
     ENTRY = '  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/check.py" *)'
 

@@ -30,6 +30,21 @@ function checkLinks(pages, label) {
   });
 }
 
+// A strip has one box for each stage, and no arrow that the catalog does not hold.
+function checkFlow(workflow) {
+  const svg = workflow.flow_svg || '';
+  const count = (pattern) => (svg.match(pattern) || []).length;
+  assert.strictEqual(count(/class="flow-box[ "]/g), workflow.stages.length, `flow strip needs one box for each stage: ${workflow.id}`);
+  assert.strictEqual(count(/>you decide<\/text>/g), workflow.stages.filter((stage) => stage.gate === 'human').length, `flow strip needs "you decide" for each gate: ${workflow.id}`);
+  assert(svg.includes('<title ') && svg.includes('<desc '), `flow strip needs a title and a description: ${workflow.id}`);
+  Array.from(svg.matchAll(/data-from="(\d+)" data-to="(\d+)"/g)).forEach((match) => {
+    const [from, to] = [Number(match[1]), Number(match[2])];
+    const next = workflow.stages[from].next_steps;
+    const held = next.length ? next.includes(workflow.stages[to].skill) : to === from + 1;
+    assert(held, `flow strip has an arrow that the catalog does not hold: ${workflow.id} ${from + 1} to ${to + 1}`);
+  });
+}
+
 function check(outputDirectory, root = ROOT) {
   const output = path.resolve(outputDirectory);
   GENERATED_FILES.forEach((file) => assert(fs.existsSync(path.join(output, file)), `missing generated portal file: ${file}`));
@@ -112,6 +127,7 @@ function check(outputDirectory, root = ROOT) {
     skill.related_skills.forEach((related) => assert(payload.skills.some((candidate) => candidate.id === related), `missing related skill: ${related}`));
     skill.workflow_membership.forEach((workflow) => assert(payload.workflows.some((candidate) => candidate.id === workflow), `missing workflow membership: ${workflow}`));
   });
+  payload.workflows.forEach((workflow) => checkFlow(workflow));
   payload.workflows.forEach((workflow) => workflow.stages.forEach((stage) => {
     assert(payload.skills.some((skill) => skill.id === stage.skill), `missing workflow stage skill: ${stage.skill}`);
     stage.next_steps.forEach((next) => assert(payload.skills.some((skill) => skill.id === next), `missing workflow next skill: ${next}`));

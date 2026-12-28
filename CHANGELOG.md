@@ -26,6 +26,8 @@
 
 ### Changed
 
+- The portal draws each workflow as a flow strip above its stage list, with an arrow for each catalog next step and branch lines below the row. A click on a box moves to that stage, and "Compare with" shows a second strip and names the skills that both use. The overview cards name the first and last skill and count the stages and gates instead of showing dots.
+- A workflow stage in the catalog accepts `gate: "human"` for a stage where a person approves or decides. The catalog validator refuses other values.
 - `pr-review` tells its facet sub-agents and its judges to say that they used an MCP server or tool only when their tool list holds it and they called it. The tools that a sub-agent gets do not change. The idea comes from codebase-memory-mcp (MIT).
 - `pr-review` reports how many lines of each changed file it read. A facet now returns one object with `findings` and `filesRead`, and a bare findings array stays valid as "not reported". The report has a "Lines read" table at every tier, with the highest count of all facets. A file with 0 lines read gets no finding, and an in-scope file of this kind is an approval-blocking gap. The counts are the statement of the reviewer, and no check measures them.
 - `vet-package` gives at most CAUTION when the scanner gave no report for any part, for example when SkillSpector is not installed. Before, a full read by the reader could give APPROVE. The report also shows the scanner version.

@@ -127,6 +127,12 @@ expectValidationFailure(
 );
 
 expectValidationFailure(
+  'unknown stage gate',
+  (root) => { const c = readCatalog(root); c.workflows[0].stages[0].gate = 'robot'; writeCatalog(root, c); },
+  /gate must be "human" when present/
+);
+
+expectValidationFailure(
   'broken workflow membership',
   (root) => { const c = readCatalog(root); c.skills[0].workflow_membership.push('missing-workflow'); writeCatalog(root, c); },
   /broken workflow reference/

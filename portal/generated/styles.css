@@ -286,10 +286,9 @@ h1.page-title { margin-bottom: 10px; font-size: clamp(26px, 2.8vw, 34px); letter
 .card-number, .capability-icon { display: grid; width: 30px; height: 30px; place-items: center; margin-bottom: 18px; border: 1px solid var(--accent-line); border-radius: 6px; background: var(--accent-soft); color: var(--accent-deep); font-size: 12px; font-weight: 600; }
 .start-card h2 { margin-bottom: 8px; font-size: 16px; letter-spacing: -.015em; }
 .start-card p { margin: 0; color: var(--muted); font-size: 13px; }
-.start-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.start-card-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
 .start-card-count { color: var(--ink); font-size: 12px; font-weight: 500; white-space: nowrap; }
-.stage-dots { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.stage-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tone-solid); }
+.start-card-path { min-width: 0; color: var(--muted); font-size: 12px; }
 .host-setup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .host-setup-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; background: var(--paper-raised); }
 .host-setup-card h3 { font-size: 16px; }
@@ -307,7 +306,7 @@ h1.page-title { margin-bottom: 10px; font-size: clamp(26px, 2.8vw, 34px); letter
 
 .capability-card, .tooling-card, .workflow-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); }
 .workflows { background: var(--page); }
-.workflow-list { display: grid; gap: 20px; }
+.workflow-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .workflow-card { overflow: hidden; box-shadow: inset 0 3px 0 var(--tone-solid); }
 .workflow-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
 .workflow-rail { position: sticky; top: 92px; display: grid; gap: 14px; min-width: 0; }
@@ -328,6 +327,28 @@ h1.page-title { margin-bottom: 10px; font-size: clamp(26px, 2.8vw, 34px); letter
 .workflow-start { min-height: 34px; border: 1px solid var(--accent); border-radius: 6px; padding: 6px 12px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 600; }
 .workflow-start:hover { border-color: var(--accent-deep); background: var(--accent-deep); }
 :root[data-theme="dark"] .workflow-start:hover { border-color: #5ad9a0; background: #5ad9a0; }
+.workflow-flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; border-top: 1px solid var(--line); padding: 14px 22px 16px; }
+.flow-scroll { min-width: 0; overflow-x: auto; }
+.flow-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.flow-strip { display: block; }
+.flow-box { fill: var(--paper-raised); stroke: var(--line-strong); stroke-width: 1.5; }
+.flow-gate { stroke: var(--ink); }
+.flow-line { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.flow-strip text { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.flow-strip .flow-number, .flow-strip .flow-decide, .flow-strip .flow-shared { fill: var(--muted); font-size: 11px; }
+.flow-strip .flow-shared { display: none; }
+.flow-strip .is-shared .flow-shared { display: inline; }
+.flow-primary .flow-stage { cursor: pointer; }
+.flow-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.flow-stage:focus-visible .flow-box, .flow-stage.is-current .flow-box { stroke: var(--accent); stroke-width: 3.5; }
+.flow-legend, .flow-compare-summary { margin: 0; color: var(--muted); font-size: 12px; }
+.flow-compare { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-size: 12px; font-weight: 600; }
+.flow-select { max-width: 100%; min-height: 34px; border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 8px; background: var(--paper-raised); color: var(--ink); font: inherit; }
+.flow-compare-slot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.flow-compare-slot:empty { display: none; }
+.flow-compare-name { margin: 0; font-size: 14px; }
+.stage-current { display: none; margin-bottom: 6px; border: 1px solid var(--accent); border-radius: 4px; padding: 1px 6px; color: var(--ink); font-size: 11px; font-weight: 600; }
+.workflow-stage.is-current .stage-current { display: inline-block; }
 .workflow-stages { display: grid; margin: 0; border-top: 1px solid var(--line); padding: 6px 22px 10px; background: var(--paper); list-style: none; }
 .workflow-stage { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1.25fr) minmax(220px, 1fr); column-gap: 18px; align-items: start; padding: 16px 0; }
 .workflow-stage + .workflow-stage::after { position: absolute; top: 0; right: 0; left: 42px; height: 1px; background: var(--line); content: ""; }
@@ -523,6 +544,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .workflow-heading { flex-basis: calc(100% - 55px); }
   .workflow-heading h2 { font-size: 18px; }
   .workflow-meta { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
+  .workflow-flow { padding: 12px 16px 14px; }
   .workflow-stages { padding: 4px 16px 8px; }
   .workflow-stage { grid-template-columns: 24px minmax(0, 1fr); column-gap: 14px; padding: 14px 0; }
   .stage-aside { grid-column: 2; margin-top: 10px; padding-top: 0; }

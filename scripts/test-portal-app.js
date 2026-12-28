@@ -5,7 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { build, normalizePortalPayload, plainText } = require('./build-portal');
+const { build, normalizePortalPayload, plainText, workflowFlow } = require('./build-portal');
 const { categoryBucketState, categorySkillIds, filterSkills, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState } = require('../portal/src/app');
 
 const payload = normalizePortalPayload();
@@ -42,6 +42,33 @@ assert.strictEqual(plainText('Use [Design a capability](arch-design.md) for a `N
 assert.deepStrictEqual(parseHash('#use-cases'), { type: 'use-cases', id: null }, 'a section hash of the earlier one-page portal should parse');
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'portal', 'src', 'app.js'), 'utf8');
 assert(appSource.includes('Copy failed'), 'copy rejection should report failure accurately');
+
+// Flow strips, with small fixture workflows.
+const fixtureFlow = (stages, names = []) => workflowFlow(
+  { id: 'fixture', name: 'Fixture', stages: stages.map(([skill, next, gate]) => ({ skill, next_steps: next, ...(gate ? { gate } : {}) })) },
+  new Map(names)
+);
+const matches = (svg, pattern) => Array.from(svg.matchAll(pattern), (match) => match.slice(1).join('-'));
+const arrows = (svg) => matches(svg, /data-from="(\d+)" data-to="(\d+)"/g);
+const branched = fixtureFlow([['a', ['b', 'c', 'elsewhere']], ['b', ['c']], ['c', [], 'human']]);
+assert.strictEqual(matches(branched, /class="flow-box[ "]/g).length, 3, 'one box for each stage');
+assert.strictEqual(matches(branched, /class="flow-line flow-branch"/g).length, 1, 'one branch line');
+assert.deepStrictEqual(arrows(branched).sort(), ['0-1', '0-2', '1-2'], 'a next skill outside the workflow has no line');
+assert(branched.includes('a can also lead to elsewhere, outside this workflow.'), 'the description names a next skill outside the workflow');
+assert(branched.includes('class="flow-box flow-gate"') && branched.includes('>you decide</text>'), 'a gate has its shape and its words');
+assert(branched.includes('Stages in order: 1. a; 2. b; 3. c (you decide).'), 'the description lists the stages in order');
+const markup = fixtureFlow([['x', []]], [['x', '<img src=x onerror=1>&"']]);
+assert(!markup.includes('<img') && markup.includes('&lt;img') && markup.includes('&amp;&quot;'), 'markup in a name stays text');
+assert.deepStrictEqual(arrows(fixtureFlow([['a', ['c']], ['b', ['c']], ['c', []]])).sort(), ['0-2', '1-2'], 'no arrow between neighbors that next_steps does not link');
+assert.deepStrictEqual(arrows(fixtureFlow([['a', []], ['b', []]])), ['0-1'], 'a stage with no next_steps leads to the next stage');
+const long = fixtureFlow(Array.from({ length: 13 }, (_, index) => [`s${index}`, index < 12 ? [`s${index + 1}`] : ['s0']]));
+const corners = matches(long, /<rect class="flow-box" x="(\d+)" y="(\d+)"/g);
+assert.strictEqual(new Set(corners).size, 13, 'no two boxes are at the same place');
+const rows = [...new Set(corners.map((corner) => corner.split('-')[1]))].map(Number);
+assert.strictEqual(rows.length, 2, 'more than 12 stages give two rows');
+assert(rows[1] - rows[0] >= Number(long.match(/<rect [^>]*height="(\d+)"/)[1]), 'the two rows do not overlap');
+assert.strictEqual(new Set(corners.map((corner) => corner.split('-')[0])).size, 7, 'the boxes of one row do not overlap');
+assert(arrows(long).includes('6-7') && arrows(long).includes('12-0'), 'the rows are linked');
 
 const tempOutput = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-toolbelt-portal-sentinel-'));
 try {

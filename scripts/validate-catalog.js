@@ -283,6 +283,7 @@ function validate(root = ROOT) {
         }
         if (!canonicalIds.has(stage.skill)) errors.push(`${prefix}: broken skill reference ${stage.skill}`);
         if (canonicalIds.has(stage.skill)) stageSkills.push(stage.skill);
+        if ('gate' in stage && stage.gate !== 'human') errors.push(`${prefix}: gate must be "human" when present`);
         if (!isNonEmptyString(stage.rationale)) errors.push(`${prefix}: rationale must be non-empty`);
         if (!isNonEmptyString(stage.example_invocation)) errors.push(`${prefix}: example_invocation must be non-empty`);
         if (!validateStringArray(errors, prefix, 'next_steps', stage.next_steps, true)) continue;

@@ -114,6 +114,145 @@ function loadUseCases(root, skillIds) {
     .map(({ order, ...useCase }) => useCase);
 }
 
+// A workflow strip: one box for each stage, an arrow for each catalog next step, and no other arrow.
+// Sizes are in pixels. The portal shows the SVG at this size and scrolls it sideways when it is wider.
+const FLOW = { boxWidth: 116, gap: 24, pad: 8, point: 10, lineHeight: 15, laneHeight: 10, chars: 13, maxRow: 12 };
+// Where a line leaves or enters a box, as a part of its width. All four differ, so vertical parts never merge.
+const FLOW_PORTS = { bottom: { from: 0.65, to: 0.25 }, top: { from: 0.85, to: 0.45 } };
+
+function escapeXml(value) {
+  return String(value).replace(/[&<>"']/g, (mark) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[mark]);
+}
+
+function wrapName(name) {
+  const lines = [];
+  let line = '';
+  for (const word of String(name).split(/\s+/).filter(Boolean)) {
+    if (line && `${line} ${word}`.length <= FLOW.chars) { line = `${line} ${word}`; continue; }
+    if (line) lines.push(line);
+    let rest = word;
+    while (rest.length > FLOW.chars) { lines.push(rest.slice(0, FLOW.chars)); rest = rest.slice(FLOW.chars); }
+    line = rest;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+// Give each horizontal part the first lane where it does not overlap or touch another one. Short spans go first.
+function assignLanes(edges) {
+  const lanes = [];
+  [...edges].sort((a, b) => (a.right - a.left) - (b.right - b.left) || a.left - b.left).forEach((edge) => {
+    let lane = lanes.findIndex((spans) => spans.every((span) => edge.right + 4 < span.left || edge.left - 4 > span.right));
+    if (lane < 0) lane = lanes.push([]) - 1;
+    lanes[lane].push(edge);
+    edge.lane = lane;
+  });
+  return lanes.length;
+}
+
+function workflowFlow(workflow, nameById) {
+  const { boxWidth, gap, pad, point, lineHeight, laneHeight } = FLOW;
+  const stages = workflow.stages;
+  const name = (skill) => nameById.get(skill) || skill;
+  const perRow = stages.length > FLOW.maxRow ? Math.ceil(stages.length / 2) : stages.length;
+  const names = stages.map((stage) => wrapName(name(stage.skill)));
+  // Number, name lines, "you decide", and "in both".
+  const boxHeight = 6 + lineHeight * (Math.max(...names.map((lines) => lines.length)) + 3) + 7;
+
+  const edges = [];
+  const outside = [];
+  stages.forEach((stage, from) => {
+    if (!stage.next_steps.length && from + 1 < stages.length) edges.push({ from, to: from + 1 });
+    stage.next_steps.forEach((skill) => {
+      const to = stages.findIndex((other) => other.skill === skill);
+      if (to < 0) outside.push({ from, skill });
+      else edges.push({ from, to });
+    });
+  });
+
+  const row = (index) => Math.floor(index / perRow);
+  const left = (index) => pad + (index % perRow) * (boxWidth + gap);
+  // Routed lines use the space below their top row: group 0 is below row one, group 1 below row two.
+  const groups = [[], []];
+  edges.forEach((edge) => {
+    edge.main = edge.to === edge.from + 1;
+    edge.straight = edge.main && row(edge.from) === row(edge.to);
+    if (edge.straight) return;
+    const group = Math.min(row(edge.from), row(edge.to));
+    edge.startSide = row(edge.from) > group ? 'top' : 'bottom';
+    edge.endSide = row(edge.to) > group ? 'top' : 'bottom';
+    edge.startX = left(edge.from) + Math.round(boxWidth * FLOW_PORTS[edge.startSide].from);
+    edge.endX = left(edge.to) + Math.round(boxWidth * FLOW_PORTS[edge.endSide].to);
+    edge.left = Math.min(edge.startX, edge.endX);
+    edge.right = Math.max(edge.startX, edge.endX);
+    groups[group].push(edge);
+  });
+  const laneCounts = groups.map(assignLanes);
+  const rowCount = row(stages.length - 1) + 1;
+  const rowTops = [pad];
+  const laneTops = [pad + boxHeight];
+  if (rowCount > 1) {
+    rowTops.push(laneTops[0] + Math.max(gap, (laneCounts[0] + 1) * laneHeight + 4));
+    laneTops.push(rowTops[1] + boxHeight);
+  }
+  const last = rowCount - 1;
+  const height = laneTops[last] + (laneCounts[last] ? (laneCounts[last] + 1) * laneHeight : 0) + pad;
+  const width = pad * 2 + perRow * boxWidth + (perRow - 1) * gap;
+
+  const paths = edges.map((edge) => {
+    let d;
+    if (edge.straight) {
+      const y = rowTops[row(edge.from)] + boxHeight / 2;
+      const end = left(edge.to);
+      d = `M${left(edge.from) + boxWidth} ${y}H${end}M${end - 6} ${y - 4}L${end} ${y}L${end - 6} ${y + 4}`;
+    } else {
+      const group = Math.min(row(edge.from), row(edge.to));
+      const laneY = laneTops[group] + (edge.lane + 1) * laneHeight;
+      const edgeY = (side, index) => rowTops[row(index)] + (side === 'top' ? 0 : boxHeight);
+      const end = edgeY(edge.endSide, edge.to);
+      const back = edge.endSide === 'top' ? -6 : 6;
+      d = `M${edge.startX} ${edgeY(edge.startSide, edge.from)}V${laneY}H${edge.endX}V${end}M${edge.endX - 4} ${end + back}L${edge.endX} ${end}L${edge.endX + 4} ${end + back}`;
+    }
+    return `<path class="flow-line ${edge.main ? 'flow-main' : 'flow-branch'}" data-from="${edge.from}" data-to="${edge.to}" d="${d}"/>`;
+  });
+
+  const boxes = stages.map((stage, index) => {
+    const x = left(index);
+    const y = rowTops[row(index)];
+    const middle = x + boxWidth / 2;
+    const isGate = stage.gate === 'human';
+    const shape = isGate
+      ? `<polygon class="flow-box flow-gate" points="${x},${y + boxHeight / 2} ${x + point},${y} ${x + boxWidth - point},${y} ${x + boxWidth},${y + boxHeight / 2} ${x + boxWidth - point},${y + boxHeight} ${x + point},${y + boxHeight}"/>`
+      : `<rect class="flow-box" x="${x}" y="${y}" width="${boxWidth}" height="${boxHeight}" rx="6"/>`;
+    const text = (className, line, value) => `<text class="${className}" x="${middle}" y="${y + 6 + lineHeight * line - 3}" text-anchor="middle">${escapeXml(value)}</text>`;
+    return [
+      `<g class="flow-stage" data-flow-stage="${index}" data-skill="${escapeXml(stage.skill)}">`,
+      shape,
+      text('flow-number', 1, index + 1),
+      ...names[index].map((value, line) => text('flow-name', line + 2, value)),
+      isGate ? text('flow-decide', names[index].length + 2, 'you decide') : '',
+      text('flow-shared', names[index].length + (isGate ? 3 : 2), 'in both'),
+      '</g>'
+    ].join('');
+  });
+
+  const order = stages.map((stage, index) => `${index + 1}. ${name(stage.skill)}${stage.gate === 'human' ? ' (you decide)' : ''}`);
+  const sentences = [`Stages in order: ${order.join('; ')}.`];
+  const branches = edges.filter((edge) => !edge.main).map((edge) => `${name(stages[edge.from].skill)} to ${name(stages[edge.to].skill)}`);
+  if (branches.length) sentences.push(`Branches: ${branches.join('; ')}.`);
+  outside.forEach(({ from, skill }) => sentences.push(`${name(stages[from].skill)} can also lead to ${name(skill)}, outside this workflow.`));
+
+  const id = `flow-${escapeXml(workflow.id)}`;
+  return [
+    `<svg class="flow-strip" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${id}-title" aria-describedby="${id}-desc">`,
+    `<title id="${id}-title">${escapeXml(workflow.name)} flow</title>`,
+    `<desc id="${id}-desc">${escapeXml(sentences.join(' '))}</desc>`,
+    ...paths,
+    ...boxes,
+    '</svg>'
+  ].join('');
+}
+
 function normalizePortalPayload(root = ROOT) {
   const errors = validate(root);
   if (errors.length) throw new Error(`Catalog validation failed before portal build:\n${errors.join('\n')}`);
@@ -145,6 +284,7 @@ function normalizePortalPayload(root = ROOT) {
       source_url: `${REPOSITORY_URL}/blob/main/${canonical.skill_path}`
     };
   });
+  const nameById = new Map(skills.map((skill) => [skill.id, skill.display_name]));
   return {
     generated_from: 'catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml',
     repository_url: REPOSITORY_URL,
@@ -158,7 +298,7 @@ function normalizePortalPayload(root = ROOT) {
     workflow_membership_note: hostPolicy.workflow_membership_note,
     surface_note: catalog.catalog.surface_note,
     skills,
-    workflows: catalog.workflows,
+    workflows: catalog.workflows.map((workflow) => ({ ...workflow, flow_svg: workflowFlow(workflow, nameById) })),
     use_cases: loadUseCases(root, new Set(skills.map((skill) => skill.id))),
     tooling_audit: catalog.tooling_audit
   };
@@ -195,4 +335,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { build, normalizePortalPayload, plainText, prepareOutputDirectory, renderPage, GENERATED_FILES, PAGES, REPOSITORY_URL };
+module.exports = { build, normalizePortalPayload, plainText, prepareOutputDirectory, renderPage, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };

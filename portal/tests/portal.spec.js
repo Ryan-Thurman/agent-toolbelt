@@ -18,6 +18,8 @@ async function capture(page, testInfo, name) {
 }
 
 async function checkAccessibility(page, testInfo, name) {
+  // With reduced motion, each element changes to the dark theme through a short transition. Scan the final colors.
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   await testInfo.attach(`${name}-accessibility`, {
     body: JSON.stringify({ violations: results.violations, incomplete: results.incomplete }, null, 2),
@@ -567,7 +569,8 @@ test('what changed shows each release with counts and before and after cards', a
 });
 
 test('what changed filter hides groups and keeps them for the browser search', async ({ page }, testInfo) => {
-  await page.goto(fixturePortal(testInfo)('changes.html'));
+  const url = fixturePortal(testInfo)('changes.html');
+  await page.goto(url);
   const chips = page.locator('#change-filters');
   const groups = page.locator('.change-group');
   const hidden = () => groups.evaluateAll((elements) => elements.map((element) => element.getAttribute('hidden')));
@@ -581,8 +584,8 @@ test('what changed filter hides groups and keeps them for the browser search', a
   await expect(page.locator('.change-release h2').nth(1)).toBeVisible();
   await checkAccessibility(page, testInfo, 'changes-fixture-filtered');
 
-  // Use Chromium's native search instead of dispatching a synthetic beforematch event.
-  expect(await page.evaluate(() => window.find('screenshot-to-code'))).toBe(true);
+  // A text link uses the search of the browser, which opens hidden="until-found". window.find() does not open it.
+  await page.goto(`${url}#:~:text=finds%20code`);
   await expect(chips.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
   expect(await hidden()).toEqual([null, null, null, null]);
 });

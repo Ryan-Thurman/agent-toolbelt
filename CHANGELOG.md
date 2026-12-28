@@ -4,6 +4,8 @@
 
 ### Changed
 
+- The portal build leaves the "Unreleased" part of this changelog out of `portal/generated`, and `node scripts/build-portal.js --unreleased` writes a preview with it to `.atb-work/portal/preview`.
+  Before: The committed portal held the "Unreleased" entries, so each new entry also changed `portal/generated/data.js`.
 - The portal ranks skill search results by where each word matches: the name first, then tags, then the "use when" rules, then outputs and prompts, then the rest. The first result says where it matched, including outputs, prompts, and other skill text. Common words such as "how" and "the" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.
   Before: Results kept the catalog order, a short word also matched inside other words, and the search field was below the introduction.
 - The portal skill dialog starts with the name, one line, and the invocation for the host that you choose, with an example prompt and a copy button. A new "What it touches" block shows what goes in, what comes out, and the `touches` lists of the catalog. A strip for each workflow shows the skills before and after the skill, in place of the workflow membership and related skill lists. A skill that is not a stage of a workflow still shows its related skills.

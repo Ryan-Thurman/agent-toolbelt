@@ -53,7 +53,8 @@ function releaseRecord({ version, released, intro, groups }) {
 
 // The "What changed" page shows CHANGELOG.md: releases, groups, and entries, in file order. An entry
 // of "Changed" has a "before" text only from an indented "Before:" line directly below its first line.
-function readChangelog(text) {
+// "Unreleased" is left out unless asked for, so a new entry there changes no committed file.
+function readChangelog(text, { unreleased = false } = {}) {
   const releases = [];
   let release = null;
   let group = null;
@@ -93,7 +94,7 @@ function readChangelog(text) {
       entry.items[item] += ` ${line.trim()}`;
     }
   }
-  return releases.filter((found) => found.version || found.groups.size).map(releaseRecord);
+  return releases.filter((found) => found.version || (unreleased && found.groups.size)).map(releaseRecord);
 }
 
 // The word on a skill card: the skill is the first code name of an entry in one of the two newest
@@ -414,7 +415,7 @@ function skillNeighbors(skillId, workflows, nameById) {
   });
 }
 
-function normalizePortalPayload(root = ROOT) {
+function normalizePortalPayload(root = ROOT, options = {}) {
   const release = readRelease(root);
   const errors = validate(root);
   if (errors.length) throw new Error(`Catalog validation failed before portal build:\n${errors.join('\n')}`);
@@ -423,7 +424,7 @@ function normalizePortalPayload(root = ROOT) {
   const canonicalById = new Map(canonicalResult.skills.map((skill) => [skill.id, skill]));
   const hostPolicy = catalog.catalog.host_compatibility;
   const nameById = new Map(canonicalResult.skills.map((skill) => [skill.id, skill.display_name]));
-  const releases = readChangelog(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'));
+  const releases = readChangelog(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), options);
   const skills = catalog.skills.map((entry) => {
     const canonical = canonicalById.get(entry.id);
     return {
@@ -473,10 +474,10 @@ function normalizePortalPayload(root = ROOT) {
   };
 }
 
-function build(outputDirectory, root = ROOT) {
+function build(outputDirectory, root = ROOT, options = {}) {
   const sourceDirectory = path.join(root, 'portal', 'src');
   const output = path.resolve(outputDirectory || path.join(root, 'portal', 'generated'));
-  const payload = normalizePortalPayload(root);
+  const payload = normalizePortalPayload(root, options);
   if ([path.resolve(root), path.resolve(path.join(root, 'portal')), path.resolve(sourceDirectory)].includes(output)) {
     throw new Error('Refusing to use the repository root, portal directory, or portal source directory as generated output');
   }
@@ -492,9 +493,13 @@ function build(outputDirectory, root = ROOT) {
 }
 
 function main() {
-  const output = process.argv[2] || path.join(ROOT, 'portal', 'generated');
+  const args = process.argv.slice(2);
+  const unreleased = args.includes('--unreleased');
   try {
-    const result = build(output, ROOT);
+    // The preview takes no output path, so unreleased entries cannot reach portal/generated.
+    if (unreleased && args.length > 1) throw new Error('--unreleased takes no other argument: the preview goes to .atb-work/portal/preview');
+    const output = unreleased ? path.join(ROOT, '.atb-work', 'portal', 'preview') : args[0] || path.join(ROOT, 'portal', 'generated');
+    const result = build(output, ROOT, { unreleased });
     console.log(`Built portal: ${path.relative(ROOT, result.output)} (${result.payload.skills.length} skills, ${result.payload.workflows.length} workflows)`);
   } catch (error) {
     console.error(error.message);

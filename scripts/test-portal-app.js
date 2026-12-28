@@ -5,8 +5,8 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { build, normalizePortalPayload, plainText, workflowFlow } = require('./build-portal');
-const { categoryBucketState, categorySkillIds, filterSkills, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState } = require('../portal/src/app');
+const { build, normalizePortalPayload, plainText, skillNeighbors, workflowFlow } = require('./build-portal');
+const { categoryBucketState, categorySkillIds, filterSkills, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose } = require('../portal/src/app');
 
 const payload = normalizePortalPayload();
 
@@ -69,6 +69,24 @@ assert.strictEqual(rows.length, 2, 'more than 12 stages give two rows');
 assert(rows[1] - rows[0] >= Number(long.match(/<rect [^>]*height="(\d+)"/)[1]), 'the two rows do not overlap');
 assert.strictEqual(new Set(corners.map((corner) => corner.split('-')[0])).size, 7, 'the boxes of one row do not overlap');
 assert(arrows(long).includes('6-7') && arrows(long).includes('12-0'), 'the rows are linked');
+
+// Neighbor strips of the skill dialog.
+const fixtureNear = (skill, names = []) => skillNeighbors(skill, [{
+  id: 'fixture',
+  name: 'Fixture',
+  stages: [{ skill: 'a', next_steps: ['b'] }, { skill: 'b', next_steps: ['c', 'elsewhere'] }, { skill: 'c', next_steps: [] }]
+}], new Map(names));
+const [near] = fixtureNear('b', [['a', 'Alpha'], ['c', 'Gamma']]);
+assert.deepStrictEqual([near.before, near.after], [['a'], ['c', 'elsewhere']], 'the strip names the skill before and after');
+assert(near.svg.includes('Before: Alpha. After: Gamma, elsewhere.') && ['>Alpha</text>', '>Gamma</text>', 'href="#skill/a"'].every((part) => near.svg.includes(part)), 'the strip shows and links its neighbors');
+assert(fixtureNear('a')[0].svg.includes('Before: none. After: b.'), 'an empty side says none');
+assert.deepStrictEqual(fixtureNear('elsewhere'), [], 'a skill in no stage has no strip');
+const nearMarkup = fixtureNear('b', [['a', '<img src=x>&"']])[0].svg;
+assert(!nearMarkup.includes('<img') && nearMarkup.includes('&lt;img'), 'markup in a neighbor name stays text');
+
+assert.strictEqual(extraPurpose('Find drift:  docs that no longer match. Report only.', 'docs that no longer match'), '', 'a purpose that the description says is not repeated');
+assert.strictEqual(extraPurpose('Review a diff.', 'Find defects before merge.'), 'Find defects before merge.', 'a different purpose stays');
+assert.strictEqual(extraPurpose('Plan phases.', 'Plan phase'), 'Plan phase', 'a part of a word is not the same words');
 
 const tempOutput = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-toolbelt-portal-sentinel-'));
 try {

@@ -216,6 +216,42 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "feature-delivery",
+          "name": "Feature delivery",
+          "before": [
+            "story-refinement"
+          ],
+          "after": [
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-bdd-scenarios-feature-delivery-title\" aria-describedby=\"near-bdd-scenarios-feature-delivery-desc\"><title id=\"near-bdd-scenarios-feature-delivery-title\">BDD Scenarios in Feature delivery</title><desc id=\"near-bdd-scenarios-feature-delivery-desc\">Before: Story Refinement. After: Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Refinement</text></g></a><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">BDD Scenarios</text></g><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        },
+        {
+          "workflow": "feature-refinement",
+          "name": "Feature refinement",
+          "before": [
+            "story-refinement",
+            "test-case-design"
+          ],
+          "after": [
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-bdd-scenarios-feature-refinement-title\" aria-describedby=\"near-bdd-scenarios-feature-refinement-desc\"><title id=\"near-bdd-scenarios-feature-refinement-title\">BDD Scenarios in Feature refinement</title><desc id=\"near-bdd-scenarios-feature-refinement-desc\">Before: Story Refinement, Test Case Design. After: Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 43H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M108 93H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V68H252M246 64L252 68L246 72\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Refinement</text></g></a><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"90\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Design</text></g></a><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">BDD Scenarios</text></g><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"65\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"80\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        },
+        {
+          "workflow": "idea-to-release",
+          "name": "Idea to release",
+          "before": [
+            "story-refinement"
+          ],
+          "after": [
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-bdd-scenarios-idea-to-release-title\" aria-describedby=\"near-bdd-scenarios-idea-to-release-desc\"><title id=\"near-bdd-scenarios-idea-to-release-title\">BDD Scenarios in Idea to release</title><desc id=\"near-bdd-scenarios-idea-to-release-desc\">Before: Story Refinement. After: Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Refinement</text></g></a><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">BDD Scenarios</text></g><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/bdd-scenarios/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/bdd-scenarios/SKILL.md"
     },
@@ -298,6 +334,27 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "bug-fixing",
+          "name": "Bug fixing",
+          "before": [],
+          "after": [
+            "cover"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"53\" viewBox=\"0 0 360 53\" role=\"group\" aria-labelledby=\"near-bug-to-fix-bug-fixing-title\" aria-describedby=\"near-bug-to-fix-bug-fixing-desc\"><title id=\"near-bug-to-fix-bug-fixing-title\">Bug To Fix in Bug fixing</title><desc id=\"near-bug-to-fix-bug-fixing-desc\">Before: none. After: Cover.</desc><path class=\"flow-line\" d=\"M232 35.5H242V35.5H252M246 31.5L252 35.5L246 39.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"bug-to-fix\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">Bug To Fix</text></g><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Cover</text></g></a><text class=\"flow-number\" x=\"56\" y=\"39.5\" text-anchor=\"middle\">none</text></svg>"
+        },
+        {
+          "workflow": "incident-follow-up",
+          "name": "Incident follow-up",
+          "before": [],
+          "after": [
+            "reliability-review",
+            "pr-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-bug-to-fix-incident-follow-up-title\" aria-describedby=\"near-bug-to-fix-incident-follow-up-desc\"><title id=\"near-bug-to-fix-incident-follow-up-title\">Bug To Fix in Incident follow-up</title><desc id=\"near-bug-to-fix-incident-follow-up-desc\">Before: none. After: Reliability Review, PR Review.</desc><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"bug-to-fix\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">Bug To Fix</text></g><a href=\"#skill/reliability-review\" aria-label=\"Reliability Review\"><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Review</text></g></a><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"97.5\" text-anchor=\"middle\">PR Review</text></g></a><text class=\"flow-number\" x=\"56\" y=\"72\" text-anchor=\"middle\">none</text></svg>"
+        }
+      ],
       "source_path": "skills/bug-to-fix/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/bug-to-fix/SKILL.md"
     },
@@ -376,6 +433,52 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "feature-delivery",
+          "name": "Feature delivery",
+          "before": [],
+          "after": [
+            "pr-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-code-quality-gate-feature-delivery-title\" aria-describedby=\"near-code-quality-gate-feature-delivery-desc\"><title id=\"near-code-quality-gate-feature-delivery-title\">Code Quality Gate in Feature delivery</title><desc id=\"near-code-quality-gate-feature-delivery-desc\">Before: none. After: PR Review.</desc><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Gate</text></g><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">PR Review</text></g></a><text class=\"flow-number\" x=\"56\" y=\"47\" text-anchor=\"middle\">none</text></svg>"
+        },
+        {
+          "workflow": "bug-fixing",
+          "name": "Bug fixing",
+          "before": [
+            "cover",
+            "webapp-testing"
+          ],
+          "after": [
+            "pr-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-code-quality-gate-bug-fixing-title\" aria-describedby=\"near-code-quality-gate-bug-fixing-desc\"><title id=\"near-code-quality-gate-bug-fixing-title\">Code Quality Gate in Bug fixing</title><desc id=\"near-code-quality-gate-bug-fixing-desc\">Before: Cover, Webapp Testing. After: PR Review.</desc><path class=\"flow-line\" d=\"M108 43H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M108 93H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V68H252M246 64L252 68L246 72\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">Cover</text></g></a><a href=\"#skill/webapp-testing\" aria-label=\"Webapp Testing\"><g class=\"near-stage\" data-skill=\"webapp-testing\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"90\" text-anchor=\"middle\">Webapp</text><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Testing</text></g></a><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"65\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Gate</text></g><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"252\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"72.5\" text-anchor=\"middle\">PR Review</text></g></a></svg>"
+        },
+        {
+          "workflow": "codebase-improvement",
+          "name": "Technical health and modernization",
+          "before": [
+            "retrofit",
+            "cover"
+          ],
+          "after": [
+            "pr-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-code-quality-gate-codebase-improvement-title\" aria-describedby=\"near-code-quality-gate-codebase-improvement-desc\"><title id=\"near-code-quality-gate-codebase-improvement-title\">Code Quality Gate in Technical health and modernization</title><desc id=\"near-code-quality-gate-codebase-improvement-desc\">Before: Retrofit, Cover. After: PR Review.</desc><path class=\"flow-line\" d=\"M108 43H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M108 93H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V68H252M246 64L252 68L246 72\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/retrofit\" aria-label=\"Retrofit\"><g class=\"near-stage\" data-skill=\"retrofit\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">Retrofit</text></g></a><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"97.5\" text-anchor=\"middle\">Cover</text></g></a><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"65\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Gate</text></g><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"252\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"72.5\" text-anchor=\"middle\">PR Review</text></g></a></svg>"
+        },
+        {
+          "workflow": "security-sensitive-change",
+          "name": "System design, security, and reliability",
+          "before": [
+            "security-audit"
+          ],
+          "after": [
+            "pr-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-code-quality-gate-security-sensitive-change-title\" aria-describedby=\"near-code-quality-gate-security-sensitive-change-desc\"><title id=\"near-code-quality-gate-security-sensitive-change-title\">Code Quality Gate in System design, security, and reliability</title><desc id=\"near-code-quality-gate-security-sensitive-change-desc\">Before: Security Audit. After: PR Review.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/security-audit\" aria-label=\"Security Audit\"><g class=\"near-stage\" data-skill=\"security-audit\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Security</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Audit</text></g></a><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Gate</text></g><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">PR Review</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/code-quality-gate/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/code-quality-gate/SKILL.md"
     },
@@ -452,6 +555,57 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "bug-fixing",
+          "name": "Bug fixing",
+          "before": [
+            "bug-to-fix"
+          ],
+          "after": [
+            "webapp-testing",
+            "code-quality-gate"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-cover-bug-fixing-title\" aria-describedby=\"near-cover-bug-fixing-desc\"><title id=\"near-cover-bug-fixing-title\">Cover in Bug fixing</title><desc id=\"near-cover-bug-fixing-desc\">Before: Bug To Fix. After: Webapp Testing, Code Quality Gate.</desc><path class=\"flow-line\" d=\"M108 68H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/bug-to-fix\" aria-label=\"Bug To Fix\"><g class=\"near-stage\" data-skill=\"bug-to-fix\"><rect class=\"flow-box\" x=\"4\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"72.5\" text-anchor=\"middle\">Bug To Fix</text></g></a><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">Cover</text></g><a href=\"#skill/webapp-testing\" aria-label=\"Webapp Testing\"><g class=\"near-stage\" data-skill=\"webapp-testing\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Webapp</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Testing</text></g></a><a href=\"#skill/code-quality-gate\" aria-label=\"Code Quality Gate\"><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Gate</text></g></a></svg>"
+        },
+        {
+          "workflow": "codebase-improvement",
+          "name": "Technical health and modernization",
+          "before": [
+            "tech-backlog-assessment",
+            "simplify-code",
+            "retrofit"
+          ],
+          "after": [
+            "code-quality-gate"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"168\" viewBox=\"0 0 360 168\" role=\"group\" aria-labelledby=\"near-cover-codebase-improvement-title\" aria-describedby=\"near-cover-codebase-improvement-desc\"><title id=\"near-cover-codebase-improvement-title\">Cover in Technical health and modernization</title><desc id=\"near-cover-codebase-improvement-desc\">Before: Tech Backlog Assessment, Simplify Code, Retrofit. After: Code Quality Gate.</desc><path class=\"flow-line\" d=\"M108 43H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M108 93H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M108 143H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M232 93H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/tech-backlog-assessment\" aria-label=\"Tech Backlog Assessment\"><g class=\"near-stage\" data-skill=\"tech-backlog-assessment\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Tech Backlog</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Assessment</text></g></a><a href=\"#skill/simplify-code\" aria-label=\"Simplify Code\"><g class=\"near-stage\" data-skill=\"simplify-code\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"97.5\" text-anchor=\"middle\">Simplify Code</text></g></a><a href=\"#skill/retrofit\" aria-label=\"Retrofit\"><g class=\"near-stage\" data-skill=\"retrofit\"><rect class=\"flow-box\" x=\"4\" y=\"122\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"147.5\" text-anchor=\"middle\">Retrofit</text></g></a><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box near-current\" x=\"128\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"97.5\" text-anchor=\"middle\">Cover</text></g><a href=\"#skill/code-quality-gate\" aria-label=\"Code Quality Gate\"><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Gate</text></g></a></svg>"
+        },
+        {
+          "workflow": "security-sensitive-change",
+          "name": "System design, security, and reliability",
+          "before": [
+            "failure-scenario-design",
+            "phased-delivery",
+            "test-case-design"
+          ],
+          "after": [
+            "security-audit"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"213\" viewBox=\"0 0 360 213\" role=\"group\" aria-labelledby=\"near-cover-security-sensitive-change-title\" aria-describedby=\"near-cover-security-sensitive-change-desc\"><title id=\"near-cover-security-sensitive-change-title\">Cover in System design, security, and reliability</title><desc id=\"near-cover-security-sensitive-change-desc\">Before: Failure Scenario Design, Phased Delivery, Test Case Design. After: Security Audit.</desc><path class=\"flow-line\" d=\"M108 50.5H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M108 115.5H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M108 180.5H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M232 115.5H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/failure-scenario-design\" aria-label=\"Failure Scenario Design\"><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"56\" y=\"70\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"4\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"112.5\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"56\" y=\"127.5\" text-anchor=\"middle\">Delivery</text></g></a><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"4\" y=\"152\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"177.5\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"56\" y=\"192.5\" text-anchor=\"middle\">Design</text></g></a><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box near-current\" x=\"128\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"120\" text-anchor=\"middle\">Cover</text></g><a href=\"#skill/security-audit\" aria-label=\"Security Audit\"><g class=\"near-stage\" data-skill=\"security-audit\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"112.5\" text-anchor=\"middle\">Security</text><text class=\"flow-name\" x=\"304\" y=\"127.5\" text-anchor=\"middle\">Audit</text></g></a></svg>"
+        },
+        {
+          "workflow": "incident-follow-up",
+          "name": "Incident follow-up",
+          "before": [
+            "test-case-design"
+          ],
+          "after": [
+            "pr-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-cover-incident-follow-up-title\" aria-describedby=\"near-cover-incident-follow-up-desc\"><title id=\"near-cover-incident-follow-up-title\">Cover in Incident follow-up</title><desc id=\"near-cover-incident-follow-up-desc\">Before: Test Case Design. After: PR Review.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Design</text></g></a><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">Cover</text></g><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">PR Review</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/cover/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/cover/SKILL.md"
     },
@@ -526,6 +680,18 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "codebase-improvement",
+          "name": "Technical health and modernization",
+          "before": [],
+          "after": [
+            "simplify-code",
+            "retrofit"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"88\" viewBox=\"0 0 360 88\" role=\"group\" aria-labelledby=\"near-crap-analysis-codebase-improvement-title\" aria-describedby=\"near-crap-analysis-codebase-improvement-desc\"><title id=\"near-crap-analysis-codebase-improvement-title\">CRAP Analysis in Technical health and modernization</title><desc id=\"near-crap-analysis-codebase-improvement-desc\">Before: none. After: Simplify Code, Retrofit.</desc><path class=\"flow-line\" d=\"M232 53H242V35.5H252M246 31.5L252 35.5L246 39.5\"/><path class=\"flow-line\" d=\"M232 53H242V70.5H252M246 66.5L252 70.5L246 74.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"crap-analysis\"><rect class=\"flow-box near-current\" x=\"128\" y=\"39.5\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"57.5\" text-anchor=\"middle\">CRAP Analysis</text></g><a href=\"#skill/simplify-code\" aria-label=\"Simplify Code\"><g class=\"near-stage\" data-skill=\"simplify-code\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Simplify Code</text></g></a><a href=\"#skill/retrofit\" aria-label=\"Retrofit\"><g class=\"near-stage\" data-skill=\"retrofit\"><rect class=\"flow-box\" x=\"252\" y=\"57\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"75\" text-anchor=\"middle\">Retrofit</text></g></a><text class=\"flow-number\" x=\"56\" y=\"57\" text-anchor=\"middle\">none</text></svg>"
+        }
+      ],
       "source_path": "skills/crap-analysis/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/crap-analysis/SKILL.md"
     },
@@ -594,6 +760,45 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "security-sensitive-change",
+          "name": "System design, security, and reliability",
+          "before": [
+            "reliability-review"
+          ],
+          "after": [
+            "phased-delivery",
+            "test-case-design",
+            "cover"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"213\" viewBox=\"0 0 360 213\" role=\"group\" aria-labelledby=\"near-failure-scenario-design-security-sensitive-change-title\" aria-describedby=\"near-failure-scenario-design-security-sensitive-change-desc\"><title id=\"near-failure-scenario-design-security-sensitive-change-title\">Failure Scenario Design in System design, security, and reliability</title><desc id=\"near-failure-scenario-design-security-sensitive-change-desc\">Before: Reliability Review. After: Phased Delivery, Test Case Design, Cover.</desc><path class=\"flow-line\" d=\"M108 115.5H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M232 115.5H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><path class=\"flow-line\" d=\"M232 115.5H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><path class=\"flow-line\" d=\"M232 115.5H242V180.5H252M246 176.5L252 180.5L246 184.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/reliability-review\" aria-label=\"Reliability Review\"><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box\" x=\"4\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"112.5\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"56\" y=\"127.5\" text-anchor=\"middle\">Review</text></g></a><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box near-current\" x=\"128\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"105\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"180\" y=\"120\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"180\" y=\"135\" text-anchor=\"middle\">Design</text></g><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"62.5\" text-anchor=\"middle\">Delivery</text></g></a><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"112.5\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"304\" y=\"127.5\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"252\" y=\"152\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"185\" text-anchor=\"middle\">Cover</text></g></a></svg>"
+        },
+        {
+          "workflow": "production-readiness",
+          "name": "Production readiness",
+          "before": [
+            "reliability-review"
+          ],
+          "after": [
+            "reliability-review",
+            "ship-it"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"148\" viewBox=\"0 0 360 148\" role=\"group\" aria-labelledby=\"near-failure-scenario-design-production-readiness-title\" aria-describedby=\"near-failure-scenario-design-production-readiness-desc\"><title id=\"near-failure-scenario-design-production-readiness-title\">Failure Scenario Design in Production readiness</title><desc id=\"near-failure-scenario-design-production-readiness-desc\">Before: Reliability Review. After: Reliability Review, Ship It.</desc><path class=\"flow-line\" d=\"M108 83H118V83H128M122 79L128 83L122 87\"/><path class=\"flow-line\" d=\"M232 83H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><path class=\"flow-line\" d=\"M232 83H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/reliability-review\" aria-label=\"Reliability Review\"><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box\" x=\"4\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"80\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"56\" y=\"95\" text-anchor=\"middle\">Review</text></g></a><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box near-current\" x=\"128\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"180\" y=\"87.5\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"180\" y=\"102.5\" text-anchor=\"middle\">Design</text></g><a href=\"#skill/reliability-review\" aria-label=\"Reliability Review\"><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"304\" y=\"62.5\" text-anchor=\"middle\">Review</text></g></a><a href=\"#skill/ship-it\" aria-label=\"Ship It\"><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"120\" text-anchor=\"middle\">Ship It</text></g></a></svg>"
+        },
+        {
+          "workflow": "incident-follow-up",
+          "name": "Incident follow-up",
+          "before": [
+            "reliability-review"
+          ],
+          "after": [
+            "test-case-design",
+            "bdd-scenarios"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"148\" viewBox=\"0 0 360 148\" role=\"group\" aria-labelledby=\"near-failure-scenario-design-incident-follow-up-title\" aria-describedby=\"near-failure-scenario-design-incident-follow-up-desc\"><title id=\"near-failure-scenario-design-incident-follow-up-title\">Failure Scenario Design in Incident follow-up</title><desc id=\"near-failure-scenario-design-incident-follow-up-desc\">Before: Reliability Review. After: Test Case Design, BDD Scenarios.</desc><path class=\"flow-line\" d=\"M108 83H118V83H128M122 79L128 83L122 87\"/><path class=\"flow-line\" d=\"M232 83H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><path class=\"flow-line\" d=\"M232 83H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/reliability-review\" aria-label=\"Reliability Review\"><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box\" x=\"4\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"80\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"56\" y=\"95\" text-anchor=\"middle\">Review</text></g></a><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box near-current\" x=\"128\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"180\" y=\"87.5\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"180\" y=\"102.5\" text-anchor=\"middle\">Design</text></g><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"304\" y=\"62.5\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/bdd-scenarios\" aria-label=\"BDD Scenarios\"><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"120\" text-anchor=\"middle\">BDD Scenarios</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/failure-scenario-design/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/failure-scenario-design/SKILL.md"
     },
@@ -654,6 +859,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/handoff/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/handoff/SKILL.md"
     },
@@ -714,6 +920,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/phase-context-workflow/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/phase-context-workflow/SKILL.md"
     },
@@ -797,6 +1004,19 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "pr-review",
+          "name": "Pull request review",
+          "before": [
+            "pr-improve"
+          ],
+          "after": [
+            "pr-review-reply"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-phase-gate-pr-review-title\" aria-describedby=\"near-phase-gate-pr-review-desc\"><title id=\"near-phase-gate-pr-review-title\">Phase Gate in Pull request review</title><desc id=\"near-phase-gate-pr-review-desc\">Before: PR Improve. After: PR Review Reply.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/pr-improve\" aria-label=\"PR Improve\"><g class=\"near-stage\" data-skill=\"pr-improve\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">PR Improve</text></g></a><g class=\"near-stage\" data-skill=\"phase-gate\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">Phase Gate</text></g><a href=\"#skill/pr-review-reply\" aria-label=\"PR Review Reply\"><g class=\"near-stage\" data-skill=\"pr-review-reply\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">PR Review</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Reply</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/phase-gate/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/phase-gate/SKILL.md"
     },
@@ -896,6 +1116,73 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "product-learning",
+          "name": "Product decisions and learning",
+          "before": [
+            "shape-up"
+          ],
+          "after": [
+            "ship-it",
+            "product-outcome-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"148\" viewBox=\"0 0 360 148\" role=\"group\" aria-labelledby=\"near-phased-delivery-product-learning-title\" aria-describedby=\"near-phased-delivery-product-learning-desc\"><title id=\"near-phased-delivery-product-learning-title\">Phased Delivery in Product decisions and learning</title><desc id=\"near-phased-delivery-product-learning-desc\">Before: Shape Up. After: Ship It, Product Outcome Review.</desc><path class=\"flow-line\" d=\"M108 83H118V83H128M122 79L128 83L122 87\"/><path class=\"flow-line\" d=\"M232 83H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><path class=\"flow-line\" d=\"M232 83H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/shape-up\" aria-label=\"Shape Up\"><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box\" x=\"4\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"87.5\" text-anchor=\"middle\">Shape Up</text></g></a><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box near-current\" x=\"128\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"180\" y=\"95\" text-anchor=\"middle\">Delivery</text></g><a href=\"#skill/ship-it\" aria-label=\"Ship It\"><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Ship It</text></g></a><a href=\"#skill/product-outcome-review\" aria-label=\"Product Outcome Review\"><g class=\"near-stage\" data-skill=\"product-outcome-review\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"304\" y=\"120\" text-anchor=\"middle\">Outcome</text><text class=\"flow-name\" x=\"304\" y=\"135\" text-anchor=\"middle\">Review</text></g></a></svg>"
+        },
+        {
+          "workflow": "feature-delivery",
+          "name": "Feature delivery",
+          "before": [
+            "shape-up",
+            "story-refinement",
+            "bdd-scenarios"
+          ],
+          "after": [
+            "pr-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"168\" viewBox=\"0 0 360 168\" role=\"group\" aria-labelledby=\"near-phased-delivery-feature-delivery-title\" aria-describedby=\"near-phased-delivery-feature-delivery-desc\"><title id=\"near-phased-delivery-feature-delivery-title\">Phased Delivery in Feature delivery</title><desc id=\"near-phased-delivery-feature-delivery-desc\">Before: Shape Up, Story Refinement, BDD Scenarios. After: PR Review.</desc><path class=\"flow-line\" d=\"M108 43H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M108 93H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M108 143H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M232 93H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/shape-up\" aria-label=\"Shape Up\"><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">Shape Up</text></g></a><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"90\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Refinement</text></g></a><a href=\"#skill/bdd-scenarios\" aria-label=\"BDD Scenarios\"><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box\" x=\"4\" y=\"122\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"147.5\" text-anchor=\"middle\">BDD Scenarios</text></g></a><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box near-current\" x=\"128\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"90\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"180\" y=\"105\" text-anchor=\"middle\">Delivery</text></g><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"97.5\" text-anchor=\"middle\">PR Review</text></g></a></svg>"
+        },
+        {
+          "workflow": "feature-refinement",
+          "name": "Feature refinement",
+          "before": [
+            "story-refinement",
+            "test-case-design",
+            "bdd-scenarios",
+            "ticket-sync"
+          ],
+          "after": [
+            "code-quality-gate"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"218\" viewBox=\"0 0 360 218\" role=\"group\" aria-labelledby=\"near-phased-delivery-feature-refinement-title\" aria-describedby=\"near-phased-delivery-feature-refinement-desc\"><title id=\"near-phased-delivery-feature-refinement-title\">Phased Delivery in Feature refinement</title><desc id=\"near-phased-delivery-feature-refinement-desc\">Before: Story Refinement, Test Case Design, BDD Scenarios, Ticket Sync. After: Code Quality Gate.</desc><path class=\"flow-line\" d=\"M108 43H118V118H128M122 114L128 118L122 122\"/><path class=\"flow-line\" d=\"M108 93H118V118H128M122 114L128 118L122 122\"/><path class=\"flow-line\" d=\"M108 143H118V118H128M122 114L128 118L122 122\"/><path class=\"flow-line\" d=\"M108 193H118V118H128M122 114L128 118L122 122\"/><path class=\"flow-line\" d=\"M232 118H242V118H252M246 114L252 118L246 122\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Refinement</text></g></a><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"90\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/bdd-scenarios\" aria-label=\"BDD Scenarios\"><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box\" x=\"4\" y=\"122\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"147.5\" text-anchor=\"middle\">BDD Scenarios</text></g></a><a href=\"#skill/ticket-sync\" aria-label=\"Ticket Sync\"><g class=\"near-stage\" data-skill=\"ticket-sync\"><rect class=\"flow-box\" x=\"4\" y=\"172\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"197.5\" text-anchor=\"middle\">Ticket Sync</text></g></a><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box near-current\" x=\"128\" y=\"97\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"115\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"180\" y=\"130\" text-anchor=\"middle\">Delivery</text></g><a href=\"#skill/code-quality-gate\" aria-label=\"Code Quality Gate\"><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box\" x=\"252\" y=\"97\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"115\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"304\" y=\"130\" text-anchor=\"middle\">Gate</text></g></a></svg>"
+        },
+        {
+          "workflow": "security-sensitive-change",
+          "name": "System design, security, and reliability",
+          "before": [
+            "reliability-review",
+            "failure-scenario-design"
+          ],
+          "after": [
+            "test-case-design",
+            "cover",
+            "security-audit"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"213\" viewBox=\"0 0 360 213\" role=\"group\" aria-labelledby=\"near-phased-delivery-security-sensitive-change-title\" aria-describedby=\"near-phased-delivery-security-sensitive-change-desc\"><title id=\"near-phased-delivery-security-sensitive-change-title\">Phased Delivery in System design, security, and reliability</title><desc id=\"near-phased-delivery-security-sensitive-change-desc\">Before: Reliability Review, Failure Scenario Design. After: Test Case Design, Cover, Security Audit.</desc><path class=\"flow-line\" d=\"M108 83H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M108 148H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M232 115.5H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><path class=\"flow-line\" d=\"M232 115.5H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><path class=\"flow-line\" d=\"M232 115.5H242V180.5H252M246 176.5L252 180.5L246 184.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/reliability-review\" aria-label=\"Reliability Review\"><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box\" x=\"4\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"80\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"56\" y=\"95\" text-anchor=\"middle\">Review</text></g></a><a href=\"#skill/failure-scenario-design\" aria-label=\"Failure Scenario Design\"><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box\" x=\"4\" y=\"119.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"137.5\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"56\" y=\"152.5\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"56\" y=\"167.5\" text-anchor=\"middle\">Design</text></g></a><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box near-current\" x=\"128\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"112.5\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"180\" y=\"127.5\" text-anchor=\"middle\">Delivery</text></g><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"304\" y=\"62.5\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"120\" text-anchor=\"middle\">Cover</text></g></a><a href=\"#skill/security-audit\" aria-label=\"Security Audit\"><g class=\"near-stage\" data-skill=\"security-audit\"><rect class=\"flow-box\" x=\"252\" y=\"152\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"177.5\" text-anchor=\"middle\">Security</text><text class=\"flow-name\" x=\"304\" y=\"192.5\" text-anchor=\"middle\">Audit</text></g></a></svg>"
+        },
+        {
+          "workflow": "idea-to-release",
+          "name": "Idea to release",
+          "before": [
+            "story-refinement",
+            "bdd-scenarios"
+          ],
+          "after": [
+            "pr-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-phased-delivery-idea-to-release-title\" aria-describedby=\"near-phased-delivery-idea-to-release-desc\"><title id=\"near-phased-delivery-idea-to-release-title\">Phased Delivery in Idea to release</title><desc id=\"near-phased-delivery-idea-to-release-desc\">Before: Story Refinement, BDD Scenarios. After: PR Review.</desc><path class=\"flow-line\" d=\"M108 43H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M108 93H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V68H252M246 64L252 68L246 72\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Refinement</text></g></a><a href=\"#skill/bdd-scenarios\" aria-label=\"BDD Scenarios\"><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"97.5\" text-anchor=\"middle\">BDD Scenarios</text></g></a><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"65\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Delivery</text></g><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"252\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"72.5\" text-anchor=\"middle\">PR Review</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/phased-delivery/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/phased-delivery/SKILL.md"
     },
@@ -972,6 +1259,19 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "pr-review",
+          "name": "Pull request review",
+          "before": [
+            "pr-review"
+          ],
+          "after": [
+            "phase-gate"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"53\" viewBox=\"0 0 360 53\" role=\"group\" aria-labelledby=\"near-pr-improve-pr-review-title\" aria-describedby=\"near-pr-improve-pr-review-desc\"><title id=\"near-pr-improve-pr-review-title\">PR Improve in Pull request review</title><desc id=\"near-pr-improve-pr-review-desc\">Before: PR Review. After: Phase Gate.</desc><path class=\"flow-line\" d=\"M108 35.5H118V35.5H128M122 31.5L128 35.5L122 39.5\"/><path class=\"flow-line\" d=\"M232 35.5H242V35.5H252M246 31.5L252 35.5L246 39.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">PR Review</text></g></a><g class=\"near-stage\" data-skill=\"pr-improve\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">PR Improve</text></g><a href=\"#skill/phase-gate\" aria-label=\"Phase Gate\"><g class=\"near-stage\" data-skill=\"phase-gate\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Phase Gate</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/pr-improve/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/pr-improve/SKILL.md"
     },
@@ -1066,6 +1366,76 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "feature-delivery",
+          "name": "Feature delivery",
+          "before": [
+            "phased-delivery",
+            "code-quality-gate"
+          ],
+          "after": [
+            "ship-it"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-pr-review-feature-delivery-title\" aria-describedby=\"near-pr-review-feature-delivery-desc\"><title id=\"near-pr-review-feature-delivery-title\">PR Review in Feature delivery</title><desc id=\"near-pr-review-feature-delivery-desc\">Before: Phased Delivery, Code Quality Gate. After: Ship It.</desc><path class=\"flow-line\" d=\"M108 43H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M108 93H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V68H252M246 64L252 68L246 72\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Delivery</text></g></a><a href=\"#skill/code-quality-gate\" aria-label=\"Code Quality Gate\"><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"90\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Gate</text></g></a><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">PR Review</text></g><a href=\"#skill/ship-it\" aria-label=\"Ship It\"><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box\" x=\"252\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"72.5\" text-anchor=\"middle\">Ship It</text></g></a></svg>"
+        },
+        {
+          "workflow": "risk-based-testing",
+          "name": "Risk-based testing",
+          "before": [
+            "risk-area-mapping",
+            "test-case-design"
+          ],
+          "after": [
+            "pr-improve",
+            "pr-review-reply"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-pr-review-risk-based-testing-title\" aria-describedby=\"near-pr-review-risk-based-testing-desc\"><title id=\"near-pr-review-risk-based-testing-title\">PR Review in Risk-based testing</title><desc id=\"near-pr-review-risk-based-testing-desc\">Before: Risk Area Mapping, Test Case Design. After: PR Improve, PR Review Reply.</desc><path class=\"flow-line\" d=\"M108 43H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M108 93H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/risk-area-mapping\" aria-label=\"Risk Area Mapping\"><g class=\"near-stage\" data-skill=\"risk-area-mapping\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Risk Area</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Mapping</text></g></a><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"90\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Design</text></g></a><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">PR Review</text></g><a href=\"#skill/pr-improve\" aria-label=\"PR Improve\"><g class=\"near-stage\" data-skill=\"pr-improve\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">PR Improve</text></g></a><a href=\"#skill/pr-review-reply\" aria-label=\"PR Review Reply\"><g class=\"near-stage\" data-skill=\"pr-review-reply\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">PR Review</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Reply</text></g></a></svg>"
+        },
+        {
+          "workflow": "bug-fixing",
+          "name": "Bug fixing",
+          "before": [
+            "code-quality-gate"
+          ],
+          "after": [
+            "ship-it"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-pr-review-bug-fixing-title\" aria-describedby=\"near-pr-review-bug-fixing-desc\"><title id=\"near-pr-review-bug-fixing-title\">PR Review in Bug fixing</title><desc id=\"near-pr-review-bug-fixing-desc\">Before: Code Quality Gate. After: Ship It.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/code-quality-gate\" aria-label=\"Code Quality Gate\"><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Gate</text></g></a><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">PR Review</text></g><a href=\"#skill/ship-it\" aria-label=\"Ship It\"><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Ship It</text></g></a></svg>"
+        },
+        {
+          "workflow": "pr-review",
+          "name": "Pull request review",
+          "before": [],
+          "after": [
+            "pr-improve",
+            "pr-review-reply"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-pr-review-pr-review-title\" aria-describedby=\"near-pr-review-pr-review-desc\"><title id=\"near-pr-review-pr-review-title\">PR Review in Pull request review</title><desc id=\"near-pr-review-pr-review-desc\">Before: none. After: PR Improve, PR Review Reply.</desc><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">PR Review</text></g><a href=\"#skill/pr-improve\" aria-label=\"PR Improve\"><g class=\"near-stage\" data-skill=\"pr-improve\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">PR Improve</text></g></a><a href=\"#skill/pr-review-reply\" aria-label=\"PR Review Reply\"><g class=\"near-stage\" data-skill=\"pr-review-reply\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">PR Review</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Reply</text></g></a><text class=\"flow-number\" x=\"56\" y=\"72\" text-anchor=\"middle\">none</text></svg>"
+        },
+        {
+          "workflow": "security-sensitive-change",
+          "name": "System design, security, and reliability",
+          "before": [
+            "code-quality-gate"
+          ],
+          "after": [
+            "ship-it"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-pr-review-security-sensitive-change-title\" aria-describedby=\"near-pr-review-security-sensitive-change-desc\"><title id=\"near-pr-review-security-sensitive-change-title\">PR Review in System design, security, and reliability</title><desc id=\"near-pr-review-security-sensitive-change-desc\">Before: Code Quality Gate. After: Ship It.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/code-quality-gate\" aria-label=\"Code Quality Gate\"><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Gate</text></g></a><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">PR Review</text></g><a href=\"#skill/ship-it\" aria-label=\"Ship It\"><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Ship It</text></g></a></svg>"
+        },
+        {
+          "workflow": "idea-to-release",
+          "name": "Idea to release",
+          "before": [
+            "phased-delivery"
+          ],
+          "after": [
+            "ship-it"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-pr-review-idea-to-release-title\" aria-describedby=\"near-pr-review-idea-to-release-desc\"><title id=\"near-pr-review-idea-to-release-title\">PR Review in Idea to release</title><desc id=\"near-pr-review-idea-to-release-desc\">Before: Phased Delivery. After: Ship It.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Delivery</text></g></a><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">PR Review</text></g><a href=\"#skill/ship-it\" aria-label=\"Ship It\"><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Ship It</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/pr-review/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/pr-review/SKILL.md"
     },
@@ -1139,6 +1509,20 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "pr-review",
+          "name": "Pull request review",
+          "before": [
+            "pr-review",
+            "phase-gate"
+          ],
+          "after": [
+            "handoff"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-pr-review-reply-pr-review-title\" aria-describedby=\"near-pr-review-reply-pr-review-desc\"><title id=\"near-pr-review-reply-pr-review-title\">PR Review Reply in Pull request review</title><desc id=\"near-pr-review-reply-pr-review-desc\">Before: PR Review, Phase Gate. After: Handoff.</desc><path class=\"flow-line\" d=\"M108 43H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M108 93H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V68H252M246 64L252 68L246 72\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">PR Review</text></g></a><a href=\"#skill/phase-gate\" aria-label=\"Phase Gate\"><g class=\"near-stage\" data-skill=\"phase-gate\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"97.5\" text-anchor=\"middle\">Phase Gate</text></g></a><g class=\"near-stage\" data-skill=\"pr-review-reply\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"65\" text-anchor=\"middle\">PR Review</text><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Reply</text></g><a href=\"#skill/handoff\" aria-label=\"Handoff\"><g class=\"near-stage\" data-skill=\"handoff\"><rect class=\"flow-box\" x=\"252\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"72.5\" text-anchor=\"middle\">Handoff</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/pr-review-reply/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/pr-review-reply/SKILL.md"
     },
@@ -1208,6 +1592,39 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "product-learning",
+          "name": "Product decisions and learning",
+          "before": [
+            "user-research-synthesis",
+            "product-outcome-review"
+          ],
+          "after": [
+            "shape-up",
+            "product-outcome-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"148\" viewBox=\"0 0 360 148\" role=\"group\" aria-labelledby=\"near-product-discovery-product-learning-title\" aria-describedby=\"near-product-discovery-product-learning-desc\"><title id=\"near-product-discovery-product-learning-title\">Product Discovery in Product decisions and learning</title><desc id=\"near-product-discovery-product-learning-desc\">Before: User Research Synthesis, Product Outcome Review. After: Shape Up, Product Outcome Review.</desc><path class=\"flow-line\" d=\"M108 50.5H118V83H128M122 79L128 83L122 87\"/><path class=\"flow-line\" d=\"M108 115.5H118V83H128M122 79L128 83L122 87\"/><path class=\"flow-line\" d=\"M232 83H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><path class=\"flow-line\" d=\"M232 83H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/user-research-synthesis\" aria-label=\"User Research Synthesis\"><g class=\"near-stage\" data-skill=\"user-research-synthesis\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">User Research</text><text class=\"flow-name\" x=\"56\" y=\"62.5\" text-anchor=\"middle\">Synthesis</text></g></a><a href=\"#skill/product-outcome-review\" aria-label=\"Product Outcome Review\"><g class=\"near-stage\" data-skill=\"product-outcome-review\"><rect class=\"flow-box\" x=\"4\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"56\" y=\"120\" text-anchor=\"middle\">Outcome</text><text class=\"flow-name\" x=\"56\" y=\"135\" text-anchor=\"middle\">Review</text></g></a><g class=\"near-stage\" data-skill=\"product-discovery\"><rect class=\"flow-box near-current\" x=\"128\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"180\" y=\"95\" text-anchor=\"middle\">Discovery</text></g><a href=\"#skill/shape-up\" aria-label=\"Shape Up\"><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Shape Up</text></g></a><a href=\"#skill/product-outcome-review\" aria-label=\"Product Outcome Review\"><g class=\"near-stage\" data-skill=\"product-outcome-review\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"304\" y=\"120\" text-anchor=\"middle\">Outcome</text><text class=\"flow-name\" x=\"304\" y=\"135\" text-anchor=\"middle\">Review</text></g></a></svg>"
+        },
+        {
+          "workflow": "feature-delivery",
+          "name": "Feature delivery",
+          "before": [],
+          "after": [
+            "shape-up"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-product-discovery-feature-delivery-title\" aria-describedby=\"near-product-discovery-feature-delivery-desc\"><title id=\"near-product-discovery-feature-delivery-title\">Product Discovery in Feature delivery</title><desc id=\"near-product-discovery-feature-delivery-desc\">Before: none. After: Shape Up.</desc><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"product-discovery\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Discovery</text></g><a href=\"#skill/shape-up\" aria-label=\"Shape Up\"><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Shape Up</text></g></a><text class=\"flow-number\" x=\"56\" y=\"47\" text-anchor=\"middle\">none</text></svg>"
+        },
+        {
+          "workflow": "idea-to-release",
+          "name": "Idea to release",
+          "before": [],
+          "after": [
+            "shape-up"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-product-discovery-idea-to-release-title\" aria-describedby=\"near-product-discovery-idea-to-release-desc\"><title id=\"near-product-discovery-idea-to-release-title\">Product Discovery in Idea to release</title><desc id=\"near-product-discovery-idea-to-release-desc\">Before: none. After: Shape Up.</desc><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"product-discovery\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Discovery</text></g><a href=\"#skill/shape-up\" aria-label=\"Shape Up\"><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Shape Up</text></g></a><text class=\"flow-number\" x=\"56\" y=\"47\" text-anchor=\"middle\">none</text></svg>"
+        }
+      ],
       "source_path": "skills/product-discovery/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/product-discovery/SKILL.md"
     },
@@ -1272,6 +1689,30 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill, metadata, template, command, and compatibility installer are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "product-learning",
+          "name": "Product decisions and learning",
+          "before": [
+            "product-discovery",
+            "phased-delivery",
+            "ship-it"
+          ],
+          "after": [
+            "product-discovery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"213\" viewBox=\"0 0 360 213\" role=\"group\" aria-labelledby=\"near-product-outcome-review-product-learning-title\" aria-describedby=\"near-product-outcome-review-product-learning-desc\"><title id=\"near-product-outcome-review-product-learning-title\">Product Outcome Review in Product decisions and learning</title><desc id=\"near-product-outcome-review-product-learning-desc\">Before: Product Discovery, Phased Delivery, Ship It. After: Product Discovery.</desc><path class=\"flow-line\" d=\"M108 50.5H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M108 115.5H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M108 180.5H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M232 115.5H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/product-discovery\" aria-label=\"Product Discovery\"><g class=\"near-stage\" data-skill=\"product-discovery\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"56\" y=\"62.5\" text-anchor=\"middle\">Discovery</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"4\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"112.5\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"56\" y=\"127.5\" text-anchor=\"middle\">Delivery</text></g></a><a href=\"#skill/ship-it\" aria-label=\"Ship It\"><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box\" x=\"4\" y=\"152\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"185\" text-anchor=\"middle\">Ship It</text></g></a><g class=\"near-stage\" data-skill=\"product-outcome-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"105\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"180\" y=\"120\" text-anchor=\"middle\">Outcome</text><text class=\"flow-name\" x=\"180\" y=\"135\" text-anchor=\"middle\">Review</text></g><a href=\"#skill/product-discovery\" aria-label=\"Product Discovery\"><g class=\"near-stage\" data-skill=\"product-discovery\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"112.5\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"304\" y=\"127.5\" text-anchor=\"middle\">Discovery</text></g></a></svg>"
+        },
+        {
+          "workflow": "idea-to-release",
+          "name": "Idea to release",
+          "before": [
+            "ship-it"
+          ],
+          "after": [],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"83\" viewBox=\"0 0 360 83\" role=\"group\" aria-labelledby=\"near-product-outcome-review-idea-to-release-title\" aria-describedby=\"near-product-outcome-review-idea-to-release-desc\"><title id=\"near-product-outcome-review-idea-to-release-title\">Product Outcome Review in Idea to release</title><desc id=\"near-product-outcome-review-idea-to-release-desc\">Before: Ship It. After: none.</desc><path class=\"flow-line\" d=\"M108 50.5H118V50.5H128M122 46.5L128 50.5L122 54.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/ship-it\" aria-label=\"Ship It\"><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Ship It</text></g></a><g class=\"near-stage\" data-skill=\"product-outcome-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Outcome</text><text class=\"flow-name\" x=\"180\" y=\"70\" text-anchor=\"middle\">Review</text></g><text class=\"flow-number\" x=\"304\" y=\"54.5\" text-anchor=\"middle\">none</text></svg>"
+        }
+      ],
       "source_path": "skills/product-outcome-review/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/product-outcome-review/SKILL.md"
     },
@@ -1343,6 +1784,43 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "security-sensitive-change",
+          "name": "System design, security, and reliability",
+          "before": [
+            "system-design"
+          ],
+          "after": [
+            "failure-scenario-design",
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"148\" viewBox=\"0 0 360 148\" role=\"group\" aria-labelledby=\"near-reliability-review-security-sensitive-change-title\" aria-describedby=\"near-reliability-review-security-sensitive-change-desc\"><title id=\"near-reliability-review-security-sensitive-change-title\">Reliability Review in System design, security, and reliability</title><desc id=\"near-reliability-review-security-sensitive-change-desc\">Before: System Design. After: Failure Scenario Design, Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 83H118V83H128M122 79L128 83L122 87\"/><path class=\"flow-line\" d=\"M232 83H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><path class=\"flow-line\" d=\"M232 83H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/system-design\" aria-label=\"System Design\"><g class=\"near-stage\" data-skill=\"system-design\"><rect class=\"flow-box\" x=\"4\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"87.5\" text-anchor=\"middle\">System Design</text></g></a><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"180\" y=\"95\" text-anchor=\"middle\">Review</text></g><a href=\"#skill/failure-scenario-design\" aria-label=\"Failure Scenario Design\"><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"304\" y=\"70\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"112.5\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"127.5\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        },
+        {
+          "workflow": "production-readiness",
+          "name": "Production readiness",
+          "before": [
+            "failure-scenario-design"
+          ],
+          "after": [
+            "failure-scenario-design",
+            "ship-it"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"148\" viewBox=\"0 0 360 148\" role=\"group\" aria-labelledby=\"near-reliability-review-production-readiness-title\" aria-describedby=\"near-reliability-review-production-readiness-desc\"><title id=\"near-reliability-review-production-readiness-title\">Reliability Review in Production readiness</title><desc id=\"near-reliability-review-production-readiness-desc\">Before: Failure Scenario Design. After: Failure Scenario Design, Ship It.</desc><path class=\"flow-line\" d=\"M108 83H118V83H128M122 79L128 83L122 87\"/><path class=\"flow-line\" d=\"M232 83H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><path class=\"flow-line\" d=\"M232 83H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/failure-scenario-design\" aria-label=\"Failure Scenario Design\"><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box\" x=\"4\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"72.5\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"56\" y=\"87.5\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"56\" y=\"102.5\" text-anchor=\"middle\">Design</text></g></a><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"180\" y=\"95\" text-anchor=\"middle\">Review</text></g><a href=\"#skill/failure-scenario-design\" aria-label=\"Failure Scenario Design\"><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"304\" y=\"70\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/ship-it\" aria-label=\"Ship It\"><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"120\" text-anchor=\"middle\">Ship It</text></g></a></svg>"
+        },
+        {
+          "workflow": "incident-follow-up",
+          "name": "Incident follow-up",
+          "before": [
+            "bug-to-fix"
+          ],
+          "after": [
+            "failure-scenario-design"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"83\" viewBox=\"0 0 360 83\" role=\"group\" aria-labelledby=\"near-reliability-review-incident-follow-up-title\" aria-describedby=\"near-reliability-review-incident-follow-up-desc\"><title id=\"near-reliability-review-incident-follow-up-title\">Reliability Review in Incident follow-up</title><desc id=\"near-reliability-review-incident-follow-up-desc\">Before: Bug To Fix. After: Failure Scenario Design.</desc><path class=\"flow-line\" d=\"M108 50.5H118V50.5H128M122 46.5L128 50.5L122 54.5\"/><path class=\"flow-line\" d=\"M232 50.5H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/bug-to-fix\" aria-label=\"Bug To Fix\"><g class=\"near-stage\" data-skill=\"bug-to-fix\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Bug To Fix</text></g></a><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"180\" y=\"62.5\" text-anchor=\"middle\">Review</text></g><a href=\"#skill/failure-scenario-design\" aria-label=\"Failure Scenario Design\"><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"304\" y=\"70\" text-anchor=\"middle\">Design</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/reliability-review/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/reliability-review/SKILL.md"
     },
@@ -1410,6 +1888,18 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill, agent metadata, template, command, and installer are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "risk-based-testing",
+          "name": "Risk-based testing",
+          "before": [],
+          "after": [
+            "test-case-design",
+            "pr-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-risk-area-mapping-risk-based-testing-title\" aria-describedby=\"near-risk-area-mapping-risk-based-testing-desc\"><title id=\"near-risk-area-mapping-risk-based-testing-title\">Risk Area Mapping in Risk-based testing</title><desc id=\"near-risk-area-mapping-risk-based-testing-desc\">Before: none. After: Test Case Design, PR Review.</desc><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"risk-area-mapping\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"65\" text-anchor=\"middle\">Risk Area</text><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Mapping</text></g><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"97.5\" text-anchor=\"middle\">PR Review</text></g></a><text class=\"flow-number\" x=\"56\" y=\"72\" text-anchor=\"middle\">none</text></svg>"
+        }
+      ],
       "source_path": "skills/risk-area-mapping/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/risk-area-mapping/SKILL.md"
     },
@@ -1478,6 +1968,22 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "codebase-improvement",
+          "name": "Technical health and modernization",
+          "before": [
+            "tech-backlog-assessment",
+            "crap-analysis",
+            "simplify-code"
+          ],
+          "after": [
+            "cover",
+            "code-quality-gate"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"168\" viewBox=\"0 0 360 168\" role=\"group\" aria-labelledby=\"near-retrofit-codebase-improvement-title\" aria-describedby=\"near-retrofit-codebase-improvement-desc\"><title id=\"near-retrofit-codebase-improvement-title\">Retrofit in Technical health and modernization</title><desc id=\"near-retrofit-codebase-improvement-desc\">Before: Tech Backlog Assessment, CRAP Analysis, Simplify Code. After: Cover, Code Quality Gate.</desc><path class=\"flow-line\" d=\"M108 43H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M108 93H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M108 143H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M232 93H242V68H252M246 64L252 68L246 72\"/><path class=\"flow-line\" d=\"M232 93H242V118H252M246 114L252 118L246 122\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/tech-backlog-assessment\" aria-label=\"Tech Backlog Assessment\"><g class=\"near-stage\" data-skill=\"tech-backlog-assessment\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Tech Backlog</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Assessment</text></g></a><a href=\"#skill/crap-analysis\" aria-label=\"CRAP Analysis\"><g class=\"near-stage\" data-skill=\"crap-analysis\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"97.5\" text-anchor=\"middle\">CRAP Analysis</text></g></a><a href=\"#skill/simplify-code\" aria-label=\"Simplify Code\"><g class=\"near-stage\" data-skill=\"simplify-code\"><rect class=\"flow-box\" x=\"4\" y=\"122\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"147.5\" text-anchor=\"middle\">Simplify Code</text></g></a><g class=\"near-stage\" data-skill=\"retrofit\"><rect class=\"flow-box near-current\" x=\"128\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"97.5\" text-anchor=\"middle\">Retrofit</text></g><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"252\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"72.5\" text-anchor=\"middle\">Cover</text></g></a><a href=\"#skill/code-quality-gate\" aria-label=\"Code Quality Gate\"><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box\" x=\"252\" y=\"97\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"115\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"304\" y=\"130\" text-anchor=\"middle\">Gate</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/retrofit/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/retrofit/SKILL.md"
     },
@@ -1563,6 +2069,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/review-on-open/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/review-on-open/SKILL.md"
     },
@@ -1636,6 +2143,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/review-queue/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/review-queue/SKILL.md"
     },
@@ -1707,6 +2215,21 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "security-sensitive-change",
+          "name": "System design, security, and reliability",
+          "before": [
+            "threat-model",
+            "phased-delivery",
+            "cover"
+          ],
+          "after": [
+            "code-quality-gate"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"168\" viewBox=\"0 0 360 168\" role=\"group\" aria-labelledby=\"near-security-audit-security-sensitive-change-title\" aria-describedby=\"near-security-audit-security-sensitive-change-desc\"><title id=\"near-security-audit-security-sensitive-change-title\">Security Audit in System design, security, and reliability</title><desc id=\"near-security-audit-security-sensitive-change-desc\">Before: Threat Model, Phased Delivery, Cover. After: Code Quality Gate.</desc><path class=\"flow-line\" d=\"M108 43H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M108 93H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M108 143H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M232 93H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/threat-model\" aria-label=\"Threat Model\"><g class=\"near-stage\" data-skill=\"threat-model\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">Threat Model</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"90\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Delivery</text></g></a><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"4\" y=\"122\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"147.5\" text-anchor=\"middle\">Cover</text></g></a><g class=\"near-stage\" data-skill=\"security-audit\"><rect class=\"flow-box near-current\" x=\"128\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"90\" text-anchor=\"middle\">Security</text><text class=\"flow-name\" x=\"180\" y=\"105\" text-anchor=\"middle\">Audit</text></g><a href=\"#skill/code-quality-gate\" aria-label=\"Code Quality Gate\"><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Gate</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/security-audit/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/security-audit/SKILL.md"
     },
@@ -1771,6 +2294,52 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "product-learning",
+          "name": "Product decisions and learning",
+          "before": [
+            "product-discovery"
+          ],
+          "after": [
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-shape-up-product-learning-title\" aria-describedby=\"near-shape-up-product-learning-desc\"><title id=\"near-shape-up-product-learning-title\">Shape Up in Product decisions and learning</title><desc id=\"near-shape-up-product-learning-desc\">Before: Product Discovery. After: Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/product-discovery\" aria-label=\"Product Discovery\"><g class=\"near-stage\" data-skill=\"product-discovery\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Discovery</text></g></a><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">Shape Up</text></g><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        },
+        {
+          "workflow": "feature-delivery",
+          "name": "Feature delivery",
+          "before": [
+            "product-discovery"
+          ],
+          "after": [
+            "story-refinement",
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-shape-up-feature-delivery-title\" aria-describedby=\"near-shape-up-feature-delivery-desc\"><title id=\"near-shape-up-feature-delivery-title\">Shape Up in Feature delivery</title><desc id=\"near-shape-up-feature-delivery-desc\">Before: Product Discovery. After: Story Refinement, Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 68H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/product-discovery\" aria-label=\"Product Discovery\"><g class=\"near-stage\" data-skill=\"product-discovery\"><rect class=\"flow-box\" x=\"4\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"65\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"56\" y=\"80\" text-anchor=\"middle\">Discovery</text></g></a><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">Shape Up</text></g><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Refinement</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        },
+        {
+          "workflow": "feature-refinement",
+          "name": "Feature refinement",
+          "before": [],
+          "after": [
+            "story-refinement"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-shape-up-feature-refinement-title\" aria-describedby=\"near-shape-up-feature-refinement-desc\"><title id=\"near-shape-up-feature-refinement-title\">Shape Up in Feature refinement</title><desc id=\"near-shape-up-feature-refinement-desc\">Before: none. After: Story Refinement.</desc><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">Shape Up</text></g><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Refinement</text></g></a><text class=\"flow-number\" x=\"56\" y=\"47\" text-anchor=\"middle\">none</text></svg>"
+        },
+        {
+          "workflow": "idea-to-release",
+          "name": "Idea to release",
+          "before": [
+            "product-discovery"
+          ],
+          "after": [
+            "system-design",
+            "story-refinement"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-shape-up-idea-to-release-title\" aria-describedby=\"near-shape-up-idea-to-release-desc\"><title id=\"near-shape-up-idea-to-release-title\">Shape Up in Idea to release</title><desc id=\"near-shape-up-idea-to-release-desc\">Before: Product Discovery. After: System Design, Story Refinement.</desc><path class=\"flow-line\" d=\"M108 68H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/product-discovery\" aria-label=\"Product Discovery\"><g class=\"near-stage\" data-skill=\"product-discovery\"><rect class=\"flow-box\" x=\"4\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"65\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"56\" y=\"80\" text-anchor=\"middle\">Discovery</text></g></a><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">Shape Up</text></g><a href=\"#skill/system-design\" aria-label=\"System Design\"><g class=\"near-stage\" data-skill=\"system-design\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">System Design</text></g></a><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Refinement</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/shape-up/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/shape-up/SKILL.md"
     },
@@ -1843,6 +2412,54 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "product-learning",
+          "name": "Product decisions and learning",
+          "before": [
+            "phased-delivery"
+          ],
+          "after": [
+            "product-outcome-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"83\" viewBox=\"0 0 360 83\" role=\"group\" aria-labelledby=\"near-ship-it-product-learning-title\" aria-describedby=\"near-ship-it-product-learning-desc\"><title id=\"near-ship-it-product-learning-title\">Ship It in Product decisions and learning</title><desc id=\"near-ship-it-product-learning-desc\">Before: Phased Delivery. After: Product Outcome Review.</desc><path class=\"flow-line\" d=\"M108 50.5H118V50.5H128M122 46.5L128 50.5L122 54.5\"/><path class=\"flow-line\" d=\"M232 50.5H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"56\" y=\"62.5\" text-anchor=\"middle\">Delivery</text></g></a><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Ship It</text></g><a href=\"#skill/product-outcome-review\" aria-label=\"Product Outcome Review\"><g class=\"near-stage\" data-skill=\"product-outcome-review\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Outcome</text><text class=\"flow-name\" x=\"304\" y=\"70\" text-anchor=\"middle\">Review</text></g></a></svg>"
+        },
+        {
+          "workflow": "feature-delivery",
+          "name": "Feature delivery",
+          "before": [
+            "pr-review"
+          ],
+          "after": [
+            "handoff"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"53\" viewBox=\"0 0 360 53\" role=\"group\" aria-labelledby=\"near-ship-it-feature-delivery-title\" aria-describedby=\"near-ship-it-feature-delivery-desc\"><title id=\"near-ship-it-feature-delivery-title\">Ship It in Feature delivery</title><desc id=\"near-ship-it-feature-delivery-desc\">Before: PR Review. After: Handoff.</desc><path class=\"flow-line\" d=\"M108 35.5H118V35.5H128M122 31.5L128 35.5L122 39.5\"/><path class=\"flow-line\" d=\"M232 35.5H242V35.5H252M246 31.5L252 35.5L246 39.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">PR Review</text></g></a><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">Ship It</text></g><a href=\"#skill/handoff\" aria-label=\"Handoff\"><g class=\"near-stage\" data-skill=\"handoff\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"27\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Handoff</text></g></a></svg>"
+        },
+        {
+          "workflow": "production-readiness",
+          "name": "Production readiness",
+          "before": [
+            "reliability-review",
+            "failure-scenario-design"
+          ],
+          "after": [
+            "product-outcome-review",
+            "handoff"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"148\" viewBox=\"0 0 360 148\" role=\"group\" aria-labelledby=\"near-ship-it-production-readiness-title\" aria-describedby=\"near-ship-it-production-readiness-desc\"><title id=\"near-ship-it-production-readiness-title\">Ship It in Production readiness</title><desc id=\"near-ship-it-production-readiness-desc\">Before: Reliability Review, Failure Scenario Design. After: Product Outcome Review, Handoff.</desc><path class=\"flow-line\" d=\"M108 50.5H118V83H128M122 79L128 83L122 87\"/><path class=\"flow-line\" d=\"M108 115.5H118V83H128M122 79L128 83L122 87\"/><path class=\"flow-line\" d=\"M232 83H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><path class=\"flow-line\" d=\"M232 83H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/reliability-review\" aria-label=\"Reliability Review\"><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"56\" y=\"62.5\" text-anchor=\"middle\">Review</text></g></a><a href=\"#skill/failure-scenario-design\" aria-label=\"Failure Scenario Design\"><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box\" x=\"4\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"56\" y=\"120\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"56\" y=\"135\" text-anchor=\"middle\">Design</text></g></a><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box near-current\" x=\"128\" y=\"54.5\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"87.5\" text-anchor=\"middle\">Ship It</text></g><a href=\"#skill/product-outcome-review\" aria-label=\"Product Outcome Review\"><g class=\"near-stage\" data-skill=\"product-outcome-review\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Outcome</text><text class=\"flow-name\" x=\"304\" y=\"70\" text-anchor=\"middle\">Review</text></g></a><a href=\"#skill/handoff\" aria-label=\"Handoff\"><g class=\"near-stage\" data-skill=\"handoff\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"120\" text-anchor=\"middle\">Handoff</text></g></a></svg>"
+        },
+        {
+          "workflow": "idea-to-release",
+          "name": "Idea to release",
+          "before": [
+            "pr-review"
+          ],
+          "after": [
+            "product-outcome-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"83\" viewBox=\"0 0 360 83\" role=\"group\" aria-labelledby=\"near-ship-it-idea-to-release-title\" aria-describedby=\"near-ship-it-idea-to-release-desc\"><title id=\"near-ship-it-idea-to-release-title\">Ship It in Idea to release</title><desc id=\"near-ship-it-idea-to-release-desc\">Before: PR Review. After: Product Outcome Review.</desc><path class=\"flow-line\" d=\"M108 50.5H118V50.5H128M122 46.5L128 50.5L122 54.5\"/><path class=\"flow-line\" d=\"M232 50.5H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">PR Review</text></g></a><g class=\"near-stage\" data-skill=\"ship-it\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Ship It</text></g><a href=\"#skill/product-outcome-review\" aria-label=\"Product Outcome Review\"><g class=\"near-stage\" data-skill=\"product-outcome-review\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Outcome</text><text class=\"flow-name\" x=\"304\" y=\"70\" text-anchor=\"middle\">Review</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/ship-it/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/ship-it/SKILL.md"
     },
@@ -1905,6 +2522,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/simple-english/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/simple-english/SKILL.md"
     },
@@ -1979,6 +2597,21 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "codebase-improvement",
+          "name": "Technical health and modernization",
+          "before": [
+            "tech-backlog-assessment",
+            "crap-analysis"
+          ],
+          "after": [
+            "retrofit",
+            "cover"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-simplify-code-codebase-improvement-title\" aria-describedby=\"near-simplify-code-codebase-improvement-desc\"><title id=\"near-simplify-code-codebase-improvement-title\">Simplify Code in Technical health and modernization</title><desc id=\"near-simplify-code-codebase-improvement-desc\">Before: Tech Backlog Assessment, CRAP Analysis. After: Retrofit, Cover.</desc><path class=\"flow-line\" d=\"M108 43H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M108 93H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/tech-backlog-assessment\" aria-label=\"Tech Backlog Assessment\"><g class=\"near-stage\" data-skill=\"tech-backlog-assessment\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Tech Backlog</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Assessment</text></g></a><a href=\"#skill/crap-analysis\" aria-label=\"CRAP Analysis\"><g class=\"near-stage\" data-skill=\"crap-analysis\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"97.5\" text-anchor=\"middle\">CRAP Analysis</text></g></a><g class=\"near-stage\" data-skill=\"simplify-code\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">Simplify Code</text></g><a href=\"#skill/retrofit\" aria-label=\"Retrofit\"><g class=\"near-stage\" data-skill=\"retrofit\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Retrofit</text></g></a><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"97.5\" text-anchor=\"middle\">Cover</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/simplify-code/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/simplify-code/SKILL.md"
     },
@@ -2053,6 +2686,47 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "feature-delivery",
+          "name": "Feature delivery",
+          "before": [
+            "shape-up"
+          ],
+          "after": [
+            "bdd-scenarios",
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-story-refinement-feature-delivery-title\" aria-describedby=\"near-story-refinement-feature-delivery-desc\"><title id=\"near-story-refinement-feature-delivery-title\">Story Refinement in Feature delivery</title><desc id=\"near-story-refinement-feature-delivery-desc\">Before: Shape Up. After: BDD Scenarios, Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 68H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/shape-up\" aria-label=\"Shape Up\"><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box\" x=\"4\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"72.5\" text-anchor=\"middle\">Shape Up</text></g></a><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"65\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Refinement</text></g><a href=\"#skill/bdd-scenarios\" aria-label=\"BDD Scenarios\"><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">BDD Scenarios</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        },
+        {
+          "workflow": "feature-refinement",
+          "name": "Feature refinement",
+          "before": [
+            "shape-up"
+          ],
+          "after": [
+            "bdd-scenarios",
+            "test-case-design",
+            "ticket-sync",
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"218\" viewBox=\"0 0 360 218\" role=\"group\" aria-labelledby=\"near-story-refinement-feature-refinement-title\" aria-describedby=\"near-story-refinement-feature-refinement-desc\"><title id=\"near-story-refinement-feature-refinement-title\">Story Refinement in Feature refinement</title><desc id=\"near-story-refinement-feature-refinement-desc\">Before: Shape Up. After: BDD Scenarios, Test Case Design, Ticket Sync, Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 118H118V118H128M122 114L128 118L122 122\"/><path class=\"flow-line\" d=\"M232 118H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 118H242V93H252M246 89L252 93L246 97\"/><path class=\"flow-line\" d=\"M232 118H242V143H252M246 139L252 143L246 147\"/><path class=\"flow-line\" d=\"M232 118H242V193H252M246 189L252 193L246 197\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/shape-up\" aria-label=\"Shape Up\"><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box\" x=\"4\" y=\"97\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"122.5\" text-anchor=\"middle\">Shape Up</text></g></a><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box near-current\" x=\"128\" y=\"97\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"115\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"180\" y=\"130\" text-anchor=\"middle\">Refinement</text></g><a href=\"#skill/bdd-scenarios\" aria-label=\"BDD Scenarios\"><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">BDD Scenarios</text></g></a><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/ticket-sync\" aria-label=\"Ticket Sync\"><g class=\"near-stage\" data-skill=\"ticket-sync\"><rect class=\"flow-box\" x=\"252\" y=\"122\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"147.5\" text-anchor=\"middle\">Ticket Sync</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"172\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"190\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"205\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        },
+        {
+          "workflow": "idea-to-release",
+          "name": "Idea to release",
+          "before": [
+            "shape-up",
+            "test-case-design"
+          ],
+          "after": [
+            "bdd-scenarios",
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-story-refinement-idea-to-release-title\" aria-describedby=\"near-story-refinement-idea-to-release-desc\"><title id=\"near-story-refinement-idea-to-release-title\">Story Refinement in Idea to release</title><desc id=\"near-story-refinement-idea-to-release-desc\">Before: Shape Up, Test Case Design. After: BDD Scenarios, Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 43H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M108 93H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/shape-up\" aria-label=\"Shape Up\"><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">Shape Up</text></g></a><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"90\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Design</text></g></a><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"65\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Refinement</text></g><a href=\"#skill/bdd-scenarios\" aria-label=\"BDD Scenarios\"><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">BDD Scenarios</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/story-refinement/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/story-refinement/SKILL.md"
     },
@@ -2124,6 +2798,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/style-guide-init/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/style-guide-init/SKILL.md"
     },
@@ -2215,6 +2890,29 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill, metadata, template, command, and compatibility installer are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "security-sensitive-change",
+          "name": "System design, security, and reliability",
+          "before": [],
+          "after": [
+            "threat-model",
+            "reliability-review"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-system-design-security-sensitive-change-title\" aria-describedby=\"near-system-design-security-sensitive-change-desc\"><title id=\"near-system-design-security-sensitive-change-title\">System Design in System design, security, and reliability</title><desc id=\"near-system-design-security-sensitive-change-desc\">Before: none. After: Threat Model, Reliability Review.</desc><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"system-design\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">System Design</text></g><a href=\"#skill/threat-model\" aria-label=\"Threat Model\"><g class=\"near-stage\" data-skill=\"threat-model\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Threat Model</text></g></a><a href=\"#skill/reliability-review\" aria-label=\"Reliability Review\"><g class=\"near-stage\" data-skill=\"reliability-review\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Reliability</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Review</text></g></a><text class=\"flow-number\" x=\"56\" y=\"72\" text-anchor=\"middle\">none</text></svg>"
+        },
+        {
+          "workflow": "idea-to-release",
+          "name": "Idea to release",
+          "before": [
+            "shape-up"
+          ],
+          "after": [
+            "test-case-design"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-system-design-idea-to-release-title\" aria-describedby=\"near-system-design-idea-to-release-desc\"><title id=\"near-system-design-idea-to-release-title\">System Design in Idea to release</title><desc id=\"near-system-design-idea-to-release-desc\">Before: Shape Up. After: Test Case Design.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/shape-up\" aria-label=\"Shape Up\"><g class=\"near-stage\" data-skill=\"shape-up\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">Shape Up</text></g></a><g class=\"near-stage\" data-skill=\"system-design\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">System Design</text></g><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Design</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/system-design/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/system-design/SKILL.md"
     },
@@ -2283,6 +2981,23 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "codebase-improvement",
+          "name": "Technical health and modernization",
+          "before": [
+            "tech-debt-discovery"
+          ],
+          "after": [
+            "simplify-code",
+            "retrofit",
+            "cover",
+            "phased-delivery",
+            "ticket-discovery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"343\" viewBox=\"0 0 360 343\" role=\"group\" aria-labelledby=\"near-tech-backlog-assessment-codebase-improvement-title\" aria-describedby=\"near-tech-backlog-assessment-codebase-improvement-desc\"><title id=\"near-tech-backlog-assessment-codebase-improvement-title\">Tech Backlog Assessment in Technical health and modernization</title><desc id=\"near-tech-backlog-assessment-codebase-improvement-desc\">Before: Technical Debt Discovery. After: Simplify Code, Retrofit, Cover, Phased Delivery, Ticket Discovery.</desc><path class=\"flow-line\" d=\"M108 180.5H118V180.5H128M122 176.5L128 180.5L122 184.5\"/><path class=\"flow-line\" d=\"M232 180.5H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><path class=\"flow-line\" d=\"M232 180.5H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><path class=\"flow-line\" d=\"M232 180.5H242V180.5H252M246 176.5L252 180.5L246 184.5\"/><path class=\"flow-line\" d=\"M232 180.5H242V245.5H252M246 241.5L252 245.5L246 249.5\"/><path class=\"flow-line\" d=\"M232 180.5H242V310.5H252M246 306.5L252 310.5L246 314.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/tech-debt-discovery\" aria-label=\"Technical Debt Discovery\"><g class=\"near-stage\" data-skill=\"tech-debt-discovery\"><rect class=\"flow-box\" x=\"4\" y=\"152\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"170\" text-anchor=\"middle\">Technical</text><text class=\"flow-name\" x=\"56\" y=\"185\" text-anchor=\"middle\">Debt</text><text class=\"flow-name\" x=\"56\" y=\"200\" text-anchor=\"middle\">Discovery</text></g></a><g class=\"near-stage\" data-skill=\"tech-backlog-assessment\"><rect class=\"flow-box near-current\" x=\"128\" y=\"152\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"177.5\" text-anchor=\"middle\">Tech Backlog</text><text class=\"flow-name\" x=\"180\" y=\"192.5\" text-anchor=\"middle\">Assessment</text></g><a href=\"#skill/simplify-code\" aria-label=\"Simplify Code\"><g class=\"near-stage\" data-skill=\"simplify-code\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Simplify Code</text></g></a><a href=\"#skill/retrofit\" aria-label=\"Retrofit\"><g class=\"near-stage\" data-skill=\"retrofit\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"120\" text-anchor=\"middle\">Retrofit</text></g></a><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"252\" y=\"152\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"185\" text-anchor=\"middle\">Cover</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"217\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"242.5\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"257.5\" text-anchor=\"middle\">Delivery</text></g></a><a href=\"#skill/ticket-discovery\" aria-label=\"Ticket Discovery\"><g class=\"near-stage\" data-skill=\"ticket-discovery\"><rect class=\"flow-box\" x=\"252\" y=\"282\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"307.5\" text-anchor=\"middle\">Ticket</text><text class=\"flow-name\" x=\"304\" y=\"322.5\" text-anchor=\"middle\">Discovery</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/tech-backlog-assessment/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/tech-backlog-assessment/SKILL.md"
     },
@@ -2349,6 +3064,17 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill, metadata, template, command, and compatibility installer are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "codebase-improvement",
+          "name": "Technical health and modernization",
+          "before": [],
+          "after": [
+            "tech-backlog-assessment"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"83\" viewBox=\"0 0 360 83\" role=\"group\" aria-labelledby=\"near-tech-debt-discovery-codebase-improvement-title\" aria-describedby=\"near-tech-debt-discovery-codebase-improvement-desc\"><title id=\"near-tech-debt-discovery-codebase-improvement-title\">Technical Debt Discovery in Technical health and modernization</title><desc id=\"near-tech-debt-discovery-codebase-improvement-desc\">Before: none. After: Tech Backlog Assessment.</desc><path class=\"flow-line\" d=\"M232 50.5H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"tech-debt-discovery\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">Technical</text><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Debt</text><text class=\"flow-name\" x=\"180\" y=\"70\" text-anchor=\"middle\">Discovery</text></g><a href=\"#skill/tech-backlog-assessment\" aria-label=\"Tech Backlog Assessment\"><g class=\"near-stage\" data-skill=\"tech-backlog-assessment\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">Tech Backlog</text><text class=\"flow-name\" x=\"304\" y=\"62.5\" text-anchor=\"middle\">Assessment</text></g></a><text class=\"flow-number\" x=\"56\" y=\"54.5\" text-anchor=\"middle\">none</text></svg>"
+        }
+      ],
       "source_path": "skills/tech-debt-discovery/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/tech-debt-discovery/SKILL.md"
     },
@@ -2429,6 +3155,68 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "feature-refinement",
+          "name": "Feature refinement",
+          "before": [
+            "story-refinement"
+          ],
+          "after": [
+            "bdd-scenarios",
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-test-case-design-feature-refinement-title\" aria-describedby=\"near-test-case-design-feature-refinement-desc\"><title id=\"near-test-case-design-feature-refinement-title\">Test Case Design in Feature refinement</title><desc id=\"near-test-case-design-feature-refinement-desc\">Before: Story Refinement. After: BDD Scenarios, Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 68H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"4\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"65\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"56\" y=\"80\" text-anchor=\"middle\">Refinement</text></g></a><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"65\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"180\" y=\"80\" text-anchor=\"middle\">Design</text></g><a href=\"#skill/bdd-scenarios\" aria-label=\"BDD Scenarios\"><g class=\"near-stage\" data-skill=\"bdd-scenarios\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">BDD Scenarios</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        },
+        {
+          "workflow": "risk-based-testing",
+          "name": "Risk-based testing",
+          "before": [
+            "risk-area-mapping"
+          ],
+          "after": [
+            "pr-review",
+            "cover",
+            "webapp-testing"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"168\" viewBox=\"0 0 360 168\" role=\"group\" aria-labelledby=\"near-test-case-design-risk-based-testing-title\" aria-describedby=\"near-test-case-design-risk-based-testing-desc\"><title id=\"near-test-case-design-risk-based-testing-title\">Test Case Design in Risk-based testing</title><desc id=\"near-test-case-design-risk-based-testing-desc\">Before: Risk Area Mapping. After: PR Review, Cover, Webapp Testing.</desc><path class=\"flow-line\" d=\"M108 93H118V93H128M122 89L128 93L122 97\"/><path class=\"flow-line\" d=\"M232 93H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 93H242V93H252M246 89L252 93L246 97\"/><path class=\"flow-line\" d=\"M232 93H242V143H252M246 139L252 143L246 147\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/risk-area-mapping\" aria-label=\"Risk Area Mapping\"><g class=\"near-stage\" data-skill=\"risk-area-mapping\"><rect class=\"flow-box\" x=\"4\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"90\" text-anchor=\"middle\">Risk Area</text><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Mapping</text></g></a><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box near-current\" x=\"128\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"90\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"180\" y=\"105\" text-anchor=\"middle\">Design</text></g><a href=\"#skill/pr-review\" aria-label=\"PR Review\"><g class=\"near-stage\" data-skill=\"pr-review\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"47.5\" text-anchor=\"middle\">PR Review</text></g></a><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"97.5\" text-anchor=\"middle\">Cover</text></g></a><a href=\"#skill/webapp-testing\" aria-label=\"Webapp Testing\"><g class=\"near-stage\" data-skill=\"webapp-testing\"><rect class=\"flow-box\" x=\"252\" y=\"122\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"140\" text-anchor=\"middle\">Webapp</text><text class=\"flow-name\" x=\"304\" y=\"155\" text-anchor=\"middle\">Testing</text></g></a></svg>"
+        },
+        {
+          "workflow": "security-sensitive-change",
+          "name": "System design, security, and reliability",
+          "before": [
+            "threat-model",
+            "failure-scenario-design",
+            "phased-delivery"
+          ],
+          "after": [
+            "cover"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"213\" viewBox=\"0 0 360 213\" role=\"group\" aria-labelledby=\"near-test-case-design-security-sensitive-change-title\" aria-describedby=\"near-test-case-design-security-sensitive-change-desc\"><title id=\"near-test-case-design-security-sensitive-change-title\">Test Case Design in System design, security, and reliability</title><desc id=\"near-test-case-design-security-sensitive-change-desc\">Before: Threat Model, Failure Scenario Design, Phased Delivery. After: Cover.</desc><path class=\"flow-line\" d=\"M108 50.5H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M108 115.5H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M108 180.5H118V115.5H128M122 111.5L128 115.5L122 119.5\"/><path class=\"flow-line\" d=\"M232 115.5H242V115.5H252M246 111.5L252 115.5L246 119.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/threat-model\" aria-label=\"Threat Model\"><g class=\"near-stage\" data-skill=\"threat-model\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Threat Model</text></g></a><a href=\"#skill/failure-scenario-design\" aria-label=\"Failure Scenario Design\"><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box\" x=\"4\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"105\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"56\" y=\"120\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"56\" y=\"135\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"4\" y=\"152\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"177.5\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"56\" y=\"192.5\" text-anchor=\"middle\">Delivery</text></g></a><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box near-current\" x=\"128\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"112.5\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"180\" y=\"127.5\" text-anchor=\"middle\">Design</text></g><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"252\" y=\"87\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"120\" text-anchor=\"middle\">Cover</text></g></a></svg>"
+        },
+        {
+          "workflow": "incident-follow-up",
+          "name": "Incident follow-up",
+          "before": [
+            "failure-scenario-design"
+          ],
+          "after": [
+            "cover"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"83\" viewBox=\"0 0 360 83\" role=\"group\" aria-labelledby=\"near-test-case-design-incident-follow-up-title\" aria-describedby=\"near-test-case-design-incident-follow-up-desc\"><title id=\"near-test-case-design-incident-follow-up-title\">Test Case Design in Incident follow-up</title><desc id=\"near-test-case-design-incident-follow-up-desc\">Before: Failure Scenario Design. After: Cover.</desc><path class=\"flow-line\" d=\"M108 50.5H118V50.5H128M122 46.5L128 50.5L122 54.5\"/><path class=\"flow-line\" d=\"M232 50.5H242V50.5H252M246 46.5L252 50.5L246 54.5\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/failure-scenario-design\" aria-label=\"Failure Scenario Design\"><g class=\"near-stage\" data-skill=\"failure-scenario-design\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Failure</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Scenario</text><text class=\"flow-name\" x=\"56\" y=\"70\" text-anchor=\"middle\">Design</text></g></a><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"180\" y=\"62.5\" text-anchor=\"middle\">Design</text></g><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"57\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Cover</text></g></a></svg>"
+        },
+        {
+          "workflow": "idea-to-release",
+          "name": "Idea to release",
+          "before": [
+            "system-design"
+          ],
+          "after": [
+            "story-refinement"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-test-case-design-idea-to-release-title\" aria-describedby=\"near-test-case-design-idea-to-release-desc\"><title id=\"near-test-case-design-idea-to-release-title\">Test Case Design in Idea to release</title><desc id=\"near-test-case-design-idea-to-release-desc\">Before: System Design. After: Story Refinement.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/system-design\" aria-label=\"System Design\"><g class=\"near-stage\" data-skill=\"system-design\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">System Design</text></g></a><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Design</text></g><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Refinement</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/test-case-design/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/test-case-design/SKILL.md"
     },
@@ -2491,6 +3279,20 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "security-sensitive-change",
+          "name": "System design, security, and reliability",
+          "before": [
+            "system-design"
+          ],
+          "after": [
+            "test-case-design",
+            "security-audit"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"118\" viewBox=\"0 0 360 118\" role=\"group\" aria-labelledby=\"near-threat-model-security-sensitive-change-title\" aria-describedby=\"near-threat-model-security-sensitive-change-desc\"><title id=\"near-threat-model-security-sensitive-change-title\">Threat Model in System design, security, and reliability</title><desc id=\"near-threat-model-security-sensitive-change-desc\">Before: System Design. After: Test Case Design, Security Audit.</desc><path class=\"flow-line\" d=\"M108 68H118V68H128M122 64L128 68L122 72\"/><path class=\"flow-line\" d=\"M232 68H242V43H252M246 39L252 43L246 47\"/><path class=\"flow-line\" d=\"M232 68H242V93H252M246 89L252 93L246 97\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/system-design\" aria-label=\"System Design\"><g class=\"near-stage\" data-skill=\"system-design\"><rect class=\"flow-box\" x=\"4\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"72.5\" text-anchor=\"middle\">System Design</text></g></a><g class=\"near-stage\" data-skill=\"threat-model\"><rect class=\"flow-box near-current\" x=\"128\" y=\"47\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"72.5\" text-anchor=\"middle\">Threat Model</text></g><a href=\"#skill/test-case-design\" aria-label=\"Test Case Design\"><g class=\"near-stage\" data-skill=\"test-case-design\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Test Case</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Design</text></g></a><a href=\"#skill/security-audit\" aria-label=\"Security Audit\"><g class=\"near-stage\" data-skill=\"security-audit\"><rect class=\"flow-box\" x=\"252\" y=\"72\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"90\" text-anchor=\"middle\">Security</text><text class=\"flow-name\" x=\"304\" y=\"105\" text-anchor=\"middle\">Audit</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/threat-model/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/threat-model/SKILL.md"
     },
@@ -2560,6 +3362,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/ticket-discovery/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/ticket-discovery/SKILL.md"
     },
@@ -2632,6 +3435,19 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "feature-refinement",
+          "name": "Feature refinement",
+          "before": [
+            "story-refinement"
+          ],
+          "after": [
+            "phased-delivery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-ticket-sync-feature-refinement-title\" aria-describedby=\"near-ticket-sync-feature-refinement-desc\"><title id=\"near-ticket-sync-feature-refinement-title\">Ticket Sync in Feature refinement</title><desc id=\"near-ticket-sync-feature-refinement-desc\">Before: Story Refinement. After: Phased Delivery.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/story-refinement\" aria-label=\"Story Refinement\"><g class=\"near-stage\" data-skill=\"story-refinement\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"40\" text-anchor=\"middle\">Story</text><text class=\"flow-name\" x=\"56\" y=\"55\" text-anchor=\"middle\">Refinement</text></g></a><g class=\"near-stage\" data-skill=\"ticket-sync\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"47.5\" text-anchor=\"middle\">Ticket Sync</text></g><a href=\"#skill/phased-delivery\" aria-label=\"Phased Delivery\"><g class=\"near-stage\" data-skill=\"phased-delivery\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Phased</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Delivery</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/ticket-sync/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/ticket-sync/SKILL.md"
     },
@@ -2698,6 +3514,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/use-effect-killer/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/use-effect-killer/SKILL.md"
     },
@@ -2759,6 +3576,17 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill, metadata, template, command, and compatibility installer are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "product-learning",
+          "name": "Product decisions and learning",
+          "before": [],
+          "after": [
+            "product-discovery"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-user-research-synthesis-product-learning-title\" aria-describedby=\"near-user-research-synthesis-product-learning-desc\"><title id=\"near-user-research-synthesis-product-learning-title\">User Research Synthesis in Product decisions and learning</title><desc id=\"near-user-research-synthesis-product-learning-desc\">Before: none. After: Product Discovery.</desc><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><g class=\"near-stage\" data-skill=\"user-research-synthesis\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">User Research</text><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Synthesis</text></g><a href=\"#skill/product-discovery\" aria-label=\"Product Discovery\"><g class=\"near-stage\" data-skill=\"product-discovery\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Product</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Discovery</text></g></a><text class=\"flow-number\" x=\"56\" y=\"47\" text-anchor=\"middle\">none</text></svg>"
+        }
+      ],
       "source_path": "skills/user-research-synthesis/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/user-research-synthesis/SKILL.md"
     },
@@ -2824,6 +3652,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/vercel-composition-patterns/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/vercel-composition-patterns/SKILL.md"
     },
@@ -2893,6 +3722,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/vercel-react-best-practices/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/vercel-react-best-practices/SKILL.md"
     },
@@ -2958,6 +3788,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/vercel-react-native-skills/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/vercel-react-native-skills/SKILL.md"
     },
@@ -3030,6 +3861,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/vercel-react-view-transitions/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/vercel-react-view-transitions/SKILL.md"
     },
@@ -3095,6 +3927,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/vercel-web-interface-guidelines/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/vercel-web-interface-guidelines/SKILL.md"
     },
@@ -3166,6 +3999,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/vet-package/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/vet-package/SKILL.md"
     },
@@ -3247,6 +4081,19 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [
+        {
+          "workflow": "bug-fixing",
+          "name": "Bug fixing",
+          "before": [
+            "cover"
+          ],
+          "after": [
+            "code-quality-gate"
+          ],
+          "svg": "<svg class=\"flow-strip near-strip\" width=\"360\" height=\"68\" viewBox=\"0 0 360 68\" role=\"group\" aria-labelledby=\"near-webapp-testing-bug-fixing-title\" aria-describedby=\"near-webapp-testing-bug-fixing-desc\"><title id=\"near-webapp-testing-bug-fixing-title\">Webapp Testing in Bug fixing</title><desc id=\"near-webapp-testing-bug-fixing-desc\">Before: Cover. After: Code Quality Gate.</desc><path class=\"flow-line\" d=\"M108 43H118V43H128M122 39L128 43L122 47\"/><path class=\"flow-line\" d=\"M232 43H242V43H252M246 39L252 43L246 47\"/><text class=\"flow-number\" x=\"56\" y=\"15\" text-anchor=\"middle\">Before</text><text class=\"flow-number\" x=\"180\" y=\"15\" text-anchor=\"middle\">This skill</text><text class=\"flow-number\" x=\"304\" y=\"15\" text-anchor=\"middle\">After</text><a href=\"#skill/cover\" aria-label=\"Cover\"><g class=\"near-stage\" data-skill=\"cover\"><rect class=\"flow-box\" x=\"4\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"56\" y=\"47.5\" text-anchor=\"middle\">Cover</text></g></a><g class=\"near-stage\" data-skill=\"webapp-testing\"><rect class=\"flow-box near-current\" x=\"128\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"180\" y=\"40\" text-anchor=\"middle\">Webapp</text><text class=\"flow-name\" x=\"180\" y=\"55\" text-anchor=\"middle\">Testing</text></g><a href=\"#skill/code-quality-gate\" aria-label=\"Code Quality Gate\"><g class=\"near-stage\" data-skill=\"code-quality-gate\"><rect class=\"flow-box\" x=\"252\" y=\"22\" width=\"104\" height=\"42\" rx=\"5\"/><text class=\"flow-name\" x=\"304\" y=\"40\" text-anchor=\"middle\">Code Quality</text><text class=\"flow-name\" x=\"304\" y=\"55\" text-anchor=\"middle\">Gate</text></g></a></svg>"
+        }
+      ],
       "source_path": "skills/webapp-testing/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/webapp-testing/SKILL.md"
     },
@@ -3312,6 +4159,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/worktree/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/worktree/SKILL.md"
     },
@@ -3385,6 +4233,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/papercuts/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/papercuts/SKILL.md"
     },
@@ -3442,6 +4291,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/plan-simplify/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/plan-simplify/SKILL.md"
     },
@@ -3509,6 +4359,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/doc-drift/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/doc-drift/SKILL.md"
     },
@@ -3579,6 +4430,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/experiment-loop/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/experiment-loop/SKILL.md"
     },
@@ -3644,6 +4496,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/ui-design-direction/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/ui-design-direction/SKILL.md"
     },
@@ -3701,6 +4554,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/click-path-audit/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/click-path-audit/SKILL.md"
     },
@@ -3763,6 +4617,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/code-tour/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/code-tour/SKILL.md"
     },
@@ -3820,6 +4675,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/loop-design-check/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/loop-design-check/SKILL.md"
     },
@@ -3895,6 +4751,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/toolsmith/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/toolsmith/SKILL.md"
     },
@@ -3950,6 +4807,7 @@ window.AGENT_TOOLBELT_DATA = {
         "notes": "Canonical skill and agent metadata are present."
       },
       "recommended_changes": [],
+      "neighbors": [],
       "source_path": "skills/screenshot-to-code/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/screenshot-to-code/SKILL.md"
     }

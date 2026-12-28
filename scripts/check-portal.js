@@ -5,7 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ROOT, discoverCanonicalSkills } = require('./catalog-lib');
+const { ROOT, discoverCanonicalSkills, loadCatalog } = require('./catalog-lib');
 const { GENERATED_FILES, PAGES } = require('./build-portal');
 
 function readPayload(outputDirectory) {
@@ -42,6 +42,20 @@ function checkFlow(workflow) {
     const next = workflow.stages[from].next_steps;
     const held = next.length ? next.includes(workflow.stages[to].skill) : to === from + 1;
     assert(held, `flow strip has an arrow that the catalog does not hold: ${workflow.id} ${from + 1} to ${to + 1}`);
+  });
+}
+
+// A skill has one strip for each workflow where it is a stage, and no neighbor that the catalog does not hold.
+function checkNeighbors(skill, workflows) {
+  const staged = workflows.filter((workflow) => workflow.stages.some((stage) => stage.skill === skill.id));
+  assert.strictEqual(JSON.stringify(Array.from(skill.neighbors, (entry) => entry.workflow)), JSON.stringify(Array.from(staged, (workflow) => workflow.id)), `skill ${skill.id} needs one neighbor strip for each workflow where it is a stage`);
+  skill.neighbors.forEach((entry) => {
+    const { stages } = workflows.find((workflow) => workflow.id === entry.workflow);
+    // A stage with no next_steps leads to the next stage.
+    const leadsTo = (from, to) => stages.some((stage, index) => stage.skill === from
+      && (stage.next_steps.length ? stage.next_steps.includes(to) : Boolean(stages[index + 1]) && stages[index + 1].skill === to));
+    entry.before.forEach((id) => assert(leadsTo(id, skill.id), `neighbor strip of ${skill.id} has a skill before it that the catalog does not hold: ${entry.workflow} ${id}`));
+    entry.after.forEach((id) => assert(leadsTo(skill.id, id), `neighbor strip of ${skill.id} has a skill after it that the catalog does not hold: ${entry.workflow} ${id}`));
   });
 }
 
@@ -122,7 +136,10 @@ function check(outputDirectory, root = ROOT) {
   assert(app.includes('invocationFor(host, skill.id)'), 'skill host invocations must use centralized host templates');
   assert(app.includes('detailTitle.id = \'detail-title\''), 'rendered dialog title must receive detail-title');
   assert(app.includes('dialogReturnFocus'), 'dialog should restore focus after close or Escape');
+  const touchesById = new Map(loadCatalog(root).skills.map((entry) => [entry.id, entry.touches]));
   payload.skills.forEach((skill) => {
+    assert.strictEqual(JSON.stringify(skill.touches), JSON.stringify(touchesById.get(skill.id)), `skill ${skill.id} touches must be the catalog touches`);
+    checkNeighbors(skill, payload.workflows);
     ['reads', 'writes', 'runs', 'network', 'posts'].forEach((key) => assert(Array.isArray(skill.touches && skill.touches[key]), `skill ${skill.id} lacks the touches.${key} list`));
     assert(fs.existsSync(path.join(root, skill.source_path)), `missing skill source: ${skill.source_path}`);
     skill.related_skills.forEach((related) => assert(payload.skills.some((candidate) => candidate.id === related), `missing related skill: ${related}`));

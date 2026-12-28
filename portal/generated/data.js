@@ -6805,7 +6805,7 @@ window.AGENT_TOOLBELT_DATA = {
             {
               "id": "change-unreleased-fixed-1",
               "name": "pr-review",
-              "text": "The tool lists of the CI review now allow the scripts that pick the tier and make the comment fingerprint. `pr-review` skips its line check in a run that denies `Write`, and `scripts/test-review-workflow.js` compares the lists with the skill. To update a repository that uses the template, merge the new Toolbelt files to the base branch, and then copy the new workflow file.",
+              "text": "The tool lists of the CI review now allow the scripts that pick the tier and make the comment fingerprint. `pr-review` skips its line check in a run that denies `Write`, and `scripts/test-review-workflow.js` compares the lists with the skill. The installed CI reference explains that this test belongs to the source repository and is not part of the pack. To update a repository that uses the template, merge the new Toolbelt files to the base branch, and then copy the new workflow file.",
               "before": null,
               "items": []
             },

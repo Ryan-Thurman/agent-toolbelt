@@ -2,11 +2,199 @@
   "schema": 1,
   "scanner": {
     "name": "skillspector",
-    "version": "2.13.7",
+    "version": "2.14.0",
     "mode": "static (--no-llm)"
   },
-  "scan_root": "skills",
+  "scan_roots": [
+    "skills",
+    "commands",
+    "shared"
+  ],
   "findings": [
+    {
+      "path": "commands/code-quality-gate.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "4da353e778903bc4",
+      "summary": "skills/code-quality-gate/SKILL.md"
+    },
+    {
+      "path": "commands/crap-config.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "6a23b31a40f2e833",
+      "summary": "skills/crap-analysis/SKILL.md"
+    },
+    {
+      "path": "commands/crap-refactor.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "6a23b31a40f2e833",
+      "summary": "skills/crap-analysis/SKILL.md"
+    },
+    {
+      "path": "commands/do-crap-analysis.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "6a23b31a40f2e833",
+      "summary": "skills/crap-analysis/SKILL.md"
+    },
+    {
+      "path": "commands/enqueue-review.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "668584e6daf703b0",
+      "summary": "skills/review-queue/SKILL.md"
+    },
+    {
+      "path": "commands/phase-gate.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "b7234bc6749a1927",
+      "summary": "skills/phase-gate/SKILL.md"
+    },
+    {
+      "path": "commands/pr-improve.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "25e414e2d8626014",
+      "summary": "skills/pr-improve/SKILL.md"
+    },
+    {
+      "path": "commands/pr-ready-check.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "305c3ed032486da6",
+      "summary": "skills/pr-review/SKILL.md"
+    },
+    {
+      "path": "commands/pr-review-reply.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "824045f045676740",
+      "summary": "skills/pr-review-reply/SKILL.md"
+    },
+    {
+      "path": "commands/pr-review.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "305c3ed032486da6",
+      "summary": "skills/pr-review/SKILL.md"
+    },
+    {
+      "path": "commands/review-diff.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "305c3ed032486da6",
+      "summary": "skills/pr-review/SKILL.md"
+    },
+    {
+      "path": "commands/review-on-open.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "36b265f99b5a62e2",
+      "summary": "skills/review-on-open/SKILL.md"
+    },
+    {
+      "path": "commands/role-review.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "305c3ed032486da6",
+      "summary": "skills/pr-review/SKILL.md"
+    },
+    {
+      "path": "shared/contracts/references/human-readable-output.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "7d52bb2cbc041f20",
+      "summary": "skills/simple-english/SKILL.md"
+    },
+    {
+      "path": "shared/contracts/references/human-readable-output.md",
+      "category": "Agent Snooping",
+      "pattern": "Skill Enumeration",
+      "severity": "MEDIUM",
+      "fingerprint": "7d52bb2cbc041f20",
+      "summary": "skills/simple-english/SKILL.md"
+    },
+    {
+      "path": "shared/contracts/references/react-acceptance.md",
+      "category": "Excessive Agency",
+      "pattern": "Autonomous Decision Making",
+      "severity": "MEDIUM",
+      "fingerprint": "8d917baac03779a4",
+      "summary": "no confirmation"
+    },
+    {
+      "path": "shared/contracts/scripts/evidence-packet.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "a788bd876788ce89",
+      "summary": "subprocess.run(argv, check=False)"
+    },
+    {
+      "path": "shared/contracts/scripts/evidence-packet.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "f893ae5a20acf1b3",
+      "summary": "subprocess.run([\"git\", \"-C\", str(repo), *args], capture_output=True, text=True, env=env, check=False)"
+    },
+    {
+      "path": "shared/contracts/scripts/evidence-packet.py",
+      "category": "Data Exfiltration",
+      "pattern": "Env Variable Harvesting",
+      "severity": "HIGH",
+      "fingerprint": "02b357bb0e4139c5",
+      "summary": "dict(os.environ, GIT_INDEX_FILE=str(Path(temp) / \"index\"))"
+    },
+    {
+      "path": "shared/contracts/scripts/react-rule-scan.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "468ba374a9858946",
+      "summary": "subprocess.run([\"git\", \"-C\", str(repo), \"-c\", \"core.quotepath=off\", *args],\n                          capture_output=True, text=True)"
+    },
+    {
+      "path": "shared/contracts/scripts/react-rule-scan.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "5158eecc5f93ddd1",
+      "summary": "subprocess.run([\"git\", \"-C\", str(repo), \"rev-parse\", \"--verify\", \"--quiet\", f\"{ref}^{{commit}}\"],\n                          capture_output=True)"
+    },
+    {
+      "path": "shared/contracts/scripts/react-rule-scan.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "ca740d56e6d69a48",
+      "summary": "subprocess.run([\"git\", \"-C\", str(repo), \"symbolic-ref\", \"-q\", \"--short\", \"refs/remotes/origin/HEAD\"],\n                              capture_output=True, text=Tr"
+    },
+    {
+      "path": "shared/contracts/scripts/react-rule-scan.py",
+      "category": "System Prompt Leakage",
+      "pattern": "Direct Prompt Extraction",
+      "severity": "HIGH",
+      "fingerprint": "0ab1cacfd1464101",
+      "summary": "print rule"
+    },
     {
       "path": "skills/bug-to-fix/SKILL.md",
       "category": "Excessive Agency",

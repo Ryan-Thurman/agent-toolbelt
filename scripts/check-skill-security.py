@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Scan the skills with NVIDIA SkillSpector in static mode and compare with a baseline.
+"""Scan the shipped prompts with NVIDIA SkillSpector in static mode and compare with a baseline.
 
-The scan runs `skillspector scan skills --recursive --no-llm` from the repository
-root. No LLM provider or API key is used. Each finding becomes an entry with a
+The check runs `skillspector scan <folder> --no-llm` from the repository root for
+`skills`, `commands`, and `shared`. The `skills` scan is recursive. The other two
+folders hold no SKILL.md, so each of them is one scan. No LLM provider or API key
+is used. Each finding becomes an entry with a
 repo-relative path, a rule (category and pattern), and a fingerprint of the
 matched text. Line numbers are not part of the identity, so moving code does not
 create a finding. The check fails if a finding is absent from the committed
-baseline, `scripts/skill-security-baseline.json`, or a skill result is missing.
+baseline, `scripts/skill-security-baseline.json`, or a result is missing. Each
+folder has a time limit. A folder whose scan does not finish or fails is "not
+scanned", and then the check does not compare or write the baseline.
 It reports partial analysis and findings that disappear.
 
 Usage:
@@ -31,8 +35,12 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = Path(__file__).resolve().with_name("skill-security-baseline.json")
-SCAN_ROOT = "skills"
-SCANNER_VERSION = "2.13.7"
+SKILL_ROOT = "skills"
+FLAT_ROOTS = ("commands", "shared")
+SCAN_ROOTS = (SKILL_ROOT, *FLAT_ROOTS)
+# For each folder.
+SCAN_TIMEOUT_SECONDS = 600
+SCANNER_VERSION = "2.14.0"
 # Above the default of 32, so every skill is scanned. The scan reports omitted skills.
 MAX_SKILLS = 1000
 BASELINE_SCHEMA = 1
@@ -47,7 +55,7 @@ def fingerprint(issue: dict) -> str:
     return hashlib.sha256((issue.get("finding") or "").encode("utf-8")).hexdigest()[:16]
 
 
-def finding_entries(report: dict, scan_root: str = SCAN_ROOT) -> list[dict]:
+def finding_entries(report: dict, scan_root: str = SKILL_ROOT) -> list[dict]:
     """Turn a SkillSpector JSON report into repo-relative finding entries."""
     entries = []
     for skill in report.get("skills", []):
@@ -124,7 +132,7 @@ def write_baseline(entries: list[dict], path: Path = BASELINE) -> None:
             "version": SCANNER_VERSION,
             "mode": "static (--no-llm)",
         },
-        "scan_root": SCAN_ROOT,
+        "scan_roots": list(SCAN_ROOTS),
         "findings": findings,
     }
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -168,18 +176,65 @@ def validate_scan_report(report: dict, expected_paths: set[str]) -> list[str]:
     return sorted(partial)
 
 
-def run_scan(binary: str, out_path: Path) -> dict:
-    command = [
-        binary, "scan", SCAN_ROOT, "--recursive", "--max-skills", str(MAX_SKILLS),
-        "--no-llm", "--format", "json", "--output", str(out_path),
-    ]
-    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+def validate_flat_report(report: dict, expected_files: set[str]) -> bool:
+    """Check file coverage of a one-folder report. Return True when the analysis is partial."""
+    if not isinstance(report, dict):
+        raise ValueError("skillspector did not return a scan report")
+    completeness = report.get("analysis_completeness")
+    if not isinstance(completeness, dict) or completeness.get("execution_successful") is not True:
+        raise ValueError("skillspector did not complete the scan")
+    if completeness.get("entirely_uninspected_files") != 0:
+        raise ValueError("skillspector did not inspect all files")
+    if not isinstance(report.get("issues"), list):
+        raise ValueError("skillspector returned no findings list")
+    components = report.get("components")
+    if not isinstance(components, list):
+        raise ValueError("skillspector returned no file list")
+    missing = expected_files - {c.get("path") for c in components if isinstance(c, dict)}
+    if not expected_files or missing:
+        raise ValueError(f"skillspector results do not include each file: {sorted(missing)[:5]}")
+    return completeness.get("is_complete") is not True
+
+
+def run_scan(binary: str, scan_root: str, out_path: Path) -> dict:
+    command = [binary, "scan", scan_root]
+    if scan_root == SKILL_ROOT:
+        command += ["--recursive", "--max-skills", str(MAX_SKILLS)]
+    command += ["--no-llm", "--format", "json", "--output", str(out_path)]
+    try:
+        result = subprocess.run(
+            command, cwd=ROOT, capture_output=True, text=True, check=False,
+            timeout=SCAN_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"no result after {SCAN_TIMEOUT_SECONDS} s") from exc
     # Exit 1 means the risk score is above SkillSpector's threshold. This check decides
     # on the baseline comparison, so 1 is acceptable here. Any other code is an error.
     if result.returncode not in (0, 1):
         sys.stderr.write(result.stdout + result.stderr)
         raise RuntimeError(f"skillspector scan failed with exit code {result.returncode}")
     return json.loads(out_path.read_text(encoding="utf-8"))
+
+
+def scan_folder(binary: str, scan_root: str, out_path: Path) -> tuple[list[dict], list[str]]:
+    """Scan one folder. Return its finding entries and the names with partial analysis."""
+    report = run_scan(binary, scan_root, out_path)
+    scan_dir = ROOT / scan_root
+    if scan_root == SKILL_ROOT:
+        expected_paths = {
+            path.parent.relative_to(scan_dir).as_posix()
+            for path in scan_dir.rglob("SKILL.md")
+        }
+        partial = validate_scan_report(report, expected_paths)
+        return finding_entries(report), [f"{scan_root}/{name}" for name in partial]
+    expected_files = {
+        path.relative_to(scan_dir).as_posix()
+        for path in scan_dir.rglob("*")
+        if path.is_file() and path.name != ".DS_Store" and "__pycache__" not in path.parts
+    }
+    is_partial = validate_flat_report(report, expected_files)
+    wrapped = {"skills": [{"path": ".", "issues": report["issues"]}]}
+    return finding_entries(wrapped, scan_root), [f"{scan_root}/"] if is_partial else []
 
 
 def main(argv: list[str]) -> int:
@@ -209,24 +264,23 @@ def main(argv: list[str]) -> int:
             return 2
         print(f"warning: {message}", file=sys.stderr)
 
+    current, partial, failed = [], [], False
     with tempfile.TemporaryDirectory(prefix="skill-security-") as tmp:
-        out_path = Path(tmp) / "report.json"
-        try:
-            report = run_scan(binary, out_path)
-            scan_dir = ROOT / SCAN_ROOT
-            expected_paths = {
-                path.parent.relative_to(scan_dir).as_posix()
-                for path in scan_dir.rglob("SKILL.md")
-            }
-            partial = validate_scan_report(report, expected_paths)
-        except (OSError, RuntimeError, ValueError) as exc:
-            print(f"error: {exc}", file=sys.stderr)
-            return 2
+        for scan_root in SCAN_ROOTS:
+            try:
+                entries, names = scan_folder(binary, scan_root, Path(tmp) / f"{scan_root}.json")
+            except (OSError, RuntimeError, ValueError) as exc:
+                print(f"error: {scan_root}/: not scanned ({exc})", file=sys.stderr)
+                failed = True
+                continue
+            current += entries
+            partial += names
+    if failed:
+        return 2
 
     if partial:
         print(f"warning: SkillSpector reported partial analysis for {', '.join(partial)}.", file=sys.stderr)
 
-    current = finding_entries(report)
     if update:
         write_baseline(current)
         print(f"wrote {len(current)} finding(s) to {BASELINE.relative_to(ROOT)}")
@@ -254,7 +308,8 @@ def main(argv: list[str]) -> int:
             file=sys.stderr,
         )
     print(
-        "Fix the finding, or accept it with --update-baseline and commit the baseline change.",
+        "Fix the finding. To accept it, get the owner's approval first. Then run "
+        "--update-baseline and commit the baseline change.",
         file=sys.stderr,
     )
     return 1

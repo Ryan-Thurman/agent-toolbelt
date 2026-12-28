@@ -363,11 +363,12 @@ step prints its full log. Set `ATB_CHECK_SERIAL=1` to run the steps one at a tim
 
 ### Skill security scan
 
-CI runs a static security scan of the skills with NVIDIA SkillSpector (Apache-2.0).
-The scan runs in no-LLM mode. It sends no skill content to a model provider and
-needs no API key. CI installs SkillSpector 2.13.7 and its dependencies from
+CI runs a static security scan of `skills/`, `commands/`, and `shared/` with NVIDIA
+SkillSpector (Apache-2.0).
+The scan runs in no-LLM mode. It sends no file content to a model provider and
+needs no API key. CI installs SkillSpector 2.14.0 and its dependencies from
 `scripts/skill-security-requirements.txt`. For the local command, install SkillSpector
-2.13.7 and use this command:
+2.14.0 and use this command:
 
 ```sh
 ATB_REQUIRE_SKILL_SECURITY=1 python3 scripts/check-skill-security.py
@@ -375,11 +376,16 @@ ATB_REQUIRE_SKILL_SECURITY=1 python3 scripts/check-skill-security.py
 
 The committed baseline, `scripts/skill-security-baseline.json`, lists the findings
 that the regression check permits. The check fails for a new finding or a missing
-skill result. It lists skills with partial analysis.
+result. It lists the skills and folders with partial analysis.
 Moving a line does not create a finding. The check reports findings that disappear.
 
-To accept a new finding after review, run `python3 scripts/check-skill-security.py --update-baseline`
-and commit the baseline change with the reason in the pull request.
+Each of the three folders has a time limit of 600 seconds. If a folder scan does not
+finish or fails, the check reports the folder as "not scanned" and exits 2. Then it
+does not compare the findings and does not write the baseline.
+
+The repository owner accepts each new finding. After the owner accepts all new findings,
+run `python3 scripts/check-skill-security.py --update-baseline`. If the owner accepts only
+some of them, add only those entries to the baseline by hand. Then commit the baseline change with the reason in the pull request.
 
 Without SkillSpector, the script prints a skip message and exits 0. The package check
 still passes. The fixture tests for the comparison logic run in the package check and

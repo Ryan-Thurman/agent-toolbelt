@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ROOT, discoverCanonicalSkills, loadCatalog, workflowGraph } = require('./catalog-lib');
+const { ROOT, discoverCanonicalSkills, frontmatterFields, loadCatalog, workflowGraph } = require('./catalog-lib');
 const { validate } = require('./validate-catalog');
 
 const REPOSITORY_URL = 'https://github.com/Ryan-Thurman/agent-toolbelt';
@@ -16,7 +16,7 @@ const PAGES = [
   { id: 'index', file: 'index.html', title: 'Agent Toolbelt — Skills for software delivery', description: 'Agent Toolbelt: reusable software delivery skills for Claude Code, Codex, Antigravity, Pi, and Grok Build (formerly Cursor).' },
   { id: 'workflows', file: 'workflows.html', title: 'Workflows — Agent Toolbelt', description: 'Agent Toolbelt workflows: sequences of skills for one task, from the first stage to the last.' },
   { id: 'use-cases', file: 'use-cases.html', title: 'Use cases — Agent Toolbelt', description: 'Agent Toolbelt use cases: the skills on real work, grouped by role.' },
-  { id: 'setup', file: 'setup.html', title: 'Setup — Agent Toolbelt', description: 'Install Agent Toolbelt in Claude Code, Codex, Antigravity, Pi, or Grok Build (formerly Cursor), and see what the plugin contains.' },
+  { id: 'setup', file: 'setup.html', title: 'Setup — Agent Toolbelt', description: 'Install Agent Toolbelt in Claude Code, Codex, Antigravity, Pi, or Grok Build (formerly Cursor), and see its commands.' },
   { id: 'changes', file: 'changes.html', title: 'What changed — Agent Toolbelt', description: 'What changed in each Agent Toolbelt release: the added, changed, and removed skills and scripts.' }
 ];
 const SOURCE_FILES = [...STATIC_FILES, 'layout.html', ...PAGES.map((page) => `pages/${page.file}`)];
@@ -204,6 +204,33 @@ function loadUseCases(root, skillIds) {
     // Show the groups in role order (USE_CASE_GROUPS), not in file-name order.
     .sort((a, b) => (a.order < 0 ? 99 : a.order) - (b.order < 0 ? 99 : b.order) || a.slug.localeCompare(b.slug))
     .map(({ order, ...useCase }) => useCase);
+}
+
+// The setup page shows each file of commands/ but the guide README.md. The file name is the command name.
+function loadCommands(root, skillIds) {
+  const folder = path.join(root, 'commands');
+  return fs.readdirSync(folder).filter((file) => file.endsWith('.md') && file !== 'README.md').map((file) => {
+    const text = fs.readFileSync(path.join(folder, file), 'utf8');
+    // Read only the "Follow the" line: other lines, and the router table, name skills that the command does not run.
+    const named = text.match(/^Follow the [^`\n]*`([a-z0-9-]+)` skill\b/m);
+    return {
+      name: file.slice(0, -'.md'.length),
+      description: frontmatterFields(text).description || '',
+      skill: named && skillIds.has(named[1]) ? named[1] : null
+    };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function loadOptionalPlugins(root) {
+  const folder = path.join(root, 'plugins');
+  return fs.readdirSync(folder)
+    .map((entry) => path.join(folder, entry, '.claude-plugin', 'plugin.json'))
+    .filter((manifest) => fs.existsSync(manifest))
+    .map((manifest) => {
+      const { name, description } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+      return { name, description };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 // A workflow strip: one box for each stage, an arrow for each catalog next step, and no other arrow.
@@ -452,7 +479,7 @@ function normalizePortalPayload(root = ROOT) {
     };
   });
   return {
-    generated_from: 'catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml + plugin.json + CHANGELOG.md',
+    generated_from: 'catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml + plugin.json + CHANGELOG.md + commands/*.md + plugins/*/.claude-plugin/plugin.json',
     repository_url: REPOSITORY_URL,
     version: release.version,
     released: release.released,
@@ -469,7 +496,8 @@ function normalizePortalPayload(root = ROOT) {
     choosers: catalog.choosers,
     workflows: catalog.workflows.map((workflow) => ({ ...workflow, flow_svg: workflowFlow(workflow, nameById) })),
     use_cases: loadUseCases(root, new Set(skills.map((skill) => skill.id))),
-    tooling_audit: catalog.tooling_audit,
+    commands: loadCommands(root, new Set(skills.map((skill) => skill.id))),
+    optional_plugins: loadOptionalPlugins(root),
     releases,
     skill_marks: skillMarks(releases, skills.map((skill) => skill.id))
   };
@@ -506,4 +534,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { build, normalizePortalPayload, plainText, prepareOutputDirectory, readChangelog, readRelease, renderPage, skillMarks, skillNeighbors, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };
+module.exports = { build, loadCommands, loadOptionalPlugins, normalizePortalPayload, plainText, prepareOutputDirectory, readChangelog, readRelease, renderPage, skillMarks, skillNeighbors, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };

@@ -4,6 +4,8 @@
 
 ### Changed
 
+- The portal setup page lists each command of `commands/*.md` in a table with a filter, with what the command does and a link to the skill that it runs, and it lists the optional plugins. A skill dialog names the commands that run the skill.
+  Before: The setup page showed a tooling inventory for maintainers, and the portal did not list the commands.
 - The portal skill library shows the cards under a heading for each category, and a "Which one?" table compares similar skills for review, test, and planning work. Each skill has one result line, `headline_output` in the catalog, which the card and the workflow stage both show. A search stays one ranked list.
   Before: The cards were one list in catalog order, and a card and a workflow stage could show different results for the same skill.
 - The portal ranks skill search results by where each word matches: the name first, then tags, then the "use when" rules, then outputs and prompts, then the rest. The first result says where it matched, including outputs, prompts, and other skill text. Common words such as "how" and "the" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.

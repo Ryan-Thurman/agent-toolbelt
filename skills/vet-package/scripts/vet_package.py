@@ -235,7 +235,9 @@ def check_git_source(source):
 
 
 def git_env():
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    """Pass only runtime paths, locale, and the SSH agent socket to Git."""
+    allowed = ("PATH", "HOME", "TMPDIR", "LANG", "SSH_AUTH_SOCK")
+    env = {key: os.environ[key] for key in allowed if key in os.environ}
     env.update(
         GIT_CONFIG_GLOBAL=os.devnull,
         GIT_CONFIG_NOSYSTEM="1",

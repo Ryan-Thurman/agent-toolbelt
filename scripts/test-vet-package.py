@@ -6,12 +6,14 @@ A fake scanner stands in for SkillSpector, so no test needs the network or the r
 
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -57,6 +59,24 @@ DENY_LIST_ISSUE = [{"id": "E2", "category": "data-exfiltration", "pattern": "Cre
 
 
 class VetPackageTest(unittest.TestCase):
+    def test_git_environment_excludes_credentials_and_runtime_injection(self):
+        helper = runpy.run_path(str(HELPER))
+        safe = {"PATH": "/usr/bin:/bin", "HOME": "/tmp/vet-home",
+                "TMPDIR": "/tmp", "LANG": "C", "SSH_AUTH_SOCK": "/tmp/agent.sock"}
+        hostile = {"ANTHROPIC_API_KEY": "secret", "AWS_SECRET_ACCESS_KEY": "secret",
+                   "PYTHONPATH": "/untrusted", "LD_PRELOAD": "/untrusted/lib.so",
+                   "GIT_CONFIG_COUNT": "1", "GIT_SSH_COMMAND": "untrusted-command"}
+        with patch.dict(os.environ, {**safe, **hostile}, clear=True):
+            env = helper["git_env"]()
+        for key, value in safe.items():
+            self.assertEqual(env[key], value)
+        for key in hostile.keys() - {"GIT_SSH_COMMAND"}:
+            self.assertNotIn(key, env)
+        self.assertEqual(env["GIT_SSH_COMMAND"], "ssh -oBatchMode=yes")
+        self.assertEqual(env["GIT_TERMINAL_PROMPT"], "0")
+        self.assertEqual(env["GIT_CONFIG_GLOBAL"], os.devnull)
+        self.assertEqual(env["GIT_CONFIG_NOSYSTEM"], "1")
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="vet-package-test-")
         self.root = Path(self.temp.name).resolve()

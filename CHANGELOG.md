@@ -17,6 +17,7 @@
 
 ### Changed
 
+- `vet-package` passes only runtime paths, locale, and the SSH agent socket from the parent environment to Git. API keys and runtime injection variables are not passed to Git.
 - The skill security scan also scans `commands/` and `shared/`, which the plugin ships to each project. Each of the three folders has a time limit of 600 seconds. A folder whose scan does not finish or fails is "not scanned", and the check fails. The scanner pin moves to SkillSpector 2.14.0.
 - The "Mini app" bucket of `shared/contracts/references/code-mode-sorting.md` saves a script at its second use, not its third, and adds the promotion rule for a rule line.
 

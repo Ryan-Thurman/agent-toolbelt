@@ -28,7 +28,8 @@ As standard, and add the blast-radius map to each prompt.
 
 After aggregate and dedup (`fan-out.md` §3), run the procedure in `dual-judge.md`. When the judges
 **refute** a finding (false or no real consequence, not stale), record it in the rejection memory
-(`rejection-memory.md`), as the standard critic does, but only after the recheck in section 3.5.
+(`rejection-memory.md`), as the standard critic does, but only after the recheck in section 3.5. Put this line in the brief of each judge, also the tiebreaker:
+Say that you used an MCP server or tool only when your tool list holds it and you called it.
 
 ## 3.5. Recheck of dropped findings
 

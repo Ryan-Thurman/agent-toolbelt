@@ -20,6 +20,7 @@ it is missing or incomplete, do not treat that as proof a concrete runtime/secur
   read the specific file) but never comment outside the diff.
 - **Evidence required.** Every finding cites `file:line` and a concrete reason. No "could/might",
   and no claims about code you did not read.
+- Say that you used an MCP server or tool only when your tool list holds it and you called it.
 - **Make the case.** Each finding needs `rootIssue → consequence → benefit`. If you cannot name a
   real consequence, do not emit it.
 - **Real vs theoretical.** If a risk is only theoretically reachable, say so or drop it.

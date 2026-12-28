@@ -265,6 +265,19 @@ test('hero install tabs switch hosts and copy commands', async ({ page, context 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(claude.join('\n'));
 });
 
+test('hero install tabs fit above the phone breakpoint', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.startsWith('mobile'), 'The hero install block is hidden on phones.');
+  const tabs = page.getByRole('tablist', { name: 'Install commands by agent host' });
+  for (const width of [601, 800, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await expect(tabs).toBeVisible();
+    expect(await tabs.evaluate((element) => element.scrollWidth <= element.clientWidth), `tabs at ${width}px`).toBe(true);
+    for (const tab of await tabs.getByRole('tab').all()) {
+      await expect(tab).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
 test('phone first screen has the install link and the search field', async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith('mobile'), 'The install link shows only on phones.');
   const link = page.getByRole('link', { name: 'Install', exact: true });

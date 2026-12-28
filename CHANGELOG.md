@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.
+
 ### Added
 
 - `pr-review` looks up why a removed check was added (`references/review-rubric.md` -> "Removed checks: look up the reason"). When a diff removes or weakens a check, such as a null check, a retry, or a timeout, the review finds the commit that added it with `git blame` or `git log -S`. It reports a finding only when the reason of that commit still applies. It does at most five lookups for each review, and one at light tier. It uses no network command. The idea comes from [relore](https://github.com/huggingface/relore) (Apache-2.0).

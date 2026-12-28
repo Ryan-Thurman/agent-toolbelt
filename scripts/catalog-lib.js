@@ -86,11 +86,29 @@ function loadCatalog(root = ROOT) {
   return JSON.parse(readText(filePath));
 }
 
+// The stages, the edges between them by stage index, and the next skills that are outside the workflow.
+// The portal and the wiki diagrams draw this graph. Each call returns new objects.
+function workflowGraph(workflow) {
+  const stages = workflow.stages.map((stage) => ({ skill: stage.skill, isGate: stage.gate === 'human' }));
+  const edges = [];
+  const outside = [];
+  workflow.stages.forEach((stage, from) => {
+    if (!stage.next_steps.length && from + 1 < stages.length) edges.push({ from, to: from + 1 });
+    stage.next_steps.forEach((skill) => {
+      const to = stages.findIndex((other) => other.skill === skill);
+      if (to < 0) outside.push({ from, skill });
+      else edges.push({ from, to });
+    });
+  });
+  return { stages, edges, outside };
+}
+
 module.exports = {
   ROOT,
   discoverCanonicalSkills,
   loadCatalog,
   parseAgentMetadata,
   parseFrontmatter,
-  readText
+  readText,
+  workflowGraph
 };

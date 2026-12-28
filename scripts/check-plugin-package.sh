@@ -60,6 +60,8 @@ step writing-rules       python3 "$ROOT/scripts/check-writing-rules.py"
 step skill-security-test python3 "$ROOT/scripts/test-skill-security-scan.py"
 step catalog             "$ROOT/scripts/check-catalog.sh"
 step portal              "$ROOT/scripts/check-portal.sh"
+step wiki-diagrams       node "$ROOT/scripts/build-wiki-diagrams.js" --check
+step wiki-diagrams-test  node "$ROOT/scripts/test-build-wiki-diagrams.js"
 # Claude's installed validator checks plugin and marketplace schemas.
 if command -v claude >/dev/null 2>&1; then
   step claude-validator  sh -c 'claude plugin validate "$1" --strict >/dev/null && claude plugin validate "$2" --strict >/dev/null' \

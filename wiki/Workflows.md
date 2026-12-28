@@ -16,8 +16,39 @@ operational guidance. Each workflow below identifies its commands and completion
 - [Incident Follow-Up](#incident-follow-up): fix the root cause of an incident and prove detection and recovery with tests.
 - [Product Discovery](#product-discovery): evidence before deciding what to shape.
 - [Threat Model](#threat-model): design-time security analysis.
+- [Pull Request Review](#pull-request-review): review a pull request and close the findings.
+- [Technical Health and Modernization](#technical-health-and-modernization): find technical debt and repair it in small steps.
 
 ## Idea to release
+
+<!-- workflow:idea-to-release:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1["Product Discovery"]
+  n2{{"Shape Up (you decide)"}}
+  n3["System Design"]
+  n4["Test Case Design"]
+  n5["Story Refinement"]
+  n6["BDD Scenarios"]
+  n7{{"Phased Delivery (you decide)"}}
+  n8["PR Review"]
+  n9{{"Ship It (you decide)"}}
+  n10["Product Outcome Review"]
+  n1 --> n2
+  n2 --> n3
+  n2 --> n5
+  n3 --> n4
+  n4 --> n5
+  n5 --> n6
+  n5 --> n7
+  n6 --> n7
+  n7 --> n8
+  n8 --> n9
+  n9 --> n10
+```
+<!-- workflow:idea-to-release:end -->
 
 The [idea-to-release workflow](../workflows/idea-to-release-workflow.md) connects the other lanes for one feature.
 It has seven stages: define, feature refine, development refine, story refinement, planning, assignment and delivery, and close.
@@ -35,6 +66,31 @@ The project names its records, tracker fields, and approval roles. The workflow 
 The use case [From idea to release](use-cases/journey-idea-to-release.md) shows the workflow on a sample feature.
 
 ## Phased delivery
+
+<!-- workflow:feature-delivery:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1["Product Discovery"]
+  n2{{"Shape Up (you decide)"}}
+  n3["Story Refinement"]
+  n4["BDD Scenarios"]
+  n5{{"Phased Delivery (you decide)"}}
+  n6["Code Quality Gate"]
+  n7["PR Review"]
+  n8{{"Ship It (you decide)"}}
+  n1 --> n2
+  n2 --> n3
+  n2 --> n5
+  n3 --> n4
+  n3 --> n5
+  n4 --> n5
+  n5 --> n7
+  n6 --> n7
+  n7 --> n8
+```
+<!-- workflow:feature-delivery:end -->
 
 Phased Delivery turns a raw requirement or existing approved plan into
 human-reviewed PRs. It reuses supplied approved tickets:
@@ -110,6 +166,24 @@ phased implementation and with `phase-gate` when each phase opens its own PR.
 
 ## Bug to Fix
 
+<!-- workflow:bug-fixing:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1["Bug To Fix"]
+  n2{{"Cover (you decide)"}}
+  n3["Webapp Testing"]
+  n4["Code Quality Gate"]
+  n5["PR Review"]
+  n1 --> n2
+  n2 --> n3
+  n2 --> n4
+  n3 --> n4
+  n4 --> n5
+```
+<!-- workflow:bug-fixing:end -->
+
 The `bug-to-fix` tool is the diagnostic lane: it takes a bug report from triage
 to a verified fix.
 
@@ -143,6 +217,40 @@ Key ideas:
   asks first, after the fix merges.
 
 ## System design
+
+<!-- workflow:security-sensitive-change:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1["System Design"]
+  n2["Threat Model"]
+  n3["Reliability Review"]
+  n4["Failure Scenario Design"]
+  n5{{"Phased Delivery (you decide)"}}
+  n6["Test Case Design"]
+  n7{{"Cover (you decide)"}}
+  n8["Security Audit"]
+  n9["Code Quality Gate"]
+  n10["PR Review"]
+  n1 --> n2
+  n1 --> n3
+  n2 --> n6
+  n2 --> n8
+  n3 --> n4
+  n3 --> n5
+  n4 --> n5
+  n4 --> n6
+  n4 --> n7
+  n5 --> n6
+  n5 --> n7
+  n5 --> n8
+  n6 --> n7
+  n7 --> n8
+  n8 --> n9
+  n9 --> n10
+```
+<!-- workflow:security-sensitive-change:end -->
 
 Use `system-design` for architecture questions, design documents, diagrams, decision records, and repository maps.
 A full design proposal also gets a linked `threat-model` review for the same revision.
@@ -184,6 +292,21 @@ Keep generated internal documents in the project's designated location or outsid
 
 ## Production readiness
 
+<!-- workflow:production-readiness:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1["Reliability Review"]
+  n2["Failure Scenario Design"]
+  n3{{"Ship It (you decide)"}}
+  n1 --> n2
+  n1 --> n3
+  n2 --> n1
+  n2 --> n3
+```
+<!-- workflow:production-readiness:end -->
+
 Use this before the first launch of a service, or before a launch that adds a hard dependency or a data store.
 `/reliability-review --readiness` marks each reliability requirement `Verified`, `Failed`, or `Not verified`
 with evidence. `/failure-scenario-design --deep` plans staging experiments for the requirements that need
@@ -196,6 +319,23 @@ The [workflow](../workflows/production-readiness-workflow.md) gives the stage or
 
 ## Incident follow-up
 
+<!-- workflow:incident-follow-up:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1["Bug To Fix"]
+  n2["Reliability Review"]
+  n3["Failure Scenario Design"]
+  n4["Test Case Design"]
+  n5{{"Cover (you decide)"}}
+  n1 --> n2
+  n2 --> n3
+  n3 --> n4
+  n4 --> n5
+```
+<!-- workflow:incident-follow-up:end -->
+
 Use this after an incident is mitigated. `bug-to-fix` fixes the root cause after a failing regression test.
 `/reliability-review` adds the failure mode to the register and records the missing detection or recovery
 as requirements. `/failure-scenario-design`, `/test-case-design`, and `/cover` turn them into tests.
@@ -206,6 +346,28 @@ The [workflow](../workflows/incident-follow-up-workflow.md) gives the stage orde
 ```
 
 ## Product discovery
+
+<!-- workflow:product-learning:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1["User Research Synthesis"]
+  n2["Product Discovery"]
+  n3{{"Shape Up (you decide)"}}
+  n4{{"Phased Delivery (you decide)"}}
+  n5{{"Ship It (you decide)"}}
+  n6["Product Outcome Review"]
+  n1 --> n2
+  n2 --> n3
+  n2 --> n6
+  n3 --> n4
+  n4 --> n5
+  n4 --> n6
+  n5 --> n6
+  n6 --> n2
+```
+<!-- workflow:product-learning:end -->
 
 Use `product-discovery` before Shape Up when the open question is whether to build a
 candidate at all. It separates evidence from assumptions, identifies value/usability/feasibility/viability
@@ -244,6 +406,29 @@ Use `/dev-intake` for an unclear raw request that has no approved brief, plan, o
 
 ## Story refinement
 
+<!-- workflow:feature-refinement:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1{{"Shape Up (you decide)"}}
+  n2["Story Refinement"]
+  n3["Test Case Design"]
+  n4["BDD Scenarios"]
+  n5{{"Ticket Sync (you decide)"}}
+  n6{{"Phased Delivery (you decide)"}}
+  n1 --> n2
+  n2 --> n4
+  n2 --> n3
+  n2 --> n5
+  n2 --> n6
+  n3 --> n4
+  n3 --> n6
+  n4 --> n6
+  n5 --> n6
+```
+<!-- workflow:feature-refinement:end -->
+
 Use `story-refinement` for a ticket or story that has a clear goal but open questions.
 Run `/story-refinement <ticket> --scan` before the refinement meeting.
 The scan settles facts from the repository, states defaults, and writes one question packet for each owner.
@@ -263,6 +448,20 @@ The [workflow](../workflows/feature-refinement-workflow.md) gives the stage orde
 
 ## Risk-based testing
 
+<!-- workflow:risk-based-testing:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1{{"Risk Area Mapping (you decide)"}}
+  n2["Test Case Design"]
+  n3["PR Review"]
+  n1 --> n2
+  n1 --> n3
+  n2 --> n3
+```
+<!-- workflow:risk-based-testing:end -->
+
 Use `risk-area-mapping` to find the paths where a defect has high impact, for example personal
 data, access control, or exports. Run `/risk-areas` in one repository, or
 `/risk-areas --sweep <dir> --atlas <workspace map>` for a folder of repositories.
@@ -276,3 +475,53 @@ The [workflow](../workflows/risk-based-testing-workflow.md) gives the stage orde
 ```sh
 ./install.sh --harness all risk-area-mapping test-case-design pr-review /path/to/project
 ```
+
+## Pull request review
+
+<!-- workflow:pr-review:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1["PR Review"]
+  n2{{"PR Improve (you decide)"}}
+  n3{{"Phase Gate (you decide)"}}
+  n4["PR Review Reply"]
+  n1 --> n2
+  n1 --> n4
+  n2 --> n3
+  n3 --> n4
+```
+<!-- workflow:pr-review:end -->
+
+[Code review](Code-Review.md) describes the review engine, its triggers, and the reply tooling.
+
+## Technical health and modernization
+
+<!-- workflow:codebase-improvement:start -->
+<!-- Generated from catalog/agent-toolbelt.json by scripts/build-wiki-diagrams.js. Do not edit. -->
+
+```mermaid
+flowchart TD
+  n1["Technical Debt Discovery"]
+  n2["Tech Backlog Assessment"]
+  n3["CRAP Analysis"]
+  n4["Simplify Code"]
+  n5["Retrofit"]
+  n6{{"Cover (you decide)"}}
+  n7["Code Quality Gate"]
+  n1 --> n2
+  n2 --> n4
+  n2 --> n5
+  n2 --> n6
+  n3 --> n4
+  n3 --> n5
+  n4 --> n5
+  n4 --> n6
+  n5 --> n6
+  n5 --> n7
+  n6 --> n7
+```
+<!-- workflow:codebase-improvement:end -->
+
+The [technical health workflow](../workflows/tech-debt-workflow.md) gives the stage order and the test baseline rule.

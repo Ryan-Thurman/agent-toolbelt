@@ -6,6 +6,11 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 status=0
 description_limit=45
+# Hosts load all descriptions into each session and cut a long list. This is the
+# limit in characters for their sum. Shorten text instead of raising it.
+description_total_limit=13000
+description_total=0
+description_lengths=""
 # Routing check: a description should say what the skill is for and what it is
 # not for. It only warns, so existing skills can be fixed over time.
 # Set SKILL_SHAPE_STRICT_ROUTING=1 to make a warning fail the check.
@@ -119,6 +124,10 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
       echo "! $skill_rel: description has $word_count words, limit is $description_limit" >&2
       status=1
     fi
+    # Count characters, not bytes, in any locale: drop UTF-8 continuation bytes.
+    char_count="$(printf '%s' "$description" | LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' ')"
+    description_total=$((description_total + char_count))
+    description_lengths+="$char_count $skill_rel"$'\n'
   fi
 
   if [ -n "$description" ]; then
@@ -312,6 +321,13 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
     fi
   fi
 done
+
+echo "skill descriptions: $description_total characters, limit is $description_total_limit; longest:"
+printf '%s' "$description_lengths" | sort -k1,1nr -k2 | head -n 5 | sed 's/^/  /'
+if [ "$description_total" -gt "$description_total_limit" ]; then
+  echo "! skills: all descriptions have $description_total characters, limit is $description_total_limit; shorten descriptions" >&2
+  status=1
+fi
 
 for ref in "$ROOT"/shared/contracts/references/*.md; do
   [ -f "$ref" ] || continue

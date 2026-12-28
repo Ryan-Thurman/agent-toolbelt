@@ -119,8 +119,8 @@
         { reason: 'name', text: normalizeText(`${skill.id} ${skill.display_name}`) },
         { reason: 'tag', text: normalizeText((skill.tags || []).join(' ')) },
         { reason: 'use when', text: normalizeText((skill.use_when || []).join(' ')) },
-        { reason: '', text: normalizeText([...(skill.expected_outputs || []), ...(skill.example_prompts || [])].join(' ')) },
-        { reason: '', text: skillSearchText(skill) }
+        { reason: 'output or prompt', text: normalizeText([...(skill.expected_outputs || []), ...(skill.example_prompts || [])].join(' ')) },
+        { reason: 'other skill text', text: skillSearchText(skill) }
       ];
       let score = 0;
       let best = 0;

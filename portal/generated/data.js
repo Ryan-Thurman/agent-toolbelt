@@ -6697,7 +6697,7 @@ window.AGENT_TOOLBELT_DATA = {
             {
               "id": "change-unreleased-changed-1",
               "name": null,
-              "text": "The portal ranks skill search results by where each word matches: the name first, then tags, then the \"use when\" rules, then the rest. The first result says which of the first three matched. Common words such as \"how\" and \"the\" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.",
+              "text": "The portal ranks skill search results by where each word matches: the name first, then tags, then the \"use when\" rules, then outputs and prompts, then the rest. The first result says where it matched, including outputs, prompts, and other skill text. Common words such as \"how\" and \"the\" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.",
               "before": "Results kept the catalog order, a short word also matched inside other words, and the search field was below the introduction.",
               "items": []
             },

@@ -4,7 +4,7 @@
 
 ### Changed
 
-- The portal ranks skill search results by where each word matches: the name first, then tags, then the "use when" rules, then the rest. The first result says which of the first three matched. Common words such as "how" and "the" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.
+- The portal ranks skill search results by where each word matches: the name first, then tags, then the "use when" rules, then outputs and prompts, then the rest. The first result says where it matched, including outputs, prompts, and other skill text. Common words such as "how" and "the" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.
   Before: Results kept the catalog order, a short word also matched inside other words, and the search field was below the introduction.
 - The portal skill dialog starts with the name, one line, and the invocation for the host that you choose, with an example prompt and a copy button. A new "What it touches" block shows what goes in, what comes out, and the `touches` lists of the catalog. A strip for each workflow shows the skills before and after the skill, in place of the workflow membership and related skill lists. A skill that is not a stage of a workflow still shows its related skills.
   Before: The dialog showed the workflow membership and related skill lists.

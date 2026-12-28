@@ -39,6 +39,17 @@ const holdsWord = (value, word) => new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)
 assert(ranked('browser flow').some(({ skill }) => skill.id === 'webapp-testing'), 'search should include prompts and use-when text');
 assert.match(`${ranked('review')[0].skill.id} ${ranked('review')[0].skill.display_name}`, /review/i, 'a name match ranks first');
 assert.strictEqual(ranked('review')[0].reason, 'name', 'the first result says why it matched');
+for (const field of ['expected_outputs', 'example_prompts', 'description', 'short_description', 'category', 'primary_purpose', 'preferred_context', 'avoid_when']) {
+  const text = 'checkpoint';
+  const skill = { id: 'fixture', display_name: 'Fixture', [field]: ['expected_outputs', 'example_prompts', 'avoid_when'].includes(field) ? [text] : text };
+  for (const query of [text, 'checkp']) {
+    const [result] = rankSkills([skill], { query });
+    assert.strictEqual(result.reason, ['expected_outputs', 'example_prompts'].includes(field) ? 'output or prompt' : 'other skill text', `${field} explains a match for ${query}`);
+  }
+}
+for (const query of ['commit', 'checkpoint', 'confidence']) {
+  assert(ranked(query)[0].reason, `the catalog's top result explains ${query}`);
+}
 const commit = ranked('commit')[0].skill;
 assert(commit.id !== 'simple-english' || holdsWord(`${commit.id} ${commit.display_name}`, 'commit'), 'a writing skill is not first for commit');
 assert(ranked('how do I test?').length > 0, 'common words do not block a search');

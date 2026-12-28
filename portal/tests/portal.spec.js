@@ -422,6 +422,17 @@ test('skill search shows the best match while the reader types', async ({ page }
   await expect(search).toBeFocused();
 });
 
+test('skill search explains output, prompt, and other text matches', async ({ page }) => {
+  const search = page.getByRole('searchbox', { name: 'Search skills' });
+  for (const query of ['commit', 'checkpoint', 'confidence']) {
+    await search.fill(query);
+    await expect(page.locator('#skills-grid .skill-card').first().locator('.skill-match')).toHaveText(/Best match: (output or prompt|other skill text)/);
+    await expect(page.locator('.skill-match')).toHaveCount(1);
+  }
+  await search.fill('how do i the a to');
+  await expect(page.locator('.skill-match')).toHaveCount(0);
+});
+
 test('skill search field shows only where there are results', async ({ page }) => {
   await page.goto(pageURL('workflows.html'));
   await expect(page.locator('#skill-search')).toBeHidden();

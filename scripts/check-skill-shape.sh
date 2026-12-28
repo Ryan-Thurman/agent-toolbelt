@@ -11,6 +11,10 @@ description_limit=45
 description_total_limit=13000
 description_total=0
 description_lengths=""
+# The one form of an allowed-tools entry: one script of the skill's own scripts/
+# folder. The name has no slash, so a path cannot leave that folder. The check
+# does not prove that a script is read-only. See skills/README.md.
+allowed_tools_entry='^ *- Bash\(python3 "\$\{CLAUDE_SKILL_DIR\}/scripts/([A-Za-z0-9_-]+\.py)" \*\)$'
 # Routing check: a description should say what the skill is for and what it is
 # not for. It only warns, so existing skills can be fixed over time.
 # Set SKILL_SHAPE_STRICT_ROUTING=1 to make a warning fail the check.
@@ -88,11 +92,38 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
     status=1
   fi
 
-  unexpected_keys="$(printf '%s\n' "$frontmatter" | grep -E '^[A-Za-z0-9_-]+:' | grep -Ev '^(name|description):' || true)"
+  unexpected_keys="$(printf '%s\n' "$frontmatter" | grep -E '^[A-Za-z0-9_-]+:' | grep -Ev '^(name|description|allowed-tools):' || true)"
   if [ -n "$unexpected_keys" ]; then
     echo "! $skill_rel: unexpected frontmatter keys:" >&2
     printf '%s\n' "$unexpected_keys" >&2
     status=1
+  fi
+
+  allowed_count="$(printf '%s\n' "$frontmatter" | grep -c '^allowed-tools:')"
+  if [ "$allowed_count" -gt 1 ]; then
+    echo "! $skill_rel: expected at most one allowed-tools field" >&2
+    status=1
+  elif [ "$allowed_count" -eq 1 ]; then
+    # The text after the key, then each line up to the next top-level key.
+    allowed_lines="$(printf '%s\n' "$frontmatter" | awk '
+      /^allowed-tools:/ { in_field = 1; sub(/^allowed-tools:[[:space:]]*/, ""); if ($0 != "") print; next }
+      /^[A-Za-z0-9_-]+:/ { in_field = 0 }
+      in_field
+    ')"
+    if [ -z "$allowed_lines" ]; then
+      echo "! $skill_rel: allowed-tools has no entry" >&2
+      status=1
+    fi
+    while IFS= read -r line; do
+      [ -n "$allowed_lines" ] || break
+      if [[ ! "$line" =~ $allowed_tools_entry ]]; then
+        echo "! $skill_rel: allowed-tools takes only list entries of the form - Bash(python3 \"\${CLAUDE_SKILL_DIR}/scripts/<name>.py\" *), found: $line" >&2
+        status=1
+      elif [ ! -f "$skill_dir/scripts/${BASH_REMATCH[1]}" ]; then
+        echo "! $skill_rel: allowed-tools names a missing script scripts/${BASH_REMATCH[1]}" >&2
+        status=1
+      fi
+    done <<< "$allowed_lines"
   fi
 
   description="$(printf '%s\n' "$frontmatter" | sed -n 's/^description:[[:space:]]*//p')"

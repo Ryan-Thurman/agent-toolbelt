@@ -11,12 +11,14 @@ Explicit `--tier=<x>` always wins. Auto-selection only fills the default, and th
 ## Signals (compute once, from the frozen diff)
 
 Run the signal script of this skill from the target repository. It needs Python 3 and Git.
+`${CLAUDE_SKILL_DIR}` is the folder that contains the SKILL.md of this skill.
+Write its full path in the command and keep the quotes.
 
 ```bash
 # $range comes from targets-and-diff.md: <base>...<branch> for a branch, the merge-base for local changes
-python3 skills/pr-review/scripts/tier-signals.py "$range"
+python3 "${CLAUDE_SKILL_DIR}/scripts/tier-signals.py" "$range"
 # GitHub PR: give it the frozen diff (the saved output of `gh pr diff`) instead
-python3 skills/pr-review/scripts/tier-signals.py --diff < <diff-file>
+python3 "${CLAUDE_SKILL_DIR}/scripts/tier-signals.py" --diff < <diff-file>
 ```
 
 It prints `files`, `added`, `prod_files`, `prod_added`, `low_risk_only`, and `hot_path_hits`.

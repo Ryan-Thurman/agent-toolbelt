@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the frontmatter, personal-path, pack-reference, and total
+"""Exercise the frontmatter, allowed-tools, personal-path, pack-reference, and total
 description length checks of check-skill-shape.sh.
 
 Each test builds a small skill tree in a temporary folder, copies the checker
@@ -98,6 +98,52 @@ class SkillShapeTests(unittest.TestCase):
     def test_quoted_description_passes(self):
         self.write_skill(['description: "Use when demo runs. Not for other tasks."'])
         self.assert_passes(self.check())
+
+    # Allowed tools
+
+    ENTRY = '  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/check.py" *)'
+
+    def check_allowed(self, *lines):
+        scripts = {f"skills/demo/scripts/{name}": "" for name in ("check.py", "other.py")}
+        self.write_skill([PLAIN, *lines], scripts)
+        return self.check()
+
+    def test_allowed_script_entries_pass(self):
+        for entries in ([self.ENTRY], [self.ENTRY, self.ENTRY.replace("check.py", "other.py")]):
+            with self.subTest(entries=entries):
+                self.assert_passes(self.check_allowed("allowed-tools:", *entries))
+
+    def test_wider_allowed_tools_fail(self):
+        cases = (
+            ["allowed-tools: Bash"],
+            ["allowed-tools: [Bash]"],
+            ["allowed-tools:", "  - Bash"],
+            ["allowed-tools:", "  - Bash(*)"],
+            ["allowed-tools:", "  - Bash(python3 *)"],
+            ["allowed-tools:", "  - Read"],
+            ["allowed-tools:", self.ENTRY.replace("scripts/check.py", "scripts/../scripts/check.py")],
+            ["allowed-tools:", self.ENTRY + " Bash"],
+            ["allowed-tools:", self.ENTRY, "  - Bash"],
+            ["allowed-tools:", self.ENTRY, "- Bash"],
+            ["allowed-tools:", self.ENTRY, "# note", "  - Bash"],
+        )
+        for lines in cases:
+            with self.subTest(lines=lines):
+                self.assert_fails(self.check_allowed(*lines), "allowed-tools takes only list entries")
+
+    def test_empty_duplicate_and_missing_script_fail(self):
+        cases = {
+            ("allowed-tools:",): "has no entry",
+            ("allowed-tools:", self.ENTRY, "allowed-tools:", self.ENTRY): "at most one allowed-tools",
+            ("allowed-tools:", self.ENTRY.replace("check.py", "gone.py")): "missing script scripts/gone.py",
+        }
+        for lines, message in cases.items():
+            with self.subTest(lines=lines):
+                self.assert_fails(self.check_allowed(*lines), message)
+
+    def test_other_frontmatter_key_fails(self):
+        self.write_skill([PLAIN, "model: x"])
+        self.assert_fails(self.check(), "unexpected frontmatter keys")
 
     # Flow sequences
 

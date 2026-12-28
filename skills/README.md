@@ -57,6 +57,11 @@ Use this checklist when creating or updating a skill:
 - Write the `description` on one line, plain or quoted. Do not use a YAML block
   scalar such as `|` or `>`, even with a trailing comment. Do not continue the
   value on an indented line. `scripts/check-skill-shape.sh` fails on each.
+- `allowed-tools` is optional. It holds only list entries of the form
+  `Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/<name>.py" *)`, and `SKILL.md` writes the same command.
+  Pre-approve only a script that changes nothing. Never pre-approve a script that runs a command
+  from its caller or changes files. `scripts/check-skill-shape.sh` checks the form and that the file
+  exists. The author and the reviewer check that the script is read-only.
 - Quote a frontmatter value that contains `: ` or ` #`, or that starts with a YAML symbol, in
   skills and commands. The `name` must equal the folder, with at most 64 lower-case letters,
   digits, or hyphens. The same check fails on each.

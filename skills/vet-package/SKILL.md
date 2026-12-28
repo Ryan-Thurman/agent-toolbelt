@@ -40,7 +40,8 @@ and Markdown reference links, but can also include links that are not instructio
 
 Python 3.9 or later, Git, and SkillSpector 2.14.0 (`skillspector` on `PATH`).
 If SkillSpector is missing, ask the user before you install it. Without it, each part is "not scanned",
-and the reader must read the whole package.
+the reader must read the whole package, and the verdict stops at CAUTION.
+The report gives the version of the scanner. A version other than 2.14.0 adds a line to the report and does not stop the check.
 For a local vulnerability list of the scanner, give its path with `--osv-db`.
 
 ## Steps
@@ -89,7 +90,8 @@ For a local vulnerability list of the scanner, give its path with `--osv-db`.
 | CAUTION | Something is not proved safe. A clean package can get this verdict. |
 | REJECT | A finding is judged true, or the reader saw harmful or deceptive behavior at a file and line. |
 
-The command changes APPROVE to CAUTION and lists each cause when a part was neither scanned nor read in full,
+The command changes APPROVE to CAUTION and lists each cause when the scanner gave no report for any part,
+a part was neither scanned nor read in full,
 a HIGH or CRITICAL finding is not judged false, a hook can send or is unclear,
 an MCP server starts code outside the package, or no limited reader ran.
 It refuses REJECT without evidence. Do not edit the report to remove a limit.

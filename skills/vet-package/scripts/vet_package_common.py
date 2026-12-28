@@ -9,6 +9,7 @@ from pathlib import Path
 SCHEMA = 1
 SCANNER_VERSION = "2.14.0"
 PART_TIMEOUT = 240
+VERSION_TIMEOUT = 60
 # The scanner does not read a file above this size.
 MAX_FILE_BYTES = 1_000_000
 # A part above one of these limits is split by its first folder level.

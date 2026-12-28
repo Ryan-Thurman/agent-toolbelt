@@ -18,6 +18,7 @@ from vet_package_common import (
     SCANNER_VERSION,
     SKIPPED_DIRS,
     SPLIT_PATTERN,
+    VERSION_TIMEOUT,
     clean,
     join,
     read_bytes,
@@ -106,6 +107,30 @@ def fetch_instructions(package_dir, files):
     return found
 
 
+def run_to_end(scanner, arguments, log, work, timeout, cwd, settings=None):
+    """Run the scanner with its output in `log`. Return the exit code. Stop all that it started."""
+    process = start(scanner, arguments, work, settings, cwd=cwd, stdin=subprocess.DEVNULL, stdout=log,
+                    stderr=subprocess.STDOUT)
+    try:
+        return process.wait(timeout=timeout)
+    finally:
+        stop(process)
+        process.wait()
+
+
+def scanner_version(scanner, cwd, work):
+    """The version that the scanner reports, or None when it cannot be read."""
+    with tempfile.TemporaryFile() as log:
+        try:
+            returncode = run_to_end(scanner, ["--version"], log, work, VERSION_TIMEOUT, cwd)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        log.seek(0)
+        text = clean(log.read(2000).decode("utf-8", "replace"), 2000)
+    found = re.search(r"SkillSpector\s+v?(\d+\.\d+\.\d+[\w.+-]*)", text, re.IGNORECASE)
+    return found.group(1) if returncode == 0 and found else None
+
+
 def run_scanner(scanner, part_dir, report_path, transitive, timeout, cwd, work, settings):
     """Run the scanner on one part. Return (report, None) or (None, reason)."""
     command = ["scan", str(part_dir), "--no-llm", "--fail-on-incomplete",
@@ -114,17 +139,11 @@ def run_scanner(scanner, part_dir, report_path, transitive, timeout, cwd, work, 
         command.append("--transitive")
     with tempfile.TemporaryFile() as log:
         try:
-            process = start(scanner, command, work, settings, cwd=cwd, stdin=subprocess.DEVNULL, stdout=log,
-                            stderr=subprocess.STDOUT)
+            returncode = run_to_end(scanner, command, log, work, timeout, cwd, settings)
         except OSError as exc:
             return None, f"the scanner did not start: {exc.strerror}"
-        try:
-            returncode = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             return None, f"time limit: no result after {timeout} seconds"
-        finally:
-            stop(process)
-            process.wait()
         log.seek(max(0, log.seek(0, os.SEEK_END) - 300))
         tail = clean(log.read().decode("utf-8", "replace").strip(), 300)
     if returncode not in (0, 1):

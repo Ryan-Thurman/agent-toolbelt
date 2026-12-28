@@ -41,6 +41,7 @@ from vet_package_scan import (
     fetch_instructions,
     not_scanned_rows,
     scan_parts,
+    scanner_version,
     split_parts,
 )
 from vet_package_facts import (
@@ -78,6 +79,7 @@ def command_scan(args):
         package, source = fetch_package(args, work)
         out.mkdir(parents=True, exist_ok=True)
         out = out.resolve()
+        version = None if scanner is None else scanner_version(scanner, out, work)
         files, unread = classify_files(package.root, args.max_file_bytes)
         parts = split_parts(files, args.part_max_bytes, args.part_max_files)
         fetches = fetch_instructions(package.root, files)
@@ -95,6 +97,7 @@ def command_scan(args):
         "schema": SCHEMA,
         "source": source,
         "package_dir": str(package.root),
+        "scanner": {"installed": scanner is not None, "version": version},
         "parts": results,
         "facts": facts,
         "fetch_urls": fetches,

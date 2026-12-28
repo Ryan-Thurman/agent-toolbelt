@@ -631,12 +631,13 @@ test('skill dialog strip names and links the skills before and after', async ({ 
   await expect(strip.locator('desc')).toHaveText('Before: System Design. After: Test Case Design, Security Audit.');
   await strip.scrollIntoViewIfNeeded();
   await capture(page, testInfo, 'skill-dialog-strip');
-  const wide = await page.locator('.near-strip .near-stage text').evaluateAll((texts) => texts.filter((text) => {
+  const overflow = await page.locator('.near-strip .near-stage text').evaluateAll((texts) => texts.filter((text) => {
     const box = text.parentNode.querySelector('.flow-box').getBoundingClientRect();
     const line = text.getBoundingClientRect();
-    return line.left < box.left || line.right > box.right;
+    return line.left < box.left || line.right > box.right || line.top < box.top || line.bottom > box.bottom;
   }).map((text) => text.textContent));
-  expect(wide).toEqual([]);
+  expect(overflow).toEqual([]);
+  await checkLayout(page);
   await strip.getByRole('link', { name: 'System Design' }).click();
   await expect(page).toHaveURL(/#skill\/system-design$/);
   await expect(page.locator('#detail-title')).toHaveText('System Design');

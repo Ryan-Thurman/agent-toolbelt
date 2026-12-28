@@ -9,9 +9,10 @@ which it starts.
 It skips code blocks, inline code, tables, headings, quotes, link reference
 definitions, bare URLs and link targets. The text of a link counts. Each list
 item counts as one sentence, including wrapped text and multiple paragraphs.
-Nested items count separately. It finds blocks by the CommonMark rules, with the
-GFM table, so a table needs its delimiter row. It reads English only, it has no
-abbreviation list, and it does not parse HTML, so it reads an HTML comment as text.
+Nested items count separately. It finds blocks, code spans and links by the
+CommonMark rules, with the GFM table, so a table needs its delimiter row. It reads
+English only, it has no abbreviation list, and it does not parse HTML, so it reads
+an HTML comment as text.
 
 Exit status: 0 when the input was read, also with findings. 1 with --strict and a
 finding. 2 for a usage error or input that cannot be read.
@@ -34,27 +35,141 @@ ITEM_RE = re.compile(r"([-*+]|(\d{1,9})[.)])( +|$)")
 TASK_RE = re.compile(r"\[[ xX]\] +")
 # The row under a table header.
 DELIMITER_RE = re.compile(r"\|? *:?-+:? *(\| *:?-+:? *)*\|?$")
-# A link reference definition: label, target and title, on one or more lines.
-REFERENCE_RE = re.compile(
-    r"""\[(?=\s*[^\s\]])(?:\\.|[^\\\[\]])+\]: *\n?(?:<(?:\\.|[^<>\n\\])*>|(?!<)(?:\\\S|\([^\s()]*\)|[^\s()\\])+)"""
-    r"""(?:(?: +| *\n)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"""
-    r""" *(?=\n|$)""")
-
-# A code span stays in one paragraph, so it holds no empty line.
-CODE_SPAN_RE = re.compile(r"(?<!`)(`+)(?!`)((?:(?!\n\n).)+?)(?<!`)\1(?!`)", re.S)
-# The target can hold one level of brackets, as in a Wikipedia address.
-TARGET = r"\((?:[^()]|\([^()]*\))*\)"
-LINK_RE = re.compile(r"!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\](?:" + TARGET + r"|\[[^\]]*\])")
-URL_RE = re.compile(r"<[a-z][a-z0-9+.-]*:[^<>\s]*>|\bhttps?://[^\s<>]*[^\s<>.,;:!?)\]'\"]", re.I)
+# The parts of inline text and of a link. A backslash hides ASCII punctuation.
+TOKEN_RE = re.compile(
+    r"\\([!-/:-@\[-`{-~]|(?=\n))"  # an escape, or a hard line break
+    r"|(`+)"
+    r"|(<[a-zA-Z][a-zA-Z0-9+.-]{1,31}:[^<>\x00-\x20]*>)"  # an autolink
+    r"|(!?\[)|(\])")
+SPACE_RE = re.compile(r"[ \n]*")  # a paragraph holds no empty line
+LABEL_RE = re.compile(r"\[((?:\\.|[^\\\[\]])*)\]", re.S)
+ANGLE_RE = re.compile(r"<(?:\\.|[^<>\n\\])*>")
+TITLE_RE = re.compile(r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)""", re.S)
+LINE_END_RE = re.compile(r" *(?=\n|$)")
+URL_RE = re.compile(r"""\bhttps?://[^\s<>]*[^\s<>.,;:!?)\]'"]""", re.I)
 SENTENCE_END_RE = re.compile(r"""[.!?]+["'”’)\]*_]*(?=\s|$)""")
+
+
+def space_end(text, at):
+    return SPACE_RE.match(text, at).end()
+
+
+def destination_end(text, at):
+    """Return the end of the link destination at `at`, or None."""
+    if text.startswith("<", at):
+        angle = ANGLE_RE.match(text, at)
+        return angle.end() if angle else None
+    depth = 0
+    while at < len(text) and text[at] > " ":
+        if text[at] == "\\" and text[at + 1:at + 2] > " ":
+            at += 1
+        elif text[at] == "(":
+            depth += 1
+        elif text[at] == ")":
+            if not depth:
+                break
+            depth -= 1
+        at += 1
+    return None if depth else at
+
+
+def title_end(text, at):
+    """Return the end of a title that follows a destination ending at `at`, or None."""
+    begin = space_end(text, at)
+    title = TITLE_RE.match(text, begin) if begin > at else None
+    return title.end() if title else None
+
+
+def label_key(label):
+    return " ".join(label.split()).casefold()
+
+
+def definition(text):
+    """Return (label, end) of the link reference definition at the start, or None."""
+    label = LABEL_RE.match(text)
+    if not label or not label[1].strip() or not text.startswith(":", label.end()):
+        return None
+    begin = space_end(text, label.end() + 1)
+    end = destination_end(text, begin)
+    if end is None or end == begin:
+        return None
+    # A title with text after it is no title; the definition can end before it.
+    for stop in (title_end(text, end), end):
+        if stop is not None and (rest := LINE_END_RE.match(text, stop)):
+            return label_key(label[1]), rest.end()
+    return None
+
+
+def link_end(text, at, inner, labels):
+    """Return where a link ends whose text `inner` closes before `at`, or None."""
+    if text.startswith("(", at):
+        end = destination_end(text, space_end(text, at + 1))
+        if end is not None:
+            end = space_end(text, title_end(text, end) or end)
+            if text.startswith(")", end):
+                return end + 1
+    # [text][label], [label][] and [label] are links only with a definition.
+    label = LABEL_RE.match(text, at)
+    name = (label and label[1]) or inner  # "[ ]" names no definition
+    if label_key(name) in labels:
+        return label.end() if label else at
+    return None
+
+
+def visible(text, labels):
+    """Return what a reader sees of one paragraph, with the same number of lines.
+
+    Code, autolinks and link targets go. The text of a link or image stays.
+    """
+    out, openers = [], []  # an opener: [index in out, text start, is image, active]
+    at = 0
+
+    def skip(end):
+        nonlocal at
+        out.append("\n" * text.count("\n", at, end))
+        at = end
+
+    while token := TOKEN_RE.search(text, at):
+        out.append(text[at:token.start()])
+        escaped, ticks, autolink, opener, _ = token.groups()
+        at = token.end()
+        if escaped is not None:
+            out.append(escaped)
+        elif ticks:
+            # Code ends at a run of the same length; a backslash does not count there.
+            closer = re.compile(f"(?<!`){ticks}(?!`)").search(text, at)
+            if closer:
+                skip(closer.end())
+            else:
+                out.append(ticks)
+        elif autolink:
+            continue
+        elif opener:
+            openers.append([len(out), at, opener != "[", True])
+            out.append(opener)
+        else:
+            index, begin, image, active = openers.pop() if openers else (0, 0, False, False)
+            end = link_end(text, at, text[begin:at - 1], labels) if active else None
+            if end is None:
+                out.append("]")
+                continue
+            out[index] = ""
+            skip(end)
+            if not image:  # a link holds no other link
+                for other in openers:
+                    other[3] = other[3] and other[2]
+    out.append(text[at:])
+    return "".join(out)
 
 
 def cells(row):
     return len(re.split(r"(?<!\\)\|", row.strip().removeprefix("|").removesuffix("|")))
 
 
-def blocks(text):
+def blocks(text, labels):
     """Return (first line number, text, is_item) for each paragraph and list item.
+
+    The label of each link reference definition goes into the set `labels`.
 
     This is the block step of CommonMark, with the GFM table. A line first
     continues the open containers, then starts new blocks, then adds text.
@@ -70,8 +185,10 @@ def blocks(text):
 
     def drop_references():
         nonlocal start
-        while match := REFERENCE_RE.match("\n".join(para)):
-            used = match[0].count("\n") + 1
+        while para and (found_one := definition(joined := "\n".join(para))):
+            label, end = found_one
+            labels.add(label)
+            used = joined.count("\n", 0, end) + 1
             del para[:used]
             start += used
 
@@ -188,14 +305,10 @@ def blocks(text):
     return found
 
 
-def clean(block):
-    """Remove code, link targets and URLs, and keep the number of lines."""
-    def keep_lines(match, text=""):
-        return text + "\n" * (match.group(0).count("\n") - text.count("\n"))
-
-    block = CODE_SPAN_RE.sub(keep_lines, block)
-    block = LINK_RE.sub(lambda match: keep_lines(match, match.group(1)), block)
-    return URL_RE.sub("", block)
+def clean(block, labels):
+    """Remove what a reader does not see and bare URLs, and keep the number of lines."""
+    # An empty line parts the paragraphs of a list item.
+    return URL_RE.sub("", "\n\n".join(visible(part, labels) for part in block.split("\n\n")))
 
 
 def sentences(block):
@@ -213,8 +326,9 @@ def sentences(block):
 def report(name, text):
     """Return one line for each finding in the text of one input."""
     findings = []
-    for start, block, is_item in blocks(text):
-        cleaned = clean(block)
+    labels = set()
+    for start, block, is_item in blocks(text, labels):
+        cleaned = clean(block, labels)
         if is_item:
             words = [word for word in cleaned.split() if any(char.isalnum() for char in word)]
             offset = cleaned.count("\n", 0, len(cleaned) - len(cleaned.lstrip()))

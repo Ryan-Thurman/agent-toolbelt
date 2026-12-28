@@ -282,6 +282,83 @@ class CheckLengthTests(unittest.TestCase):
             (f"    code\n{LONG}", [2]),
         ])
 
+    def test_escapes_and_code_spans(self):
+        self.check_lines([
+            (f"Escaped \\` then `{LONG}`.", []),
+            (f"Escaped \\` {LONG} \\`.", [1]),
+            (f"Two \\\\`{LONG}`.", []),
+            (f"Three \\\\\\` {LONG} `.", [1]),
+            (f"Escaped \\`` {LONG} `.", []),
+            (f"A backslash in code `\\` {LONG} `x`.", [1]),
+            (f"`` {LONG} `.", [1]),
+            (f"<http://a/`> {LONG} `", [1]),
+            (f"` {LONG} ``.", [1]),
+            (f"Short.\n`a\nb` \\\n{LONG}", [4]),
+        ])
+
+    def test_link_targets_and_titles_are_hidden(self):
+        hidden = [
+            f'[a](/u "( {LONG}")', f"[a](/u '] [ {LONG}')", f"[a](/u ({LONG}))",
+            f'[a](/a(b(c)) "{LONG}")', f'[a](/a\\)b "{LONG}")', f'[a](<a) b> "{LONG}")',
+            f'[a](<a\\>b> "{LONG}")', f'[a](\n/u\n"{LONG}"\n)', f"![a](/u '{LONG}')",
+            f'[a [b] c](/u "{LONG}")', f'[[a](/u)](/v "x") [b](/w "{LONG}")',
+            f'[a](\\ "{LONG}")',
+            f'![[a](/u)](/i "{LONG}")', f'[![a](/i)](/u "{LONG}")',
+            f'[x]: /a(b(c)) "{LONG}"', f'[x]: /a\\)b "{LONG}"', f'[pa\\]ge]: /u "{LONG}"',
+            f"[x]: <> '{LONG}'", f'[x]: /u "a \\" {LONG}"',
+        ]
+        for text in hidden:
+            self.check_lines([(text, [])])
+
+    def test_text_that_is_no_link_is_prose(self):
+        self.check_lines([
+            (f'[a] (/u "{LONG}")', [1]),
+            (f'\\[a](/u "{LONG}")', [1]),
+            (f'[a\\](/u "{LONG}")', [1]),
+            (f'[a](/a(b "{LONG}")', [1]),
+            (f'[a](<a b "{LONG}")', [1]),
+            (f'[a](/u"{LONG}")', [1]),
+            (f'[a](/u "t" {LONG})', [1]),
+            (f"[a](/u {words(25, '')}).", [1]),
+            (f'[a](<u>"{LONG}")', [1]),
+            (f'[a](<a<b> "{LONG}")', [1]),
+            (f"[a[]: /u\n{LONG}", [1]),
+            (f"[a] /u\n{LONG}", [1]),
+            (f"[a]:\n===\n{LONG}", [3]),
+            (f'[a](/u ( ( {LONG}))', [1]),
+            (f'[a [b](/u) c](/v "{LONG}")', [1]),
+            (f'[a`](/u "`{LONG}")', [1]),
+            (f"Short.\n[a](/u\n'{words(2, '')}').\n{LONG}", [4]),
+        ])
+
+    def test_reference_links_need_a_definition(self):
+        label = words(20, "").replace(" ", "-")  # one long word
+        text = " ".join(["word"] * 20)
+        full = " ".join([f"[w][{text}]"] * 2)  # two words for each defined link
+        self.check_lines([
+            (f"{full}\n\n[{text}]: /u", []),
+            (f"{full}\n\n[{text.upper()}]: /u", []),
+            (full, [1]),
+            (f"> [{text}]: /u\n\n{full}", []),
+            (f"[{label}]: /u\n\n{words(24, '')} [{label}].", []),
+        ])
+        for suffix, count in [("[x y]", 26), ("[x   y]", 26), ("[]", 26), ("", 26), ("[no no]", 27)]:
+            with self.subTest(suffix=suffix):
+                found = self.findings(f"[a]{suffix} {words(25)}\n\n[a]: /u\n[x y]: /v")
+                self.assertIn(f"sentence has {count} words", found[0])
+        # "[ ]" is no label, so the brackets before it are text.
+        self.assertIn(": [a][ word", self.findings(f"[a][ ] {words(25)}\n\n[a]: /u")[0])
+
+    def test_finding_shows_what_a_reader_sees(self):
+        cases = {
+            "[a](/u)": "a", "![a](/u)": "a", "[a][]": "a", "[a]": "a", "[x][a]": "x",
+            "<ab:c> b": "b", "<a:c> b": "<a:c> b", "`a": "`a", "a\\b": "a\\b", "a\\#": "a#",
+        }
+        for text, shown in cases.items():
+            with self.subTest(text=text):
+                found = self.findings(f"{text} {words(25)}\n\n[a]: /u")[0]
+                self.assertIn(f": {shown} word word", found)
+
     def test_unreadable_file_is_a_usage_error(self):
         path = self.root / "body.md"
         path.write_text(LONG)

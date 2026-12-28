@@ -77,6 +77,8 @@ For alternative designs, identify the connections, responsibilities, and failure
 Explain the mechanism a reader needs to understand rather than drawing unlabeled technology boxes.
 For a critical flow, connect input, processing, durable changes, and the caller's observable result.
 Cross-check that flow against the written success and failure scenarios.
+When a flow has a guard, such as an access check, or a failure path, show that guard or path and its outcome in the view that draws the flow, also in a structural view.
+If the view then exceeds a size limit, split it and keep the guard or path with the flow.
 
 ## Route the connectors
 

@@ -9,7 +9,7 @@ A new program, a new host, or a removed one fails until EXPECTED in this file ch
   each string anywhere in the file that has one at its start or after a shell separator, for calls
   through a local wrapper.
 - Shell and JavaScript: each word of the watch list, without line or block comments. Quoted strings
-  are preserved, so a word in a message is listed too.
+  and JavaScript regex literals are preserved, so a word in a message or pattern is listed too.
 - All files: the host of each URL and git@ address, also in a comment.
 
 The test cannot see:
@@ -42,10 +42,10 @@ FROM_CALLER = "from caller"
 # Not after a letter, a dot or an option dash. An escaped newline or tab before the word does not count.
 WATCH = re.compile(r"(?:(?<![\w.])(?<![\w\s-]-)|(?<=\\[nrt]))(?:" + "|".join(WATCHED) + r")(?![\w-])")
 URL_AUTHORITY = re.compile(
-    r"""\b[a-z][a-z0-9+.-]*://[^/\s?#"'`<>()\\,;]+""",
+    r"""\b[a-z][a-z0-9+.-]*://(?:[a-z0-9._~%!$&'()*+,;=:-]+@)?[^/\s?#"'`<>()\\,;]+""",
     re.I,
 )
-GIT_HOST = re.compile(r"""\bgit@([^/\s:"'`<>()\\,;]+)""")
+GIT_HOST = re.compile(r"""\bgit@(\[[^\]\s]+\]|[^/\s:"'`<>()\\,;]+)""")
 # A pipe counts only with spaces, so that an "a|b" search pattern is not a command.
 SEPARATOR = re.compile(r"&&|\|\||\s\|\s|;|\n|\$\(")
 PROCESS_CALL = re.compile(
@@ -150,10 +150,30 @@ def scanned(root):
                 yield path
 
 
+def javascript_regex_end(text, start):
+    """Find the closing slash, ignoring escapes and slashes in character classes."""
+    in_class = False
+    i = start + 1
+    while i < len(text) and text[i] not in "\r\n":
+        char = text[i]
+        if char == "\\":
+            i += 2
+            continue
+        if char == "[":
+            in_class = True
+        elif char == "]":
+            in_class = False
+        elif char == "/" and not in_class:
+            return i + 1
+        i += 1
+    return None
+
+
 def without_comments(text, javascript=False):
     """Remove comments outside quotes, retaining whitespace between adjacent tokens."""
     result = []
     quote = None
+    previous = ""
     i = 0
     while i < len(text):
         char = text[i]
@@ -164,6 +184,7 @@ def without_comments(text, javascript=False):
         if quote:
             if char == quote:
                 quote = None
+                previous = "literal"
         elif char in "\"'`":
             quote = char
         else:
@@ -180,13 +201,39 @@ def without_comments(text, javascript=False):
                 result.append(" " + "\n" * text[i:end].count("\n"))
                 i = end
                 continue
+            if javascript:
+                # A slash after an operand is division. After a closing parenthesis or
+                # brace it can also start a statement; keep a possible regex there.
+                regex_prefix = previous in (
+                    "", "=", "(", ")", "{", "}", "[", ",", ";", ":", "?", "!", "~",
+                    "+", "-", "*", "%", "&", "|", "^", "<", ">", "/",
+                    "return", "throw", "case", "delete", "void", "typeof", "new",
+                    "in", "of", "instanceof", "yield", "await", "else", "do",
+                )
+                if char == "/" and regex_prefix:
+                    end = javascript_regex_end(text, i)
+                    if end is not None:
+                        result.append(text[i:end])
+                        i = end
+                        previous = "literal"
+                        continue
+                if char.isalnum() or char in "_$":
+                    end = i + 1
+                    while end < len(text) and (text[end].isalnum() or text[end] in "_$"):
+                        end += 1
+                    previous = text[i:end]
+                    result.append(previous)
+                    i = end
+                    continue
+                if not char.isspace():
+                    previous = char
         result.append(char)
         i += 1
     return "".join(result)
 
 
 def hosts_in(text):
-    hosts = {host.lower() for host in GIT_HOST.findall(text)}
+    hosts = {host.strip("[]").lower() for host in GIT_HOST.findall(text)}
     for authority in URL_AUTHORITY.findall(text):
         host = urlsplit(authority).hostname
         if host:
@@ -279,6 +326,36 @@ class ScriptReachTests(unittest.TestCase):
         self.assertEqual(["$host", "code.example", "docs.example"], hosts)
         self.assertEqual(["skills/a.sh: new host docs.example"],
                          differences({}, {"skills/a.sh": ([], ["docs.example"])}))
+
+    def test_planted_curl_after_javascript_regex(self):
+        for source in (
+            'const pattern = /[//]/;',
+            'const pattern = /"/; const url = "https://example.com";',
+            r'const pattern = /[\]"/]/;',
+            r'const pattern = /a\/"\\b/g;',
+            'function match(x) { return /[//]/.test(x); }',
+            'if (ready) /[//]/.test(value);',
+        ):
+            with self.subTest(source=source):
+                before = self.fixture("a.js", source)
+                after = self.fixture("a.js", source + ' exec("curl x"); // wget\n')
+                self.assertEqual(["curl"], after[0])
+                self.assertEqual(["skills/a.js: new program curl"],
+                                 differences({"skills/a.js": before}, {"skills/a.js": after}))
+
+    def test_changed_git_ipv6_and_url_userinfo_destinations(self):
+        for template, old, new in (
+            ('git@[{host}]:team/repo.git', '2001:db8::1', '2001:db8::2'),
+            ('https://user;name@{host}/x', 'one.example', 'two.example'),
+            ('https://user,name@{host}/x', 'one.example', 'two.example'),
+        ):
+            with self.subTest(template=template):
+                before = self.fixture("a.sh", template.format(host=old))
+                after = self.fixture("a.sh", template.format(host=new))
+                self.assertEqual([old], before[1])
+                self.assertEqual([new], after[1])
+                self.assertEqual([f"skills/a.sh: new host {new}", f"skills/a.sh: gone host {old}"],
+                                 differences({"skills/a.sh": before}, {"skills/a.sh": after}))
 
     def test_removed_call(self):
         root = self.copy_of_repository()

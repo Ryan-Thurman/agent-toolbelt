@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.
+
 ### Added
 
 - `vet-package` skill: check an outside skill, plugin, or package before you install it. The script takes a repository and a full commit, a folder, or a zip, copies it into a new folder, and runs SkillSpector 2.14.0 on each part with `--no-llm`, `--fail-on-incomplete`, and a time limit. It lists hooks, MCP commands, executable files, and all that nobody scanned. The `vet-package-reader` agent, which has only read and search tools, judges each high finding and reads each gap. The script then limits the verdict (APPROVE, CAUTION, REJECT), and the scanner score alone decides nothing. No package code runs. The skill adapts the `skill-inspector` skill of [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) (Apache-2.0). `scripts/test-vet-package.py` tests the script.
@@ -17,6 +21,7 @@
 
 ### Changed
 
+- The portal shows the install from GitHub for each host, then the update commands, then the commands for development from a clone. Each block has its own copy button. Claude Code is the first host, and the portal adds Pi (not tested in Pi). The Codex invocation form is now `$agent-toolbelt:skill-name`, as in the README. On a phone, an "Install" link in the first screen goes to the setup page. `scripts/validate-catalog.js` fails when the README host table and the catalog differ.
 - `vet-package` and its tests turn off Python bytecode writes so helper imports do not add generated files to the skill security scan.
 - `vet-package` passes only runtime paths, locale, and the SSH agent socket from the parent environment to Git. API keys and runtime injection variables are not passed to Git.
 - The skill security scan also scans `commands/` and `shared/`, which the plugin ships to each project. Each of the three folders has a time limit of 600 seconds. A folder whose scan does not finish or fails is "not scanned", and the check fails. The scanner pin moves to SkillSpector 2.14.0.

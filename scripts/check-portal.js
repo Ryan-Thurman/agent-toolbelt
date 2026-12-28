@@ -75,12 +75,30 @@ function check(outputDirectory, root = ROOT) {
   });
   assert.strictEqual(JSON.stringify(Object.keys(payload.category_guidance)), JSON.stringify(Array.from(payload.categories)), 'generated category guidance must cover the catalog taxonomy exactly');
   payload.categories.forEach((category) => assert(payload.category_guidance[category].trim(), `generated category guidance is empty: ${category}`));
-  assert(payload.hosts.length === 4 && payload.hosts.every((host) => host.id && host.name && host.invocation_template && host.invocation_template.includes('{skill_id}') && host.local_install_commands && host.local_install_commands.length), 'generated host records are incomplete');
-  const hostCommands = new Map(payload.hosts.map((host) => [host.id, host.local_install_commands]));
-  assert.strictEqual(JSON.stringify(Array.from(hostCommands.get('cursor'))), JSON.stringify(['cursor-agent --plugin-dir /path/to/agent-toolbelt']), 'Cursor local install command changed');
-  assert.strictEqual(JSON.stringify(Array.from(hostCommands.get('claude-code'))), JSON.stringify(['claude --plugin-dir /path/to/agent-toolbelt']), 'Claude Code local install command changed');
-  assert.strictEqual(JSON.stringify(Array.from(hostCommands.get('codex'))), JSON.stringify(['codex plugin marketplace add /path/to/agent-toolbelt', 'codex plugin add agent-toolbelt@agent-toolbelt']), 'Codex local install commands changed');
-  assert.strictEqual(JSON.stringify(Array.from(hostCommands.get('antigravity'))), JSON.stringify(['agy plugin install /path/to/agent-toolbelt']), 'Antigravity local install command changed');
+  assert(payload.hosts.length === 5 && payload.hosts.every((host) => host.id && host.name && host.invocation_template && host.invocation_template.includes('{skill_id}') && host.install_commands && host.install_commands.length && Array.isArray(host.update_commands) && host.installation && host.installation.length), 'generated host records are incomplete');
+  assert.strictEqual(payload.hosts[0].id, 'claude-code', 'Claude Code must be the first host');
+  const hostCommands = (key) => JSON.stringify(Object.fromEntries(payload.hosts.map((host) => [host.id, Array.from(host[key])])));
+  assert.strictEqual(hostCommands('install_commands'), JSON.stringify({
+    'claude-code': ['claude plugin marketplace add Ryan-Thurman/agent-toolbelt', 'claude plugin install agent-toolbelt@agent-toolbelt'],
+    codex: ['codex plugin marketplace add Ryan-Thurman/agent-toolbelt', 'codex plugin add agent-toolbelt@agent-toolbelt'],
+    antigravity: ['agy plugin install https://github.com/Ryan-Thurman/agent-toolbelt'],
+    pi: ['pi install git:github.com/Ryan-Thurman/agent-toolbelt'],
+    cursor: ['./build-cursor-plugin.sh ~/.cursor/plugins/local/agent-toolbelt']
+  }), 'host install commands changed');
+  assert.strictEqual(hostCommands('update_commands'), JSON.stringify({
+    'claude-code': ['claude plugin marketplace update agent-toolbelt', 'claude plugin update agent-toolbelt@agent-toolbelt'],
+    codex: ['codex plugin marketplace upgrade agent-toolbelt', 'codex plugin add agent-toolbelt@agent-toolbelt'],
+    antigravity: [],
+    pi: ['pi update --extensions'],
+    cursor: ['git pull']
+  }), 'host update commands changed');
+  assert.strictEqual(hostCommands('local_install_commands'), JSON.stringify({
+    'claude-code': ['claude --plugin-dir /path/to/agent-toolbelt'],
+    codex: ['codex plugin marketplace add /path/to/agent-toolbelt', 'codex plugin add agent-toolbelt@agent-toolbelt'],
+    antigravity: ['agy plugin install /path/to/agent-toolbelt'],
+    pi: [],
+    cursor: ['cursor-agent --plugin-dir /path/to/agent-toolbelt']
+  }), 'host development commands changed');
   assert(Array.isArray(payload.discovery_tags) && payload.discovery_tags.length === 10 && payload.discovery_tags.every((tag) => payload.skills.some((skill) => skill.tags.includes(tag))), 'curated discovery tags must be present and used');
   assert(app.includes('copy-status'), 'copy behavior must preserve structured host markup with a status element');
   assert(app.includes("copyStatus.setAttribute('role', 'status')"), 'copy status must be announceable');

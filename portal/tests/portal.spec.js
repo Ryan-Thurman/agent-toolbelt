@@ -179,11 +179,23 @@ test('use cases page groups by role, filters, and links to skill details', async
   expect(errors).toEqual([]);
 });
 
-test('setup page shows host commands and the plugin contents', async ({ page }, testInfo) => {
+test('setup page shows host install commands and the plugin contents', async ({ page }, testInfo) => {
   const { errors, remoteRequests } = diagnostics.get(page);
   await page.goto(pageURL('setup.html'));
   await expect(page.getByRole('navigation', { name: 'Primary navigation' }).locator('[aria-current="page"]')).toHaveText('Setup');
-  await expect(page.locator('#host-setup-list .host-setup-card')).toHaveCount(4);
+  const hostCards = page.locator('#host-setup-list .host-setup-card');
+  await expect(hostCards).toHaveCount(5);
+  const hosts = await page.evaluate(() => window.AGENT_TOOLBELT_DATA.hosts);
+  for (const [index, host] of hosts.entries()) {
+    const card = hostCards.nth(index);
+    await expect(card.locator('h3')).toHaveText(host.name);
+    await expect(card.locator('.host-steps li')).toHaveText(host.installation);
+    await expect(card.locator('.host-block h4').first()).toHaveText('Install');
+    await expect(card.locator('.host-command-list').first().locator('.host-command')).toHaveText(host.install_commands);
+    await expect(card.getByRole('button', { name: `Copy ${host.name} install commands` })).toHaveAttribute('data-copy-text', host.install_commands.join('\n'));
+  }
+  await expect(hostCards.filter({ has: page.getByRole('heading', { name: 'Claude Code' }) })).toContainText('claude --plugin-dir /path/to/agent-toolbelt');
+  await expect(hostCards.filter({ has: page.getByRole('heading', { name: 'Pi', exact: true }) })).not.toContainText('For development from a clone');
   await expect(page.locator('#plugin-skill-count')).toHaveText('53');
   await expect(page.locator('#tooling-groups .tooling-group').first()).toBeVisible();
   await checkLayout(page);
@@ -234,20 +246,45 @@ test('hero install tabs switch hosts and copy commands', async ({ page, context 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const tabs = page.getByRole('tablist', { name: 'Install commands by agent host' });
   const panel = page.locator('#hero-install-panel');
-  await expect(tabs.getByRole('tab')).toHaveCount(4);
-  await expect(tabs.getByRole('tab', { name: 'Cursor' })).toHaveAttribute('aria-selected', 'true');
-  await expect(panel).toContainText('cursor-agent --plugin-dir /path/to/agent-toolbelt');
+  const claude = ['claude plugin marketplace add Ryan-Thurman/agent-toolbelt', 'claude plugin install agent-toolbelt@agent-toolbelt'];
+  await expect(tabs.getByRole('tab')).toHaveCount(5);
+  await expect(tabs.getByRole('tab').first()).toHaveText('Claude Code');
+  await expect(tabs.getByRole('tab', { name: 'Claude Code' })).toHaveAttribute('aria-selected', 'true');
+  await expect(panel.locator('.install-line')).toHaveText(claude.map((command) => `$${command}`));
+  expect(await tabs.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await expect(page.locator('.hero-install-link')).toBeHidden();
   await tabs.getByRole('tab', { name: 'Codex' }).click();
   await expect(panel.locator('.install-line')).toHaveCount(2);
   await expect(panel).toContainText('codex plugin add agent-toolbelt@agent-toolbelt');
   await page.keyboard.press('ArrowLeft');
   await expect(tabs.getByRole('tab', { name: 'Claude Code' })).toBeFocused();
   await expect(tabs.getByRole('tab', { name: 'Claude Code' })).toHaveAttribute('aria-selected', 'true');
-  await expect(panel).toContainText('claude --plugin-dir /path/to/agent-toolbelt');
   const copy = page.getByRole('button', { name: 'Copy Claude Code install commands' }).first();
   await copy.click();
   await expect(copy.locator('.copy-status')).toHaveText('Copied');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('claude --plugin-dir /path/to/agent-toolbelt');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(claude.join('\n'));
+});
+
+test('hero install tabs fit above the phone breakpoint', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.startsWith('mobile'), 'The hero install block is hidden on phones.');
+  const tabs = page.getByRole('tablist', { name: 'Install commands by agent host' });
+  for (const width of [601, 800, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await expect(tabs).toBeVisible();
+    expect(await tabs.evaluate((element) => element.scrollWidth <= element.clientWidth), `tabs at ${width}px`).toBe(true);
+    for (const tab of await tabs.getByRole('tab').all()) {
+      await expect(tab).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
+test('phone first screen has the install link and the search field', async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith('mobile'), 'The install link shows only on phones.');
+  const link = page.getByRole('link', { name: 'Install', exact: true });
+  await expect(link).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('searchbox', { name: 'Search skills' })).toBeInViewport({ ratio: 1 });
+  await link.click();
+  await expect(page).toHaveURL(/setup\.html$/);
 });
 
 async function checkTaskShortcuts(page) {

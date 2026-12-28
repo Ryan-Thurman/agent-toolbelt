@@ -6,7 +6,7 @@ const path = require('path');
 const { ROOT, discoverCanonicalSkills, loadCatalog } = require('./catalog-lib');
 
 const EXPECTED_SKILL_COUNT = 53;
-const SUPPORTED_HOSTS = new Set(['cursor', 'claude-code', 'codex', 'antigravity']);
+const SUPPORTED_HOSTS = new Set(['cursor', 'claude-code', 'codex', 'antigravity', 'pi']);
 const LIFECYCLES = new Set(['still-required', 'optional-compatibility', 'deprecated', 'removable']);
 const DOC_STATUSES = new Set(['complete', 'partial', 'specialized', 'missing']);
 const REQUIRED_SKILL_SCALARS = ['id', 'category', 'primary_purpose', 'preferred_context'];
@@ -38,6 +38,69 @@ function validateHostClaim(errors, prefix, claim) {
   if (!validateStringArray(errors, prefix, 'host compatibility', hosts, false)) return;
   if (!unique(hosts)) errors.push(`${prefix}: duplicate host compatibility IDs`);
   if (hosts.some((host) => !SUPPORTED_HOSTS.has(host))) errors.push(`${prefix}: unsupported host claim`);
+}
+
+// Every row of the README host table, and the host fields that must hold its commands.
+const README_TABLE_HEADER = '| Host | Install | Update | Call a skill |';
+const README_ROWS = {
+  'Claude Code': ['claude-code', 'install_commands'],
+  Codex: ['codex', 'install_commands'],
+  Antigravity: ['antigravity', 'install_commands'],
+  'Pi (not tested)': ['pi', 'install_commands'],
+  'Grok Build (formerly Cursor)': ['cursor', 'install_commands'],
+  'Cursor CLI (local clone)': ['cursor', 'local_install_commands']
+};
+
+function compareCommands(errors, label, readme, catalog) {
+  const missing = readme.filter((command) => !catalog.includes(command));
+  const extra = catalog.filter((command) => !readme.includes(command));
+  for (const command of missing) errors.push(`${label}: the catalog lacks the README command: ${command}`);
+  for (const command of extra) errors.push(`${label}: README.md lacks the catalog command: ${command}`);
+  if (!missing.length && !extra.length && JSON.stringify(readme) !== JSON.stringify(catalog)) {
+    errors.push(`${label}: README.md and the catalog list the commands in a different order or number`);
+  }
+}
+
+function validateReadmeCommands(errors, root, hostRecords) {
+  let readme;
+  try {
+    readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  } catch (error) {
+    errors.push(`README.md: ${error.message}`);
+    return;
+  }
+  const lines = readme.split(/\r?\n/);
+  const header = lines.indexOf(README_TABLE_HEADER);
+  if (header === -1) {
+    errors.push(`README.md: missing the host table with the header ${README_TABLE_HEADER}`);
+    return;
+  }
+  const commandsOf = (host, key) => (host && Array.isArray(host[key]) ? host[key] : []);
+  const hostById = (id) => hostRecords.find((host) => host && host.id === id);
+  const seen = new Set();
+  // The line after the header is the separator.
+  for (let index = header + 2; index < lines.length && lines[index].startsWith('|'); index += 1) {
+    const [name, install = '', update = ''] = lines[index].split('|').slice(1, -1).map((cell) => cell.trim());
+    if (!Object.prototype.hasOwnProperty.call(README_ROWS, name)) {
+      errors.push(`README.md: unknown host table row: ${name}`);
+      continue;
+    }
+    seen.add(name);
+    const [id, installKey] = README_ROWS[name];
+    const host = hostById(id);
+    const spans = (cell) => Array.from(cell.matchAll(/`([^`]+)`/g), (match) => match[1]);
+    compareCommands(errors, `host ${id} ${installKey}`, spans(install), commandsOf(host, installKey));
+    compareCommands(errors, `host ${id} update_commands (README row ${name})`, spans(update), commandsOf(host, 'update_commands'));
+  }
+  for (const name of Object.keys(README_ROWS)) {
+    if (!seen.has(name)) errors.push(`README.md: missing host table row: ${name}`);
+  }
+  // The portal must show no development command that the README does not have.
+  for (const host of hostRecords) {
+    for (const command of commandsOf(host, 'local_install_commands')) {
+      if (!readme.includes(command)) errors.push(`host ${host.id} local_install_commands: README.md lacks the catalog command: ${command}`);
+    }
+  }
 }
 
 function validate(root = ROOT) {
@@ -91,11 +154,11 @@ function validate(root = ROOT) {
         hostPolicy.default_hosts.length !== SUPPORTED_HOSTS.size ||
         !unique(hostPolicy.default_hosts) ||
         hostPolicy.default_hosts.some((host) => !SUPPORTED_HOSTS.has(host))) {
-      errors.push('catalog.catalog.host_compatibility.default_hosts must be cursor, claude-code, codex, and antigravity exactly once');
+      errors.push('catalog.catalog.host_compatibility.default_hosts must be cursor, claude-code, codex, antigravity, and pi exactly once');
     }
     const hostRecords = hostPolicy && asArray(hostPolicy.hosts);
     if (!hostRecords || hostRecords.length !== SUPPORTED_HOSTS.size) {
-      errors.push('catalog.catalog.host_compatibility.hosts must contain exactly four host records');
+      errors.push('catalog.catalog.host_compatibility.hosts must contain exactly five host records');
     } else {
       const hostIds = hostRecords.map((host) => host && host.id);
       if (!unique(hostIds) || hostIds.some((id) => !SUPPORTED_HOSTS.has(id))) {
@@ -103,16 +166,21 @@ function validate(root = ROOT) {
       }
       for (const host of hostRecords) {
         const prefix = `host ${host && host.id ? host.id : '<missing id>'}`;
-        for (const key of ['id', 'name', 'invocation_template', 'browser_hint', 'installation']) {
+        for (const key of ['id', 'name', 'invocation_template', 'browser_hint']) {
           if (!host || !isNonEmptyString(host[key])) errors.push(`${prefix}: ${key} must be a non-empty string`);
         }
         if (host && isNonEmptyString(host.invocation_template) && !host.invocation_template.includes('{skill_id}')) errors.push(`${prefix}: invocation_template must contain {skill_id}`);
-        if (!host || !validateStringArray(errors, prefix, 'local_install_commands', host.local_install_commands, false)) {
-          // The helper reports the malformed command list.
+        validateStringArray(errors, prefix, 'installation', host && host.installation, false);
+        validateStringArray(errors, prefix, 'install_commands', host && host.install_commands, false);
+        validateStringArray(errors, prefix, 'local_install_commands', host && host.local_install_commands, true);
+        if (validateStringArray(errors, prefix, 'update_commands', host && host.update_commands, true) &&
+            host.update_commands.length === 0 && !isNonEmptyString(host.update_note)) {
+          errors.push(`${prefix}: update_note must be a non-empty string when update_commands is empty`);
         }
         if (!host || typeof host.implicit_matching !== 'boolean') errors.push(`${prefix}: implicit_matching must be boolean`);
       }
     }
+    if (hostRecords) validateReadmeCommands(errors, root, hostRecords);
     if (!isNonEmptyString(hostPolicy && hostPolicy.native_skill_surface)) errors.push('catalog.catalog.host_compatibility.native_skill_surface must be a non-empty string');
     if (!isNonEmptyString(hostPolicy && hostPolicy.workflow_membership_note)) errors.push('catalog.catalog.host_compatibility.workflow_membership_note must be a non-empty string');
     if (!isNonEmptyString(catalogInfo.surface_note) || !catalogInfo.surface_note.includes('not native plugin skills')) {

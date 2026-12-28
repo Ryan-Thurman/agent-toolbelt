@@ -37,38 +37,49 @@ window.AGENT_TOOLBELT_DATA = {
   ],
   "hosts": [
     {
-      "id": "cursor",
-      "name": "Grok Build (Cursor)",
-      "implicit_matching": true,
-      "invocation_template": "/{skill_id}",
-      "browser_hint": "Skills can be selected implicitly or invoked manually with /skill-name.",
-      "local_install_commands": [
-        "cursor-agent --plugin-dir /path/to/agent-toolbelt"
-      ],
-      "installation": "The desktop app loads the plugin that is installed in Claude Code. Without Claude Code, run ./build-cursor-plugin.sh ~/.cursor/plugins/local/agent-toolbelt in a clone. For the CLI, load a local clone."
-    },
-    {
       "id": "claude-code",
       "name": "Claude Code",
       "implicit_matching": true,
       "invocation_template": "/agent-toolbelt:{skill_id}",
       "browser_hint": "Plugin skills can match implicitly or be invoked manually with /agent-toolbelt:skill-name.",
+      "install_commands": [
+        "claude plugin marketplace add Ryan-Thurman/agent-toolbelt",
+        "claude plugin install agent-toolbelt@agent-toolbelt"
+      ],
+      "update_commands": [
+        "claude plugin marketplace update agent-toolbelt",
+        "claude plugin update agent-toolbelt@agent-toolbelt"
+      ],
       "local_install_commands": [
         "claude --plugin-dir /path/to/agent-toolbelt"
       ],
-      "installation": "Add the Ryan-Thurman/agent-toolbelt marketplace, or load a local clone."
+      "installation": [
+        "Add the Ryan-Thurman/agent-toolbelt marketplace.",
+        "Install the plugin from that marketplace."
+      ]
     },
     {
       "id": "codex",
       "name": "Codex",
       "implicit_matching": true,
-      "invocation_template": "${skill_id}",
-      "browser_hint": "Skills can match implicitly; invoke directly with $skill-name or browse with /skills.",
+      "invocation_template": "$agent-toolbelt:{skill_id}",
+      "browser_hint": "Skills can match implicitly; invoke directly with $ or browse with /skills, then agent-toolbelt:skill-name.",
+      "install_commands": [
+        "codex plugin marketplace add Ryan-Thurman/agent-toolbelt",
+        "codex plugin add agent-toolbelt@agent-toolbelt"
+      ],
+      "update_commands": [
+        "codex plugin marketplace upgrade agent-toolbelt",
+        "codex plugin add agent-toolbelt@agent-toolbelt"
+      ],
       "local_install_commands": [
         "codex plugin marketplace add /path/to/agent-toolbelt",
         "codex plugin add agent-toolbelt@agent-toolbelt"
       ],
-      "installation": "Add the Ryan-Thurman/agent-toolbelt marketplace, or a local clone."
+      "installation": [
+        "Add the Ryan-Thurman/agent-toolbelt marketplace.",
+        "Install the plugin from that marketplace."
+      ]
     },
     {
       "id": "antigravity",
@@ -76,10 +87,57 @@ window.AGENT_TOOLBELT_DATA = {
       "implicit_matching": true,
       "invocation_template": "/{skill_id}",
       "browser_hint": "Skills can match implicitly or be invoked manually with /skill-name.",
+      "install_commands": [
+        "agy plugin install https://github.com/Ryan-Thurman/agent-toolbelt"
+      ],
+      "update_commands": [],
+      "update_note": "Run the install command again.",
       "local_install_commands": [
         "agy plugin install /path/to/agent-toolbelt"
       ],
-      "installation": "Install from the GitHub repository URL, or a local clone."
+      "installation": [
+        "Install the plugin from the GitHub repository URL."
+      ]
+    },
+    {
+      "id": "pi",
+      "name": "Pi",
+      "implicit_matching": true,
+      "invocation_template": "/skill:{skill_id}",
+      "browser_hint": "Skills can match implicitly or be invoked manually with /skill:skill-name.",
+      "install_commands": [
+        "pi install git:github.com/Ryan-Thurman/agent-toolbelt"
+      ],
+      "update_commands": [
+        "pi update --extensions"
+      ],
+      "local_install_commands": [],
+      "installation": [
+        "Install the package from the GitHub repository.",
+        "The Toolbelt is not tested in Pi."
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Grok Build (Cursor)",
+      "implicit_matching": true,
+      "invocation_template": "/{skill_id}",
+      "browser_hint": "Skills can be selected implicitly or invoked manually with /skill-name.",
+      "install_commands": [
+        "./build-cursor-plugin.sh ~/.cursor/plugins/local/agent-toolbelt"
+      ],
+      "update_commands": [
+        "git pull"
+      ],
+      "update_note": "Update the plugin in Claude Code. If you use a clone, pull, run the install command again, and restart the app.",
+      "local_install_commands": [
+        "cursor-agent --plugin-dir /path/to/agent-toolbelt"
+      ],
+      "installation": [
+        "Install the plugin in Claude Code. The desktop app loads that plugin.",
+        "If you do not use Claude Code, run the install command in a clone of the repository.",
+        "Restart the app."
+      ]
     }
   ],
   "native_skill_surface": "skills/*/SKILL.md",

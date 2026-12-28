@@ -74,8 +74,16 @@ class MergeCheckTests(unittest.TestCase):
         (self.tools / "policy.json").write_text(json.dumps(policy or [[]]))
         environment = {"PATH": "%s:%s" % (self.tools, os.environ["PATH"]), "HOME": str(self.repo.parent)}
         environment.update(extra or {})
-        return subprocess.run([sys.executable, str(SCRIPT), pr, sha or self.sha, "--interval", "0", *args],
+        done = subprocess.run([sys.executable, str(SCRIPT), pr, sha or self.sha, "--interval", "0", *args],
                               cwd=self.repo, capture_output=True, text=True, env=environment, timeout=60)
+        last = {0: "NEXT: merge-if-reviewed", 1: "NEXT: hold", 2: "NEXT: fix-setup"}[done.returncode]
+        self.assertEqual(done.stdout.splitlines()[-1], last, done.stderr)
+        return done
+
+    def test_help_prints_no_next_step(self):
+        done = subprocess.run([sys.executable, str(SCRIPT), "--help"], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotIn("\nNEXT:", done.stdout)
 
     def assert_no(self, done, *texts):
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)

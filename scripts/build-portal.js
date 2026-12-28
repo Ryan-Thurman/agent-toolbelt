@@ -264,6 +264,7 @@ function normalizePortalPayload(root = ROOT) {
       avoid_when: entry.avoid_when,
       preferred_context: entry.preferred_context,
       expected_outputs: entry.expected_outputs,
+      touches: entry.touches,
       example_prompts: entry.example_prompts,
       related_skills: entry.related_skills,
       workflow_membership: entry.workflow_membership,

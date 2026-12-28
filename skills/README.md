@@ -117,6 +117,8 @@ Use this checklist when creating or updating a skill:
   safety guardrails, and pair each one with the action the agent takes
   instead.
 
+- Fill the `touches` field of the catalog entry. See [What a skill touches](#what-a-skill-touches).
+
 Applied check:
 
 - `shape-up/`: keep the model-facing description because it has distinct trigger
@@ -129,3 +131,85 @@ Applied check:
   and output. Keep `## On-demand references` as navigation only. Reviewer safety
   lives in `references/review-rubric.md`, and provider, posting, tier, and schema
   mechanics belong in the other referenced files.
+
+## What a skill touches
+
+Each skill entry in `catalog/agent-toolbelt.json` has a `touches` field. A user
+reads it before they let the skill work in a repository.
+
+| Key | What to list |
+|---|---|
+| `reads` | Files, history, threads, and pages that the skill reads |
+| `writes` | Files, branches, commits, and local databases that it creates or changes |
+| `runs` | Programs and commands that it runs |
+| `network` | Hosts and services that it contacts |
+| `posts` | What another person or system sees, such as a comment, a ticket, a push, or a deploy |
+
+Each key holds a list of short plain words. An empty list means "nothing", so
+write it out. When an effect has a condition, state it, for example "only with
+--comment". A list that is broader than the skill is acceptable. A list that
+leaves out a write or a post is not. When you are not sure, list the effect.
+
+A skill that only gives instructions has `runs: []` and the optional key `note`
+with the line "The agent runs what the instructions name."
+
+`scripts/validate-catalog.js` requires the five lists. For a skill with scripts,
+it also requires each program in `runs` and each host in `network` that
+`scripts/test-script-reach.py` lists for that skill. Name a listed program even
+when it is only a word in a script, and say that the skill does not start it.
+The check cannot test `reads`, `writes`, or `posts`, scripts below `shared/` or
+`optional/`, or a skill with no scripts. A reviewer compares those with the
+skill text.
+
+A skill that only gives instructions:
+
+```json
+{
+  "touches": {
+    "reads": [
+      "the plan and its source requirements",
+      "observed failure records"
+    ],
+    "writes": [
+      "the plan file (only when you ask)"
+    ],
+    "runs": [],
+    "network": [],
+    "posts": [],
+    "note": "The agent runs what the instructions name."
+  }
+}
+```
+
+A skill with a script:
+
+```json
+{
+  "touches": {
+    "reads": [
+      "the queue database",
+      "git head SHA and repo path",
+      "PR diff, comments, review markers and project rules (worker)"
+    ],
+    "writes": [
+      "local SQLite queue ~/.review-queue/queue.db or REVIEW_QUEUE_DB / --db (not changed by a --report-only trial, apart from creating it)",
+      ".atb-work/pr-review/ files and .git/pr-review-rejections.jsonl in each reviewed repo (worker)"
+    ],
+    "runs": [
+      "bash review-queue.sh",
+      "sqlite3",
+      "git",
+      "pr-review in sub-agents (with python3 scripts such as tier-signals.py)",
+      "gh or az (worker)"
+    ],
+    "network": [
+      "github.com or dev.azure.com (to resolve a PR and in the worker)",
+      "the git remote (git fetch in the review)"
+    ],
+    "posts": [
+      "PR review comments and summaries (worker, /pr-review --comment; not with --report-only or for a branch target)"
+    ],
+    "note": "A producer only writes a queue row. /loop repeats the worker."
+  }
+}
+```

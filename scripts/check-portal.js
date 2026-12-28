@@ -123,6 +123,7 @@ function check(outputDirectory, root = ROOT) {
   assert(app.includes('detailTitle.id = \'detail-title\''), 'rendered dialog title must receive detail-title');
   assert(app.includes('dialogReturnFocus'), 'dialog should restore focus after close or Escape');
   payload.skills.forEach((skill) => {
+    ['reads', 'writes', 'runs', 'network', 'posts'].forEach((key) => assert(Array.isArray(skill.touches && skill.touches[key]), `skill ${skill.id} lacks the touches.${key} list`));
     assert(fs.existsSync(path.join(root, skill.source_path)), `missing skill source: ${skill.source_path}`);
     skill.related_skills.forEach((related) => assert(payload.skills.some((candidate) => candidate.id === related), `missing related skill: ${related}`));
     skill.workflow_membership.forEach((workflow) => assert(payload.workflows.some((candidate) => candidate.id === workflow), `missing workflow membership: ${workflow}`));

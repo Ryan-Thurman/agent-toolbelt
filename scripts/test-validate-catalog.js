@@ -308,6 +308,44 @@ expectValidationFailure(
   /update_note must be a non-empty string/
 );
 
+function editSkill(root, id, edit) {
+  const c = readCatalog(root);
+  edit(c.skills.find((skill) => skill.id === id));
+  writeCatalog(root, c);
+}
+
+expectValidationFailure(
+  'entry without touches',
+  (root) => editSkill(root, 'bdd-scenarios', (skill) => { delete skill.touches; }),
+  /skill bdd-scenarios: missing required metadata touches/
+);
+
+expectValidationFailure(
+  'touches without posts',
+  (root) => editSkill(root, 'bdd-scenarios', (skill) => { delete skill.touches.posts; }),
+  /skill bdd-scenarios: touches\.posts must be an array/
+);
+
+expectValidationFailure(
+  'host of a skill script not named',
+  (root) => editSkill(root, 'experiment-loop', (skill) => { skill.touches.network = []; }),
+  /skill experiment-loop: touches\.network does not name github\.com/
+);
+
+expectValidationFailure(
+  'command of a skill script not named',
+  (root) => editSkill(root, 'review-queue', (skill) => { skill.touches.runs = []; }),
+  /skill review-queue: touches\.runs does not name sqlite3/
+);
+
+// Five empty lists pass for a skill with no scripts.
+try {
+  editSkill(sharedRoot, 'bdd-scenarios', (skill) => { skill.touches = { reads: [], writes: [], runs: [], network: [], posts: [] }; });
+  assert.deepStrictEqual(validate(sharedRoot), [], 'five empty lists must pass for a skill with no scripts');
+} finally {
+  restoreFixture(sharedRoot);
+}
+
 // A change that restoreFixture() does not undo would leak into the later cases.
 assert.deepStrictEqual(validate(sharedRoot), [], 'the shared fixture must be clean after the negative cases');
 
@@ -335,4 +373,4 @@ assert.deepStrictEqual(validate(sharedRoot), [], 'the shared fixture must be cle
   }
 }
 
-console.log('Catalog negative tests passed: required metadata, references, duplicates, hosts, count, and audit freshness/generation failures are detected.');
+console.log('Catalog negative tests passed: required metadata, references, duplicates, hosts, touches, count, and audit freshness/generation failures are detected.');

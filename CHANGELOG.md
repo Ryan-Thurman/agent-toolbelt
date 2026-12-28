@@ -21,6 +21,7 @@
 
 ### Changed
 
+- `vet-package` gives at most CAUTION when the scanner gave no report for any part, for example when SkillSpector is not installed. Before, a full read by the reader could give APPROVE. The report also shows the scanner version.
 - The portal shows the install from GitHub for each host, then the update commands, then the commands for development from a clone. Each block has its own copy button. Claude Code is the first host, and the portal adds Pi (not tested in Pi). The Codex invocation form is now `$agent-toolbelt:skill-name`, as in the README. On a phone, an "Install" link in the first screen goes to the setup page. `scripts/validate-catalog.js` fails when the README host table and the catalog differ.
 - `vet-package` and its tests turn off Python bytecode writes so helper imports do not add generated files to the skill security scan.
 - `vet-package` passes no value of the parent environment to Git or to the scanner. One file of the skill starts both. A repository that needs an SSH agent, a password, or a proxy must be cloned first. The option `--osv-db` gives the scanner the path of a local vulnerability list.

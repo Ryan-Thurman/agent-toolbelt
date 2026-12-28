@@ -7,6 +7,7 @@ from pathlib import Path
 from vet_package_common import (
     HIGH,
     InputError,
+    SCANNER_VERSION,
     SENDS,
     clean,
     code,
@@ -111,6 +112,10 @@ def approve_blockers(scan, review, judged, hooks, reads):
         causes.append("the reader had more than read and search tools")
     if not any(part["files"] for part in scan["parts"]) and not scan["not_scanned"]:
         causes.append("the package has no files")
+    elif all(part["status"] == "not scanned" for part in scan["parts"]):
+        reasons = list(dict.fromkeys(part["reason"] for part in scan["parts"]))[:3]
+        why = "; ".join(code(r) for r in reasons) or "the package has no file that the scanner reads"
+        causes.append(f"the scanner gave no report for any part, so nothing was scanned: {why}")
     for row in scan["not_scanned"]:
         if not reads.get(row["id"], {}).get("read_all"):
             causes.append(f"{row['id']} was neither scanned nor read in full: {code(row['path'])}")
@@ -131,12 +136,26 @@ def approve_blockers(scan, review, judged, hooks, reads):
 # ---- Report -------------------------------------------------------------------
 
 
+def scanner_line(scanner):
+    if not scanner["installed"]:
+        return "Scanner: SkillSpector is not installed."
+    if scanner["version"] is None:
+        return f"Scanner: SkillSpector, version unknown. This skill expects {SCANNER_VERSION}."
+    line = f"Scanner: SkillSpector {code(scanner['version'])}"
+    if scanner["version"] == SCANNER_VERSION:
+        return line
+    return f"{line}. This skill expects {SCANNER_VERSION}."
+
+
 def render(scan, review=None, verdict=None, reason=None, causes=(), joined=None):
     judged, hook_reviews, reads, observations = joined or ({}, {}, {}, [])
     source, facts = scan["source"], scan["facts"]
     lines = ["# Package check", "", f"Source: {code(source['source'], 500)} ({source['kind']})"]
     if source["commit"]:
         lines.append(f"Commit: `{source['commit']}`")
+    # A scan.json of an earlier version of the script has no scanner key.
+    if "scanner" in scan:
+        lines += ["", scanner_line(scan["scanner"])]
     lines += ["", "## Verdict", ""]
     if verdict is None:
         lines.append("No verdict yet. A source review must come first.")

@@ -463,11 +463,13 @@ It gives APPROVE, CAUTION, or REJECT with reasons and the files to look at.
 The skill has no command. Ask for it by name, or ask if a package is safe to install.
 Give it a repository with a full 40-character commit, a folder, or a zip.
 It needs Python 3.9 or later, Git, and SkillSpector 2.14.0 (`skillspector` on `PATH`).
-Without SkillSpector, each part is listed as not scanned.
+Without SkillSpector, each part is listed as not scanned, and the verdict is at most CAUTION.
+The report gives the scanner version. A version other than 2.14.0 adds a line to the report and does not stop the check.
 
 The report starts with the hooks, the MCP commands, and the executable files.
 Then it lists what nobody scanned, and the findings with the judgment of a reader that can only read and search.
 The script never runs package code. APPROVE is not possible while a part is neither scanned nor read.
+It is also not possible when the scanner gave no report for any part, even after a full read.
 
 The scanner sends dependency names to `api.osv.dev`.
 When a package tells the agent to fetch instructions from a URL, the scanner also downloads from that address.

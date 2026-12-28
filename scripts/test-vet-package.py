@@ -26,6 +26,12 @@ import json, os, sys, time
 from pathlib import Path
 
 args = sys.argv[1:]
+if args == ["--version"]:
+    with open(ROOT + "/version-calls.jsonl", "a") as log:
+        log.write(json.dumps({"args": args, "env": dict(os.environ)}) + "\n")
+    version = Path(ROOT, "version")
+    print(version.read_text() if version.exists() else "SkillSpector v2.14.0")
+    sys.exit(0)
 part = Path(args[1])
 out = Path(args[args.index("--output") + 1])
 files = sorted(p.relative_to(part).as_posix() for p in part.rglob("*") if p.is_file())
@@ -292,7 +298,7 @@ hooks:
                           for c in git_calls], ["init", "fetch", "rev-parse", "ls-tree", "cat-file"])
         self.assertIn("--bare", git_calls[0]["args"])
         work = str(Path(scan["package_dir"]).parent)
-        for call in git_calls + scanner_calls:
+        for call in git_calls + scanner_calls + self.calls("version-calls.jsonl"):
             env = call["env"]
             self.assertNotIn(secret, json.dumps(env))
             self.assertEqual(set(env) - SYSTEM_NAMES, FIXED_NAMES)
@@ -335,6 +341,44 @@ hooks:
         scan = self.scan(self.package({"SKILL.md": "a"}), scanner=False)
         self.assertIn("not installed", self.rows(scan)["."])
         self.assert_verdict(self.report(), "CAUTION")
+
+    def read_all(self, scan):
+        return self.review(manual_reads=[{"id": row["id"], "read_all": True} for row in scan["not_scanned"]])
+
+    def assert_no_scan_caution(self, scan, reason):
+        text = self.report(self.read_all(scan))
+        self.assert_verdict(text, "CAUTION")
+        verdict = text.split("## Verdict")[1].split("## Hooks")[0]
+        self.assertIn("nothing was scanned", verdict)
+        self.assertIn(reason, verdict)
+
+    def test_no_scanner_stops_at_caution_after_a_full_read(self):
+        self.env["PATH"] = str(self.root / "tmp")
+        scan = self.scan(self.package({"a/SKILL.md": "a", "b/SKILL.md": "b"}), scanner=False)
+        self.assertEqual(scan["scanner"], {"installed": False, "version": None})
+        self.assert_no_scan_caution(scan, "SkillSpector is not installed")
+
+    def test_scanner_without_any_report_stops_at_caution(self):
+        for files, reason in (({"SKILL.md": "a", "EXIT2": ""}, "exit code 2"),
+                              ({"v.tar.gz": "1"}, "no file that the scanner reads")):
+            with self.subTest(reason):
+                self.assert_no_scan_caution(self.scan(self.package(files)), reason)
+
+    def test_another_scanner_version_is_a_line_and_not_a_stop(self):
+        (self.root / "version").write_text("SkillSpector v2.13.7")
+        scan = self.scan(self.package({"a/SKILL.md": "a", "b/SKILL.md": "b"}))
+        self.assertEqual(scan["scanner"], {"installed": True, "version": "2.13.7"})
+        self.assertEqual(len(self.calls("version-calls.jsonl")), 1)
+        text = self.report(self.review())
+        self.assert_verdict(text, "APPROVE")
+        self.assertIn("SkillSpector `2.13.7`. This skill expects 2.14.0.", text)
+
+    def test_unreadable_scanner_version_is_unknown(self):
+        (self.root / "version").write_text("no number here")
+        scan = self.scan(self.package({"SKILL.md": "a"}))
+        self.assertIsNone(scan["scanner"]["version"])
+        self.assertEqual([p["status"] for p in scan["parts"]], ["scanned"])
+        self.assertIn("version unknown. This skill expects 2.14.0.", self.report(self.review()))
 
     def test_approve_needs_a_full_read_of_each_gap(self):
         scan = self.scan(self.package({"a/SKILL.md": "a", "a/EXIT2": "", "b/SKILL.md": "b"}))

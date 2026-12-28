@@ -48,6 +48,7 @@ The loop runs on its own branch in a clean working tree. It never touches `main`
 1. Read `plan.md` and `ideas.md`. Pick one hypothesis. Save `BASE=$(git rev-parse HEAD)`.
 2. Make the smallest change that tests it. Edit only files in scope.
 3. Run `scripts/experiment_loop.py measure --metric-name <name> [--guard <name>] [--runs N] -- <metric command>`, with `--guard` for each guard metric. A crash or a timeout is status `crash`.
+   The first output line is the numeric median at full precision. Pass it unchanged to `evaluate --metric` and `log --metric` so rounding cannot change a noise-band decision.
 4. If a checks command exists and the measurement succeeded, run it. A failure is status `checks_failed`.
 5. Run `evaluate --log <log> --metric <value> [--guard <name>=<value>]`, with each guard line that `measure` printed. Follow its `keep` or `discard`.
    It keeps only a gain larger than the noise band with no guard worse than its own band. The confidence score is information only.

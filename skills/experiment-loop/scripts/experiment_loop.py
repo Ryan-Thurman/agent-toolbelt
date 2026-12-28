@@ -239,14 +239,12 @@ def cmd_baseline(args):
     stats = {name: {"values": series, "median": median_of(series), "band": spread_of(series)}
              for name, series in values.items()}
     main_stats = stats[metric]
-    # `measure` prints the metric with 6 digits, so the baseline must hold the same number.
-    main_stats["median"] = float(f"{main_stats['median']:g}")
     entry = {"type": "band", **main_stats, "guards": {name: stats[name] for name in guards}}
     row = new_row(rows, config["direction"], git("rev-parse", "--short=7", "HEAD"),
                   main_stats["median"], "keep", "baseline")
     with open(args.log, "a") as handle:
         handle.write(json.dumps(entry) + "\n" + json.dumps(row) + "\n")
-    print(f"baseline: {metric}={main_stats['median']:g}, noise band {plain(main_stats['band'])} from {args.runs} runs")
+    print(f"baseline: {metric}={plain(main_stats['median'])}, noise band {plain(main_stats['band'])} from {args.runs} runs")
     for name in guards:
         print(f"  guard {name}={plain(stats[name]['median'])}, noise band {plain(stats[name]['band'])}")
 
@@ -256,7 +254,8 @@ def cmd_measure(args):
     if values is None:
         return 2
     series = values[args.metric_name]
-    print(f"{statistics.median(series):g}")
+    # Keep the numeric first line, but round-trip the median without display rounding.
+    print(plain(median_of(series)))
     for name in args.guard:
         print(f"{name}={plain(median_of(values[name]))}")
     if args.runs > 1:

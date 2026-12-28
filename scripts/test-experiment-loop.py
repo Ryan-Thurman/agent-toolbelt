@@ -177,6 +177,39 @@ class ExperimentLoopTests(unittest.TestCase):
         self.assertEqual(self.decision(12), "discard (inside the noise band)")
         self.assertEqual(self.decision(13), "keep")
 
+    def check_precision_across_kept_rounds(self, direction, sign):
+        self.session(*[{"m": sign * v} for v in (1000005.1, 1000005.2, 1000025.1)],
+                     direction=direction)
+        _, band, row = [json.loads(line) for line in (self.repo / self.log).read_text().splitlines()]
+        self.assertEqual(band["median"], sign * 1000005.2)
+        self.assertEqual(row["metric"], band["median"])
+        self.assertEqual(band["band"], 20)
+        for base in (1000005.2, 999985.1):
+            # The second group compares against the previously kept candidate.
+            candidates = (999985.3, 999985.2, 999985.1) if base == 1000005.2 else (999965.2, 999965.1, 999965.0)
+            for candidate, expected in zip(candidates, ("discard (inside the noise band)",
+                                                       "discard (inside the noise band)", "keep")):
+                with self.subTest(direction=direction, base=base, candidate=candidate):
+                    measured = self.run_helper("measure", "--metric-name", "m", "--runs", "3",
+                                               *self.metric_script({"m": sign * candidate})).stdout.strip()
+                    self.assertEqual(float(measured), sign * candidate)
+                    self.assertEqual(self.decision(measured), expected)
+                    if expected == "keep":
+                        self.record("keep", measured)
+                        self.assertEqual(self.state()["bestKept"], sign * candidate)
+
+    def test_precise_lower_metrics_across_kept_rounds(self):
+        self.check_precision_across_kept_rounds("lower", 1)
+
+    def test_precise_higher_metrics_across_kept_rounds(self):
+        self.check_precision_across_kept_rounds("higher", -1)
+
+    def test_measure_preserves_precision_and_numeric_first_line_before_guards(self):
+        result = self.run_helper("measure", "--metric-name", "m", "--guard", "size", "--runs", "2",
+                                 *self.metric_script({"m": 999985.2, "size": 1000005.1},
+                                                     {"m": 999985.4, "size": 1000005.3}))
+        self.assertEqual(result.stdout.splitlines(), ["999985.3", "size=1000005.2"])
+
     def test_a_zero_band_keeps_any_gain_and_not_an_unchanged_long_metric(self):
         self.session(*[{"m": 1234565}] * 3)
         printed = self.run_helper("measure", "--metric-name", "m", *self.metric_script({"m": 1234565})).stdout.strip()

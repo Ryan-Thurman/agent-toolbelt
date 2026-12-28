@@ -81,6 +81,21 @@ class HandoffPathTests(unittest.TestCase):
         for path in paths:
             self.assertTrue(Path(path).name.startswith("app-"), path)
 
+    def test_phase_context_install_includes_working_handoff_helper(self):
+        project = self.folder("installed-project")
+        self.git(project, "init", "-q")
+        installed = subprocess.run(
+            ["bash", str(ROOT / "install.sh"), "--harness", "codex",
+             "phase-context-workflow", str(project)],
+            env=self.env, capture_output=True, text=True)
+        self.assertEqual(installed.returncode, 0, installed.stderr)
+        helper = project / ".agents/skills/handoff/scripts/handoff_path.py"
+        result = subprocess.run([sys.executable, str(helper), str(project)],
+                                env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(),
+                         self.expected("installed-project", project / ".git"))
+
     def test_documented_commit_command_rejects_unborn_head(self):
         skill = (ROOT / "skills/handoff/SKILL.md").read_text()
         command = shlex.split(re.search(r"`(git rev-parse [^`]+)`", skill).group(1))

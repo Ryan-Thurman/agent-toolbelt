@@ -3,6 +3,8 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
+const { readChangelog, skillMarks } = require('../../scripts/build-portal');
+const { readPayload } = require('../../scripts/check-portal');
 
 const pageURL = (file) => pathToFileURL(path.resolve(__dirname, '../generated', file)).href;
 const portalURL = pageURL('index.html');
@@ -15,7 +17,14 @@ async function capture(page, testInfo, name) {
   await testInfo.attach(name, { path: target, contentType: 'image/png' });
 }
 
+// With reduced motion, each element changes its style through a very short transition: after a new theme or a new
+// window width, the page shows the old style for a moment. Without transitions, it shows the final style at once.
+async function endTransitions(page) {
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+}
+
 async function checkAccessibility(page, testInfo, name) {
+  await endTransitions(page);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   await testInfo.attach(`${name}-accessibility`, {
     body: JSON.stringify({ violations: results.violations, incomplete: results.incomplete }, null, 2),
@@ -25,6 +34,7 @@ async function checkAccessibility(page, testInfo, name) {
 }
 
 async function checkLayout(page) {
+  await endTransitions(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
@@ -372,6 +382,62 @@ test('phone first screen has the install link and the search field', async ({ pa
   await expect(page).toHaveURL(/setup\.html$/);
 });
 
+test('primary navigation fits across its responsive breakpoints', async ({ page }) => {
+  // The fonts of another system can be wider, so check one wide font on each system.
+  await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+  for (const width of [320, 390, 600, 601, 700, 701, 800, 801, 900, 901]) {
+    await page.setViewportSize({ width, height: 844 });
+    await checkLayout(page);
+    for (const link of await page.locator('.top-nav a').all()) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
+test('skill search sits at the top of the library page at each width', async ({ page }) => {
+  const field = page.locator('.search-field');
+  for (const width of [320, 390, 601, 1200, 1201, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await checkLayout(page);
+    const box = await field.boundingBox();
+    expect(box.y + box.height, `search field at ${width}px`).toBeLessThanOrEqual(200);
+    for (const link of await page.locator('.top-nav a').all()) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
+test('skill search shows the best match while the reader types', async ({ page }) => {
+  const search = page.getByRole('searchbox', { name: 'Search skills' });
+  await search.pressSequentially('review');
+  const first = page.locator('#skills-grid .skill-card').first();
+  await expect(first.locator('h3')).toContainText(/review/i);
+  await expect(first.locator('.skill-match')).toHaveText('Best match: name');
+  await expect(page.locator('.skill-match')).toHaveCount(1);
+  await expect(first.locator('h3')).toBeInViewport({ ratio: 1 });
+  const header = await page.locator('.site-header').boundingBox();
+  expect((await first.locator('h3').boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height);
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(page.locator('#skills-grid .skill-card')).toHaveCount(54);
+  await expect(search).toBeFocused();
+});
+
+test('skill search explains output, prompt, and other text matches', async ({ page }) => {
+  const search = page.getByRole('searchbox', { name: 'Search skills' });
+  for (const query of ['commit', 'checkpoint', 'confidence']) {
+    await search.fill(query);
+    await expect(page.locator('#skills-grid .skill-card').first().locator('.skill-match')).toHaveText(/Best match: (output or prompt|other skill text)/);
+    await expect(page.locator('.skill-match')).toHaveCount(1);
+  }
+  await search.fill('how do i the a to');
+  await expect(page.locator('.skill-match')).toHaveCount(0);
+});
+
+test('skill search field shows only where there are results', async ({ page }) => {
+  await page.goto(pageURL('workflows.html'));
+  await expect(page.locator('#skill-search')).toBeHidden();
+});
+
 async function openSkill(page, id) {
   await page.goto(`${portalURL}#skill/${id}`);
   await expect(page.locator('#skill-detail .skill-id')).toHaveText(id);
@@ -511,3 +577,142 @@ async function checkProductLearningWorkflow(page, testInfo) {
   await page.keyboard.press('Escape');
   await expect(outcome).toBeFocused();
 }
+
+// A copy of the built portal whose releases come from a small fixture changelog.
+const fixtureChangelog = [
+  '# Changelog', '',
+  '## v9.1.0 - 2026-02-02', '',
+  '### Added', '', '- `screenshot-to-code` skill: finds code.', '',
+  '### Changed', '',
+  '- `pr-review` reads each line of [the diff](https://example.com/diff).', '  Before: It read a `sample`.',
+  '- The page shows <img src=x onerror=alert(1)> and **stars** as `<b>text</b>`.', '',
+  '## v9.0.0 - 2026-01-01', '',
+  '### Added', '', '- A first script.', '- A second script.', '',
+  '### Removed', '', '- The old script.', ''
+].join('\n');
+
+function fixturePortal(testInfo) {
+  const generated = path.resolve(__dirname, '../generated');
+  const output = testInfo.outputPath('portal');
+  fs.cpSync(generated, output, { recursive: true });
+  const payload = readPayload(generated);
+  payload.releases = readChangelog(fixtureChangelog);
+  payload.skill_marks = skillMarks(payload.releases, Array.from(payload.skills, (skill) => skill.id));
+  fs.writeFileSync(path.join(output, 'data.js'), `window.AGENT_TOOLBELT_DATA = ${JSON.stringify(payload)};\n`);
+  return (file) => pathToFileURL(path.join(output, file)).href;
+}
+
+test('what changed shows each release with counts and before and after cards', async ({ page }, testInfo) => {
+  const { errors } = diagnostics.get(page);
+  await page.goto(fixturePortal(testInfo)('changes.html'));
+  await expect(page.getByRole('navigation', { name: 'Primary navigation' }).locator('[aria-current="page"]')).toHaveText('What changed');
+  const releases = page.locator('.change-release');
+  await expect(releases.locator('h2')).toHaveText(['v9.1.0 2026-02-02', 'v9.0.0 2026-01-01']);
+  await expect(releases.nth(0).locator('.change-counts li')).toHaveText(['1 added', '2 changed', '0 removed']);
+  await expect(releases.nth(1).locator('.change-counts li')).toHaveText(['2 added', '0 changed', '1 removed']);
+
+  const two = page.locator('#change-v9-1-0-changed-1');
+  await expect(two.locator('.change-label')).toHaveText(['Before', 'After']);
+  await expect(two.locator('.change-text')).toHaveText(['It read a sample.', 'pr-review reads each line of the diff.']);
+  await expect(two.getByRole('link', { name: 'the diff' })).toHaveAttribute('href', 'https://example.com/diff');
+  const columns = await two.locator('.change-column').evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()));
+  if (testInfo.project.use.isMobile) expect(columns[1].top).toBeGreaterThanOrEqual(columns[0].bottom);
+  else expect(columns[1].left).toBeGreaterThanOrEqual(columns[0].right);
+
+  const one = page.locator('#change-v9-1-0-changed-2');
+  await expect(one.locator('.change-column')).toHaveCount(1);
+  await expect(one.locator('.change-label')).toHaveCount(0);
+  await expect(one.locator('.change-text')).toContainText('<img src=x onerror=alert(1)> and **stars** as <b>text</b>.');
+  await expect(page.locator('#change-list img, #change-list b')).toHaveCount(0);
+  await checkLayout(page);
+  await capture(page, testInfo, 'changes-fixture');
+  await checkAccessibility(page, testInfo, 'changes-fixture');
+  expect(errors).toEqual([]);
+});
+
+test('what changed filter hides groups and keeps them for the browser search', async ({ page }, testInfo) => {
+  const url = fixturePortal(testInfo)('changes.html');
+  await page.goto(url);
+  const chips = page.locator('#change-filters');
+  const groups = page.locator('.change-group');
+  const hidden = () => groups.evaluateAll((elements) => elements.map((element) => element.getAttribute('hidden')));
+  await expect(groups).toHaveCount(4);
+  await chips.getByRole('button', { name: 'Changed', exact: true }).click();
+  await expect(chips.getByRole('button', { name: 'Changed', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(await hidden()).toEqual(['until-found', null, 'until-found', 'until-found']);
+  await expect(page.locator('.change-card')).toHaveCount(6);
+  // A hidden group takes no space, and the release headings and counts stay.
+  expect(await groups.first().evaluate((element) => element.getBoundingClientRect().height)).toBe(0);
+  await expect(page.locator('.change-release h2').nth(1)).toBeVisible();
+  await checkAccessibility(page, testInfo, 'changes-fixture-filtered');
+
+  // A text link uses the search of the browser, which opens hidden="until-found". window.find() does not open it.
+  await page.goto(`${url}#:~:text=finds%20code`);
+  await expect(chips.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(await hidden()).toEqual([null, null, null, null]);
+});
+
+test('what changed keeps entries searchable when until-found is unsupported', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    // Older browsers have no beforematch event handler property.
+    delete HTMLElement.prototype.onbeforematch;
+  });
+  await page.goto(fixturePortal(testInfo)('changes.html'));
+  expect(await page.evaluate(() => 'onbeforematch' in document.createElement('div'))).toBe(false);
+  const chips = page.locator('#change-filters');
+  for (const name of ['Added', 'Changed', 'Removed']) {
+    await expect(chips.getByRole('button', { name, exact: true })).toBeDisabled();
+  }
+  await expect(chips.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Filtering is unavailable in this browser. All entries stay visible so browser search can find them.')).toBeVisible();
+  await expect(page.locator('.change-group[hidden]')).toHaveCount(0);
+  for (const card of await page.locator('.change-card').all()) await expect(card).toBeVisible();
+  expect(await page.evaluate(() => window.find('screenshot-to-code'))).toBe(true);
+  await checkAccessibility(page, testInfo, 'changes-unsupported');
+});
+
+test('what changed marks a skill card and the mark opens the entry', async ({ page }, testInfo) => {
+  await page.goto(fixturePortal(testInfo)('index.html'));
+  const card = (id) => page.locator(`#skills-grid .skill-card[data-skill-id="${id}"]`);
+  await expect(card('screenshot-to-code').locator('.skill-mark')).toHaveText('new');
+  await expect(card('pr-review').locator('.skill-mark')).toHaveText('changed');
+  await expect(page.locator('#skills-grid .skill-mark')).toHaveCount(2);
+  await checkLayout(page);
+  await checkAccessibility(page, testInfo, 'marked-catalog');
+
+  await card('pr-review').getByRole('link', { name: /^changed: PR Review/ }).click();
+  await expect(page).toHaveURL(/changes\.html#change-v9-1-0-changed-1$/);
+  await expect(page.locator('#change-v9-1-0-changed-1')).toBeInViewport();
+  await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('what changed page shows every release of the changelog', async ({ page }, testInfo) => {
+  const { errors, remoteRequests } = diagnostics.get(page);
+  const releases = readChangelog(fs.readFileSync(path.resolve(__dirname, '../../CHANGELOG.md'), 'utf8'));
+  await page.goto(pageURL('changes.html'));
+  await expect(page.locator('.change-release')).toHaveCount(releases.length);
+  await checkLayout(page);
+  await capture(page, testInfo, 'changes');
+  await checkAccessibility(page, testInfo, 'changes');
+  await page.locator('#change-filters').getByRole('button', { name: 'Added', exact: true }).click();
+  await checkLayout(page);
+  await checkAccessibility(page, testInfo, 'changes-filtered');
+
+  // A link to an entry that the filter hides shows all entries again.
+  const target = releases[releases.length - 2].groups.find((group) => group.name === 'Changed').entries[0].id;
+  await page.evaluate((id) => { window.location.hash = id; }, target);
+  await expect(page.locator(`#${target}`)).toBeInViewport();
+
+  await page.goto(portalURL);
+  await expect(page.locator('#skills-grid .skill-mark').first()).toBeVisible();
+  await checkLayout(page);
+  await capture(page, testInfo, 'marks');
+  await checkAccessibility(page, testInfo, 'marks');
+  // The navigation and the cards fit between the phone and desktop widths too.
+  for (const width of [320, 640, 700, 801]) {
+    await page.setViewportSize({ width, height: 844 });
+    await checkLayout(page);
+  }
+  expect(errors).toEqual([]);
+  expect(remoteRequests).toEqual([]);
+});

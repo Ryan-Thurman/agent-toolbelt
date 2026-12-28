@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { ROOT, discoverCanonicalSkills, loadCatalog } = require('./catalog-lib');
-const { GENERATED_FILES, PAGES } = require('./build-portal');
+const { GENERATED_FILES, PAGES, readRelease } = require('./build-portal');
 
 function readPayload(outputDirectory) {
   const scriptPath = path.join(outputDirectory, 'data.js');
@@ -59,6 +59,18 @@ function checkNeighbors(skill, workflows) {
   });
 }
 
+// The page shows every release of the changelog. Only an empty "Unreleased" is left out.
+function checkChanges(payload, changelog, skillIds) {
+  const sections = changelog.split(/^## /m).slice(1).filter((section) => !/^Unreleased\s*$/.test(section.trim()));
+  assert.strictEqual(payload.releases.length, sections.length, 'generated portal must hold each release of CHANGELOG.md');
+  const ids = payload.releases.flatMap((release) => release.groups.flatMap((group) => Array.from(group.entries, (entry) => entry.id)));
+  assert.strictEqual(new Set(ids).size, ids.length, 'change entry IDs must be unique');
+  Object.entries(payload.skill_marks).forEach(([skill, mark]) => {
+    assert(skillIds.has(skill), `skill mark names an unknown skill: ${skill}`);
+    assert(ids.includes(mark.entry), `skill mark of ${skill} links to an entry that does not exist: ${mark.entry}`);
+  });
+}
+
 function check(outputDirectory, root = ROOT) {
   const output = path.resolve(outputDirectory);
   GENERATED_FILES.forEach((file) => assert(fs.existsSync(path.join(output, file)), `missing generated portal file: ${file}`));
@@ -81,6 +93,7 @@ function check(outputDirectory, root = ROOT) {
   assert(pages.get('setup.html').includes('id="hosts"'), 'the setup page must include host setup guidance');
   assert(pages.get('workflows.html').includes('id="workflow-list"'), 'the workflows page must include the workflow stages target');
   assert(pages.get('use-cases.html').includes('id="use-case-list"'), 'the use-cases page must include the use-case list target');
+  assert(pages.get('changes.html').includes('id="change-list"'), 'the changes page must include the change list target');
   assert(index.includes('id="category-buckets"'), 'portal must include the guided category walkthrough');
   assert(index.includes('id="category-bucket-panel"'), 'portal must include the category bucket panel');
   assert(!/fetch\s*\(|\bimport\s*\(/.test(`${allPages}\n${styles}\n${app}`), 'portal runtime must not fetch or import remote data');
@@ -90,6 +103,11 @@ function check(outputDirectory, root = ROOT) {
   assert(styles.includes('grid-column: 1 / -1'), 'search control should use a compact full-width row');
   const payload = readPayload(output);
   assert(payload && payload.skills && payload.workflows, 'generated data payload is incomplete');
+  const { version } = JSON.parse(fs.readFileSync(path.join(root, 'plugin.json'), 'utf8'));
+  const { released } = readRelease(root);
+  assert.strictEqual(payload.version, version, 'generated portal version must be the version of plugin.json');
+  assert.strictEqual(payload.released, released, 'generated portal release date must be the date in CHANGELOG.md');
+  pages.forEach((html, file) => assert(html.includes(`Version ${version}, released on ${released}<`), `${file} must show the version and its release date`));
   const canonical = discoverCanonicalSkills(root).skills;
   assert.strictEqual(payload.skills.length, 54, 'generated portal must contain 54 standard skills');
   assert.strictEqual(JSON.stringify(Array.from(payload.skills, (skill) => skill.id).sort()), JSON.stringify(canonical.map((skill) => skill.id).sort()), 'generated skill IDs must match canonical IDs');
@@ -102,6 +120,7 @@ function check(outputDirectory, root = ROOT) {
     assert(fs.existsSync(path.join(root, useCase.source_path)), `use-case source is missing: ${useCase.source_path}`);
     useCase.skills.forEach((id) => assert(skillIds.has(id), `use case ${useCase.slug} names an unknown skill: ${id}`));
   });
+  checkChanges(payload, fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), skillIds);
   assert.strictEqual(JSON.stringify(Object.keys(payload.category_guidance)), JSON.stringify(Array.from(payload.categories)), 'generated category guidance must cover the catalog taxonomy exactly');
   payload.categories.forEach((category) => assert(payload.category_guidance[category].trim(), `generated category guidance is empty: ${category}`));
   assert(payload.hosts.length === 5 && payload.hosts.every((host) => host.id && host.name && host.invocation_template && host.invocation_template.includes('{skill_id}') && host.install_commands && host.install_commands.length && Array.isArray(host.update_commands) && host.installation && host.installation.length), 'generated host records are incomplete');

@@ -88,7 +88,8 @@ To rebuild or open the offline portal:
 open portal/generated/index.html   # macOS; use your browser on other hosts
 ```
 
-The portal has four pages: the skill library (`index.html`), `workflows.html`, `use-cases.html`, and `setup.html`.
+The portal has five pages: the skill library (`index.html`), `workflows.html`, `use-cases.html`, `setup.html`, and `changes.html`.
+The "What changed" page comes from `CHANGELOG.md`, so build the portal again after you edit the changelog. An entry of "Changed" can have a second line, indented, that starts with `Before:` and states the earlier behavior.
 The build puts each fragment in `portal/src/pages/` into `portal/src/layout.html`, which holds the header, the footer, and the skill dialog.
 To add a page, add a fragment and an entry in `PAGES` in `scripts/build-portal.js`, and a link in the layout navigation.
 
@@ -102,6 +103,7 @@ The [portal workflow](.github/workflows/portal.yml) checks pull requests and pus
 It publishes `portal/generated/` only when the release version increases on `main` and all package checks pass.
 The version in `.cursor-plugin/plugin.json` is the comparison source.
 All seven plugin manifests and the Claude marketplace versions must agree.
+Each portal page shows the version and its release date, so run `./scripts/build-portal.sh` after a version change.
 
 Before the first publication, select **Settings -> Pages -> Build and deployment -> Source -> GitHub Actions** in this repository.
 Only the checked `portal/generated/` directory enters the Pages artifact.

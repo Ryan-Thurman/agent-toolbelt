@@ -5,10 +5,25 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { build, normalizePortalPayload, plainText, skillNeighbors, workflowFlow } = require('./build-portal');
-const { categoryBucketState, categorySkillIds, filterSkills, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose } = require('../portal/src/app');
+const { build, normalizePortalPayload, plainText, readChangelog, readRelease, skillMarks, skillNeighbors, workflowFlow } = require('./build-portal');
+const { categoryBucketState, categorySkillIds, filterSkills, inlineParts, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose, rankSkills } = require('../portal/src/app');
 
 const payload = normalizePortalPayload();
+
+// Unsupported engines must keep every entry visible and searchable.
+const { filterChangeGroups } = require('../portal/src/app');
+for (const supported of [false, true]) {
+  const groups = ['added', 'changed', 'removed'].map((name) => ({
+    dataset: { changeGroup: name },
+    hidden: null,
+    setAttribute(key, value) { this[key] = value; },
+    removeAttribute(key) { this[key] = null; }
+  }));
+  assert.strictEqual(filterChangeGroups(groups, 'changed', supported), supported ? 'changed' : 'all');
+  assert.deepStrictEqual(groups.map((group) => group.hidden), supported ? ['until-found', null, 'until-found'] : [null, null, null]);
+  filterChangeGroups(groups, 'all', supported);
+  assert.deepStrictEqual(groups.map((group) => group.hidden), [null, null, null]);
+}
 
 assert.deepStrictEqual(payload.discovery_tags, ['planning', 'bug-debugging', 'review', 'testing', 'security', 'refactor', 'documentation', 'release', 'automation', 'react-frontend'], 'discovery tags should be curated by the catalog');
 payload.discovery_tags.forEach((tag) => assert(payload.skills.some((skill) => skill.tags.includes(tag)), `discovery tag should be used: ${tag}`));
@@ -19,9 +34,34 @@ payload.categories.forEach((category) => {
 });
 assert.strictEqual(categoryBucketState(null, payload.categories[0], payload.categories), payload.categories[0], 'bucket selection should expand a valid category');
 assert.strictEqual(categoryBucketState(payload.categories[0], payload.categories[0], payload.categories), null, 'selecting an open bucket should collapse it');
-assert(filterSkills(payload.skills, { query: 'browser flow' }).some((skill) => skill.id === 'webapp-testing'), 'search should include prompts and use-when text');
+const ranked = (query, options) => rankSkills(payload.skills, { ...options, query });
+const holdsWord = (value, word) => new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`, 'i').test(value);
+assert(ranked('browser flow').some(({ skill }) => skill.id === 'webapp-testing'), 'search should include prompts and use-when text');
+assert.match(`${ranked('review')[0].skill.id} ${ranked('review')[0].skill.display_name}`, /review/i, 'a name match ranks first');
+assert.strictEqual(ranked('review')[0].reason, 'name', 'the first result says why it matched');
+for (const field of ['expected_outputs', 'example_prompts', 'description', 'short_description', 'category', 'primary_purpose', 'preferred_context', 'avoid_when']) {
+  const text = 'checkpoint';
+  const skill = { id: 'fixture', display_name: 'Fixture', [field]: ['expected_outputs', 'example_prompts', 'avoid_when'].includes(field) ? [text] : text };
+  for (const query of [text, 'checkp']) {
+    const [result] = rankSkills([skill], { query });
+    assert.strictEqual(result.reason, ['expected_outputs', 'example_prompts'].includes(field) ? 'output or prompt' : 'other skill text', `${field} explains a match for ${query}`);
+  }
+}
+for (const query of ['commit', 'checkpoint', 'confidence']) {
+  assert(ranked(query)[0].reason, `the catalog's top result explains ${query}`);
+}
+const commit = ranked('commit')[0].skill;
+assert(commit.id !== 'simple-english' || holdsWord(`${commit.id} ${commit.display_name}`, 'commit'), 'a writing skill is not first for commit');
+assert(ranked('how do I test?').length > 0, 'common words do not block a search');
+assert(ranked('how do I test?').every(({ skill }) => skillSearchText(skill).includes('test')), 'each result holds the term that is left');
+['', 'how do i the a to'].forEach((query) => {
+  assert.deepStrictEqual(ranked(query).map(({ skill }) => skill.id), payload.skills.map((skill) => skill.id), `all skills in catalog order: "${query}"`);
+});
+assert(ranked('pr').length > 0 && ranked('pr').every(({ skill }) => holdsWord(skillSearchText(skill), 'pr')), 'a short term matches whole words only');
+assert.deepStrictEqual(ranked('plan').map(({ skill }) => skill.id).sort(), payload.skills.filter((skill) => skillSearchText(skill).includes('plan')).map((skill) => skill.id).sort(), 'a longer term still matches a part of a word');
+assert(ranked('review', { category: 'Security & Risk', tags: ['security'] }).every(({ skill }) => skill.category === 'Security & Risk' && skill.tags.includes('security')), 'category and tags combine with a query');
 assert(filterSkills(payload.skills, { category: 'Security & Risk', tags: ['security'] }).every((skill) => skill.category === 'Security & Risk' && skill.tags.includes('security')), 'combined category and tag filters should narrow results');
-assert.strictEqual(filterSkills(payload.skills, { query: 'phrase-that-does-not-exist' }).length, 0, 'no-result search should be empty');
+assert.strictEqual(ranked('phrase-that-does-not-exist').length, 0, 'no-result search should be empty');
 assert.deepStrictEqual(clearFilters(), { query: '', category: 'all', tags: [] }, 'clearFilters should restore the neutral filter state');
 assert.deepStrictEqual(parseHash('#skill/pr-review'), { type: 'skill', id: 'pr-review' }, 'skill hash should parse');
 assert.deepStrictEqual(parseHash('#workflow/bug-fixing'), { type: 'workflow', id: 'bug-fixing' }, 'workflow hash should parse');
@@ -87,6 +127,65 @@ assert(!nearMarkup.includes('<img') && nearMarkup.includes('&lt;img'), 'markup i
 assert.strictEqual(extraPurpose('Find drift:  docs that no longer match. Report only.', 'docs that no longer match'), '', 'a purpose that the description says is not repeated');
 assert.strictEqual(extraPurpose('Review a diff.', 'Find defects before merge.'), 'Find defects before merge.', 'a different purpose stays');
 assert.strictEqual(extraPurpose('Plan phases.', 'Plan phase'), 'Plan phase', 'a part of a word is not the same words');
+
+// The "What changed" data.
+const fixtureReleases = readChangelog([
+  '# Changelog', '', '## Unreleased', '', '### Changed', '',
+  '- `alpha` reads more. Before, it read less.', '',
+  '## v2.0.0 - 2026-02-02', '', '### Fixed', '', '- A fix.', '',
+  '### Changed', '', '- `beta` is faster,', '  and smaller.', '  Before: not a second line.',
+  '- `gamma` asks first.', '  Before: It did not ask.', '',
+  '### Added', '', '- `delta` skill.', '  - One part,', '    wrapped.', '- `alpha` can also report.', '',
+  '### Changed', '', '- `delta` prints.', '',
+  '## v1.0.0 - 2026-01-01', '', 'The first release.', '',
+  '### Added', '', '- `alpha` skill.', '  Before: not an entry of Changed.', '',
+  '### Removed', '', '- The old script.', ''
+].join('\n'));
+assert.deepStrictEqual(fixtureReleases.map((release) => release.id), ['unreleased', 'v2.0.0', 'v1.0.0'], 'releases stay in file order');
+const [, second, oldest] = fixtureReleases;
+assert.deepStrictEqual(second.counts, { added: 2, changed: 3, removed: 0 }, 'each release has its counts');
+assert.deepStrictEqual(oldest.counts, { added: 1, changed: 0, removed: 1 }, 'each release has its counts');
+assert.deepStrictEqual(second.groups.map((group) => group.name), ['Added', 'Changed', 'Fixed'], 'groups of one name merge, and the counted groups come first');
+const [added, changed] = second.groups;
+assert.deepStrictEqual(added.entries[0], { id: 'change-v2-0-0-added-1', name: 'delta', text: '`delta` skill.', before: null, items: ['One part, wrapped.'] }, 'a nested item stays in its entry');
+assert.deepStrictEqual([changed.entries[0].text, changed.entries[0].before], ['`beta` is faster, and smaller. Before: not a second line.', null], 'wrapped lines join, and only the second line can hold the earlier text');
+assert.deepStrictEqual([changed.entries[1].text, changed.entries[1].before], ['`gamma` asks first.', 'It did not ask.'], 'the Before line is apart from the text');
+assert.strictEqual(fixtureReleases[0].groups[0].entries[0].before, null, '"Before," in the text gives no earlier text');
+assert.strictEqual(oldest.groups[0].entries[0].before, null, 'only an entry of Changed has an earlier text');
+assert.strictEqual(oldest.intro, 'The first release.', 'a release keeps its intro');
+assert.deepStrictEqual(readChangelog('## Unreleased\n\n## v1.0.0 - 2026-01-01\n').map((release) => release.id), ['v1.0.0'], 'an empty Unreleased is left out');
+assert.throws(() => readChangelog('## Version 2\n'), /release heading/, 'an unknown release heading fails the build');
+assert.deepStrictEqual(skillMarks(fixtureReleases, ['alpha', 'beta', 'delta']), {
+  alpha: { word: 'changed', entry: 'change-unreleased-changed-1' },
+  beta: { word: 'changed', entry: 'change-v2-0-0-changed-1' },
+  delta: { word: 'new', entry: 'change-v2-0-0-added-1' }
+}, 'a skill of an older release is not new, and an unknown name has no mark');
+assert.deepStrictEqual(inlineParts('Run `a<b>` from [the source](https://example.com/x) now.'), [
+  { type: 'text', text: 'Run ' }, { type: 'code', text: 'a<b>' }, { type: 'text', text: ' from ' },
+  { type: 'link', text: 'the source', href: 'https://example.com/x' }, { type: 'text', text: ' now.' }
+], 'code spans and https links become parts');
+const plain = '<verdict> <img src=x> **bold** [x](javascript:alert(1)) [y](b.md)';
+assert.deepStrictEqual(inlineParts(plain), [{ type: 'text', text: plain }], 'all other markup stays text');
+
+// The footer version and date come from plugin.json and the matching changelog heading.
+assert.strictEqual(payload.version, require('../plugin.json').version, 'the payload holds the version of plugin.json');
+assert(/^\d{4}-\d{2}-\d{2}$/.test(payload.released), 'the payload holds the release date');
+const releaseRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-toolbelt-portal-release-'));
+try {
+  const changelog = (text) => fs.writeFileSync(path.join(releaseRoot, 'CHANGELOG.md'), text);
+  const output = path.join(releaseRoot, 'output');
+  const missing = /CHANGELOG\.md needs a heading "## v1\.2\.3 - YYYY-MM-DD"/;
+  fs.writeFileSync(path.join(releaseRoot, 'plugin.json'), '{ "version": "1.2.3" }');
+  changelog('# Changelog\n\n## v1.2.30 - 2026-01-03\n\n## v1.2.3 - 2026-01-02\n');
+  assert.deepStrictEqual(readRelease(releaseRoot), { version: '1.2.3', released: '2026-01-02' }, 'a longer version does not match');
+  ['## v1.2.30 - 2026-01-03\n', '## v1.2.3\n\n2026-01-02\n'].forEach((text) => {
+    changelog(text);
+    assert.throws(() => build(output, releaseRoot), missing, 'a version with no dated heading fails the build');
+    assert(!fs.existsSync(output), 'a failed build writes no output');
+  });
+} finally {
+  fs.rmSync(releaseRoot, { recursive: true, force: true });
+}
 
 const tempOutput = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-toolbelt-portal-sentinel-'));
 try {

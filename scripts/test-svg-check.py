@@ -31,6 +31,24 @@ def diagram(body, head=HEAD):
     return head + body + "\n</svg>\n"
 
 
+def rect(x, y, width=100, height=60):
+    return f'<rect x="{x}" y="{y}" width="{width}" height="{height}"/>\n'
+
+
+def arrow(d):
+    return f'<path d="{d}" marker-end="url(#d-arrow)"/>\n'
+
+
+def apply_fix(text, fix):
+    """Edit the reported line the way a reader of the finding does."""
+    lines = text.split("\n")
+    old = f'{fix["attribute"]}="{fix["old"]}"'
+    index = fix["line"] - 1
+    assert old in lines[index], (old, lines[index])
+    lines[index] = lines[index].replace(old, f'{fix["attribute"]}="{fix["value"]}"', 1)
+    return "\n".join(lines)
+
+
 class SvgCheckTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="svg-check-")
@@ -156,6 +174,74 @@ class SvgCheckTests(unittest.TestCase):
         code, findings = self.run_check(doc, "design.md")
         self.assertEqual(code, 1)
         self.assertEqual([(f["check"], f["line"]) for f in findings], [("a11y", 5)])
+
+    def findings_of(self, text, check, name="d.svg"):
+        return [f for f in self.run_check(text, name)[1] if f["check"] == check]
+
+    def test_overlap_fix_passes_when_applied(self):
+        text = diagram(rect(20, 20) + rect(100, 40))
+        (finding,) = self.findings_of(text, "overlap")
+        fix = finding["fix"]
+        self.assertEqual((fix["attribute"], fix["old"], fix["value"]), ("x", "100", "128"))
+        self.assertEqual(self.run_check(apply_fix(text, fix)), (0, []))
+        self.assertEqual((self.root / "d.svg").read_text(), apply_fix(text, fix))
+
+    def test_overlap_fix_that_breaks_a_connector_is_not_offered(self):
+        text = diagram(rect(20, 60) + rect(100, 70) + rect(300, 70, 90)
+                       + arrow("M200,100 H300") + arrow("M20,90 H5"))
+        (finding,) = self.findings_of(text, "overlap")
+        self.assertIsNone(finding["fix"])
+        self.assertIn("apart, or nest one", finding["message"])
+
+    def test_overlap_fix_that_leaves_a_plain_line_behind_is_not_offered(self):
+        text = diagram(rect(20, 60) + rect(100, 70) + rect(300, 70, 90)
+                       + '<line x1="200" y1="100" x2="300" y2="100"/>\n' + '<line x1="20" y1="90" x2="5" y2="90"/>')
+        self.assertIsNone(self.findings_of(text, "overlap")[0]["fix"])
+
+    def test_overlap_fix_does_not_move_a_node_into_a_boundary(self):
+        # Moving the second small node down 28px would put it inside the boundary.
+        text = diagram(rect(0, 104, 300, 90) + rect(10, 150, 40, 30)
+                       + rect(150, 60, 60, 40) + rect(180, 80, 60, 40))
+        finding = next(f for f in self.findings_of(text, "overlap") if "(line 7)" in f["message"])
+        self.assertEqual((finding["fix"]["line"], finding["fix"]["attribute"], finding["fix"]["value"]), (7, "y", "32"))
+
+    def test_overlap_fix_skips_a_move_that_makes_a_crossing(self):
+        text = diagram(rect(20, 60) + rect(100, 60) + arrow("M210,10 V190"))
+        (finding,) = self.findings_of(text, "overlap")
+        self.assertEqual((finding["fix"]["attribute"], finding["fix"]["value"]), ("y", "128"))
+        self.assertEqual(self.run_check(apply_fix(text, finding["fix"]))[0], 0)
+
+    def test_clipped_shape_gets_a_viewbox_that_passes(self):
+        text = diagram(rect(300, 60, 140, 48))
+        findings = self.findings_of(text, "viewbox")
+        fixes = [f["fix"] for f in findings if f["fix"]]
+        self.assertEqual([f["value"] for f in fixes], ["0 0 448 200"])
+        self.assertEqual([f["fix"] for f in findings if "is clipped" in f["message"]], [None])
+        self.assertEqual(self.findings_of(apply_fix(text, fixes[0]), "viewbox"), [])
+
+    def test_no_room_means_no_fix(self):
+        text = diagram(rect(4, 4, 200, 192) + rect(190, 4, 206, 192))
+        self.assertIsNone(self.findings_of(text, "overlap")[0]["fix"])
+
+    def test_text_output_shows_a_fix_only_when_one_passes(self):
+        cases = ((rect(20, 20) + rect(100, 40), True), (rect(4, 4, 200, 192) + rect(190, 4, 206, 192), False))
+        path = self.root / "d.svg"
+        for body, fixed in cases:
+            path.write_text(diagram(body))
+            result = subprocess.run([sys.executable, str(HELPER), str(path)], capture_output=True, text=True, check=False)
+            (line,) = [out for out in result.stdout.splitlines() if "[overlap]" in out]
+            self.assertEqual(' fix: change x from "100" to "128" on <rect> (line 6)' in line, fixed, line)
+            self.assertEqual("fix:" in line, fixed, line)
+            self.assertEqual(path.read_text(), diagram(body))
+
+    def test_fix_names_the_right_element_on_a_shared_line(self):
+        text = diagram((rect(20, 20) + rect(100, 40)).replace("\n", ""))
+        (finding,) = self.findings_of(text, "overlap")
+        self.assertEqual((finding["fix"]["old"], finding["fix"]["value"]), ("100", "128"))
+        doc = "# Design\n\n" + diagram(rect(20, 20) + rect(100, 40))
+        (inline,) = self.findings_of(doc, "overlap", "design.md")
+        self.assertEqual(inline["fix"]["line"], inline["line"])
+        self.assertEqual(self.run_check(apply_fix(doc, inline["fix"]), "design.md"), (0, []))
 
     def test_ignore_attribute(self):
         text = diagram('<rect data-svg-check="ignore" x="300" y="60" width="140" height="48"/>')

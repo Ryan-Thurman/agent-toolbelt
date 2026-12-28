@@ -11,9 +11,11 @@ snapshot of the working tree, with untracked files that Git does not ignore.
 --test and --link are relative to the repository root.
 --expect is a regular expression that the failing base output must match.
 
-Exit 0: red on the base, then green on the head.
-Exit 1: not proven. The reason is printed.
-Exit 2: the script could not run the check.
+Exit 0 (fix-proven): red on the base, then green on the head.
+Exit 1 (check-test): not proven. The reason is printed.
+Exit 2 (fix-setup): the script could not run the check.
+The last line of the output is "NEXT: <code>", with the code of the exit status.
+--help and a killed run print no code.
 """
 import argparse
 import os
@@ -31,6 +33,7 @@ for name in subprocess.run(["git", "rev-parse", "--local-env-vars"], capture_out
 
 
 GIT_TIMEOUT = 600  # seconds for one git command
+NEXT = {0: "fix-proven", 1: "check-test", 2: "fix-setup"}  # by exit status
 
 
 class SetupError(Exception):
@@ -177,8 +180,16 @@ def check(args, command, root, prefix, folder):
         remove_worktrees(root, (base_tree, head_tree))
 
 
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        try:
+            super().error(message)  # prints the usage text, then exits 2
+        finally:
+            print("NEXT: " + NEXT[2])
+
+
 def main(argv):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], usage="%(prog)s [options] -- COMMAND")
+    parser = Parser(description=__doc__.splitlines()[0], usage="%(prog)s [options] -- COMMAND")
     parser.add_argument("--base", required=True, help="revision without the fix")
     parser.add_argument("--test", action="append", required=True, help="test file or folder from the fix, relative to the repository root")
     parser.add_argument("--expect", required=True, help="regular expression for the base failure")
@@ -207,4 +218,6 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    code = main(sys.argv[1:])
+    print("NEXT: " + NEXT[code])
+    sys.exit(code)

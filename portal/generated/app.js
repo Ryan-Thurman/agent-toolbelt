@@ -50,6 +50,10 @@
     'End-to-end journeys': 'lime'
   };
 
+  const changeTones = { Added: 'blue', Changed: 'violet', Removed: 'rose' };
+
+  const commonWords = new Set('a an and are can do for how i in is it me my need of on or the to want we what when with you'.split(' '));
+
   // Hashes of the earlier one-page portal, and the page that now holds each section.
   const movedSections = {
     workflows: 'workflows.html',
@@ -61,6 +65,11 @@
 
   function normalizeText(value) {
     return String(value == null ? '' : value).toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  // The text as words with one space around each, so that includes() finds whole words only.
+  function words(value) {
+    return ` ${normalizeText(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
   }
 
   function unique(values) {
@@ -86,16 +95,56 @@
 
   function filterSkills(skills, options) {
     const settings = options || {};
-    const query = normalizeText(settings.query);
-    const terms = query ? query.split(' ') : [];
     const category = settings.category && settings.category !== 'all' ? settings.category : '';
     const tags = (settings.tags || []).map(normalizeText).filter(Boolean);
     return (skills || []).filter((skill) => {
       if (category && skill.category !== category) return false;
-      if (tags.length && !tags.every((tag) => (skill.tags || []).map(normalizeText).includes(tag))) return false;
-      const searchable = skillSearchText(skill);
-      return terms.every((term) => searchable.includes(term));
+      return !tags.length || tags.every((tag) => (skill.tags || []).map(normalizeText).includes(tag));
     });
+  }
+
+  function queryTerms(query) {
+    return normalizeText(query).split(' ')
+      .map((term) => term.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+      .filter((term) => term && !commonWords.has(term));
+  }
+
+  // The skills that hold every term, best first. The reason names the strongest field that matched.
+  function rankSkills(skills, options) {
+    const terms = queryTerms((options || {}).query);
+    const ranked = filterSkills(skills, options).map((skill) => {
+      // Outputs and prompts rank above the rest, so that a passing word in a description does not decide the order.
+      // avoid_when stays in the rest: it is not a reason to use the skill.
+      const fields = [
+        { reason: 'name', text: normalizeText(`${skill.id} ${skill.display_name}`) },
+        { reason: 'tag', text: normalizeText((skill.tags || []).join(' ')) },
+        { reason: 'use when', text: normalizeText((skill.use_when || []).join(' ')) },
+        { reason: 'output or prompt', text: normalizeText([...(skill.expected_outputs || []), ...(skill.example_prompts || [])].join(' ')) },
+        { reason: 'other skill text', text: skillSearchText(skill) }
+      ];
+      let score = 0;
+      let best = 0;
+      let reason = '';
+      for (const term of terms) {
+        let termScore = 0;
+        for (let index = 0; index < fields.length; index += 1) {
+          const { text } = fields[index];
+          const whole = words(text).includes(words(term));
+          if (!whole && (term.length <= 3 || !text.includes(term))) continue;
+          termScore = 2 * (fields.length - index) + (whole ? 2 : 1);
+          if (termScore > best) {
+            best = termScore;
+            reason = fields[index].reason;
+          }
+          break;
+        }
+        if (!termScore) return null;
+        score += termScore;
+      }
+      return { skill, score, reason };
+    }).filter(Boolean);
+    // The sort is stable: equal scores keep the catalog order.
+    return ranked.sort((left, right) => right.score - left.score);
   }
 
   function parseHash(hash) {
@@ -125,7 +174,6 @@
 
   // The primary purpose, or nothing when the description already says it in the same words.
   function extraPurpose(description, purpose) {
-    const words = (value) => ` ${normalizeText(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
     return words(description).includes(words(purpose)) ? '' : purpose;
   }
 
@@ -138,6 +186,21 @@
     return currentCategory === nextCategory ? null : nextCategory;
   }
 
+  // The changelog marks that the page draws: code spans and https links. All other markup stays text.
+  function inlineParts(text) {
+    const source = String(text == null ? '' : text);
+    const parts = [];
+    let end = 0;
+    for (const match of source.matchAll(/`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^\s()]+)\)/g)) {
+      if (match.index > end) parts.push({ type: 'text', text: source.slice(end, match.index) });
+      if (match[1] !== undefined) parts.push({ type: 'code', text: match[1] });
+      else parts.push({ type: 'link', text: match[2], href: match[3] });
+      end = match.index + match[0].length;
+    }
+    if (end < source.length) parts.push({ type: 'text', text: source.slice(end) });
+    return parts;
+  }
+
   function themeState(savedTheme, prefersDark) {
     const theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (prefersDark ? 'dark' : 'light');
     const isDark = theme === 'dark';
@@ -147,6 +210,15 @@
       buttonText: isDark ? 'Light mode' : 'Dark mode',
       ariaLabel: isDark ? 'Use light theme' : 'Use dark theme'
     };
+  }
+
+  function filterChangeGroups(groups, value, supportsUntilFound) {
+    const active = supportsUntilFound ? value : 'all';
+    groups.forEach((group) => {
+      if (active === 'all' || group.dataset.changeGroup === active) group.removeAttribute('hidden');
+      else group.setAttribute('hidden', 'until-found');
+    });
+    return active;
   }
 
   function init(data, documentOverride) {
@@ -564,7 +636,7 @@
       panel.hidden = !isOpen;
       target.replaceChildren();
       if (!isOpen) return;
-      const matches = filterSkills(data.skills, { ...state, category });
+      const matches = rankSkills(data.skills, { ...state, category }).map((result) => result.skill);
       title.textContent = category;
       description.textContent = `${data.category_guidance[category]} ${matches.length} skill${matches.length === 1 ? '' : 's'} shown${state.query ? ' for this search' : ''}.`;
       matches.forEach((skill) => {
@@ -593,7 +665,7 @@
       data.discovery_tags.forEach((tag) => tags.appendChild(makeChip(`#${tag}`, tag, 'tag', state.tags.includes(tag))));
     }
 
-    function renderSkillCard(skill) {
+    function renderSkillCard(skill, reason) {
       const card = createElement('article', 'skill-card');
       card.dataset.skillId = skill.id;
       applyCategory(card, skill.category);
@@ -602,6 +674,13 @@
       const category = createElement('span', 'skill-card-category', skill.category);
       head.appendChild(category);
       if (skill.documentation_completeness.status === 'specialized') head.appendChild(createElement('span', 'specialized-badge', 'Specialized'));
+      const mark = data.skill_marks[skill.id];
+      if (mark) {
+        const link = createElement('a', 'skill-mark', mark.word);
+        link.href = `changes.html#${mark.entry}`;
+        link.setAttribute('aria-label', `${mark.word}: ${skill.display_name}, see what changed`);
+        head.appendChild(link);
+      }
       card.appendChild(head);
       // The title button covers the whole card, so the card is one target.
       const title = createElement('h3');
@@ -611,6 +690,7 @@
       title.appendChild(open);
       card.appendChild(title);
       card.appendChild(createElement('p', 'skill-id', skill.id));
+      if (reason) card.appendChild(createElement('p', 'skill-match', `Best match: ${reason}`));
       card.appendChild(createElement('p', 'skill-purpose', skill.short_description));
       const output = createElement('div', 'skill-output');
       output.appendChild(createElement('span', 'output-label', 'Result'));
@@ -621,14 +701,14 @@
     }
 
     function renderSkills() {
-      const results = filterSkills(data.skills, state);
+      const results = rankSkills(data.skills, state);
       const grid = byId('skills-grid');
       const empty = byId('empty-state');
       grid.replaceChildren();
-      results.forEach((skill) => grid.appendChild(renderSkillCard(skill)));
+      results.forEach(({ skill, reason }, index) => grid.appendChild(renderSkillCard(skill, index === 0 ? reason : '')));
       empty.hidden = results.length !== 0;
       const summary = byId('result-summary');
-      summary.textContent = results.length === data.skills.length && !state.query && state.category === 'all' && !state.tags.length
+      summary.textContent = results.length === data.skills.length && state.category === 'all' && !state.tags.length
         ? `Showing all ${data.skills.length} skills`
         : `${results.length} skill${results.length === 1 ? '' : 's'} match your filters`;
       const clearSearch = byId('clear-search');
@@ -823,6 +903,113 @@
         chips.appendChild(chip);
       });
       draw();
+    }
+
+    function appendInline(parent, text) {
+      inlineParts(text).forEach((part) => {
+        if (part.type === 'code') parent.appendChild(createElement('code', '', part.text));
+        else if (part.type === 'link') {
+          const link = createElement('a', 'inline-link');
+          appendInline(link, part.text);
+          link.href = part.href;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          parent.appendChild(link);
+        } else parent.appendChild(documentRef.createTextNode(part.text));
+      });
+      return parent;
+    }
+
+    function changeCard(entry) {
+      const card = createElement('article', 'change-card');
+      card.id = entry.id;
+      const column = (label, text) => {
+        const element = createElement('div', 'change-column');
+        if (label) element.appendChild(createElement('p', 'change-label', label));
+        element.appendChild(appendInline(createElement('p', 'change-text'), text));
+        return element;
+      };
+      const after = column(entry.before ? 'After' : '', entry.text);
+      if (entry.items.length) {
+        const list = createElement('ul', 'change-items');
+        entry.items.forEach((item) => list.appendChild(appendInline(createElement('li'), item)));
+        after.appendChild(list);
+      }
+      if (entry.before) {
+        card.classList.add('has-before');
+        card.appendChild(column('Before', entry.before));
+      }
+      card.appendChild(after);
+      return card;
+    }
+
+    function changeRelease(release) {
+      const section = createElement('section', 'change-release');
+      const heading = createElement('h2', '', release.version ? `v${release.version}` : 'Unreleased');
+      heading.id = `release-${release.id.replace(/\./g, '-')}`;
+      section.setAttribute('aria-labelledby', heading.id);
+      if (release.released) {
+        const date = createElement('time', 'change-date', release.released);
+        date.dateTime = release.released;
+        heading.append(' ', date);
+      }
+      const counts = createElement('ul', 'change-counts');
+      ['added', 'changed', 'removed'].forEach((name) => {
+        const count = createElement('li');
+        count.dataset.count = name;
+        count.append(createElement('strong', '', String(release.counts[name])), ` ${name}`);
+        counts.appendChild(count);
+      });
+      section.append(heading, counts);
+      if (release.intro) section.appendChild(appendInline(createElement('p', 'change-intro'), release.intro));
+      release.groups.forEach((group) => {
+        // The filter hides this wrapper. It has no box of its own, so a hidden group takes no space.
+        const wrapper = createElement('div', 'change-group');
+        wrapper.dataset.changeGroup = group.name.toLowerCase();
+        wrapper.dataset.categoryTone = changeTones[group.name] || 'slate';
+        const body = createElement('div', 'change-group-body');
+        body.appendChild(createElement('h3', 'change-group-title', group.name));
+        group.entries.forEach((entry) => body.appendChild(changeCard(entry)));
+        wrapper.appendChild(body);
+        section.appendChild(wrapper);
+      });
+      return section;
+    }
+
+    // beforematch is the feature signal for searchable hidden="until-found" content.
+    const supportsUntilFound = 'onbeforematch' in documentRef.createElement('div');
+
+    function setChangeFilter(value) {
+      const list = byId('change-list');
+      value = filterChangeGroups(list.querySelectorAll('.change-group'), value, supportsUntilFound);
+      byId('change-filters').querySelectorAll('.chip').forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filterValue === value)));
+    }
+
+    function renderChanges() {
+      const list = byId('change-list');
+      const chips = byId('change-filters');
+      if (!list || !chips) return;
+      byId('change-filter-note').hidden = supportsUntilFound;
+      list.replaceChildren(...data.releases.map(changeRelease));
+      chips.replaceChildren(...['All', 'Added', 'Changed', 'Removed'].map((label) => {
+        const chip = createElement('button', 'chip', label);
+        chip.type = 'button';
+        chip.dataset.filterValue = label.toLowerCase();
+        chip.disabled = !supportsUntilFound && label !== 'All';
+        chip.addEventListener('click', () => setChangeFilter(chip.dataset.filterValue));
+        return chip;
+      }));
+      // The browser found a match in a hidden group: show all, so the chips agree with the page.
+      list.addEventListener('beforematch', () => setChangeFilter('all'));
+      setChangeFilter('all');
+    }
+
+    // The browser looks for the anchor before this file draws the cards, so go to the card here.
+    function showChange(id) {
+      const card = byId(id);
+      if (!card || !card.classList.contains('change-card')) return;
+      setChangeFilter('all');
+      card.scrollIntoView({ block: 'start' });
     }
 
     function renderTooling() {
@@ -1133,6 +1320,7 @@
         return;
       }
       closeDialog(false);
+      if (page === 'changes') showChange(window.location.hash.slice(1));
       if (page !== 'workflows') return;
       if (locationHash.type === 'workflow' && workflowById.has(locationHash.id)) showWorkflow(locationHash.id, true);
       else if (locationHash.type === 'start') showWorkflow(null, false);
@@ -1223,6 +1411,8 @@
         state.query = event.target.value;
         renderSkills();
         renderCategoryBucketPanel();
+        // The results move up to the reader. Hiding the hero instead would not help a reader who is lower in the list.
+        if (state.query) documentRef.querySelector('.results-bar').scrollIntoView({ block: 'start' });
       });
       on('clear-search', 'click', () => {
         state.query = '';
@@ -1297,10 +1487,11 @@
     }
     renderWorkflowView();
     renderUseCases();
+    renderChanges();
     renderTooling();
     applyHash();
     return { state, openSkill, openWorkflow, renderSkills };
   }
 
-  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterSkills, invocationFor, init, normalizeText, parseHash, serializeHash, skillSearchText, themeState };
+  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterChangeGroups, filterSkills, inlineParts, invocationFor, init, normalizeText, parseHash, rankSkills, serializeHash, skillSearchText, themeState };
 }));

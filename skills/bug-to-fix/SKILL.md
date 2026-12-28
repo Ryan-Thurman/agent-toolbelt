@@ -74,6 +74,7 @@ and verify it. Keep the investigation state in one durable file, so another sess
    ```
 
    It runs both sides in temporary worktrees. Exit 1 means `NOT PROVEN`, with the reason.
+   The last line is `NEXT: <code>`: `fix-proven` (exit 0), `check-test` (exit 1), or `fix-setup` (exit 2).
    A temporary worktree has no files that Git ignores, such as installed dependencies. Add
    `--link node_modules` for them. A test that imports an installed or absolute path can read your
    own tree. If the script cannot run, see the failure on the base in a separate worktree, then the

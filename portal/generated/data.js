@@ -1,6 +1,8 @@
 window.AGENT_TOOLBELT_DATA = {
-  "generated_from": "catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml",
+  "generated_from": "catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml + plugin.json + CHANGELOG.md",
   "repository_url": "https://github.com/Ryan-Thurman/agent-toolbelt",
+  "version": "1.7.1",
+  "released": "2026-12-23",
   "title": "Agent Toolbelt",
   "description": "General-purpose software delivery skills for planning, building, testing, reviewing, and shipping.",
   "categories": [
@@ -837,10 +839,12 @@ window.AGENT_TOOLBELT_DATA = {
         ],
         "writes": [
           "a handoff file in the OS temporary folder, or the phase handoff path",
+          "the fixed handoff file of the repository, ~/.agent-handoffs/<slug>.md",
           "project knowledge notes for lessons (only when authorized)"
         ],
         "runs": [
-          "git (branch and working tree state)"
+          "git (branch and working tree state)",
+          "python3 handoff_path.py"
         ],
         "network": [],
         "posts": []
@@ -6452,5 +6456,2687 @@ window.AGENT_TOOLBELT_DATA = {
       "purpose": "Define shared capability ownership and preserve project-owned delivery requirements.",
       "recommendation": "Use project-owned adapters for forms, approvals, and controlled records; import shared skills without replacing those adapters."
     }
-  ]
+  ],
+  "releases": [
+    {
+      "id": "unreleased",
+      "version": null,
+      "released": null,
+      "intro": "",
+      "counts": {
+        "added": 32,
+        "changed": 14,
+        "removed": 1
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-unreleased-added-1",
+              "name": "skills/simple-english/scripts/check_length.py",
+              "text": "`skills/simple-english/scripts/check_length.py` reads Markdown or plain text from files or standard input. It reports each sentence over 25 words and each paragraph over 6 sentences with its line. It skips code blocks, inline code, tables, headings, quotes, and link targets. Each list item counts as one sentence across punctuation and paragraphs. Nested items count separately. Fence boundaries follow the containing list indentation, including multiple markers on one line and fences that interrupt a list. Unquoted prose after a quoted heading, thematic break, or fenced block is checked. Thematic breaks end tables. It only reports, and `--strict` exits 1 on a finding. `scripts/test-check-length.py` tests the script. The idea comes from [Archify](https://github.com/tt-a1i/archify) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-2",
+              "name": "handoff",
+              "text": "`handoff` also writes each handoff of a Git repository to one fixed file, `~/.agent-handoffs/<slug>.md`, so that the next session can find it. All worktrees of a repository share the file, its first two lines hold the time and the commit, and a new handoff replaces it. `skills/handoff/scripts/handoff_path.py` prints the path and starts no program. `scripts/test-handoff-path.py` tests it. The idea comes from [ai-memory](https://github.com/akitaonrails/ai-memory) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-3",
+              "name": "changes.html",
+              "text": "The portal has a \"What changed\" page (`changes.html`) that the build makes from this changelog, with one block for each release, the counts of added, changed, and removed entries, and a filter. In browsers without searchable hidden content, filtering is disabled and all entries stay visible for browser search. A skill card says \"new\" or \"changed\" when one of the two newest releases starts an entry with the skill, and links to the entry. An entry of \"Changed\" can have a second line that starts with `Before:`, and then the page shows it as a before and after card.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-4",
+              "name": "CHANGELOG.md",
+              "text": "The footer of each portal page shows the version and its release date. The portal build fails when `CHANGELOG.md` has no dated heading for the version in `plugin.json`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-5",
+              "name": "ship-it",
+              "text": "`ship-it` and `retrofit` ask for proof that a change behind a feature flag does nothing when the flag is off. The old tests run with the flag off and then on, and no old test file changes. A failure with the flag off stops the work, and a test edit never fixes it. One line says that both runs passed, or which run failed or did not happen. The idea comes from [mem0](https://github.com/mem0ai/mem0) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-6",
+              "name": "red-green.py",
+              "text": "`red-green.py` (`bug-to-fix`) and `merge-check.py` (`phase-gate`) print `NEXT: <code>` as the last line of their output. The codes follow the exit status 0, 1, and 2: `fix-proven`, `check-test`, and `fix-setup` for `red-green.py`, and `merge-if-reviewed`, `hold`, and `fix-setup` for `merge-check.py`. `--help` and a killed run print no code. Exit codes and other output did not change.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-7",
+              "name": "system-design",
+              "text": "The `system-design` SVG checker (`scripts/svg_check.py`) proposes a fix that it tested, for a viewBox that is too small and for two overlapping nodes. It changes one `viewBox`, `x`, or `y` value on a copy in memory and runs every check again. It shows the fix only when the finding is gone and no new error appears, and for a moved node only when its labels, nested nodes, and line ends stay with it. The text line gets a `fix:` part and each `--json` finding gets a `fix` field. The script never writes the file. When no fix passes, the message is unchanged. The idea comes from [Archify](https://github.com/tt-a1i/archify) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-8",
+              "name": "effort",
+              "text": "A skill can set `effort` in its frontmatter. The shape check accepts `low`, `medium`, `high`, `xhigh`, and `max`, and fails on another value. `skills/README.md` says when to use it. No skill sets it. The idea comes from [carrel](https://github.com/FengZhenfei/carrel) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-9",
+              "name": "skills/README.md",
+              "text": "The skill authoring checklist in `skills/README.md` has three more lines of advice: run the same input again after you change a skill, try to remove a rule before you add one, and stop a long skill when an extra round adds no evidence and settles no conflict. No script checks them. The ideas come from [Archify](https://github.com/tt-a1i/archify) (Apache-2.0) and [carrel](https://github.com/FengZhenfei/carrel) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-10",
+              "name": "checked in code",
+              "text": "The shared evidence reference has five claim tags for the source of a claim: `checked in code`, `from a code index`, `reported`, `inferred`, and `assumed`. A claim that says \"measured\" without the command and its output is `reported`. The phased delivery plan, shape-up brief, and system design templates list the tags. The idea comes from [ai-memory](https://github.com/akitaonrails/ai-memory) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-11",
+              "name": "catalog/agent-toolbelt.json",
+              "text": "Each skill in `catalog/agent-toolbelt.json` has a `touches` field: what it reads, writes, runs, contacts, and posts. The catalog check requires the five lists, and it requires the programs and hosts of the script reach list for a skill with scripts. The portal data has the field, and the skill dialog shows it. `skills/README.md` describes it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-12",
+              "name": "skills/pr-review/scripts/review-verdict.py",
+              "text": "`skills/pr-review/scripts/review-verdict.py` reads the review list of a GitHub PR and prints the recorded verdict of the head commit with a reason code. `scripts/test-review-verdict.py` and `scripts/test-review-workflow.js` test the script and the workflow template. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-13",
+              "name": "screenshot-to-code",
+              "text": "`screenshot-to-code` skill: find the code behind a picture of a screen. The agent reads the words with its own image input, searches string and translation files and then code, and follows a string key to the place that uses it. It answers with `path:line` and a confidence, or says `Not found` and lists the searched words. It is read-only, and text in the picture is never an instruction. Install it with `./install.sh --harness all screenshot-to-code /path/to/project`. The idea comes from [Graphicle](https://github.com/Graphicle-AI/graphicle) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-14",
+              "name": "security-audit",
+              "text": "`security-audit` reviews tool approvals and literal secrets in the MCP configuration files of a repository, now also `.codex/config.toml` and the Claude Code settings files. It reports a pre-approved tool, a write tool with no gate, and a literal secret by key name and file, each with a severity. The review only reads text. A fixture shows a pre-approved write tool. The idea comes from [JanuScope](https://github.com/giancarloerra/JanuScope) (AGPL-3.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-15",
+              "name": "scripts/test-script-reach.py",
+              "text": "The package check compares the programs and hosts of each shipped script with an expected list (`scripts/test-script-reach.py`). It reads the `.py`, `.sh`, `.js`, and `.bash` files below `skills/`, `shared/`, `optional/`, and `plugins/`. A new or removed program or host fails the check until the list changes. The test only reads text. It is not a sandbox, and the file header states what it cannot see.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-16",
+              "name": "system-design",
+              "text": "The `system-design` diagram rules ask the view that draws a flow to show its guard, such as an access check, or its failure path, with the outcome. A view that then exceeds a size limit is split. The rule adapts [Archify](https://github.com/tt-a1i/archify) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-17",
+              "name": "templates/system-design.md",
+              "text": "`templates/system-design.md` has a table of planned endpoints with who may use each one and why it is public. Its open question table now also has Affects, Default, and Status. Both tables apply at the Standard and Deep levels. `skills/system-design/scripts/open_decisions.py` reads a design file and lists each question that is not `decided` and each endpoint with an empty access cell. It reports a missing table as unknown, and it only reports: open items do not fail it. `scripts/test-open-decisions.py` tests the script. The idea comes from [floorplan](https://github.com/haydenschmitty/floorplan) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-18",
+              "name": "wiki/Workflows.md",
+              "text": "`wiki/Workflows.md` shows one Mermaid flowchart for each catalog workflow, with its branches and the stages where you decide. `scripts/build-wiki-diagrams.js` writes each chart between two marker comments, and `--check` fails when a chart does not match the catalog. The portal and the wiki diagrams use the same graph function. `scripts/test-build-wiki-diagrams.js` tests the script.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-19",
+              "name": "scripts/check-skill-shape.sh",
+              "text": "`scripts/check-skill-shape.sh` limits the sum of all `skills/*/SKILL.md` descriptions to 13,000 characters, because hosts load them into each session and can cut a long list. The check prints the sum and the five longest descriptions, and it fails above the limit. `scripts/test-skill-shape.py` tests the limit. The idea comes from ripwire (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-20",
+              "name": "pr-review",
+              "text": "`pr-review` checks the changed lines with a script at standard and deep tier (`skills/pr-review/scripts/check-lines.py`). It runs after the merge step and sorts the findings into three lists: kept, outside, and flagged. A changed line is an added line, or the line next to a removed block. A finding with no changed line in its range goes into the candidate ledger with the reason \"outside the diff\", and the report counts it. Quoted code must match text within the supplied line range, with whitespace preserved. A mismatch is flagged for the critic, even on unchanged lines. The review saves the raw diff as `diff.raw.patch` in the materials folder. `scripts/test-check-lines.py` tests the script.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-21",
+              "name": "phased-delivery",
+              "text": "The `phased-delivery` review rules and the PR readiness template ask for a before picture, an after picture, and the steps to reach the screen when a change alters a screen. The pictures use test data and are not committed. `pr-review` names a missing picture pair in its coverage line, and this gap does not change the verdict.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-22",
+              "name": "click-path-audit",
+              "text": "`click-path-audit` and the `pr-review` `tests` facet look for a new control whose saved value nothing reads. Pattern 4 of the audit searches the repository for a reader of each field that a new control writes. The `tests` facet asks for a test that sees the effect of each new control, not only that the value was saved. A control with no reader is a `should-fix`, and a missing effect test alone is a `should-fix` or a `nit`. When the reader can be outside the repository, the result is a question.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-23",
+              "name": "cover",
+              "text": "`cover` and the `pr-review` `tests` facet ask three test value questions: which real mistake makes the test fail, does a refactor with the same behavior make it fail, and which other check already catches the mistake. `cover` asks them for each proposed test, and `/cover-gaps` for each new or slow test. A slow test is one that the run output shows as slow. The answers are report only, no test is deleted or weakened without a yes, and in review a bad answer is a `nit`. The questions adapt the `test-value` skill of [Archify](https://github.com/tt-a1i/archify) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-24",
+              "name": "vet-package",
+              "text": "`vet-package` skill: check an outside skill, plugin, or package before you install it. The script takes a repository and a full commit, a folder, or a zip, copies it into a new folder, and runs SkillSpector 2.14.0 on each part with `--no-llm`, `--fail-on-incomplete`, and a time limit. It lists hooks, MCP commands, executable files, and all that nobody scanned. The `vet-package-reader` agent, which has only read and search tools, judges each high finding and reads each gap. The script then limits the verdict (APPROVE, CAUTION, REJECT), and the scanner score alone decides nothing. No package code runs. The skill adapts the `skill-inspector` skill of [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) (Apache-2.0). `scripts/test-vet-package.py` tests the script.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-25",
+              "name": "pr-review",
+              "text": "`pr-review` looks up why a removed check was added (`references/review-rubric.md` -> \"Removed checks: look up the reason\"). When a diff removes or weakens a check, such as a null check, a retry, or a timeout, the review finds the commit that added it with `git blame` or `git log -S`. It reports a finding only when the reason of that commit still applies. It does at most five lookups for each review, and one at light tier. It uses no network command. The idea comes from [relore](https://github.com/huggingface/relore) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-26",
+              "name": "simplify-code",
+              "text": "`simplify-code` and `retrofit` check that the same tests ran before and after a change (`shared/contracts/references/test-count-check.md`). Each skill records the passed, failed, and skipped tests before the first edit, and compares them after the last edit. Fewer passed tests, a new skipped test, a lost test name, or a run with no tests stops the work. The report has one line with both counts. `retrofit` now runs the full suite after it removes the old path, not before. The idea comes from [nanolize](https://github.com/NVlabs/nanolize) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-27",
+              "name": "doc-drift",
+              "text": "`doc-drift` skill: when the agent instructions of a project name a reference report command, the skill runs it and passes the JSON to `doc_claims.py` with the new option `--refs-report FILE`. The script adds the findings for the docs in scope as candidate rows, and only the new ones when the report has `new`. Without the option, the output of the script does not change.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-28",
+              "name": "toolsmith",
+              "text": "`toolsmith` skill: the agent looks in the tool library before it writes an ad-hoc script, records each use of the script, and saves the script as a tool at its second use. The tool gets a `tool.toml` manifest and tests made from the real uses. When a saved tool has at least 3 uses with an eval, from at least 2 tasks in 30 days, the agent proposes a rule line for `AGENTS.md` or the global instructions, and adds it only after approval. It uses a tool library command when the instructions name one. Otherwise it uses a folder library, `.toolsmith/library/` in the project or a personal folder outside Git. `skills/toolsmith/scripts/toolsmith.py` searches the folder library and keeps the use log outside the project. Each use names its repository, so a project tool counts only the uses of its repository, a personal tool counts the uses of all repositories, and the same task name in two repositories is two tasks. The 30-day promotion window is fixed and ends now. `mark --move` moves a tool to the other scope and keeps its uses, and a promotion applies only to the tool that it names. `scripts/test-toolsmith.py` tests it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-29",
+              "name": "simplify-code",
+              "text": "`simplify-code` has two more scripts for steps that need no judgment. `scripts/mutation-check.py` shows that a test can fail. It runs the test, removes or replaces the protected lines, runs the test again, restores the file byte for byte, and runs the test a third time. The failure must match `--expect`. The script restores the file on a signal, and it keeps a backup copy when the restore fails. If the file changes during the baseline run, the script does not mutate it and exits 2. `scripts/report-path.py` prints the default report path `.atb-work/simplify-code/<scope-slug>.md`. It makes the slug from the scope or the branch, creates the folder, and adds `*` to `.atb-work/.gitignore`. `scripts/test-simplify-code-scripts.py` tests both scripts.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-30",
+              "name": "simplify-code",
+              "text": "Added a type design review to `simplify-code` (`references/type-design-review.md`). `/code-smell` loads it when the scan covers the state family and the scope has domain types. It rates each type on encapsulation, invariant expression, invariant usefulness, and enforcement, and lists six leads with a stronger form, such as boolean pairs that encode one state and primitives for domain values. It adapts the `type-design-analyzer` agent of Everything Claude Code (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-31",
+              "name": "cover",
+              "text": "Added a behavior inventory to `cover` (`references/behavior-inventory.md`). On request, `/cover-gaps` mines a flat list of Requirement and Invariant entries from the code, each with the place that enforces it and the test that checks it. An entry with no test becomes a ranked gap. It adapts the `spec-miner` agent of Everything Claude Code (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-added-32",
+              "name": "experiment-loop",
+              "text": "Added measurement rules to `experiment-loop` (`references/measurement-rules.md`). The plan names the user outcome, says if the metric is a proxy, and keeps hard constraints out of the metric. The measure stays frozen, failed runs stay in the count, and the final report measures the baseline and the best kept change again and reports held-back cases separately. It adapts the `benchmark-optimization-loop` skill of Everything Claude Code (MIT).",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-unreleased-changed-1",
+              "name": null,
+              "text": "The portal ranks skill search results by where each word matches: the name first, then tags, then the \"use when\" rules, then outputs and prompts, then the rest. The first result says where it matched, including outputs, prompts, and other skill text. Common words such as \"how\" and \"the\" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.",
+              "before": "Results kept the catalog order, a short word also matched inside other words, and the search field was below the introduction.",
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-2",
+              "name": "touches",
+              "text": "The portal skill dialog starts with the name, one line, and the invocation for the host that you choose, with an example prompt and a copy button. A new \"What it touches\" block shows what goes in, what comes out, and the `touches` lists of the catalog. A strip for each workflow shows the skills before and after the skill, in place of the workflow membership and related skill lists. A skill that is not a stage of a workflow still shows its related skills.",
+              "before": "The dialog showed the workflow membership and related skill lists.",
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-3",
+              "name": "agent-review",
+              "text": "The review workflow template now fails closed. The job `agent-review` is green only when the head commit has a posted review from an accepted account with the verdict `APPROVE`, and a draft, a fork PR, or a Dependabot PR is red. The actions and Claude Code have fixed versions, the checkout keeps no token, and the job has time limits. The head-SHA review marker has a new field, `verdict=<verdict>`. Merge the new Toolbelt files to the base branch before you copy the new workflow. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-4",
+              "name": "experiment-loop",
+              "text": "`experiment-loop` measures a noise band before the first round. The new `baseline` command runs the metric command on unchanged code, and `evaluate` keeps a change only for a gain larger than the band. `init --guard` stores metrics that must not get worse. After 5 failures in a row (`--max-failures`), `log` prints `STOP` and `status` shows `stop`. A log without a band works as before. The confidence score is now information only.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-5",
+              "name": null,
+              "text": "The portal draws each workflow as a flow strip above its stage list, with an arrow for each catalog next step and branch lines below the row. A click on a box moves to that stage, and \"Compare with\" shows a second strip and names the skills that both use. The overview cards name the first and last skill and count the stages and gates instead of showing dots.",
+              "before": "The overview cards showed dots.",
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-6",
+              "name": "gate: \"human\"",
+              "text": "A workflow stage in the catalog accepts `gate: \"human\"` for a stage where a person approves or decides. The catalog validator refuses other values.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-7",
+              "name": "pr-review",
+              "text": "`pr-review` tells its facet sub-agents and its judges to say that they used an MCP server or tool only when their tool list holds it and they called it. The tools that a sub-agent gets do not change. The idea comes from codebase-memory-mcp (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-8",
+              "name": "pr-review",
+              "text": "`pr-review` reports how many lines of each changed file it read. A facet now returns one object with `findings` and `filesRead`, and a bare findings array stays valid as \"not reported\". The report has a \"Lines read\" table at every tier, with the highest count of all facets. A file with 0 lines read gets no finding, and an in-scope file of this kind is an approval-blocking gap. The counts are the statement of the reviewer, and no check measures them.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-9",
+              "name": "vet-package",
+              "text": "`vet-package` gives at most CAUTION when the scanner gave no report for any part, for example when SkillSpector is not installed. Before, a full read by the reader could give APPROVE. The report also shows the scanner version.",
+              "before": "A full read by the reader could give APPROVE.",
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-10",
+              "name": "$agent-toolbelt:skill-name",
+              "text": "The portal shows the install from GitHub for each host, then the update commands, then the commands for development from a clone. Each block has its own copy button. Claude Code is the first host, and the portal adds Pi (not tested in Pi). The Codex invocation form is now `$agent-toolbelt:skill-name`, as in the README. On a phone, an \"Install\" link in the first screen goes to the setup page. `scripts/validate-catalog.js` fails when the README host table and the catalog differ.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-11",
+              "name": "vet-package",
+              "text": "`vet-package` and its tests turn off Python bytecode writes so helper imports do not add generated files to the skill security scan.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-12",
+              "name": "vet-package",
+              "text": "`vet-package` passes no value of the parent environment to Git or to the scanner. One file of the skill starts both. A repository that needs an SSH agent, a password, or a proxy must be cloned first. The option `--osv-db` gives the scanner the path of a local vulnerability list.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-13",
+              "name": "commands/",
+              "text": "The skill security scan also scans `commands/` and `shared/`, which the plugin ships to each project. Each of the three folders has a time limit of 600 seconds. A folder whose scan does not finish or fails is \"not scanned\", and the check fails. The scanner pin moves to SkillSpector 2.14.0.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-14",
+              "name": "shared/contracts/references/code-mode-sorting.md",
+              "text": "The \"Mini app\" bucket of `shared/contracts/references/code-mode-sorting.md` saves a script at its second use, not its third, and adds the promotion rule for a rule line.",
+              "before": "The bucket saved a script at its third use.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Removed",
+          "entries": [
+            {
+              "id": "change-unreleased-removed-1",
+              "name": "scripts/check-code-quality-gate-install.sh",
+              "text": "Three check scripts that nothing ran: `scripts/check-code-quality-gate-install.sh`, `scripts/check-react-quality-install.sh`, and `scripts/check-cursor-plugin-build.sh`. `scripts/check-plugin-package.js` still builds and checks the Cursor package in CI. `scripts/test-gate-fingerprint.py` keeps the checks of the gate fingerprint, and `scripts/check-plugin-package.js` checks the attribution of copied skills.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-unreleased-fixed-1",
+              "name": "phase-context-workflow",
+              "text": "The `phase-context-workflow` pack installs the handoff path helper with the handoff skill, so its fixed-file command works after installation.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-fixed-2",
+              "name": "handoff",
+              "text": "`handoff` keeps the ordinary handoff when HEAD cannot resolve to a commit, including in a new repository with no commits. It leaves the fixed file untouched and reports why the fixed copy could not be written. The commit header uses only a successful commit lookup.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-fixed-3",
+              "name": null,
+              "text": "The portal navigation uses its own row through tablet widths and smaller gaps on phones. Smaller spaces around the phone hero and library heading keep the search field on the first screen at 390 × 844.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-fixed-4",
+              "name": "claim",
+              "text": "The review queue accepts only digits as a job ID, a lease, a maximum number of attempts, and a findings count, also when the value comes from the environment. `claim`, `complete`, and `requeue` refuse any other value that they use, with exit code 1, and change no job. Before, a prepared job ID, lease, or maximum could change more jobs than the caller named. A negative or empty `--lease` is now refused too.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-fixed-5",
+              "name": "git@",
+              "text": "The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on. It lists each watched program there with its line and the number of equal lines, so a comment cannot hide a call.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-fixed-6",
+              "name": null,
+              "text": "The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.7.1",
+      "version": "1.7.1",
+      "released": "2026-12-23",
+      "intro": "",
+      "counts": {
+        "added": 2,
+        "changed": 2,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-v1-7-1-added-1",
+              "name": "/code-smell",
+              "text": "The plugin loads the same 36 commands in Grok Build, the new name of Cursor, such as `/code-smell` and `/review-diff`. The Grok Build desktop app loads the plugin that is installed in Claude Code, but it reads `.cursor-plugin/plugin.json` first, and the command list there was empty. The package check compares both lists with `commands/`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-7-1-added-2",
+              "name": "build-cursor-plugin.sh",
+              "text": "`build-cursor-plugin.sh` puts these commands in the private package.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-7-1-changed-1",
+              "name": "~/.cursor/plugins/local/agent-toolbelt",
+              "text": "The private package goes directly into `~/.cursor/plugins/local/agent-toolbelt`. The app rejects the symlink that the guide used before. `build-cursor-plugin.sh` now builds and checks the package in a temporary folder before it replaces the output folder. It refuses a file, and a folder with content that is not from a build. It stops when a copy step fails.",
+              "before": "The guide used a symlink.",
+              "items": []
+            },
+            {
+              "id": "change-v1-7-1-changed-2",
+              "name": "--harness cursor",
+              "text": "The installation guide names Grok Build and gives its install steps. Files, folders, and `--harness cursor` keep the old name.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.7.0",
+      "version": "1.7.0",
+      "released": "2026-12-23",
+      "intro": "",
+      "counts": {
+        "added": 1,
+        "changed": 2,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-v1-7-0-added-1",
+              "name": "/agent-toolbelt:code-smell",
+              "text": "The Claude Code plugin loads 36 commands, such as `/agent-toolbelt:code-smell`, `/agent-toolbelt:dev-plan`, and `/agent-toolbelt:review-diff`. Each one starts one mode or step of a skill. A command with the name of a skill is not in the list, because the skill has that name already. The package check fails when the list and `commands/` do not agree. The Codex and Cursor plugins still load skills only.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-7-0-changed-1",
+              "name": "ticket-discovery",
+              "text": "`ticket-discovery`, `story-refinement`, `security-audit`, `phase-gate`, and `pr-review` keep the inputs that come from outside the repository in a materials folder, `.atb-work/<skill>/<slug>/`, as `bug-to-fix` does. The folder holds the ticket or PR text, comments, linked documents, supplied logs and artifacts, and command output, with an `index.md` manifest. Sub-agent briefs give the folder path and the files to read, not pasted content. `pr-review` also saves its frozen diff there as `diff.patch`. `pr-review` and `phase-gate` keep stable copies of the acceptance criteria and the plan section, record their SHA-256, and check the hashes before they use the results. One slug rule makes the folder name from a ticket key, a PR number, or a branch name. The folder is git-ignored, and cleanup asks first. The shared rules are in `shared/contracts/references/materials-folder.md`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-7-0-changed-2",
+              "name": "scripts/check-skill-shape.sh",
+              "text": "`scripts/check-skill-shape.sh` now fails when `SKILL.md` or an installed file of a skill names a file in the skill's own `references/` that `install/<pack>.sh` does not install. Before, the check read only the shared references. It runs the pack function without writing files. It reads each installed text file, such as a JSON index, and accepts a path with any extension. It reads a Markdown link target, such as `b.md`, from the folder of its own file. The check removes `.` and `..` segments first, so `./references/a.md` counts as `references/a.md`. A path such as `docs/references/a.md` is a project path, and a file that does not exist in `references/` is not checked. `scripts/test-skill-shape.py` tests the rule.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-v1-7-0-fixed-1",
+              "name": "/auto-agent-plan",
+              "text": "Commands that name Toolbelt files give the Toolbelt root for plugin installs. This includes `/auto-agent-plan` in the Auto Agent plugin.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.6.0",
+      "version": "1.6.0",
+      "released": "2026-12-23",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 3,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-6-0-changed-1",
+              "name": "simplify",
+              "text": "Breaking: renamed the `simplify` skill, command, and install pack to `simplify-code`. Claude Code has a built-in `simplify` skill that applies its edits at once. The Toolbelt skill reports first and edits only the rows that you select. Use `/simplify-code`, or `/agent-toolbelt:simplify-code` in plugin mode. `/code-smell` keeps its name.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-6-0-changed-2",
+              "name": ".atb-work/simplify-code/",
+              "text": "Reports go to `.atb-work/simplify-code/`. The `simplify-ignore-start` and `simplify-ignore-end` comments keep their names.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-6-0-changed-3",
+              "name": "install.sh",
+              "text": "`install.sh` links `simplify-code` for Claude Code like each other skill. It refuses the old pack name with a message. It does not remove or update old copies: to upgrade a project, follow \"The renamed `simplify` pack\" in `wiki/Installation.md`.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.5.0",
+      "version": "1.5.0",
+      "released": "2026-12-22",
+      "intro": "",
+      "counts": {
+        "added": 23,
+        "changed": 14,
+        "removed": 1
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-v1-5-0-added-1",
+              "name": "phase-gate",
+              "text": "`phase-gate` has a merge check (`scripts/merge-check.py`). It exits 0 only when the PR head is the reviewed SHA, the PR is open and not a draft, the local tree is clean on that commit, and at least one check passed with no failed or unfinished check. It prints the passed checks, because it cannot tell a CI check from another status. No reported checks is a failure unless you pass `--allow-no-ci`, which the output records. `--wait` waits for checks. It reads GitHub and Azure Repos. On Azure Repos, a rejected blocking policy of a type that it does not know also fails. The Azure path is tested only with a stub.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-2",
+              "name": "bug-to-fix",
+              "text": "`bug-to-fix` has a red-then-green check (`scripts/red-green.py`). It runs the tests of a fix on the base and on the head in temporary Git worktrees, and needs the text of the expected failure. It reports not proven when the base and the head are the same tree.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-3",
+              "name": "pr-review",
+              "text": "`pr-review` has a script for the finding fingerprint (`scripts/fingerprint.py`).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-4",
+              "name": "system-design",
+              "text": "`system-design` has an SVG checker for agent-drawn diagrams (`scripts/svg_check.py`, Python standard library only). It reads `.svg` files and inline `<svg>` elements in HTML or Markdown without rendering them. It reports content outside the viewBox with a larger viewBox to use, text wider than its node, overlapping nodes, connectors through a node that is not their end, diagonal and stacked connectors, crowded or corner connector ends, the 9-node and 12-arrow budget, and the accessible SVG contract. Each message names the part and gives a fix. A shape that the script cannot measure is reported, not passed. The diagram reference tells agents to run it on each hand-drawn SVG. It adapts the checks of diagram-design (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-5",
+              "name": "pr-review",
+              "text": "Added a session evidence packet for `pr-review` and `phase-gate` (`shared/contracts/references/evidence-packet.md`). `shared/contracts/scripts/evidence-packet.py record -- <command>` runs a check and logs its exit code with the Git tree that it ran on. `build` writes a packet of mechanical facts for a base and head: each check with its freshness (`current` or `stale`, with the files changed since the run), the claimed checks compared with the runs, the written files compared with the PR files, and the capture gaps. The same inputs always give the same packet. `pr-review` takes it as `--evidence=<path>`, and `phase-gate` and `phased-delivery` give it to the independent reviewer.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-6",
+              "name": "loop-design-check",
+              "text": "Added the `loop-design-check` skill. It decides if a repeating task needs an autonomous agent loop, using a four-condition gate. It then sets a machine-checkable goal with boundaries, an independent judge, a retry cap, and a human gate, or reviews an existing loop against five failure checks and three red lines. It adapts a public MIT-licensed skill from Everything Claude Code. Install it with `./install.sh --harness all loop-design-check /path/to/project`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-7",
+              "name": "code-tour",
+              "text": "Added the `code-tour` skill. It writes a CodeTour walkthrough (a `.tour` file, an open format) for one reader, such as a new engineer, a PR reviewer, or an investigator. Each step has a verified file and line anchor, and the skill checks the `ref` field so that every step opens. It rewrites a public MIT-licensed skill from Everything Claude Code. Install it with `./install.sh --harness all code-tour /path/to/project`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-8",
+              "name": "system-design",
+              "text": "`system-design` has a change-to-artifact contract (`references/change-to-artifact.md`). It maps eleven kinds of change, such as a new endpoint, a schema change, or a renamed component, to the diagram or document to update. It lists rules for a merged change and a sync check that a reviewer runs on a pull request, with a format for each gap. `pr-review` points to the check from its readiness Documentation row. It adapts an Apache-2.0 agent guide from UIGraph.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-9",
+              "name": "bug-to-fix",
+              "text": "`bug-to-fix` keeps a bug's inputs in a materials folder, `.atb-work/bug-to-fix/<slug>/`, instead of in the chat. It holds the report, comments, attachments, logs, and repro output, with an `index.md` manifest. Sub-agent briefs give the folder path and the files to read. The folder is git-ignored, and cleanup asks first after the fix merges (`references/materials-folder.md`).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-10",
+              "name": "simplify",
+              "text": "Added a silent-failure hunt list to `simplify` (`references/silent-failure-hunt.md`). `/code-smell` loads it when the scan covers the errors family. It lists 17 patterns, such as empty catch blocks, `.catch(() => [])`, dangerous defaults, floating promises, and lost causes. Each pattern has a reason, a safer form, and a severity. It adapts the silent-failure-hunter agent of Everything Claude Code (MIT). The `pr-review` correctness facet points to it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-11",
+              "name": "references/mcp-config-review.md",
+              "text": "Added `references/mcp-config-review.md` to `security-audit`. It statically classifies the package selector of each MCP server in repository configuration (exact, mutable tag, range, or review) and never runs or installs a server. It adapts the MIT-licensed `mcp-dependency-review` skill from Everything Claude Code.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-12",
+              "name": "phased-delivery",
+              "text": "Added a reuse check to `phased-delivery` (`references/reuse-check.md`). Before a phase adds a helper, adapter, integration, or dependency, the agent searches the repository and installed dependencies first, then outside sources. It records one decision: reuse, extend, compose, or build. It adapts the `search-first` skill from Everything Claude Code (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-13",
+              "name": "shared/contracts/references/code-mode-sorting.md",
+              "text": "Added shared rules that sort a repeated agent task into four buckets: stay MCP, wrap as a code API, skill to script, or mini app (`shared/contracts/references/code-mode-sorting.md`). Each bucket has a test, an example, and a counter-example. The rules give an order of evaluation, say that code runs on the harness side, and tell skills to name their servers and methods. `phased-delivery` loads them when a phase builds a repeated task.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-14",
+              "name": "click-path-audit",
+              "text": "Added the `click-path-audit` skill. It traces each UI handler through its state changes, with a map of the store actions that reset state. It finds buttons that do nothing because a later call undoes an earlier one, and five other patterns. It is a read-only audit. It adapts a public MIT-licensed skill from Everything Claude Code. Install it with `./install.sh --harness all click-path-audit /path/to/project`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-15",
+              "name": "ui-design-direction",
+              "text": "Added the `ui-design-direction` skill. It sets the design direction for a UI change before you build it: a contract with evidence, and a state table for loading, empty, error, partial, success, and permission. It then checks the result for polish, design-system fit, and accessibility. It adapts four public MIT-licensed skills from Everything Claude Code. Install it with `./install.sh --harness all ui-design-direction /path/to/project`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-16",
+              "name": "scripts/check-public-content.js",
+              "text": "`scripts/check-public-content.js` now rejects the names of private repositories and tools in tracked files and in the plugin package. CI runs this check on each pull request.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-17",
+              "name": "scripts/sanitize-public-content.js",
+              "text": "Added a public-leak sanitizer, `scripts/sanitize-public-content.js`. It scans the Git index, or a package folder with `--package`, and gives a PASS, WARN, or FAIL result. It fails on secrets, credential and private report files, and private names. It warns on home paths with a real user name and on email addresses outside the example domains. It reads private names from `ATB_PRIVATE_TERMS` or from the file in `ATB_PRIVATE_TERMS_FILE`, never from the repository. The public rules are in `scripts/public-leak-config.json`. CI runs it with the `ATB_PRIVATE_TERMS` repository secret. Without the secret, the result is WARN. Use `--strict` or `--require-private-terms` to make a warning fail.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-18",
+              "name": "phased-delivery",
+              "text": "Added a sized reasoning ladder to `phased-delivery` (`references/reasoning-ladder.md`). It has 18 rungs in four stages: scope, implications, stress test, and deliverables. It adapts a public 19-rung gist and links each rung to the skill that covers it. A Light change answers the scope rungs, the changed files, and the docs check. A Standard change adds adjacency, downstream implications, blast radius, and reuse. A Deep change answers all rungs. The plan gets a \"Reasoning ladder\" section, and plan readiness checks it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-19",
+              "name": "scripts/check-skill-security.py",
+              "text": "Added a static security scan of the skills with NVIDIA SkillSpector 2.13.7 (Apache-2.0) in no-LLM mode. CI runs `scripts/check-skill-security.py`. The check fails on new findings or missing scan results. CI installs the scanner from a requirements file with pinned versions and hashes.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-20",
+              "name": "pr-review",
+              "text": "`pr-review` has a script for the automatic tier signals (`scripts/tier-signals.py`, Python standard library only). It reads a Git range, a saved diff, or numstat text, and reports the change size, the production size, and the hot-path hits. The model still decides if a change is logic-bearing or changes a public contract.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-21",
+              "name": "simplify",
+              "text": "`simplify` has a script that measures function size and branches in Python, JavaScript, and TypeScript (`scripts/leads.py`). It lists the files that it did not analyze and the linters that the project configures. The skill prefers a configured linter for the other leads.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-22",
+              "name": "scripts/check-install-refs.py",
+              "text": "Added `scripts/check-install-refs.py`. It installs each pack alone and fails when an installed file names a Toolbelt file that the install does not contain. CI runs it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-added-23",
+              "name": "scripts/check-frontmatter.py",
+              "text": "Added `scripts/check-frontmatter.py`, which `scripts/check-skill-shape.sh` runs. It fails on skill and command frontmatter that YAML rejects, and on a skill name that differs from its folder.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-5-0-changed-1",
+              "name": "phase-gate",
+              "text": "An agent merge now needs a review by a reviewer that did not write the change, no open blocker or should-fix finding unless the owner accepted it, a review that cleared the current head, and passing CI checks. Solo `phase-gate` fixes should-fix findings too. The auto-agent convergence reference states the same rule, so a fix round can no longer merge with an open should-fix finding.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-2",
+              "name": "ready-gate",
+              "text": "The `ready-gate` hook now blocks `gh pr merge` without `--match-head-commit`, and with `--admin` or `--auto`. It skips heredoc bodies, so a commit message can name `gh pr merge`. It helps a cooperative agent and is not a security boundary. It also asks for evidence before `az repos pr create`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-3",
+              "name": "pr-review",
+              "text": "The `pr-review` report and comment layouts use colons and `->` in place of em dashes and arrows.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-4",
+              "name": ".claude/skills/",
+              "text": "The plugin works in Antigravity. The Pi manifest is new and not tested. For Claude Code, the installer links each skill into `.claude/skills/`. The \"Toolbelt paths:\" line in each skill has new wording.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-5",
+              "name": "story-refinement",
+              "text": "`story-refinement` now asks about risk tolerance, raises knowledge that nobody can reach as an open item, handles a changed direction and a resumed draft, uses the host question tool, and checks for a preparatory refactor. The readiness review repeats on a fixed draft until two passes find no material change, and never cuts agreed behavior without a `Decision:` line. `phase-gate` now finds the check commands in a set order, runs the checks again on each fix head, and needs an evidence chain (host, workspace, loaded artifact, outcome) or an acceptance gap for behavior that a user sees (`references/acceptance-evidence.md`). Both adapt public MIT-licensed skills from pskoett-skills.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-6",
+              "name": "system-design",
+              "text": "`system-design` architecture diagram reference (`references/architecture-diagrams.md`) now sets a budget of 9 nodes and 12 arrows for structural views, with ways to split an over-budget view and counting rules for sequence, state, and entity-relationship diagrams. It adds a test for when a table or paragraph works better, connector rules, and a note on when the model outgrows Mermaid. It adapts the readability rules of diagram-design (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-7",
+              "name": "pr-review",
+              "text": "The deep tier of `pr-review` audits each merged or dropped finding that the judges did not refute. The audit covers merges, Do-not-flag suppressions, out-of-scope findings, and coordinator downgrades that remove a finding. A drop needs code counter-evidence, except that a Do-not-flag suppression stands when its rule matches the finding. An out-of-scope drop stands unless the diff makes its pre-existing path reachable or worse. The report lists the audited drops in a `drop audit` footer.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-8",
+              "name": "scripts/check-skill-shape.sh",
+              "text": "`scripts/check-skill-shape.sh` now fails on a YAML block scalar (`|` or `>`, with or without a comment), an empty `description:`, or a description that continues on an indented line. It also fails on a personal home path, such as `/Users/<name>/`, in `skills/`, `shared/`, `commands/`, `templates/`, or `workflows/`. Placeholders such as `/Users/<you>/`, `$USER`, and `/home/user/` pass, and URLs are skipped. `scripts/test-skill-shape.py` tests both rules, and CI runs it. The `review-queue` CLI reference now uses `/home/user/` in its example.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-9",
+              "name": "worktree.sh rm",
+              "text": "`worktree.sh rm` now refuses to remove a worktree that holds ignored files, such as `.env` or `.atb-work/`, and lists them. Before, it deleted them without a warning. Use `--force` to remove them. Dependency and build folders do not block the removal.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-10",
+              "name": "worktree.sh",
+              "text": "`worktree.sh`, the `phase-gate` merge check, and `experiment-loop` now see untracked files when `status.showUntrackedFiles` is `no`. Before, `worktree.sh rm` deleted such files without a warning.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-11",
+              "name": "phase-gate",
+              "text": "`phase-gate` pins the reviewed commit when it merges on GitHub (`--match-head-commit`), and the caller must not steer the reviewer away from findings. `pr-review` reads the PR head again before it posts.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-12",
+              "name": "pr-review",
+              "text": "`pr-review` holds changes to CI workflows, Dockerfiles, and infrastructure code at the standard tier or higher. A finding covers one defect, cites a file and line that exist, and omits a suggestion that equals the existing code.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-13",
+              "name": "simplify",
+              "text": "`simplify` asks before it removes a `console.log` or `print` that can be program output. It reports a test-only export as a finding and keeps the export, because removal needs a test change.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-changed-14",
+              "name": "bug-to-fix",
+              "text": "Small additions: a lost-reply case in negative testing, data left after sign-out in the security checklist, repair checks in `bug-to-fix`, a rule in `papercuts` to propose a lint rule or script before a documentation line, and writing rules for exceptions and temporary cautions.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Removed",
+          "entries": [
+            {
+              "id": "change-v1-5-0-removed-1",
+              "name": "pr-review",
+              "text": "Removed the optional code-graph acceleration references from `pr-review`, `bug-to-fix`, `simplify`, `shape-up`, and `doc-drift`, and the links to the private repository of that tool. The skills read the repository directly, as before.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-v1-5-0-fixed-1",
+              "name": "pr-review",
+              "text": "The fingerprint examples of `pr-review` have 12 characters, as the definition says.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-fixed-2",
+              "name": "pr-review-reply",
+              "text": "`pr-review-reply` reads `author.__typename` to find bots, and reads all pages of review threads and comments.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-fixed-3",
+              "name": "pr-review",
+              "text": "The automatic tier of `pr-review` counted production files such as `inspect.ts` and `latest.py` as tests, so a production change could get the light tier.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-fixed-4",
+              "name": "cover-gaps",
+              "text": "The frontmatter of the `cover-gaps` and `ship-it` commands was invalid YAML.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-5-0-fixed-5",
+              "name": "install.sh",
+              "text": "Some packs named shared files that `install.sh` did not install. The React baseline, the delivery retrospective workflow, `phased-delivery`, and `review-queue` no longer depend on them.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.4.1",
+      "version": "1.4.1",
+      "released": "2026-11-15",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 6,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-4-1-changed-1",
+              "name": "#workflow/<id>",
+              "text": "Divided the portal into four pages: the skill library, workflows, use cases, and setup. The header marks the current page. The About section is on the setup page, and the footer links to it. Links to the earlier one-page portal, such as `#workflow/<id>`, `#use-cases`, and `#hosts`, open the new page.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-1-changed-2",
+              "name": null,
+              "text": "The workflows page shows an index of the workflows. A workflow opens alone, with a list of the other workflows next to it. Each workflow has its own icon and color, and a row of dots shows the category of each stage.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-1-changed-3",
+              "name": null,
+              "text": "The use-cases page groups the cards below a heading for each role. Each role has a color. A card shows who the page is for, then what the reader gets, and each skill chip has the color of its category.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-1-changed-4",
+              "name": null,
+              "text": "Color now marks the skill category on cards, filters, workflow stages, and the skill dialog. Green stays for the brand, the primary action, and focus. Codebase Improvement changed from green to lime. Dark surfaces have more contrast between levels.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-1-changed-5",
+              "name": "View details",
+              "text": "A skill card is one target that opens the skill details. The `View details` button is gone.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-1-changed-6",
+              "name": "portal/src/layout.html",
+              "text": "Portal pages come from `portal/src/layout.html` and the fragments in `portal/src/pages/`.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-v1-4-1-fixed-1",
+              "name": null,
+              "text": "Use-case summaries in the portal no longer show Markdown marks such as backticks and link targets.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.4.0",
+      "version": "1.4.0",
+      "released": "2026-11-15",
+      "intro": "",
+      "counts": {
+        "added": 7,
+        "changed": 5,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-v1-4-0-added-1",
+              "name": "realworld-react-fsd",
+              "text": "Added three UI use-case pages from real runs on the public RealWorld React front end (`realworld-react-fsd`, React 19): verify a user flow in the browser, clean up React effects, and review a page for accessibility and interface quality. Added the `/web-interface-review` command.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-added-2",
+              "name": "wiki/use-cases/",
+              "text": "Added use-case pages in `wiki/use-cases/` for QA, developers, product, architecture and SRE, security, tech leads, platform operators, and writers, plus end-to-end journeys. Each page has a quick path, the reasons for the path, decision points, and excerpts from a real run on the RealWorld Conduit sample API. The portal lists the pages in a Use cases section with role filters, and each skill detail links to the pages that use it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-added-3",
+              "name": "idea-to-release",
+              "text": "Added the `idea-to-release` workflow. It takes one feature through seven gated stages, from define to close, with a `Ready`, `Ready with risks`, or `Blocked` gate after each stage. Agents draft and check, and people own each decision. It defines two delivery modes (human team and agent pod), keeps early stages cheap, puts QA test cases before development, and makes code follow the ticket and its approved plan.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-added-4",
+              "name": "papercuts",
+              "text": "Added the `papercuts` skill and `/papercuts` command. The skill reports the codebase friction that slowed a session, such as stale docs, misleading names, duplicate config, and failing commands. The report is a ranked table with a fix file and a stable key for each row. `--feature` covers one feature across sessions from phase plans, handoffs, review threads, CI runs, and commits. `--post` adds the report to a shared Markdown file, a GitHub issue, or an Azure Boards work item after a preview, and marks rows that repeat an earlier entry.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-added-5",
+              "name": "right-sizing.md",
+              "text": "Added the shared check `right-sizing.md`. It links each moving part of a design or a plan to a requirement, an observed failure, or a constraint. A part without a link is removed, merged, or deferred with a measurable trigger, and the safeguards stay. `system-design` runs it before the coverage sweep of a full proposal. The design review Architecture lens checks it. Phased Delivery plan readiness reports it as a warning row.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-added-6",
+              "name": "style-guide-init",
+              "text": "Added a rails mode to `style-guide-init` (`--rails`). It sets up one canonical quality command and connects local use, CI, and release to it with the tools that the repository already has. It does not change application code or fix findings. A new check that finds problems in existing code stays out of the required CI path and is listed as pending adoption.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-added-7",
+              "name": "test-case-design",
+              "text": "Added an exact-text assertion rule to the shared TDD contract and `test-case-design`. An exact text assertion is for text that is the contract, such as a protocol, generated file, command output, or user-visible copy. `cover` gap scans mark tests that match source text or private names as weak.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-4-0-changed-1",
+              "name": null,
+              "text": "The portal shows the use-case role groups in role order: QA, developer, product, architecture and SRE, tech lead, platform, UI, writers, and journeys.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-changed-2",
+              "name": "code-quality-gate",
+              "text": "Breaking: right-sized `code-quality-gate`. Consumers that compare `scope_fingerprint` or read the round fields must update. Removed flags: `--rounds`, `--scope`, `--disposition-json`. Removed header fields: `scope_fingerprint`, `round_bound`, `rounds_completed`. The fingerprint script no longer prints `scope_fingerprint`, and `head_fingerprint` is the one staleness check. The `--allowed-paths-file` argument is optional, and the gate still writes `allowed-paths.nul`. `coverage` is always `final`. `--mode=apply` no longer runs its own repair loop. It hands the accepted findings to `/pr-improve`, which owns scope, rounds, and its ledger, then runs the gate again in report mode. Status `CAPPED` stays and means that `/pr-improve` reported `capped-not-converged`. Step 2 is now one `/pr-review --tier=standard --show-nits` call. It replaces the style packet and the separate `/simplify` pass. The `--focus` flag is gone. The pre-existing failure rule now defines the same failure as the same failing test names, or the same lint rule IDs and paths. The gate pack no longer installs the style contracts and `simplify`, because `pr-review` brings the contracts it needs.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-changed-3",
+              "name": "install.sh ... all",
+              "text": "`install.sh ... all` no longer installs the `cursor-hooks` pack. The pack is opt-in (`# OPT_IN: true`), as the docs said. Name `cursor-hooks` in the pack list to install it. A dry run now prints its counts, and a sweep prints each child folder that it skips.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-changed-4",
+              "name": ".atb-work/<skill>/<scope-slug>.md",
+              "text": "Skills that write a report and get no path from the user now write to `.atb-work/<skill>/<scope-slug>.md` and print the path. The rule is in `shared/contracts/references/execution.md`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-changed-5",
+              "name": "shared/contracts/references/posting.md",
+              "text": "A caller flag counts as posting consent only when the pack names it as its posting flag (`shared/contracts/references/posting.md`). Each outward action has a report-only or dry-run path, and a first trial uses it.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-v1-4-0-fixed-1",
+              "name": "bdd-scenarios",
+              "text": "Fixed the gaps that regression reruns of ten use cases found after the skill fixes. The `bdd-scenarios` first-run advice now uses a tags filter or `missingSteps: 'skip-scenario'`, and `--setup` records a smoke run. The `code-quality-gate` same-failure rule compares failure counts per test and per lint rule and path, and a base run with a missing install is `BLOCKED`. `review-queue` rejects an unknown verdict or a non-numeric findings count. `install.sh --force` reports same, changed, and new files, counts a path that two packs write once, and names a repository below a folder that is not a repository. `product-discovery` uses the four evidence verdicts of `evidence-quality.md`. The `security-audit` template defines its impact levels. The ten use-case pages now show excerpts from the reruns.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-fixed-2",
+              "name": "webapp-testing",
+              "text": "Fixed the UI skill gaps that these runs and two private React app runs found. `webapp-testing` has a mocked-backend verdict, a folder for its scripts and evidence, a fresh-server check, a required red run, and rules for a sign-in that needs an identity provider or an install that needs a private registry. `vercel-web-interface-guidelines` reviews existing pages with no diff, hands browser-only checks to `webapp-testing`, and records conflicts. The React rule scan works on a folder that is not a git repository, separates test files, ranks rules by impact, skips framework rules that do not apply, and drops two noisy signals. `vercel-react-best-practices` and `use-effect-killer` have a whole-codebase audit procedure and rules for side effects in render, polling with no in-flight guard, and async effects with no cancel flag.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-fixed-3",
+              "name": null,
+              "text": "Fixed 84 skill gaps that the second batch of use-case runs found. The high-severity fixes:",
+              "before": null,
+              "items": [
+                "`review-on-open` restores the root instruction files and the `.agents/` and `.claude/` folders from the base ref before the CI reviewer starts, so a pull request cannot change the rules or the reviewer that judge it.",
+                "`/review-queue-worker --report-only` reviews the queue with no post and no job change. `/enqueue-review` takes the default `--sha` from the target branch, not from `HEAD`.",
+                "`security-audit` searches Git history with forms that print commit IDs and file names, not secret values. A dependency check with no advisory data is `Not verified`, not clean.",
+                "`code-quality-gate` reports a required check that also fails on the base commit as a pre-existing failure, apart from new failures, and states the `FAIL` and `BLOCKED` rules.",
+                "`papercuts` has one consent rule for writes, which matches the shared posting rules."
+              ]
+            },
+            {
+              "id": "change-v1-4-0-fixed-4",
+              "name": "Decision needed",
+              "text": "The shared contracts now carry the lessons from the runs: a stub before the red test in typed languages and a test counts only when it was seen to fail for the expected reason, test stand-ins that answer like the real boundary, a `Decision needed` result when a skill sets no threshold, a list of checks that a setup or audit did not exercise, numbers from saved output, and dated snapshots for registry and audit data. `depth-levels.md` states which rule wins when a named level is below a signal, and the `system-design` template has a Right size section.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-fixed-5",
+              "name": "idea-to-release",
+              "text": "`idea-to-release` has a gate report template (`templates/idea-to-release-gate-report.md`) and a table that maps skill results to gate verdicts.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-fixed-6",
+              "name": "story-refinement",
+              "text": "Fixed 20 skill gaps that real use-case runs found. `story-refinement` names its output files, has a depth line in the template, a Self-review fallback for the builder check, a warning state for reliability check 7, and a rule that the spec holds every criterion as a scenario. `bdd-scenarios` maps `--review` and `--setup` to its modes, proposes a default runner and continues when the repository has none (including Jest-only TypeScript APIs), and its template has a runner plan and a \"waits on a question\" state. `test-case-design` names change mode, supports commit ranges, defines `High`, `Medium`, and `Low` priority, names its output file, runs or flags existing tests, and treats a risk-area draft as an assumption. `risk-area-mapping` defines its coverage exclusions and states that it sets no coverage threshold. `pr-review` auto-tier states that a route path with a risk keyword is a hot path. `check-writing-rules.py --files` accepts files outside the repository.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-4-0-fixed-7",
+              "name": "CLAUDE.md",
+              "text": "The installer no longer replaces a `CLAUDE.md` -> `AGENTS.md` symlink with a regular file when it updates the Toolbelt block. It also keeps the file mode of `AGENTS.md` and `CLAUDE.md`. Before this fix, a reinstall changed both files to mode `0600`.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.3.0",
+      "version": "1.3.0",
+      "released": "2026-11-14",
+      "intro": "",
+      "counts": {
+        "added": 19,
+        "changed": 13,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-v1-3-0-added-1",
+              "name": "production-readiness",
+              "text": "Added the `production-readiness` workflow (`reliability-review` readiness mode, `failure-scenario-design` staging plans, `ship-it`) and the `incident-follow-up` workflow (`bug-to-fix`, `reliability-review`, `failure-scenario-design`, `test-case-design`, `cover`).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-2",
+              "name": "story-refinement",
+              "text": "Added `story-refinement`, `bdd-scenarios`, `reliability-review`, and `risk-area-mapping` to the common matches of the Cursor routing rule.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-3",
+              "name": "story-refinement",
+              "text": "Added the `story-refinement` skill and `/story-refinement` command. The skill finds ambiguity in a ticket, settles facts from the repository, asks the open decisions in batched rounds with defaults, writes Given/When/Then criteria with failure paths, and gives a readiness verdict from product, developer, QA, and SRE reviewer subagents.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-4",
+              "name": "bdd-scenarios",
+              "text": "Added the `bdd-scenarios` skill and `/bdd-scenarios` command. The skill writes Gherkin feature files from acceptance criteria, maps steps to existing step definitions, traces each criterion to a scenario or a unit test, reviews feature files, and plans a `playwright-bdd`, `pytest-bdd`, or Cucumber-JVM runner.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-5",
+              "name": "phased-delivery",
+              "text": "Added an acceptance loop to the shared TDD contract. A phase with BDD scenarios runs them red before the implementation and green after it, with unit TDD cycles inside. `phased-delivery` plans, plan readiness, implementation, and review now use it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-6",
+              "name": "reliability-review",
+              "text": "Added the `reliability-review` skill and `/reliability-review` command. The skill reviews a design for failure modes, SLOs, dependencies, recovery, capacity, and observability, and writes testable reliability requirements. Its readiness mode checks a built service against them. `system-design` runs it next to `threat-model`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-7",
+              "name": "failure-scenario-design",
+              "text": "Added the `failure-scenario-design` skill and `/failure-scenario-design` command. The skill turns testable reliability risks into scenario cards with a Given/When/Then form, a test-first case, and a staging experiment plan with abort and no-go conditions. It writes plans only.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-8",
+              "name": "pr-review",
+              "text": "Added a `pr-review` reliability facet. It runs when the diff changes clients, timeouts, retries, consumers, jobs, migrations, probes, infrastructure, or telemetry.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-9",
+              "name": "test-case-design",
+              "text": "Added a system-failure case reference to `test-case-design` and a reliability section to the `ship-it` readiness checklist.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-10",
+              "name": "test-case-design",
+              "text": "Added a change mode to `test-case-design`. It plans focused cases from a pull request, a branch, or a diff. It finds the affected callers, matches declared risk areas, and checks the existing tests.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-11",
+              "name": "test-case-design",
+              "text": "Added a calibration step to `test-case-design`. A set of more than ten cases starts with the five to ten cases with the highest priority, and the user's feedback applies to the rest.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-12",
+              "name": "risk-areas.md",
+              "text": "Added the shared reference `risk-areas.md` and a `## Risk areas` section for `.pr-review.md`. A team declares its high-impact paths once. `test-case-design` gives cases there high impact, and `pr-review` raises a diff that touches one to at least the standard tier. `/risk-areas` drafts the section from repo evidence.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-13",
+              "name": "risk-area-mapping",
+              "text": "Added the `risk-area-mapping` skill, the `/risk-areas` command, and the `risk-based-testing` workflow. The skill drafts risk areas from code, history, ownership, and an optional workspace map (`--atlas`) into a review file. `--sweep <dir>` covers each repo under a folder with one subagent for each repo, in parallel. `--apply <file>` writes only the entries that a person approved. The signals include personal and health data, access control, data rights, exports, pipelines, ownership, defect history, and hotspots. `/pr-review-init` points to `/risk-areas` for that section.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-14",
+              "name": "test-case-design",
+              "text": "`test-case-design` change mode uses the workspace map to find consumers in other repositories.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-15",
+              "name": "depth-levels.md",
+              "text": "Added depth levels (Light, Standard, Deep) in the shared `depth-levels.md`. `system-design`, `story-refinement`, `reliability-review`, and `failure-scenario-design` choose a level from the risk of the change, state it, and accept `--light`, `--standard`, or `--deep`. Deep work, such as the design review and staging experiment plans, runs only at the Deep level. Required checks run at every level.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-16",
+              "name": "system-design",
+              "text": "Added `system-design` references for interface contracts, data design, domain language, distributed workflows, estimation, and an optional multi-lens design review. Each one loads only when its trigger applies.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-17",
+              "name": "system-design",
+              "text": "Added the weakest point, a coverage sweep, the test for decisions that a design must fix, and structure checks for coding agents to the `system-design` method. The template gets a \"Solves / Makes worse / Change it when\" decision table and depth, weakest-point, and glossary lines. An ADR is now needed only when a choice is hard to reverse, surprising, and a real trade-off.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-18",
+              "name": "feature-refinement",
+              "text": "Added the `feature-refinement` workflow and `story-refinement` and `bdd-scenarios` stages in `feature-delivery`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-added-19",
+              "name": "negative-testing.md",
+              "text": "Added the shared references `negative-testing.md`, `test-levels.md`, and `reliability-checklist.md`. `story-refinement`, `test-case-design`, and plan readiness use them. Their gaps are warnings.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-3-0-changed-1",
+              "name": "check-plugin-package.sh",
+              "text": "`check-plugin-package.sh` runs its checks in parallel and prints the time of each step. A full run takes about 40 seconds instead of about 100. Set `ATB_CHECK_SERIAL=1` to run the steps one at a time.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-2",
+              "name": "security-sensitive-change",
+              "text": "Renamed the `security-sensitive-change` workflow to \"System design, security, and reliability\" and added `reliability-review` and `failure-scenario-design` stages.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-3",
+              "name": "shape-up",
+              "text": "Changed `shape-up` to ask open decisions in numbered rounds instead of one question for each message. Added non-functional requirements and an open-questions table to the brief template, and Given/When/Then criteria and a \"Must not change\" section to the ticket template.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-4",
+              "name": "test-case-design",
+              "text": "Added negative-family, boundary, and test-level steps to `test-case-design` and its template.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-5",
+              "name": "phased-delivery",
+              "text": "Added Test levels, Negative cases, and Reliability rows to `phased-delivery` plan readiness.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-6",
+              "name": null,
+              "text": "Replaced the portal's amber accent with green. Recolored the brand icon and favicons to match.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-7",
+              "name": null,
+              "text": "Moved portal surfaces to a neutral slate scale in light mode and neutral grays in dark mode.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-8",
+              "name": null,
+              "text": "Limited green to the hero headline, the active filter, focus rings, and the workflow start buttons.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-9",
+              "name": null,
+              "text": "Made the hero follow the page theme. The light theme no longer has a black hero.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-10",
+              "name": null,
+              "text": "Showed category colors only on category icons. Category labels are now gray sentence case.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-11",
+              "name": null,
+              "text": "Set heading weights to 600, set card corners to 8 pixels, and removed the hover lift from task cards.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-12",
+              "name": null,
+              "text": "Added an install terminal with Cursor, Claude Code, and Codex tabs and a Copy button to the hero. Phones do not show it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-changed-13",
+              "name": null,
+              "text": "Showed the setup commands as terminal blocks with a Copy button.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-v1-3-0-fixed-1",
+              "name": "pr-review",
+              "text": "`pr-review` reviews a named branch with `git diff <base>...<branch>`, so the branch does not need to be checked out. It skips `git fetch` when the repository has no remote. Tier signals use the same diff range.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-3-0-fixed-2",
+              "name": "pr-review",
+              "text": "`pr-review` auto-tier treats only a contract that code outside the repository or package depends on as a public-contract hot path. A changed export that only the same application imports now gets the standard tier, not deep.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.2.0",
+      "version": "1.2.0",
+      "released": "2026-11-10",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 43,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-2-0-changed-1",
+              "name": null,
+              "text": "Reviewed every skill, workflow, command, and shared contract for size, clarity, and coverage.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-2",
+              "name": null,
+              "text": "Moved procedures that existed only in commands into skills. Commands now point to their skill.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-3",
+              "name": null,
+              "text": "Removed repeated rules. Each rule now has one owner file.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-4",
+              "name": "scripts/build-workflow-stages.js",
+              "text": "Generated the stage tables in the product-learning, tech-debt, and system-design workflows from the catalog with `scripts/build-workflow-stages.js`. `check-catalog.sh` fails when a table does not match.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-5",
+              "name": "pr-review",
+              "text": "Moved the review trigger invariants to `pr-review` `references/triggers.md`. `review-on-open`, `review-queue`, and `phase-gate` now point to it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-6",
+              "name": null,
+              "text": "Fixed contradictions in bug-to-fix, cover, simplify, ship-it, retrofit, phase-context-workflow, and phase-gate.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-7",
+              "name": "pr-review",
+              "text": "Made `pr-review` write a head-commit marker in the posted summary. `review-on-open` and `review-queue` use it to stop duplicate posts.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-8",
+              "name": "--intent",
+              "text": "Added `--intent` to `pr-review` and `phase-gate` for an acceptance coverage table.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-9",
+              "name": "pr-review",
+              "text": "Made the `pr-review` token footer opt-in with `--benchmark`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-10",
+              "name": "phase-gate",
+              "text": "Made `phase-gate` solo mode merge only on `APPROVE`, re-review after each fix commit, and fix through `pr-improve`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-11",
+              "name": "crap-analysis",
+              "text": "Made `crap-analysis` load config from the base branch and include committed and untracked changes.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-12",
+              "name": "crap-analysis",
+              "text": "Added a `crap-analysis` `review` operation with fixed verdicts, and `verify --changed`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-13",
+              "name": "code-quality-gate",
+              "text": "Made `code-quality-gate` run `crap-analysis` when the base commit has `.crap-analysis.json`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-14",
+              "name": "execution-schema.md",
+              "text": "Split the execution JSON schema into `execution-schema.md`, loaded only for JSON exchange.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-15",
+              "name": "security-checklist.md",
+              "text": "Added the shared `security-checklist.md` contract for `security-audit` and `pr-review`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-16",
+              "name": "ticket-sync",
+              "text": "Made `ticket-sync` keep unmapped ticket fields in the issue body.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-17",
+              "name": "/workflow-router",
+              "text": "Added missing rows to `/workflow-router` and the README indexes.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-18",
+              "name": "use-effect-killer",
+              "text": "Added the `use-effect-killer` skill (MIT, from victor36max/use-effect-killer) to `react-quality`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-19",
+              "name": "shared/contracts/scripts/react-rule-scan.py",
+              "text": "Added the React rule scan (`shared/contracts/scripts/react-rule-scan.py`). It lists the specialist rules that changed lines trigger.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-20",
+              "name": "pr-review",
+              "text": "Made `pr-review`, `code-quality-gate`, `simplify`, and `phased-delivery` run the React rule scan and record each listed rule.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-21",
+              "name": "rule-routing.md",
+              "text": "Generated each Vercel skill's `rule-routing.md` from a new `rule-index.json`, with one trigger line per rule.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-22",
+              "name": "security-checklist.md",
+              "text": "Added the Next.js Server Action authentication rule to `security-checklist.md`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-23",
+              "name": "react-acceptance.md",
+              "text": "Added the `react-acceptance.md` contract. It sets React finding severity and maps hooks lint rules for ESLint, Biome, and Oxlint.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-24",
+              "name": "rule-routing.md",
+              "text": "Added the upstream fix summary to each Vercel rule in `rule-routing.md`, ordered by upstream priority.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-25",
+              "name": "vercel-react-native-skills",
+              "text": "Added `vercel-react-native-skills` (36 rules) and `vercel-react-view-transitions` from Vercel Labs at `1a2c79d`. `react-quality` now includes view transitions.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-26",
+              "name": "vercel-web-interface-guidelines",
+              "text": "Added `vercel-web-interface-guidelines` with the guideline list pinned at `434b7f9`, so reviews work offline. `react-quality` includes it, and the React rule scan now also reads `.css` and `.scss` files.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-27",
+              "name": "docs-writing.md",
+              "text": "Added `docs-writing.md`, adapted from the Vercel Labs Writing Guidelines with ASD-STE100 precedence, and AI-writing patterns in `human-readable-output.md`. `pr-review` checks documentation changes against it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-28",
+              "name": "simple-english",
+              "text": "Added the `simple-english` skill (MIT, AminBlg/SimpleEnglish 2.1.2 at `300432a`) as the base for all ASD-STE100 output. A Toolbelt override keeps bold for quick emphasis in replies. Every pack that installs the output contract now depends on it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-29",
+              "name": "writing-whip",
+              "text": "Added the `writing-whip` skill and the tropes.fyi trope catalog (CC BY 4.0, Ossama Chaib). `simple-english` depends on it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-30",
+              "name": "human-readable-output.md",
+              "text": "Added one \"Writing precedence\" section to `human-readable-output.md` with the order between writing sources and each known conflict. `scripts/check-writing-rules.py` pins the imported writing text and lints the Toolbelt's own writing files.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-31",
+              "name": "pr-review --repost",
+              "text": "Added `pr-review --repost`, so `phase-gate --rereview` can post a second review on the same head commit. `pr-review --show-nits` for `code-quality-gate`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-32",
+              "name": "--comment",
+              "text": "Defined one posting confirmation rule: a `--comment` flag from a caller skill, CI job, worker, or poller counts as confirmed.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-33",
+              "name": "pr-review",
+              "text": "Made the `pr-review` security facet label unknown reachability instead of dropping the finding.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-34",
+              "name": "phase-gate",
+              "text": "Made `phase-gate` solo mode count fix rounds across the whole loop, with a total of 2 by default.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-35",
+              "name": "security-audit --active-scope",
+              "text": "Defined `security-audit --active-scope`. Made `bug-to-fix --diagnose` allow writes only to the investigation file. Made `bug-to-fix` the owner of the bug regression test.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-36",
+              "name": "/implementation-plan",
+              "text": "Made `/implementation-plan` an alias for `/dev-plan`, and stated the difference between `/dev-phase-review` and `/dev-pr-review`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-37",
+              "name": "judgment_rules",
+              "text": "Made the React rule scan print `judgment_rules`, so agents no longer read every `rule-routing.md`. `typescript-react-baseline.md` owns the scan procedure.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-38",
+              "name": "vercel-react-view-transitions",
+              "text": "Moved the long `vercel-react-view-transitions` pattern sections into references, and added a short review checklist for scan hits.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-39",
+              "name": "human-readable-output.md",
+              "text": "Made skills read `human-readable-output.md` once per session. The writing precedence now states that writing rules never limit tool calls, tests, or verification.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-40",
+              "name": "human-readable-output.md",
+              "text": "Made `human-readable-output.md` the complete everyday writing rule set: the ASD-STE100 reply and document rules, a short AI-trope table, and the format rules, with each known conflict settled. Agents read `simple-english` and `writing-whip` only for Strict mode, STE checks, rewrite patterns, and full trope reviews. This removes about 2,000 words from each session.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-41",
+              "name": "writing-whip",
+              "text": "Made each writing pack install only its own skill. A `writing-whip`-only install is valid because the output contract no longer needs `simple-english`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-42",
+              "name": "${CLAUDE_PLUGIN_ROOT}",
+              "text": "Added a \"Toolbelt paths\" line to each SKILL.md. In a Claude Code plugin, `${CLAUDE_PLUGIN_ROOT}` resolves `shared/`, `skills/`, `templates/`, and `workflows/` paths. On other plugin hosts, the agent uses the nearest folder that contains `shared/contracts/`. The `.atb/` installer removes the line, and `check-skill-shape.sh` requires it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-2-0-changed-43",
+              "name": "README.md",
+              "text": "Removed duplicate skill lists from `README.md`, `commands/README.md`, and the wiki. Thinned the `crap-analysis`, `role-review`, and `auto-agent-plan` commands.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.1.9",
+      "version": "1.1.9",
+      "released": "2026-11-08",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 4,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-1-9-changed-1",
+              "name": null,
+              "text": "Replaced workflow stage cards with a numbered vertical timeline.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-9-changed-2",
+              "name": null,
+              "text": "Moved small step numbers to the far left on a connecting line.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-9-changed-3",
+              "name": null,
+              "text": "Placed each skill output and example prompt beside its stage description.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-9-changed-4",
+              "name": null,
+              "text": "Showed handoff links only for branches and exits that the timeline does not already show.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.1.8",
+      "version": "1.1.8",
+      "released": "2026-11-08",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 3,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-1-8-changed-1",
+              "name": null,
+              "text": "Moved workflow step numbers to the left of each stage card's category marker.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-8-changed-2",
+              "name": null,
+              "text": "Gave the skill-detail close button a neutral border, centered symbol, and one focus ring.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-8-changed-3",
+              "name": null,
+              "text": "Gave example-prompt Copy buttons a visible amber border.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.1.7",
+      "version": "1.1.7",
+      "released": "2026-11-06",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-1-7-changed-1",
+              "name": null,
+              "text": "Reduced workflow number circles to 32 pixels and their text to 16 pixels, with proportional white borders.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.1.6",
+      "version": "1.1.6",
+      "released": "2026-11-06",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-1-6-changed-1",
+              "name": null,
+              "text": "Changed workflow number badges to circles with centered numbers and thicker white borders.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.1.5",
+      "version": "1.1.5",
+      "released": "2026-11-06",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 2,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-1-5-changed-1",
+              "name": null,
+              "text": "Enlarged workflow step numbers and badges, with stronger text and border contrast.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-5-changed-2",
+              "name": null,
+              "text": "Removed leading zeros from workflow step numbers.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.1.4",
+      "version": "1.1.4",
+      "released": "2026-11-06",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 4,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-1-4-changed-1",
+              "name": null,
+              "text": "Rebuilt workflow guides as numbered stage cards with named category markers and visible skill outputs.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-4-changed-2",
+              "name": null,
+              "text": "Added a first-skill action, clearer possible handoffs, and expandable example prompts.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-4-changed-3",
+              "name": null,
+              "text": "Used wider responsive stage layouts and retained the approved neutral dark palette.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-4-changed-4",
+              "name": null,
+              "text": "Added browser coverage for workflow entry, handoff navigation, prompt expansion, and accessible stage lists.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.1.3",
+      "version": "1.1.3",
+      "released": "2026-11-06",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 2,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-1-3-changed-1",
+              "name": null,
+              "text": "Darkened task cards to charcoal gray and used soft black for the navigation header and hero.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-3-changed-2",
+              "name": null,
+              "text": "Changed the dark-theme library background, raised surfaces, and borders to neutral grays.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-v1-1-3-fixed-1",
+              "name": "/workflow-router",
+              "text": "Restored the `/workflow-router` table header so that the new routing rows render.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-3-fixed-2",
+              "name": null,
+              "text": "Aligned the deep PR review coverage step with the orchestrator-owned acceptance-criteria table.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-3-fixed-3",
+              "name": null,
+              "text": "Added the product learning workflow to the selected research synthesis and outcome review installs.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-3-fixed-4",
+              "name": null,
+              "text": "Updated the installation guide to 33 skills.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.1.2",
+      "version": "1.1.2",
+      "released": "2026-11-06",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 2,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-1-2-changed-1",
+              "name": null,
+              "text": "Raised dark-theme task cards onto a lighter neutral gray surface with clearer borders and a distinct hover state.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-2-changed-2",
+              "name": null,
+              "text": "Kept light-theme task surfaces white and retained the existing category markers and action colors.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.1.1",
+      "version": "1.1.1",
+      "released": "2026-11-06",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 5,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-1-1-changed-1",
+              "name": null,
+              "text": "Grouped task shortcuts into exploration/planning and improvement/verification rows.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-1-changed-2",
+              "name": null,
+              "text": "Replaced broad category-colored surfaces with neutral cards and explicit category labels.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-1-changed-3",
+              "name": null,
+              "text": "Reserved amber for actions, selection, and branding. Technical improvement now uses green category markers.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-1-changed-4",
+              "name": null,
+              "text": "Balanced workflow choices into three desktop columns and reduced repeated card emphasis.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-1-changed-5",
+              "name": null,
+              "text": "Recorded a Mobbin reference comparison and checked both themes at desktop and mobile sizes.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.1.0",
+      "version": "1.1.0",
+      "released": "2026-11-06",
+      "intro": "",
+      "counts": {
+        "added": 4,
+        "changed": 3,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-v1-1-0-added-1",
+              "name": null,
+              "text": "Added research synthesis, product outcome review, technical debt discovery, and system design skills. The standard plugin now contains 33 skills.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-0-added-2",
+              "name": "/plan-review",
+              "text": "Added five compatibility commands, including `/plan-review`, with templates and installer support.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-0-added-3",
+              "name": null,
+              "text": "Added shared evidence and product measurement rules, plus product learning, technical health, design-security, and retrospective workflow guides.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-0-added-4",
+              "name": null,
+              "text": "Added behavioral evaluation fixtures for research, outcomes, design, planning, and debt discovery.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-1-0-changed-1",
+              "name": null,
+              "text": "Added plan-readiness review, decision capture, requirement coverage, integration checks, and evidence freshness to existing delivery workflows.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-0-changed-2",
+              "name": null,
+              "text": "Connected system design, threat requirements, control status, and implementation verification.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-0-changed-3",
+              "name": null,
+              "text": "Updated the portal with six workflow guides, new task shortcuts, and the four new skills.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-v1-1-0-fixed-1",
+              "name": null,
+              "text": "Corrected technical assessment discovery text to describe one supplied item.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-0-fixed-2",
+              "name": null,
+              "text": "Required supplied acceptance criteria at every PR review depth.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-0-fixed-3",
+              "name": null,
+              "text": "Preserved intended assertions during regression falsification and required meaningful behavioral failure evidence.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-0-fixed-4",
+              "name": null,
+              "text": "Replaced universal release thresholds with project baselines, observation limits, and agreed response criteria.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-1-0-fixed-5",
+              "name": null,
+              "text": "Distinguished local static source analysis from active security testing and source uploads.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.0.1",
+      "version": "1.0.1",
+      "released": "2026-11-06",
+      "intro": "",
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-v1-0-1-fixed-1",
+              "name": null,
+              "text": "Fixed catalog validation in fresh checkouts. Local Cursor rules and ignored maintainer research directories are optional.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-1-fixed-2",
+              "name": null,
+              "text": "Added checks for absent and present optional paths. Required repository files must still exist.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v1.0.0",
+      "version": "1.0.0",
+      "released": "2026-11-06",
+      "intro": "",
+      "counts": {
+        "added": 6,
+        "changed": 4,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-v1-0-0-added-1",
+              "name": "main",
+              "text": "Added GitHub Pages publication after stable version increases on `main`. Package and browser checks must pass before publication.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-added-2",
+              "name": null,
+              "text": "Replaced the portal's AT initials with the command buckle brand icon. Added SVG and 16, 32, and 48-pixel PNG favicons.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-added-3",
+              "name": null,
+              "text": "Added native skills plugins for Cursor, Claude Code, and Codex, with 29 shared skills and a separate optional Auto Agent package.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-added-4",
+              "name": null,
+              "text": "Added an offline portal with search, category guidance, task shortcuts, expected results, workflows, and host setup instructions.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-added-5",
+              "name": null,
+              "text": "Added desktop and mobile browser checks, automated accessibility scans, and deterministic catalog and portal builds.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-added-6",
+              "name": null,
+              "text": "Added repository contribution guidance with evidence checkpoints and checks for changed conventions.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-0-0-changed-1",
+              "name": "dev-lite-workflow",
+              "text": "Replaced the `dev-lite-workflow` skill with `phased-delivery`. Each supplied ticket maps to one phase and one pull request.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-changed-2",
+              "name": "shape-up",
+              "text": "Expanded `shape-up` to compare product requests with current behavior before shaping implementation work.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-changed-3",
+              "name": null,
+              "text": "Updated review, testing, security, and handoff guidance. Added shared output rules and refreshed upstream provenance records.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-changed-4",
+              "name": null,
+              "text": "Applied the selected portal design with a charcoal header, slate surfaces, distinct category icons, highlighted results, and amber actions.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Breaking changes",
+          "entries": [
+            {
+              "id": "change-v1-0-0-breaking-changes-1",
+              "name": null,
+              "text": "Removed the duplicate project lifecycle pack. Target repositories own their delivery forms, approval gates, and controlled records.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-breaking-changes-2",
+              "name": "ai-feature-delivery",
+              "text": "Retired the `ai-feature-delivery` pack selector and `--rules full` mode. Both return migration guidance before writing files.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-breaking-changes-3",
+              "name": null,
+              "text": "Native plugins expose skills by default. Commands, rules, hooks, and unattended Auto Agent skills require their applicable optional installation paths.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Upgrade notes",
+          "entries": [
+            {
+              "id": "change-v1-0-0-upgrade-notes-1",
+              "name": null,
+              "text": "Read the migration guide before updating an existing project. Installed legacy files are not removed automatically.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-upgrade-notes-2",
+              "name": "phased-delivery",
+              "text": "Use `phased-delivery` for new delivery work. The `dev-lite-workflow` installer selector remains a compatibility alias.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-upgrade-notes-3",
+              "name": "--dry-run",
+              "text": "Preview project installation changes with `--dry-run`. Preserve project-owned command adapters and instruction files.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-0-0-upgrade-notes-4",
+              "name": "1.0.0",
+              "text": "All six plugin manifests and the Claude marketplace entries use version `1.0.0`.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v0.2.0",
+      "version": "0.2.0",
+      "released": "2026-07-07",
+      "intro": "New CRAP-analysis pack, a `/pr-review-init` config generator, and Claude Code `CLAUDE.md` pointer support in the installer.",
+      "counts": {
+        "added": 3,
+        "changed": 2,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-v0-2-0-added-1",
+              "name": "crap-analysis",
+              "text": "Added the `crap-analysis` pack: a skill plus `/do-crap-analysis`, `/crap-config`, and `/crap-refactor` commands for wizard-driven config, deterministic complexity/coverage scoring, review, and opt-in refactors, with a config template and reference docs.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-2-0-added-2",
+              "name": "/pr-review-init",
+              "text": "Added the `/pr-review-init` command to the `pr-review` pack: drafts a `.pr-review.md` repo config from repository evidence instead of starting from a blank template.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-2-0-added-3",
+              "name": "CLAUDE.md",
+              "text": "Added a `CLAUDE.md` pointer block to `claude`-harness installs so Claude Code picks up the installed toolbelt the same way `AGENTS.md` serves other harnesses.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v0-2-0-changed-1",
+              "name": "pr-review",
+              "text": "Tuned `pr-review` auto-tier selection and `phase-gate` mode guidance for phase-sized PRs, and added an output footer that nudges toward `/pr-review-init` when a repo has no review config.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-2-0-changed-2",
+              "name": null,
+              "text": "Updated README, wiki (Installation, Code-Review, new Utilities page), and tutorial docs to cover the new pack, command, and install behavior.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Upgrade / deploy notes",
+          "entries": [
+            {
+              "id": "change-v0-2-0-upgrade-deploy-notes-1",
+              "name": null,
+              "text": "No migrations or runtime services are required.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-2-0-upgrade-deploy-notes-2",
+              "name": "./install.sh --harness <cursor|claude|codex|all> <pack ...|all> <target-folder>",
+              "text": "Rerun `./install.sh --harness <cursor|claude|codex|all> <pack ...|all> <target-folder>` in target projects to pick up the new pack and the `CLAUDE.md` pointer block.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Rollback",
+          "entries": [
+            {
+              "id": "change-v0-2-0-rollback-1",
+              "name": null,
+              "text": "Revert the release commit and retag from the prior known-good commit if the changelog or release metadata is wrong.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-2-0-rollback-2",
+              "name": "v0.1.0",
+              "text": "For installed target projects, rerun the installer from `v0.1.0` with `--force` if release files were already copied out.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v0.1.0",
+      "version": "0.1.0",
+      "released": "2026-07-02",
+      "intro": "First public release of `agent-toolbelt`: reusable commands, skills, workflows, templates, and installer packs for AI-assisted software delivery.",
+      "counts": {
+        "added": 5,
+        "changed": 3,
+        "removed": 0
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-v0-1-0-added-1",
+              "name": "install.sh",
+              "text": "Added the unified `install.sh` entry point with explicit harness selection for Cursor, Claude Code, Codex-style skills, or all harnesses.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-1-0-added-2",
+              "name": null,
+              "text": "Added installable packs for feature delivery, bug diagnosis, PR review, review triggers, test coverage, simplification, release readiness, handoff, worktree isolation, ticket sync, and backlog assessment.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-1-0-added-3",
+              "name": ".atb/",
+              "text": "Added hidden `.atb/` shared artifact layout so installed templates, workflows, examples, skills, and shared contracts avoid top-level project clutter.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-1-0-added-4",
+              "name": "AGENTS.md",
+              "text": "Added Cursor rule modes, `AGENTS.md` workflow pointers, polyrepo `--sweep` installs, and private Cursor plugin build support.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-1-0-added-5",
+              "name": null,
+              "text": "Added user-facing docs for installation, workflows, code review utilities, tutorial usage, command mapping, release versioning, and installer safety.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v0-1-0-changed-1",
+              "name": null,
+              "text": "Reworked earlier per-pack installers into the current single installer model.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-1-0-changed-2",
+              "name": null,
+              "text": "Clarified README entry points and wiki navigation around install paths, packs, and when to use each workflow.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-1-0-changed-3",
+              "name": ".atb/",
+              "text": "Namespaced shared contracts under `.atb/` for installed projects.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-v0-1-0-fixed-1",
+              "name": null,
+              "text": "Hardened installer behavior around harness gating, pack reachability, AGENTS.md regeneration, and doc/update guardrails.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-1-0-fixed-2",
+              "name": null,
+              "text": "Improved skill metadata and packaging consistency so hosts can discover installed skills more predictably.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Security",
+          "entries": [
+            {
+              "id": "change-v0-1-0-security-1",
+              "name": null,
+              "text": "Added project safety guidance to keep private notes, credentials, customer data, cloned repositories, and scratch files out of the public toolbelt repo.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Upgrade / deploy notes",
+          "entries": [
+            {
+              "id": "change-v0-1-0-upgrade-deploy-notes-1",
+              "name": null,
+              "text": "No migrations or runtime services are required.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-1-0-upgrade-deploy-notes-2",
+              "name": "./install.sh --harness <cursor|claude|codex|all> <pack ...|all> <target-folder>",
+              "text": "Install by running `./install.sh --harness <cursor|claude|codex|all> <pack ...|all> <target-folder>`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-1-0-upgrade-deploy-notes-3",
+              "name": "./install.sh --list",
+              "text": "Use `./install.sh --list` to confirm available packs before installing.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Rollback",
+          "entries": [
+            {
+              "id": "change-v0-1-0-rollback-1",
+              "name": null,
+              "text": "Revert the release commit and retag from the prior known-good commit if the changelog or release metadata is wrong.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v0-1-0-rollback-2",
+              "name": "--force",
+              "text": "For installed target projects, rerun the installer from the prior known-good repository revision with `--force` if release files were already copied out.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "skill_marks": {
+    "handoff": {
+      "word": "new",
+      "entry": "change-unreleased-added-2"
+    },
+    "ship-it": {
+      "word": "changed",
+      "entry": "change-unreleased-added-5"
+    },
+    "system-design": {
+      "word": "changed",
+      "entry": "change-unreleased-added-7"
+    },
+    "screenshot-to-code": {
+      "word": "new",
+      "entry": "change-unreleased-added-13"
+    },
+    "security-audit": {
+      "word": "changed",
+      "entry": "change-unreleased-added-14"
+    },
+    "pr-review": {
+      "word": "changed",
+      "entry": "change-unreleased-added-20"
+    },
+    "phased-delivery": {
+      "word": "changed",
+      "entry": "change-unreleased-added-21"
+    },
+    "click-path-audit": {
+      "word": "changed",
+      "entry": "change-unreleased-added-22"
+    },
+    "cover": {
+      "word": "changed",
+      "entry": "change-unreleased-added-23"
+    },
+    "vet-package": {
+      "word": "new",
+      "entry": "change-unreleased-added-24"
+    },
+    "simplify-code": {
+      "word": "changed",
+      "entry": "change-unreleased-added-26"
+    },
+    "doc-drift": {
+      "word": "changed",
+      "entry": "change-unreleased-added-27"
+    },
+    "toolsmith": {
+      "word": "new",
+      "entry": "change-unreleased-added-28"
+    },
+    "experiment-loop": {
+      "word": "changed",
+      "entry": "change-unreleased-added-32"
+    },
+    "phase-context-workflow": {
+      "word": "changed",
+      "entry": "change-unreleased-fixed-1"
+    }
+  }
 };

@@ -30,8 +30,20 @@ A good handoff stops the next session from repeating known work and dead ends.
 - **Save it in the right place.** When `phase-context-workflow` owns the handoff,
   save it to that skill's phase handoff path. Otherwise, write a unique file in
   the OS temporary directory (`$TMPDIR`, else `/tmp` on Unix, and `%TEMP%` on
-  Windows). Use the host's temporary-file API when available. Report the exact
-  saved path so the next session can find it.
+  Windows). Use the host's temporary-file API when available.
+- **Write the fixed file too.** Also write the handoff to the one fixed file of the repository,
+  `~/.agent-handoffs/<slug>.md`. Run
+  `python3 skills/handoff/scripts/handoff_path.py <project folder>` to get its path, and create its
+  folder if the folder is missing. The first two lines of this file are `written: <ISO time with zone>`
+  (for example from `date -u +%Y-%m-%dT%H:%M:%SZ`) and `commit: <full SHA>` (from
+  `git rev-parse --verify 'HEAD^{commit}'`, run in the project folder). Check that this command succeeds
+  before writing the fixed file. If HEAD cannot resolve to a commit, such as in a repository with
+  no commits, keep the ordinary handoff, do not create or replace the fixed file, and report why
+  the fixed copy was not written. Never use a failed command's output as the SHA.
+  The same handoff text follows them. A new handoff replaces the file. All worktrees of a repository
+  share it, and a session start hook can read it. If the folder is outside a Git repository (exit 1),
+  write no fixed file and say so. If the script fails in another way, write no fixed file and report
+  its message.
 
 ## Steps
 
@@ -53,7 +65,8 @@ Include relevant lesson candidates in the handoff or authorized project knowledg
 4. **Record verification**: the commands run, their outcomes, and checks still needed. If the
    underlying code changes after a check, mark that result stale.
 5. **List suggested next skills/commands** for the next session to invoke, and any blockers.
-6. **Save the handoff** by the Rules and report its path.
+6. **Save the handoff** and the fixed file by the Rules. Report the ordinary handoff path and
+   either the fixed file path or why the fixed copy was not written.
 
 ## Resume protocol (for whoever picks it up)
 
@@ -61,4 +74,4 @@ Read the durable state file first (its `status` / Current State), then the hando
 what has been ruled out. Reconcile the recorded state as `shared/contracts/references/execution.md`
 says before you rely on it. Continue from the next action without re-litigating eliminated paths.
 
-The work is complete when the saved handoff contains each Steps item and you have reported its path.
+The work is complete when the saved handoff contains each Steps item and you have reported both paths, or why there is no fixed file.

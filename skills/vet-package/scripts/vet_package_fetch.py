@@ -15,6 +15,7 @@ from vet_package_common import (
     MAX_PACKAGE_FILES,
     clean,
 )
+from vet_package_run import start, stop
 
 # ---- The package copy ---------------------------------------------------------
 
@@ -139,29 +140,20 @@ def check_git_source(source):
     raise InputError("a repository must be an https address, an ssh address, or a local folder")
 
 
-def git_env():
-    """Pass only runtime paths, locale, and the SSH agent socket to Git."""
-    allowed = ("PATH", "HOME", "TMPDIR", "LANG", "SSH_AUTH_SOCK")
-    env = {key: os.environ[key] for key in allowed if key in os.environ}
-    env.update(
-        GIT_CONFIG_GLOBAL=os.devnull,
-        GIT_CONFIG_NOSYSTEM="1",
-        GIT_TERMINAL_PROMPT="0",
-        GIT_ALLOW_PROTOCOL="https:ssh:file",
-        GIT_SSH_COMMAND="ssh -oBatchMode=yes",
-    )
-    return env
-
-
-def git(git_dir, *args, data=None):
-    command = ["git", "-c", f"core.hooksPath={os.devnull}", f"--git-dir={git_dir}", *args]
+def git(git_dir, *args):
+    command = ["-c", f"core.hooksPath={os.devnull}", f"--git-dir={git_dir}", *args]
     try:
-        result = subprocess.run(command, input=data, capture_output=True, env=git_env(), check=False, timeout=600)
+        with start("git", command, git_dir.parent, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                   stderr=subprocess.PIPE) as process:
+            try:
+                stdout, stderr = process.communicate(timeout=600)
+            finally:
+                stop(process)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise InputError(f"git did not run: {exc}") from exc
-    if result.returncode != 0:
-        raise InputError(f"git {args[0]} failed: {clean(result.stderr.decode('utf-8', 'replace'), 400)}")
-    return result.stdout
+    if process.returncode != 0:
+        raise InputError(f"git {args[0]} failed: {clean(stderr.decode('utf-8', 'replace'), 400)}")
+    return stdout
 
 
 def copy_commit(source, commit, git_dir, package):
@@ -187,20 +179,22 @@ def copy_commit(source, commit, git_dir, package):
             package.skip(path, "symlink, not followed")
         else:
             entries.append((path, mode, oid))
-    command = ["git", f"--git-dir={git_dir}", "cat-file", "--batch"]
+    command = [f"--git-dir={git_dir}", "cat-file", "--batch"]
     with tempfile.TemporaryFile() as requests:
         requests.write("".join(f"{oid}\n" for _, _, oid in entries).encode())
         requests.seek(0)
-        with subprocess.Popen(command, stdin=requests, stdout=subprocess.PIPE, env=git_env()) as process:
-            for path, mode, oid in entries:
-                header = process.stdout.readline().split()
-                if len(header) != 3 or header[0].decode() != oid:
-                    process.kill()
-                    raise InputError("git cat-file did not return each file")
-                blob = BlobReader(process.stdout, int(header[2]))
-                package.add(path, blob, mode == "100755")
-                blob.drain()
-                process.stdout.read(1)
+        with start("git", command, git_dir.parent, stdin=requests, stdout=subprocess.PIPE) as process:
+            try:
+                for path, mode, oid in entries:
+                    header = process.stdout.readline().split()
+                    if len(header) != 3 or header[0].decode() != oid:
+                        raise InputError("git cat-file did not return each file")
+                    blob = BlobReader(process.stdout, int(header[2]))
+                    package.add(path, blob, mode == "100755")
+                    blob.drain()
+                    process.stdout.read(1)
+            finally:
+                stop(process)
 
 
 class BlobReader:

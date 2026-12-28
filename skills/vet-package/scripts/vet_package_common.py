@@ -39,7 +39,6 @@ SPLIT_PATTERN = "Incomplete referenced artifact analysis"
 HIGH = ("HIGH", "CRITICAL")
 VERDICTS = ("APPROVE", "CAUTION", "REJECT")
 SENDS = ("yes", "no sign found", "unknown")
-ENV_ALLOWED = ("PATH", "HOME", "TMPDIR", "LANG", "SKILLSPECTOR_OSV_DB_PATH")
 
 
 class InputError(Exception):

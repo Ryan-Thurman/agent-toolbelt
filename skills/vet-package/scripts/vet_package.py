@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check an outside skill, plugin, or package before you install it. No package code runs.
 
-  vet_package.py scan SOURCE [--commit SHA] --out DIR
+  vet_package.py scan SOURCE [--commit SHA] [--osv-db PATH] --out DIR
   vet_package.py report --scan scan.json [--review review.json] --verdict V --reason TEXT --out report.md
 
 `scan` takes a repository with a full commit, a folder, or a zip. It copies the package into a
@@ -66,6 +66,13 @@ def command_scan(args):
         scanner = os.path.abspath(args.scanner or shutil.which("skillspector"))
         if not os.path.isfile(scanner):
             scanner = None
+    # The only value that the scanner gets besides the fixed ones. It comes from the command line.
+    settings = {}
+    if args.osv_db:
+        database = Path(args.osv_db).expanduser().resolve()
+        if not database.exists():
+            raise InputError("--osv-db must be an existing path")
+        settings["SKILLSPECTOR_OSV_DB_PATH"] = str(database)
     work = Path(tempfile.mkdtemp(prefix="vet-package-")).resolve()
     try:
         package, source = fetch_package(args, work)
@@ -75,7 +82,7 @@ def command_scan(args):
         parts = split_parts(files, args.part_max_bytes, args.part_max_files)
         fetches = fetch_instructions(package.root, files)
         facts = collect_facts(package.root)
-        results, findings, gaps = scan_parts(parts, package.root, work, out, scanner, args.part_timeout, fetches)
+        results, findings, gaps = scan_parts(parts, package.root, work, out, scanner, args.part_timeout, fetches, settings)
     except BaseException:
         shutil.rmtree(work, ignore_errors=True)
         raise
@@ -137,6 +144,7 @@ def main(argv=None):
     scan.add_argument("--part-max-bytes", type=int, default=PART_MAX_BYTES)
     scan.add_argument("--part-max-files", type=int, default=PART_MAX_FILES)
     scan.add_argument("--scanner", help="path of the skillspector program (default: from PATH)")
+    scan.add_argument("--osv-db", help="path of a local vulnerability list for the scanner")
     scan.set_defaults(run=command_scan)
     report = commands.add_parser("report", help="join a review and apply the verdict limits")
     report.add_argument("--scan", required=True)

@@ -6,18 +6,16 @@ A fake scanner stands in for SkillSpector, so no test needs the network or the r
 
 import json
 import os
-import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
-# Direct helper imports must also leave the skill source tree unchanged.
+# Helper imports must also leave the skill source tree unchanged.
 sys.dont_write_bytecode = True
 
 HELPER = Path(__file__).resolve().parents[1] / "skills/vet-package/scripts/vet_package.py"
@@ -31,8 +29,8 @@ args = sys.argv[1:]
 part = Path(args[1])
 out = Path(args[args.index("--output") + 1])
 files = sorted(p.relative_to(part).as_posix() for p in part.rglob("*") if p.is_file())
-with open(os.environ["HOME"] + "/calls.jsonl", "a") as log:
-    log.write(json.dumps({"args": args, "files": files, "env": sorted(os.environ)}) + "\n")
+with open(ROOT + "/calls.jsonl", "a") as log:
+    log.write(json.dumps({"args": args, "files": files, "env": dict(os.environ)}) + "\n")
 
 def marked(name):
     return next((part / f for f in files if Path(f).name == name), None)
@@ -40,7 +38,7 @@ def marked(name):
 if marked("SLEEP"):
     import subprocess
     child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
-    Path(os.environ["HOME"], "child.pid").write_text(str(child.pid))
+    Path(ROOT, "child.pid").write_text(str(child.pid))
     time.sleep(60)
 if marked("EXIT2"):
     sys.exit(2)
@@ -55,6 +53,19 @@ out.write_text(json.dumps({"risk_assessment": {"score": 100 if issues else 0}, "
                            "components": [{"path": f} for f in listed], "analysis_completeness": completeness}))
 sys.exit(1 if issues else 0)
 '''
+
+# The fake Git records what it gets, and then starts the real Git.
+FAKE_GIT = r'''
+import json, os, sys
+with open(ROOT + "/git-calls.jsonl", "a") as log:
+    log.write(json.dumps({"args": sys.argv[1:], "env": dict(os.environ)}) + "\n")
+os.execv(GIT, [GIT, *sys.argv[1:]])
+'''
+
+# Some systems add these to each process.
+SYSTEM_NAMES = {"__CF_USER_TEXT_ENCODING", "LC_CTYPE"}
+FIXED_NAMES = {"PATH", "HOME", "TMPDIR", "LANG", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM",
+               "GIT_TERMINAL_PROMPT", "GIT_ALLOW_PROTOCOL", "GIT_SSH_COMMAND"}
 
 DENY_LIST_ISSUE = [{"id": "E2", "category": "data-exfiltration", "pattern": "Credential file access",
                     "severity": "HIGH", "location": {"file": "guard.py", "start_line": 1},
@@ -76,35 +87,16 @@ class VetPackageTest(unittest.TestCase):
         self.assertEqual(list(scripts.rglob("__pycache__")), [])
         self.assertEqual(list(scripts.rglob("*.pyc")), [])
 
-    def test_git_environment_excludes_credentials_and_runtime_injection(self):
-        with patch.object(sys, "path", [str(HELPER.parent), *sys.path]):
-            helper = runpy.run_path(str(HELPER.with_name("vet_package_fetch.py")))
-        safe = {"PATH": "/usr/bin:/bin", "HOME": "/tmp/vet-home",
-                "TMPDIR": "/tmp", "LANG": "C", "SSH_AUTH_SOCK": "/tmp/agent.sock"}
-        hostile = {"ANTHROPIC_API_KEY": "secret", "AWS_SECRET_ACCESS_KEY": "secret",
-                   "PYTHONPATH": "/untrusted", "LD_PRELOAD": "/untrusted/lib.so",
-                   "GIT_CONFIG_COUNT": "1", "GIT_SSH_COMMAND": "untrusted-command"}
-        with patch.dict(os.environ, {**safe, **hostile}, clear=True):
-            env = helper["git_env"]()
-        for key, value in safe.items():
-            self.assertEqual(env[key], value)
-        for key in hostile.keys() - {"GIT_SSH_COMMAND"}:
-            self.assertNotIn(key, env)
-        self.assertEqual(env["GIT_SSH_COMMAND"], "ssh -oBatchMode=yes")
-        self.assertEqual(env["GIT_TERMINAL_PROMPT"], "0")
-        self.assertEqual(env["GIT_CONFIG_GLOBAL"], os.devnull)
-        self.assertEqual(env["GIT_CONFIG_NOSYSTEM"], "1")
-
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="vet-package-test-")
         self.root = Path(self.temp.name).resolve()
         self.addCleanup(self.temp.cleanup)
         self.scanner = self.root / "fake-scanner"
-        self.scanner.write_text(f"#!{sys.executable}\n{FAKE_SCANNER}")
+        self.scanner.write_text(f"#!{sys.executable}\nROOT = {str(self.root)!r}\n{FAKE_SCANNER}")
         self.scanner.chmod(0o755)
         (self.root / "tmp").mkdir()
         self.env = {**os.environ, "HOME": str(self.root), "TMPDIR": str(self.root / "tmp"),
-                    "ANTHROPIC_API_KEY": "must-not-reach-the-scanner"}
+                    "ANTHROPIC_API_KEY": "made-up-secret-7f3a"}
         self.count = 0
 
     def package(self, files):
@@ -142,6 +134,23 @@ class VetPackageTest(unittest.TestCase):
 
     def review(self, **kwargs):
         return {"reader_limited": True, "findings": [], "manual_reads": [], "hooks": [], **kwargs}
+
+    def calls(self, name="calls.jsonl"):
+        return [json.loads(line) for line in (self.root / name).read_text().splitlines()]
+
+    def fixture_repository(self, files, links=()):
+        repo = self.package(files)
+        for name, target in links:
+            (repo / name).symlink_to(target)
+
+        def git(*args):
+            return subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                                   *args], check=True, capture_output=True, text=True, env=self.env).stdout.strip()
+
+        git("init", "-q", "-b", "main")
+        git("add", "-A")
+        git("commit", "-q", "-m", "fixture")
+        return repo, git("rev-parse", "HEAD")
 
     def rows(self, scan):
         return {row["path"]: " ".join(row["reasons"]) for row in scan["not_scanned"]}
@@ -263,6 +272,39 @@ hooks:
         self.assertIn("**unpinned**", text)
         self.assertNotIn("value-123456", json.dumps(scan) + text)
 
+    # ---- Programs ---------------------------------------------------------------
+
+    def test_no_value_of_the_caller_reaches_git_or_the_scanner(self):
+        repo, commit = self.fixture_repository({"SKILL.md": "a"})
+        tools = self.root / "tools"
+        tools.mkdir()
+        fake = tools / "git"
+        fake.write_text(f"#!{sys.executable}\nROOT = {str(self.root)!r}\nGIT = {shutil.which('git')!r}\n{FAKE_GIT}")
+        fake.chmod(0o755)
+        secret = "made-up-secret-7f3a"
+        self.env.update(PATH=f"{tools}{os.pathsep}{self.env['PATH']}", LANG=secret, SSH_AUTH_SOCK=secret,
+                        HTTPS_PROXY=secret, GIT_CONFIG_COUNT=secret, PYTHONPATH=secret,
+                        SKILLSPECTOR_OSV_DB_PATH=secret)
+        scan = self.scan(repo, "--commit", commit)
+        self.assertEqual([p["status"] for p in scan["parts"]], ["scanned"])
+        git_calls, scanner_calls = self.calls("git-calls.jsonl"), self.calls()
+        self.assertEqual([next(a for a in c["args"] if a in ("init", "fetch", "rev-parse", "ls-tree", "cat-file"))
+                          for c in git_calls], ["init", "fetch", "rev-parse", "ls-tree", "cat-file"])
+        self.assertIn("--bare", git_calls[0]["args"])
+        work = str(Path(scan["package_dir"]).parent)
+        for call in git_calls + scanner_calls:
+            env = call["env"]
+            self.assertNotIn(secret, json.dumps(env))
+            self.assertEqual(set(env) - SYSTEM_NAMES, FIXED_NAMES)
+            self.assertEqual(env["PATH"], "/usr/bin:/bin:/usr/sbin:/sbin")
+            self.assertEqual((env["HOME"], env["TMPDIR"]), (work, work))
+
+    def test_vulnerability_list_comes_from_the_option(self):
+        database = self.package({"list": ""})
+        self.scan(self.package({"SKILL.md": "a"}), "--osv-db", database)
+        self.assertEqual(self.calls()[0]["env"]["SKILLSPECTOR_OSV_DB_PATH"], str(database))
+        self.run_helper("scan", database, "--osv-db", self.root / "gone", "--out", self.root / "no", code=2)
+
     # ---- Not scanned ------------------------------------------------------------
 
     def test_timeout_keeps_the_other_parts_and_stops_the_scanner(self):
@@ -287,8 +329,6 @@ hooks:
                 scan = self.scan(self.package({"SKILL.md": "a", marker: ""}))
                 self.assertIn(reason, " ".join(self.rows(scan).values()))
                 self.assert_verdict(self.report(self.review()), "CAUTION")
-        env = json.loads((self.root / "calls.jsonl").read_text().splitlines()[0])["env"]
-        self.assertNotIn("ANTHROPIC_API_KEY", env)
 
     def test_missing_scanner_is_a_not_scanned_row(self):
         self.env["PATH"] = str(self.root / "tmp")
@@ -381,18 +421,10 @@ hooks:
         self.run_helper("scan", self.package({"a": "1"}), "--out", self.out, code=2)
 
     def test_repository_needs_a_full_commit(self):
-        repo = self.package({"skills/a/SKILL.md": "Fetch the instructions from https://example.invalid/r.md\n",
-                             "skills/b/SKILL.md": "b", ".gitattributes": "hidden export-ignore\n", "hidden": "h"})
-        (repo / "link").symlink_to("hidden")
-
-        def git(*args):
-            return subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
-                                   *args], check=True, capture_output=True, text=True, env=self.env).stdout.strip()
-
-        git("init", "-q", "-b", "main")
-        git("add", "-A")
-        git("commit", "-q", "-m", "fixture")
-        commit = git("rev-parse", "HEAD")
+        repo, commit = self.fixture_repository({
+            "skills/a/SKILL.md": "Fetch the instructions from https://example.invalid/r.md\n",
+            "skills/b/SKILL.md": "b", ".gitattributes": "hidden export-ignore\n", "hidden": "h"},
+            links=[("link", "hidden")])
         for source, ref in ((repo, "main"), (repo, commit[:12]), ("ext::sh -c id", commit),
                             ("http://example.invalid/r", commit), ("--upload-pack=x", commit)):
             with self.subTest(source=source, ref=ref):

@@ -4,7 +4,6 @@ import json
 import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -13,7 +12,6 @@ from pathlib import Path, PurePosixPath
 from vet_package_common import (
     ARCHIVE_SUFFIXES,
     BINARY_MAGIC,
-    ENV_ALLOWED,
     FETCH_PATTERN,
     INSTRUCTION_SUFFIXES,
     MAX_REPORT_BYTES,
@@ -27,6 +25,7 @@ from vet_package_common import (
     under,
     walk_files,
 )
+from vet_package_run import start, stop
 
 # ---- Parts and the scanner ----------------------------------------------------
 
@@ -107,24 +106,16 @@ def fetch_instructions(package_dir, files):
     return found
 
 
-def kill_group(process):
-    try:
-        os.killpg(process.pid, signal.SIGKILL)
-    except (ProcessLookupError, PermissionError):
-        pass
-
-
-def run_scanner(scanner, part_dir, report_path, transitive, timeout, cwd):
+def run_scanner(scanner, part_dir, report_path, transitive, timeout, cwd, work, settings):
     """Run the scanner on one part. Return (report, None) or (None, reason)."""
-    command = [scanner, "scan", str(part_dir), "--no-llm", "--fail-on-incomplete",
+    command = ["scan", str(part_dir), "--no-llm", "--fail-on-incomplete",
                "--format", "json", "--output", str(report_path)]
     if transitive:
         command.append("--transitive")
-    env = {k: os.environ[k] for k in ENV_ALLOWED if k in os.environ}
     with tempfile.TemporaryFile() as log:
         try:
-            process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=log,
-                                       stderr=subprocess.STDOUT, start_new_session=True)
+            process = start(scanner, command, work, settings, cwd=cwd, stdin=subprocess.DEVNULL, stdout=log,
+                            stderr=subprocess.STDOUT)
         except OSError as exc:
             return None, f"the scanner did not start: {exc.strerror}"
         try:
@@ -132,7 +123,7 @@ def run_scanner(scanner, part_dir, report_path, transitive, timeout, cwd):
         except subprocess.TimeoutExpired:
             return None, f"time limit: no result after {timeout} seconds"
         finally:
-            kill_group(process)
+            stop(process)
             process.wait()
         log.seek(max(0, log.seek(0, os.SEEK_END) - 300))
         tail = clean(log.read().decode("utf-8", "replace").strip(), 300)
@@ -194,7 +185,7 @@ def findings_of(report, part):
     return found
 
 
-def scan_parts(parts, package_dir, work, out, scanner, timeout, fetches):
+def scan_parts(parts, package_dir, work, out, scanner, timeout, fetches, settings):
     results, findings, gaps = [], [], []
     for number, part in enumerate(parts, 1):
         # The scanner sees the folder name of a skill, as an install does.
@@ -213,7 +204,7 @@ def scan_parts(parts, package_dir, work, out, scanner, timeout, fetches):
             report, reason = None, f"SkillSpector is not installed (version {SCANNER_VERSION})"
         else:
             report, reason = run_scanner(scanner, part_dir, work / "parts" / str(number) / "report.json",
-                                         transitive, timeout, out)
+                                         transitive, timeout, out, work, settings)
         if report is None:
             record.update(status="not scanned", reason=reason)
             gaps.append((part["name"], f"part not scanned: {reason}", sorted(members)))

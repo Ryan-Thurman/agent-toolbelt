@@ -1,7 +1,7 @@
 # Installation
 
 The native cross-host plugin is the primary installation path. The repository
-root exposes 53 skills from one canonical tree. Install it from GitHub:
+root exposes 54 skills from one canonical tree. Install it from GitHub:
 
 | Host | Install | Update | Call a skill |
 |---|---|---|---|
@@ -321,7 +321,7 @@ application* in a multi-root workspace, promote those rules to **Cursor User Rul
 ## Cross-host plugin
 
 The repository root is the canonical plugin package. It contains
-one shared `skills/` tree with 53 on-demand skills, and these manifests:
+one shared `skills/` tree with 54 on-demand skills, and these manifests:
 
 | Host | Manifest | Marketplace catalog |
 |---|---|---|
@@ -344,7 +344,7 @@ scripts live under `optional/cursor-hooks/` so installing the plugin does not en
 The Claude and Codex catalogs also have an optional Auto Agent entry.
 
 Keep the root `plugin.json`. Without it, Antigravity reads the Claude Code manifest and also converts each
-file in `commands/` to a skill. That gives 121 skills in place of 53.
+file in `commands/` to a skill. That gives 122 skills in place of 54.
 
 Cursor's public marketplace requires review and a manual submission at
 `https://cursor.com/marketplace/publish`. Publishing has not been performed.
@@ -357,7 +357,7 @@ scripts/check-plugin-package.sh
 ```
 
 This check verifies the root manifests, aligned version and identity metadata,
-both catalog source paths, all 53 canonical skills, and that default plugin
+both catalog source paths, all 54 canonical skills, and that default plugin
 payloads do not include hooks or always-on rules. Claude's installed validator is
 run as part of the check. Run the repository check script from the clone rather
 than relying on an installation-specific validator path.

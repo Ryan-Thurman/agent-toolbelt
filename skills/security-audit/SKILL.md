@@ -31,9 +31,10 @@ Audit a bounded target for security risks. Default behavior is read-only review.
    - Record a dependency check that has no advisory data as `Not verified`, never as clean.
      Record the tool and its version with the result. Save the command and its output in `runs/` of the
      materials folder.
-   - When the target has an MCP server configuration file (for example `.mcp.json` or
-     `.cursor/mcp.json`), read `references/mcp-config-review.md` and classify each server's
-     package selector. This check is static. Never run a configured command.
+   - When the target has an MCP server configuration file or a tool approval file (for example
+     `.mcp.json`, `.codex/config.toml`, or `.claude/settings.json`), read
+     `references/mcp-config-review.md`. Classify each server's package selector, and review
+     tool approvals and literal secrets. This check is static. Never run a configured command.
 5. Check secret exposure:
    - Search the working tree, CI definitions, and example configuration for credential patterns.
    - Search Git history for removed secrets with `git log --all -G<pattern> --format='%h %s'` and

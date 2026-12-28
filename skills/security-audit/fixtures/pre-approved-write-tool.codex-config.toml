@@ -1,0 +1,10 @@
+# Example for the MCP configuration review. Read it as text. All names are made up.
+# Expected: one High row, Pre-approved tool, for delete_order, by name.
+
+[mcp_servers.example-orders]
+command = "./bin/example-orders-server"
+enabled_tools = ["list_orders", "delete_order"]
+default_tools_approval_mode = "prompt"
+
+[mcp_servers.example-orders.tools.delete_order]
+approval_mode = "approve"

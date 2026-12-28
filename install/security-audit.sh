@@ -13,5 +13,6 @@ pack_security_audit() {
   skill security-audit references/audit-boundaries.md
   skill security-audit references/mcp-config-review.md
   skill security-audit references/upstream-attribution.md
+  skill security-audit fixtures/pre-approved-write-tool.codex-config.toml
   template security-audit.md
 }

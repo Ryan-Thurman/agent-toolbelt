@@ -114,6 +114,7 @@ EXPECTED = {
     "skills/simplify-code/scripts/mutation-check.py": ([FROM_CALLER], []),
     "skills/simplify-code/scripts/report-path.py": (["git"], []),
     "skills/style-guide-init/scripts/conventions_state.py": (["git"], []),
+    "skills/system-design/scripts/open_decisions.py": (["open"], []),
     "skills/system-design/scripts/svg_check.py": (["node"], []),
     "skills/toolsmith/scripts/toolsmith.py": (["git"], []),
     "skills/vet-package/scripts/vet_package.py": (["git"], []),

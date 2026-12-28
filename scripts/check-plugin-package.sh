@@ -37,6 +37,7 @@ step install-refs-test   python3 "$ROOT/scripts/test-install-refs.py"
 step doc-claims          python3 "$ROOT/scripts/test-doc-claims.py"
 step evidence-packet     python3 "$ROOT/scripts/test-evidence-packet.py"
 step svg-check           python3 "$ROOT/scripts/test-svg-check.py"
+step open-decisions      python3 "$ROOT/scripts/test-open-decisions.py"
 step experiment-loop     python3 "$ROOT/scripts/test-experiment-loop.py"
 step toolsmith           python3 "$ROOT/scripts/test-toolsmith.py"
 step vet-package         python3 "$ROOT/scripts/test-vet-package.py"
@@ -61,6 +62,8 @@ step skill-security-test python3 "$ROOT/scripts/test-skill-security-scan.py"
 step script-reach        python3 "$ROOT/scripts/test-script-reach.py"
 step catalog             "$ROOT/scripts/check-catalog.sh"
 step portal              "$ROOT/scripts/check-portal.sh"
+step wiki-diagrams       node "$ROOT/scripts/build-wiki-diagrams.js" --check
+step wiki-diagrams-test  node "$ROOT/scripts/test-build-wiki-diagrams.js"
 # Claude's installed validator checks plugin and marketplace schemas.
 if command -v claude >/dev/null 2>&1; then
   step claude-validator  sh -c 'claude plugin validate "$1" --strict >/dev/null && claude plugin validate "$2" --strict >/dev/null' \

@@ -1,8 +1,6 @@
 ---
 name: doc-drift
 description: Find where docs no longer match the code they name, such as renamed symbols, moved paths, removed commands and flags, and changed behavior. Report only. Use after a refactor or before a release. Not for style review (use style-guide-init) or code fixes.
-allowed-tools:
-  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/doc_claims.py" *)
 ---
 
 # doc-drift

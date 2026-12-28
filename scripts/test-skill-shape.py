@@ -3,7 +3,7 @@
 description length checks of check-skill-shape.sh.
 
 Each test builds a small skill tree in a temporary folder, copies the checker
-into that folder, and runs it. The real repository is not read.
+into that folder, and runs it. The permission regression also reads the shipped skills.
 """
 
 import shutil
@@ -100,6 +100,15 @@ class SkillShapeTests(unittest.TestCase):
         self.assert_passes(self.check())
 
     # Allowed tools
+
+    def test_file_read_skills_keep_host_approval(self):
+        # These command-only declarations fail the static least-privilege scan.
+        # Leave approval to the host instead of adding a wider read grant.
+        for name in ("doc-drift", "system-design"):
+            with self.subTest(skill=name):
+                skill = SCRIPTS.parent / "skills" / name / "SKILL.md"
+                frontmatter = skill.read_text().split("---", 2)[1]
+                self.assertNotRegex(frontmatter, r"(?m)^(allowed-tools|permissions):")
 
     ENTRY = '  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/check.py" *)'
 

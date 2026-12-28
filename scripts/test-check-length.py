@@ -175,6 +175,113 @@ class CheckLengthTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.starts(text), [f"<stdin>:{line}"])
 
+    def check_lines(self, cases):
+        for text, lines in cases:
+            with self.subTest(text=text.replace(LONG, "LONG")):
+                self.assertEqual(self.starts(text), [f"<stdin>:{line}" for line in lines])
+
+    def test_quotes_end_and_continue(self):
+        self.check_lines([
+            (f"> # Heading\n    {LONG}", []),
+            (f">\n    {LONG}", []),
+            (f"> ```\n> code\n> ```\n    {LONG}", []),
+            (f">     code\n{LONG}", [2]),
+            (f"> - ```\n>   code\n{LONG}", [3]),
+            (f"> ```\n{LONG}", [2]),
+            (f"> text\n{LONG}", []),
+            (f"> - text\n{LONG}", []),
+            (f"> text\n===\n{LONG}", []),
+            (f"> text\n- {LONG}", [2]),
+            (f"Text\n> {LONG}", []),
+            (f"- > {LONG}", []),
+            (f">\t\t{LONG}", []),
+            (f">\n    > a\n{LONG}", [3]),
+            (f">    a\n{LONG}", []),
+            (f">\n>    a\n{LONG}", []),
+            (f"Text.\n> a\n{LONG}", []),
+        ])
+
+    def test_link_reference_definitions(self):
+        self.check_lines([
+            (f'[page]: https://example.com\n  "{LONG}"', []),
+            (f"[page]:\nhttps://example.com\n'{LONG}'", []),
+            (f"[page]: <a b> ({LONG})", []),
+            (f'[a]: /u\n[b]: /v "two\nlines"\n{LONG}', [4]),
+            (f"[page]: /u_(a)\n{LONG}", [2]),
+            (f'[page]: /u\n"title" {LONG}', [2]),
+            (f"[page]: u)\n{LONG}", [1]),
+            (f"[ ]: /u\n{LONG}", [1]),
+            (f"> [page]: /u\n{LONG}", []),
+            # CommonMark reads definitions when the paragraph ends, so the
+            # indented line is its text and no code.
+            (f"[page]: https://example.com\n    {LONG}", [2]),
+            (f"[page]: /u\n===\n{LONG}", [2]),
+            (f"[page]: /u\n---\n{LONG}", [3]),
+        ])
+
+    def test_headings_and_breaks(self):
+        self.check_lines([
+            (f"{LONG}\n===", []),
+            (f"{LONG}\n    ---", [1]),
+            (f"- {LONG}\n---", [1]),
+            (f"#{LONG}", [1]),
+            (f"####### {LONG}", [1]),
+            (f"Text\n# {LONG}", []),
+            (f"Text\n- - -\n{LONG}", [3]),
+            (f"Text.\n\n* * *\n    {LONG}", []),
+        ])
+
+    def test_table_needs_a_matching_delimiter_row(self):
+        self.check_lines([
+            (f"| {LONG} |", [1]),
+            (f"a | b\n|---|\n{LONG}", [1]),
+            (f"a \\| b\n|---|\n{LONG}", []),
+            (f"a\n:-|\n{LONG}", []),
+            (f"| a |\n|---|\n{LONG}", []),
+            (f"| a |\n|---|\nb\n\n{LONG}", [5]),
+            (f"| a |\n|---|\n# h\n{LONG}", [4]),
+            (f"| a |\n|---|\n    {LONG}", []),
+            (f"> | a |\n> |---|\n{LONG}", [3]),
+            (f"{LONG}\n| a |\n|---|", [1]),
+            (f"{words(30, '')}\n    | a |\n|---|", [1]),
+            (f"| {LONG} |\n    |---|", [1]),
+            (f"a\n    {LONG} |\n|---|", [1]),
+            (f"a\n    b\n\n| h |\n|---|\n{LONG}", []),
+            (f"a\n:-\n{LONG}", [1]),
+            (f"- {LONG} |\n|---|", [1]),
+        ])
+
+    def test_list_item_starts_and_ends(self):
+        two = f"{words(15)} {words(15)}"  # one finding only as a list item
+        self.check_lines([
+            (f"Text\n2) {LONG}", [1]),
+            (f"Text\n1. {LONG}", [2]),
+            (f"Text\n*\n{LONG}", [1]),
+            (f"1. a\n2. {LONG}", [2]),
+            (f"- a\n\n2. {LONG}", [3]),
+            (f"- a\n{LONG}", [1]),
+            (f"-\n\n  {two}", []),
+            (f"-\n  {two}", [2]),
+            (f"- - {words(15)}\n\n  {words(15)}", []),
+            (f"- a\n\n\t{LONG}", [1]),
+            (f"-\t\t{LONG}", []),
+            (f"- a\n\n  ```\n  b\n  ```\n\n  {LONG}", [1]),
+            (f"- `a\n\n  {LONG}\n\n  b`", [1]),
+            (f"- [x] {words(25)}", []),
+            (f"1) {two}", [1]),
+            (f"- a\n\n {two}", []),
+            (f"-\n {two}", []),
+            (f"- a\n\n  [x] {words(24)}", [1]),
+        ])
+
+    def test_fence_opening_and_closing_lines(self):
+        self.check_lines([
+            (f"```a`b\n{LONG}", [1]),
+            (f"~~~ a`b\n{LONG}\n~~~", []),
+            (f"```\n``` x\n{LONG}", []),
+            (f"    code\n{LONG}", [2]),
+        ])
+
     def test_unreadable_file_is_a_usage_error(self):
         path = self.root / "body.md"
         path.write_text(LONG)

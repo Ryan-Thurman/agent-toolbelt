@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Exercise the sentence and paragraph length report on small texts.
+
+The script runs as a subprocess, because an import would write __pycache__ into
+the skill folder that install.sh copies.
+"""
+
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+HELPER = ROOT / "skills/simple-english/scripts/check_length.py"
+
+
+def words(count, end="."):
+    return " ".join(["word"] * count) + end
+
+
+LONG = words(60)
+
+
+class CheckLengthTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="check-length-")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def run_helper(self, *args, stdin=""):
+        return subprocess.run([sys.executable, str(HELPER), *args], input=stdin,
+                              capture_output=True, text=True, check=False)
+
+    def findings(self, text):
+        result = self.run_helper(stdin=text)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.splitlines()[:-1]
+
+    def starts(self, text):
+        return [line.split(": ")[0] for line in self.findings(text)]
+
+    def test_long_sentence_is_reported_with_its_line(self):
+        path = self.root / "body.md"
+        path.write_text("# Title\n\nShort one.\n\n" + LONG + "\n", encoding="utf-8-sig")
+        result = self.run_helper(str(path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"{path}:5: sentence has 60 words (limit 25): word word", result.stdout)
+        self.assertIn("summary: 1 findings", result.stdout)
+
+    def test_line_of_a_later_sentence_in_a_wrapped_paragraph(self):
+        self.assertEqual(self.starts("Short one.\nThen `a\nb` and. Also\n" + LONG), ["<stdin>:3"])
+
+    def test_strict_changes_only_the_exit_status(self):
+        self.assertEqual(self.run_helper("--strict", stdin=LONG).returncode, 1)
+        self.assertEqual(self.run_helper("-", stdin=LONG).returncode, 0)
+        clean = self.run_helper("--strict", stdin="Short.")
+        self.assertEqual(clean.returncode, 0)
+        self.assertEqual(clean.stdout, "summary: 0 findings\n")
+
+    def test_limits(self):
+        self.assertEqual(self.findings(words(25)), [])
+        self.assertIn("26 words", self.findings(words(26))[0])
+        self.assertEqual(self.findings("It works. " * 6), [])
+        self.assertIn("paragraph has 7 sentences (limit 6)", self.findings("It works. " * 7)[0])
+
+    def test_code_is_not_reported(self):
+        cases = {
+            "backtick fence": f"```\n{LONG}\n\n{LONG}\n```",
+            "tilde fence": f"~~~text\n{LONG}\n~~~",
+            "nested fence": f"````md\n```\n{LONG}\n```\n````",
+            "other fence inside": f"```\n~~~\n{LONG}\n```",
+            "unclosed fence": f"```\n{LONG}",
+            "fence in a list item": f"- Run:\n\n  ```sh\n  {LONG}\n  ```",
+            "fence after a marker": f"- ```\n  {LONG}\n  ```",
+            "deep fence": f"1. Step\n   - Sub\n\n       ```\n       {LONG}\n       ```",
+            "indented": f"Text.\n\n    {LONG}\n\n    {LONG}",
+            "tab indented": f"Text.\n\n\t{LONG}",
+            "indented fence inside a fence": f"```md\n    ```\n{LONG}\n```",
+            "indented after a fence": f"```\ncode\n```\n    {LONG}",
+            "indented after a rule": f"***\n    {LONG}",
+            "indented after a heading": f"# Title\n    {LONG}",
+            "indented in a list": f"- Item\n\n      {LONG}",
+            "indented after marker": f"-     {LONG}",
+            "inline": f"Run `{LONG}` now.",
+            "double backtick": f"Run `` a ` {LONG} `` now.",
+            "wrapped inline": "Run `" + words(20, "") + "\n" + words(20, "") + "` now.",
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.findings(text), [])
+
+    def test_other_skipped_text_is_not_reported(self):
+        cases = {
+            "table": f"| A |\n| --- |\n| {LONG} |",
+            "table without outer pipes": f"{words(30, '')} | B\n--- | ---\n{LONG} | b",
+            "heading": "## " + LONG,
+            "setext heading": words(30, "") + "\n---",
+            "quote": f"> {words(30, '')}\n{LONG}",
+            "link target": "See [the page](https://example.com/" + "a/" * 40 + " \"" + LONG + "\").",
+            "reference": f"[page]: https://example.com \"{LONG}\"",
+            "bare URL": "Open " + " ".join(["https://example.com/a"] * 30) + " now.",
+            "short items": "\n".join(["- five words in this item"] * 12),
+            "task items": "\n".join(["1. [ ] It works. It is done."] * 6),
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.findings(text), [])
+
+    def test_prose_is_still_checked(self):
+        cases = {
+            "after code": (f"```\ncode\n```\n{LONG}", 4),
+            "after a table": (f"| A |\n| - |\n| b |\n\n{LONG}", 5),
+            "after a quote": (f"> quoted\n\n{LONG}", 3),
+            "list item": (f"- Short\n- {LONG}", 2),
+            "second paragraph of an item": (f"- Item\n\n  {LONG}", 3),
+            "nested item": (f"- Item\n\n    - {LONG}", 3),
+            "indented continuation": (f"Text\n    {LONG}", 1),
+            "after a list": (f"- Item\n\nText.\n\n  {LONG}", 5),
+            "triple backticks in a line": (f"```a``` is code.\n{LONG}", 2),
+            "link text": (f"[{words(30, '')}](https://example.com).", 1),
+        }
+        for name, (text, line) in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.starts(text), [f"<stdin>:{line}"])
+
+    def test_unreadable_file_is_a_usage_error(self):
+        path = self.root / "body.md"
+        path.write_text(LONG)
+        result = self.run_helper("--strict", str(self.root / "absent.md"), str(path))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("cannot read", result.stderr)
+        self.assertIn("60 words", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

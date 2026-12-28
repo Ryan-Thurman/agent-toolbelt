@@ -30,6 +30,13 @@ Check in this order:
    repository policy or the user requires it. Otherwise, recommend it in the handoff
    when the phase changes security, persistence, or a public interface.
    A stale result never proves a later diff. Recompute `head_fingerprint` with the report's `base_sha` and compare it.
+6. A change that alters a screen has a before picture from the base revision, an after
+   picture from the head revision, and the steps to reach the screen. Take the pictures
+   with the `webapp-testing` skill when it is installed. Use test data only. Never put a
+   picture from a private repository on a public one. Do not commit the pictures.
+   Attach them when the host offers an upload that the user allowed. Otherwise, write
+   their repository-relative local paths and "not attached". Name a missing picture or
+   missing steps as a gap in the report. This gap does not block the PR.
 
 ## Findings and verdict
 

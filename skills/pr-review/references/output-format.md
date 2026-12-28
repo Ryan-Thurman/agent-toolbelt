@@ -79,6 +79,8 @@ The orchestrator owns it. Keep it separate from the facet findings arrays.
 - Source or symbol presence alone does not prove runtime behavior. Use `Not verified` in that case.
 - A `Failed` clause also needs a spec-alignment finding with its own bucket.
 - When no intent is available, omit the table and state "No acceptance criteria supplied" in the coverage line.
+- When a change alters a screen and the PR has no before and after pictures, name the gap
+  in the coverage line, also when this table is omitted. This gap does not change the verdict.
 
 ## Lines read
 

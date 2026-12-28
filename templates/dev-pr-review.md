@@ -103,6 +103,8 @@ branch/PR state, required fixes, next step, and resume instructions.
 
 ## Suggested PR description
 
+When no screen changes, remove the "Screenshots / Videos" section.
+
 ```md
 ## Summary
 
@@ -122,5 +124,7 @@ branch/PR state, required fixes, next step, and resume instructions.
 
 ## Screenshots / Videos
 
-- Add if applicable.
+- Before: <attachment, or local path and "not attached">
+- After: <attachment, or local path and "not attached">
+- Steps to reach the screen:
 ```

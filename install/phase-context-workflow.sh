@@ -18,6 +18,7 @@ pack_phase_context_workflow() {
   cmd phase-status
 
   skill handoff SKILL.md
+  skill handoff scripts/handoff_path.py
   skill phase-context-workflow SKILL.md
 
   template phase-file.md

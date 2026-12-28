@@ -13,4 +13,5 @@ pack_handoff() {
   shared_contract scripts/validate-execution.py
   cmd handoff
   skill handoff SKILL.md
+  skill handoff scripts/handoff_path.py
 }

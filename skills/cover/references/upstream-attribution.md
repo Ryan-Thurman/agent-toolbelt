@@ -13,7 +13,7 @@ Added by the Toolbelt: the link from entries with no test to ranked coverage gap
 Left out: the agent prompt, the tool list, the OpenSpec file layout and its write path, and the integration with other agents of the source.
 
 The test value questions in `gap-scan.md`, in step 4 of `SKILL.md`, and in the `tests` facet of `pr-review`
-are adapted from the `test-value` skill (`.agents/skills/test-value/SKILL.md`) of Archify
+are adapted from the `test-value` skill of Archify
 (https://github.com/tt-a1i/archify, commit `f12ba73ab145b6461fd81f23adfa4c603d2d16f8`), which is Apache-2.0
 licensed, copyright (c) 2026 tt-a1i (Archify) and copyright (c) 2025 Cocoon AI (from its `NOTICE` file).
 

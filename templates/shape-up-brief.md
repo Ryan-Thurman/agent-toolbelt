@@ -2,6 +2,8 @@
 
 The agreed shape of the work, produced by `/shape-up` and approved before planning. Keep it lean and
 durable.
+Tag each claim that a decision depends on: `checked in code`, `from a code index`, `reported`,
+`inferred`, or `assumed`.
 
 ## Problem statement
 

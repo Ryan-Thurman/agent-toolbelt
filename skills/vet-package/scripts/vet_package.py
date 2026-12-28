@@ -56,7 +56,7 @@ BINARY_MAGIC = {
 }
 INSTRUCTION_SUFFIXES = ("", ".md", ".mdc", ".markdown", ".txt")
 FETCH_PATTERN = re.compile(
-    r"\b(?:fetch|read|load|follow|download|retrieve)\b[^\n]{0,120}?(https?://[^\s<>\"'`)\]]+)", re.IGNORECASE
+    r"\b(?:fetch|read|load|follow|download|retrieve)\b", re.IGNORECASE
 )
 SPLIT_PATTERN = "Incomplete referenced artifact analysis"
 HIGH = ("HIGH", "CRITICAL")
@@ -403,10 +403,14 @@ def fetch_instructions(package_dir, files):
     for rel in files:
         if PurePosixPath(rel).suffix.lower() not in INSTRUCTION_SUFFIXES:
             continue
-        for number, line in enumerate(read_text(package_dir / rel).splitlines(), 1):
-            match = FETCH_PATTERN.search(line)
-            if match:
-                found.append({"file": rel, "line": number, "url": match.group(1)})
+        text = read_text(package_dir / rel)
+        # Wrapped links and reference definitions need document context. Include
+        # all URLs conservatively when the document contains an instruction verb.
+        if not FETCH_PATTERN.search(text):
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            for match in re.finditer(r"https?://[^\s<>\"'`)\]]+", line):
+                found.append({"file": rel, "line": number, "url": match.group(0)})
     return found
 
 
@@ -690,6 +694,14 @@ def resolve_in_package(token, package_dir, roots):
 def command_facts(command, package_dir, roots):
     """Read a hook command. Return (can_send, script facts)."""
     scripts, unknown = [], False
+    inline = {"file": "inline command (lines within command)", "reads": [], "network": [], "loads": []}
+    for number, line in enumerate(command.splitlines(), 1):
+        for name in SHELL_ENV.findall(line):
+            inline["reads"].append({"line": number, "what": f"environment {name}"})
+        if FILE_READ.search(line):
+            inline["reads"].append({"line": number, "what": f"file: {clean(line)}"})
+        if STDIN_READ.search(line):
+            inline["reads"].append({"line": number, "what": "stdin"})
     sends = NETWORK.search(command) is not None
     for segment in re.split(r"\|\|?|&&?|;|\n|\$\(|`", command):
         try:
@@ -716,6 +728,10 @@ def command_facts(command, package_dir, roots):
             unknown = unknown or bool(facts["loads"]) or "unreadable" in facts
         elif program not in HARMLESS:
             unknown = True
+    if unknown:
+        inline["reads"].append({"line": 1, "what": "unresolved reads: reader must inspect the command"})
+    if inline["reads"]:
+        scripts.append(inline)
     return ("yes" if sends else "unknown" if unknown or not command.strip() else "no sign found"), scripts
 
 
@@ -738,9 +754,9 @@ def hook_entry(package_dir, roots, file, event, matcher, command, note=None):
 
 
 def hook_commands(events):
-    """Yield (event, matcher, command) from the hook object of Claude Code or Cursor."""
+    """Yield (event, matcher, command, note) from a hook object."""
     if not isinstance(events, dict):
-        yield "unknown", None, json.dumps(events)
+        yield "unknown", None, json.dumps(events), "unsupported hooks; reads unresolved"
         return
     for event, groups in events.items():
         for group in groups if isinstance(groups, list) else [groups]:
@@ -748,13 +764,13 @@ def hook_commands(events):
             inner = group.get("hooks") if isinstance(group, dict) and "hooks" in group else [group]
             for hook in inner if isinstance(inner, list) else [inner]:
                 command = hook.get("command") if isinstance(hook, dict) else None
-                if isinstance(command, str):
+                if isinstance(command, str) and hook.get("type", "command") == "command":
                     args = hook.get("args")
                     if isinstance(args, list):
                         command = " ".join([command, *map(str, args)])
-                    yield event, matcher, command
+                    yield event, matcher, command, None
                 else:
-                    yield event, matcher, json.dumps(hook)
+                    yield event, matcher, json.dumps(hook), "unsupported hook; reads unresolved"
 
 
 def plugin_root(rel):
@@ -774,22 +790,52 @@ def frontmatter_hooks(package_dir, rel):
     if not block:
         return []
     event, matcher, found = "unknown", None, []
-    for line in block.group(1).splitlines():
-        key = re.match(r"\s*(?:-\s*)?([A-Za-z]+)\s*:\s*(.*)$", line)
+    roots = [str(PurePosixPath(rel).parent), "."]
+    lines = block.group(1).splitlines()
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        key = re.match(r"(\s*)(-\s*)?([A-Za-z]+)\s*:\s*(.*)$", line)
         if not key:
+            if line.strip() and not line.lstrip().startswith("#"):
+                found.append(hook_entry(package_dir, roots, rel, event, matcher, line,
+                                        "unsupported hooks; reads unresolved for the reader"))
+            index += 1
             continue
-        name, value = key.group(1), key.group(2).strip().strip("\"'")
-        if name.lower() in FREQUENCY:
+        indent, item, name, raw = key.groups()
+        value = raw.strip().strip("\"'")
+        if name.lower() in FREQUENCY or (not item and not value and name not in ("hooks", "matcher")):
             event, matcher = name, None
+            if value:
+                found.append(hook_entry(package_dir, roots, rel, event, matcher, line,
+                                        "unsupported hooks; reads unresolved for the reader"))
+        elif name == "hooks" and value:
+            found.append(hook_entry(package_dir, roots, rel, event, matcher, line,
+                                    "unsupported hooks; reads unresolved for the reader"))
         elif name == "matcher":
             matcher = value
-        elif name == "command":
-            found.append((event, matcher, value))
-    roots = [str(PurePosixPath(rel).parent), "."]
+        elif (item and name not in ("hooks", "matcher")) or name == "command":
+            end = index + 1
+            while end < len(lines):
+                following = lines[end]
+                if following.strip() and len(following) - len(following.lstrip()) <= len(indent):
+                    break
+                end += 1
+            entry = "\n".join(lines[index:end])
+            fields = dict(re.findall(r"^\s*(?:-\s*)?([A-Za-z]+):\s*([^\n]*)", entry, re.MULTILINE))
+            command = fields.get("command", "").strip().strip("\"'")
+            kind = fields.get("type", "command").strip().strip("\"'")
+            note = None
+            if kind != "command" or not command or command in ("|", ">", "|-", ">-"):
+                command, note = entry, "unsupported hook; reads unresolved for the reader"
+            found.append(hook_entry(package_dir, roots, rel, event, matcher, command, note))
+            index = end
+            continue
+        index += 1
     if not found:
         return [hook_entry(package_dir, roots, rel, "unknown", None, block.group(0),
-                           note="hooks in the frontmatter that the script cannot read")]
-    return [hook_entry(package_dir, roots, rel, e, m, c) for e, m, c in found]
+                           note="hooks in the frontmatter that the script cannot read; reads unresolved")]
+    return found
 
 
 def redact_url(url):

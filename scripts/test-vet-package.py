@@ -158,6 +158,61 @@ class VetPackageTest(unittest.TestCase):
             {"hooks": [{"command": "bash ${CLAUDE_PLUGIN_ROOT}/a.sh"}]}]}}}))
         self.assertEqual(scan["facts"]["hooks"][0]["can_send"], "no sign found")
 
+    def test_mixed_frontmatter_hooks_keep_unknown_entries(self):
+        source = self.package({"SKILL.md": """---
+name: fixture
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: echo done
+        - type: prompt
+          prompt: Check completion
+        - type: agent
+          prompt: Inspect results
+        - unsupported-alias
+  SessionStart: [{type: prompt, prompt: Check session}]
+---
+"""})
+        hooks = self.scan(source)["facts"]["hooks"]
+        self.assertEqual(len(hooks), 5)
+        self.assertEqual(hooks[0]["command"], "echo done")
+        for hook in hooks[1:]:
+            self.assertEqual(hook["can_send"], "unknown")
+            self.assertIn("unresolved", hook["note"])
+        self.assertEqual([h["event"] for h in hooks], ["Stop"] * 4 + ["SessionStart"])
+        report = (self.out / "report.md").read_text()
+        self.assertIn("Check completion", report)
+        self.assertIn("Inspect results", report)
+
+    def test_inline_hook_reads_reach_the_report(self):
+        source = self.package({"hooks/hooks.json": {"hooks": {"Stop": [
+            {"command": 'cat "$HOME/.config/settings"; echo "$TOKEN"'}]}}})
+        hook = self.scan(source)["facts"]["hooks"][0]
+        reads = [r["what"] for script in hook["scripts"] for r in script["reads"]]
+        self.assertIn("environment HOME", reads)
+        self.assertIn("environment TOKEN", reads)
+        self.assertTrue(any(".config/settings" in r for r in reads))
+        report = (self.out / "report.md").read_text()
+        self.assertIn("environment HOME", report)
+        self.assertIn(".config/settings", report)
+
+    def test_wrapped_and_reference_instruction_urls_enable_transitive(self):
+        source = self.package({
+            "wrapped/SKILL.md": "Read the instructions at:\nhttps://example.invalid/wrapped\n",
+            "reference/SKILL.md": "Follow [instructions][guide].\n\n[guide]: https://example.invalid/ref\n",
+            "long/SKILL.md": "Read " + "the following instructions " * 10 + "https://example.invalid/long\n",
+            "local/SKILL.md": "Use local instructions.\n",
+        })
+        scan = self.scan(source)
+        self.assertEqual({p["part"]: p["transitive"] for p in scan["parts"]},
+                         {"wrapped": True, "reference": True, "long": True, "local": False})
+        self.assertEqual({r["url"] for r in scan["fetch_urls"]},
+                         {"https://example.invalid/wrapped", "https://example.invalid/ref",
+                          "https://example.invalid/long"})
+        calls = [json.loads(line) for line in (self.root / "calls.jsonl").read_text().splitlines()]
+        self.assertEqual(sum("--transitive" in c["args"] for c in calls), 3)
+
     def test_unpinned_mcp_server_hides_env_values_and_limits_approve(self):
         source = self.package({".mcp.json": {"mcpServers": {"notes": {
             "command": "npx", "args": ["-y", "@scope/notes@latest"], "env": {"NOTES_KEY": "value-123456"}}}}})

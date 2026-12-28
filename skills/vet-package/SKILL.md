@@ -13,6 +13,13 @@ Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `
 The script collects facts and runs a static scan. A reader with only read and search tools checks the source.
 The script then applies the verdict limits. The scanner score alone gives neither REJECT nor APPROVE.
 
+The hook inventory keeps unsupported entries with an unknown status and unresolved reads for the reader.
+Inline commands include signs of file and environment reads; their line numbers are within the command.
+These facts are hints, not a complete shell analysis. The reader must complete unresolved reads.
+For instruction documents with a fetch, read, load, follow, download, or retrieve verb, the script lists
+all URLs and enables `--transitive` for the affected part. This conservative rule covers wrapped URLs
+and Markdown reference links, but can also include links that are not instructions.
+
 ## Safety rules
 
 - Never run, install, build, or import code of the package. This includes its install scripts and its tests.

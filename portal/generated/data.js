@@ -839,10 +839,12 @@ window.AGENT_TOOLBELT_DATA = {
         ],
         "writes": [
           "a handoff file in the OS temporary folder, or the phase handoff path",
+          "the fixed handoff file of the repository, ~/.agent-handoffs/<slug>.md",
           "project knowledge notes for lessons (only when authorized)"
         ],
         "runs": [
-          "git (branch and working tree state)"
+          "git (branch and working tree state)",
+          "python3 handoff_path.py"
         ],
         "network": [],
         "posts": []

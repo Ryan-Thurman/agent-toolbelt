@@ -14,6 +14,7 @@
 
 ### Added
 
+- `handoff` also writes each handoff of a Git repository to one fixed file, `~/.agent-handoffs/<slug>.md`, so that the next session can find it. All worktrees of a repository share the file, its first two lines hold the time and the commit, and a new handoff replaces it. `skills/handoff/scripts/handoff_path.py` prints the path and starts no program. `scripts/test-handoff-path.py` tests it. The idea comes from [ai-memory](https://github.com/akitaonrails/ai-memory) (MIT).
 - The footer of each portal page shows the version and its release date. The portal build fails when `CHANGELOG.md` has no dated heading for the version in `plugin.json`.
 - `ship-it` and `retrofit` ask for proof that a change behind a feature flag does nothing when the flag is off. The old tests run with the flag off and then on, and no old test file changes. A failure with the flag off stops the work, and a test edit never fixes it. One line says that both runs passed, or which run failed or did not happen. The idea comes from [mem0](https://github.com/mem0ai/mem0) (Apache-2.0).
 - `red-green.py` (`bug-to-fix`) and `merge-check.py` (`phase-gate`) print `NEXT: <code>` as the last line of their output. The codes follow the exit status 0, 1, and 2: `fix-proven`, `check-test`, and `fix-setup` for `red-green.py`, and `merge-if-reviewed`, `hold`, and `fix-setup` for `merge-check.py`. `--help` and a killed run print no code. Exit codes and other output did not change.

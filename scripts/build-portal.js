@@ -623,8 +623,9 @@ function workflowFlow(workflow, nameById) {
   ].join('');
 }
 
-// The neighbor strip of the skill dialog: before, this skill, after. It is narrow so that it fits a phone.
-const NEAR = { boxWidth: 104, gap: 20, pad: 4, space: 8, heading: 18 };
+// The neighbor strip of the skill dialog: before, this skill, after. It does not scale down, and its width of
+// 312 pixels is the room in the dialog on a phone 390 pixels wide.
+const NEAR = { boxWidth: 94, gap: 12, pad: 3, space: 8, heading: 18 };
 
 function neighborFlow(skillId, { workflow, name: workflowName, before, after }, nameById) {
   const { boxWidth, gap, pad, space, heading } = NEAR;

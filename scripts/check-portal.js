@@ -113,6 +113,18 @@ function checkUseCases(payload, root, skillIds) {
   });
 }
 
+// No text of the portal is smaller than 12 pixels. A size that is relative to its parent needs a floor in pixels.
+function checkFontSizes(styles) {
+  const declarations = styles.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![-\w])font(?:-size)?\s*:\s*([^;}]+)/g);
+  const small = Array.from(declarations, (match) => match[1].trim()).filter((value) => {
+    // The line height of the font shorthand is not a size of text.
+    const size = value.replace(/\/\s*[\d.]+[a-z%]*/g, '');
+    const pixels = Array.from(size.matchAll(/([\d.]+)px/g), (match) => Number(match[1]));
+    return pixels.some((number) => number < 12) || (!pixels.length && /[\d.](?:r?em|%)/.test(size));
+  });
+  assert(!small.length, `portal styles set a font size that can be under 12px: ${small.join(', ')}`);
+}
+
 function check(outputDirectory, root = ROOT) {
   const output = path.resolve(outputDirectory);
   GENERATED_FILES.forEach((file) => assert(fs.existsSync(path.join(output, file)), `missing generated portal file: ${file}`));
@@ -121,6 +133,7 @@ function check(outputDirectory, root = ROOT) {
   const allPages = Array.from(pages.values()).join('\n');
   const styles = fs.readFileSync(path.join(output, 'styles.css'), 'utf8');
   const app = fs.readFileSync(path.join(output, 'app.js'), 'utf8');
+  checkFontSizes(styles);
   checkLinks(pages, 'generated portal page');
   assert(index.includes('href="#browse"') && index.includes('id="browse"'), 'the skill library must keep the Browse results anchor: #browse');
   pages.forEach((html, file) => {

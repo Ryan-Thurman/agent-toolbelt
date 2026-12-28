@@ -4,6 +4,8 @@
 
 ### Changed
 
+- All text of the portal is at least 12 pixels. To make room, a task card on the home page puts its category below the icon when both do not fit in one line, the cards go to two columns where three do not fit, and the workflow strip of a skill dialog is narrower and scrolls on a small phone. `scripts/check-portal.js` fails on a smaller font size.
+  Before: Many labels and badges were 9 to 11.7 pixels.
 - The portal shows each use case in its own view on `use-cases.html`, with a deep link `#use-case/<slug>`, the skills as buttons that open their dialogs, and a small link to the source file. A card shows the whole summary. The use case links of a skill dialog open the view.
   Before: A card cut the summary, and each use case link opened the Markdown source on GitHub in a new tab.
 - The portal build leaves the "Unreleased" part of this changelog out of `portal/generated`, and `node scripts/build-portal.js --unreleased` writes a preview with it to `.atb-work/portal/preview`.

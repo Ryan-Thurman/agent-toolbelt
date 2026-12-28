@@ -218,8 +218,8 @@ Before thresholding, apply the read path in `rejection-memory.md` to the survivi
 ## 8. Threshold, verdict, render
 
 - Check the hashes of the intent items, `diff.patch`, and `diff.raw.patch` (`targets-and-diff.md` ->
-  "Acquire intent"). A changed hash of one of the two diff files starts the review again from the diff.
-  Run again each step that a changed item makes not valid.
+  "Acquire intent"). Run again each step that a changed item makes not valid. A changed hash of one of
+  the two diff files starts the review again from the diff.
 - Apply the posting threshold and derive the verdict with `output-format.md`.
 - Render the markdown report (`output-format.md`), including Re-entry notes, acceptance coverage,
   the "Lines read" table, and any audit footers.

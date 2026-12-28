@@ -13,6 +13,52 @@ const REQUIRED_SKILL_SCALARS = ['id', 'category', 'primary_purpose', 'preferred_
 const REQUIRED_NONEMPTY_ARRAYS = ['tags', 'use_when', 'avoid_when', 'expected_outputs', 'example_prompts'];
 const OPTIONAL_ARRAYS = ['related_skills', 'workflow_membership', 'recommended_changes'];
 
+const TOUCHES_KEYS = ['reads', 'writes', 'runs', 'network', 'posts'];
+// The programs and hosts of each shipped script have one source, the script reach test.
+const SCRIPT_REACH = path.join(__dirname, 'test-script-reach.py');
+
+function loadScriptReach(errors) {
+  try {
+    const block = fs.readFileSync(SCRIPT_REACH, 'utf8').match(/^EXPECTED = (\{\n[\s\S]*?^\})/m);
+    if (!block) throw new Error('the EXPECTED list is not found');
+    // Turn the Python literal into JSON. Strings match first, so their content does not change.
+    const json = block[1].replace(/"(?:\\.|[^"\\])*"|FROM_CALLER|[()]|,(?=\s*[\])}])/g, (token) => {
+      if (token.startsWith('"')) return token;
+      return { FROM_CALLER: '"from caller"', '(': '[', ')': ']', ',': '' }[token];
+    });
+    return Object.entries(JSON.parse(json));
+  } catch (error) {
+    errors.push(`scripts/test-script-reach.py: ${error.message}`);
+    return [];
+  }
+}
+
+// A whole word: "git" is not in "github.com", and "github.com" is not in "api.github.com".
+function namesWord(items, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?<![\\w.-])${escaped}(?![\\w-]|\\.\\w)`);
+  return items.some((item) => pattern.test(item));
+}
+
+function validateTouches(errors, prefix, skill, scriptReach) {
+  const touches = skill.touches;
+  if (!touches || typeof touches !== 'object' || Array.isArray(touches)) {
+    errors.push(`${prefix}: touches must be an object`);
+    return;
+  }
+  const valid = new Set(TOUCHES_KEYS.filter((key) => validateStringArray(errors, prefix, `touches.${key}`, touches[key], true)));
+  if ('note' in touches && !isNonEmptyString(touches.note)) errors.push(`${prefix}: touches.note must be a non-empty string`);
+  for (const [script, [programs, hosts]] of scriptReach) {
+    if (!script.startsWith(`skills/${skill.id}/`)) continue;
+    for (const [key, words] of [['runs', programs], ['network', hosts]]) {
+      if (!valid.has(key)) continue;
+      for (const word of words) {
+        if (!namesWord(touches[key], word)) errors.push(`${prefix}: touches.${key} does not name ${word}, which ${script} names`);
+      }
+    }
+  }
+}
+
 function unique(values) {
   return new Set(values).size === values.length;
 }
@@ -202,6 +248,7 @@ function validate(root = ROOT) {
     }
     const categorySet = new Set(categories);
     const aliases = [];
+    const scriptReach = loadScriptReach(errors);
     for (const skill of catalogSkills) {
       if (!skill || typeof skill !== 'object') {
         errors.push('catalog.skills entries must be objects');
@@ -210,7 +257,7 @@ function validate(root = ROOT) {
       const prefix = `skill ${skill.id || '<missing id>'}`;
       const required = [
         'id', 'category', 'tags', 'primary_purpose', 'use_when', 'avoid_when',
-        'preferred_context', 'expected_outputs', 'example_prompts', 'related_skills',
+        'preferred_context', 'expected_outputs', 'touches', 'example_prompts', 'related_skills',
         'workflow_membership', 'documentation_completeness', 'recommended_changes'
       ];
       for (const key of required) {
@@ -219,6 +266,7 @@ function validate(root = ROOT) {
       for (const key of REQUIRED_SKILL_SCALARS) {
         if (!isNonEmptyString(skill[key])) errors.push(`${prefix}: ${key} must be a non-empty string`);
       }
+      validateTouches(errors, prefix, skill, scriptReach);
       if (!categorySet.has(skill.category)) errors.push(`${prefix}: invalid category ${skill.category}`);
       for (const key of REQUIRED_NONEMPTY_ARRAYS) validateStringArray(errors, prefix, key, skill[key], false);
       for (const key of OPTIONAL_ARRAYS) validateStringArray(errors, prefix, key, skill[key], true);

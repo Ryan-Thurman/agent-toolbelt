@@ -172,6 +172,29 @@ window.AGENT_TOOLBELT_DATA = {
         "Step map against existing step definitions",
         "Traceability from each criterion to a scenario or unit test"
       ],
+      "touches": {
+        "reads": [
+          "acceptance criteria, stories, plans, failure-scenario cards",
+          "feature files and step definitions",
+          "package manifest, config files, test folders",
+          "runner documentation (only when choosing or setting up a runner)"
+        ],
+        "writes": [
+          "feature files and step definitions (only when you ask or inside an authorized delivery phase)",
+          ".atb-work/bdd-scenarios/ report (setup and review modes)",
+          ".atb-work/.gitignore",
+          "package manifest, lock file, runner config, .gitignore (only with --setup, after you agree)"
+        ],
+        "runs": [
+          "package manager to install the BDD runner (only after you agree)",
+          "BDD runner and test generator for a smoke scenario (only after the install)"
+        ],
+        "network": [
+          "package registry (only when installing a runner)",
+          "runner documentation site, such as vitalets.github.io (only for runner setup)"
+        ],
+        "posts": []
+      },
       "example_prompts": [
         "Write the feature files for PROJ-123's acceptance criteria.",
         "Review our feature files for UI coupling and missing failure paths."
@@ -222,6 +245,40 @@ window.AGENT_TOOLBELT_DATA = {
         "Root-cause explanation",
         "Fix and regression test"
       ],
+      "touches": {
+        "reads": [
+          "bug report, ticket, comments, attachments and logs",
+          "source code, config and tests",
+          "git diff, status and history",
+          "investigation file and bug knowledge base",
+          "app or service output during reproduction"
+        ],
+        "writes": [
+          "investigation file bug-investigation-<slug>.md and bug-knowledge-base.md (default .atb-work/bug-to-fix/)",
+          ".atb-work/bug-to-fix/<slug>/ materials, repro output, rca-report.md, fix-brief.md",
+          ".atb-work/.gitignore",
+          "source and test edits for the fix, and temporary debug logging (not with --diagnose, except instrumentation you approve)",
+          "commits (only when the workflow or you authorize them)",
+          "temporary git worktrees and a snapshot commit object (red-green.py)",
+          "git bisect state and checkout changes (only for a regression search)",
+          "deletes the materials folder only after you confirm"
+        ],
+        "runs": [
+          "git",
+          "python3 red-green.py",
+          "a command from caller, such as the test command",
+          "repro commands such as curl, a CLI call or a headless browser script",
+          "sub-agents"
+        ],
+        "network": [
+          "the ticket tracker or PR host of the bug (github.com, dev.azure.com, your Jira site), only to read a ticket you point to",
+          "the app or services that the repro or test commands call"
+        ],
+        "posts": [
+          "pushes and pull requests only with your authorization"
+        ],
+        "note": "URLs and commands found in a bug report run only with your consent. It can hand off to /pr-review, /cover or the delivery skills."
+      },
       "example_prompts": [
         "Investigate this report, reproduce it, and make the smallest verified fix.",
         "Find the root cause of this failing behavior and add regression coverage."
@@ -270,6 +327,34 @@ window.AGENT_TOOLBELT_DATA = {
         "Blocking and non-blocking risks",
         "Pre-PR readiness recommendation"
       ],
+      "touches": {
+        "reads": [
+          "local diff: committed, staged, unstaged and untracked changes",
+          "git history and the merge base",
+          "project standards, CI, manifests and CRAP config",
+          "Toolbelt contracts, templates and rule files"
+        ],
+        "writes": [
+          ".atb-work/code-quality-gate/<target>/ (report, baseline, allowed paths)",
+          ".atb-work/.gitignore (a * line)",
+          "review outputs of pr-review (.atb-work/pr-review/ and .git/pr-review-rejections.jsonl)",
+          "a separate git worktree and installed dependencies for the baseline run (only when a required check fails)",
+          "coverage and report files of the repository checks and CRAP commands",
+          "source, tests, config and docs (only in --mode=apply, through pr-improve; no commit or push)"
+        ],
+        "runs": [
+          "bash skills/code-quality-gate/scripts/fingerprint.sh",
+          "git",
+          "bash skills/crap-analysis/bin/crap-analysis.sh (only when a CRAP config exists)",
+          "python3 shared/contracts/scripts/react-rule-scan.py and the pr-review scripts",
+          "the repository's required checks, CRAP commands and install command"
+        ],
+        "network": [
+          "package registries (only when the baseline worktree needs an install)",
+          "hosts that the repository's own checks contact"
+        ],
+        "posts": []
+      },
       "example_prompts": [
         "Run the repository quality gate on this change and report blockers.",
         "Assess whether this branch is ready for review, including tests and maintainability."
@@ -322,6 +407,30 @@ window.AGENT_TOOLBELT_DATA = {
         "Coverage rationale",
         "Test execution results"
       ],
+      "touches": {
+        "reads": [
+          "diff, target modules and existing tests",
+          "test config and package manifest",
+          "coverage reports",
+          "git history and blame",
+          "bug investigation file or test-case report"
+        ],
+        "writes": [
+          "test files (only the tests you select)",
+          "test-only commits of the applied tests",
+          "temporary git worktrees or copies with stubs or mutated code, to prove a test fails",
+          ".atb-work/cover/ report (gap scan, or when nobody can select)",
+          ".atb-work/.gitignore"
+        ],
+        "runs": [
+          "git (diff, log, blame, worktree, revert in a temporary worktree)",
+          "a command from caller, such as the test command, including the existing suite",
+          "coverage command of the repository"
+        ],
+        "network": [],
+        "posts": [],
+        "note": "Never edits production code in your checkout."
+      },
       "example_prompts": [
         "Add focused regression coverage for this bug fix.",
         "Identify the highest-value tests for this change and implement them."
@@ -372,6 +481,34 @@ window.AGENT_TOOLBELT_DATA = {
         "Risk explanation",
         "Improvement candidates"
       ],
+      "touches": {
+        "reads": [
+          ".crap-analysis.json from the base branch (or --config file)",
+          "git diff, status and history",
+          "coverage and CRAP report JSON and refactor brief",
+          "source and test files (refactor)"
+        ],
+        "writes": [
+          ".crap-analysis.json (only /crap-config, after your confirmation)",
+          "another file such as package.json scripts (only after you confirm)",
+          ".atb-work/crap-analysis/ and its .gitignore",
+          "report, refactor brief and coverage files that the configured commands write",
+          "source and test edits (only /crap-refactor, after you confirm)",
+          "temporary files in the system temp folder"
+        ],
+        "runs": [
+          "bash crap-analysis.sh",
+          "git",
+          "python3",
+          "a command from caller, such as the configured coverage, analysis and verify commands",
+          "only named in a script, not started: open"
+        ],
+        "network": [
+          "whatever the repository's configured commands contact"
+        ],
+        "posts": [],
+        "note": "The configured commands run verbatim through eval."
+      },
       "example_prompts": [
         "Run CRAP analysis on my branch changes and list the hotspots above the threshold.",
         "Prioritize refactoring targets using complexity and test evidence."
@@ -420,6 +557,22 @@ window.AGENT_TOOLBELT_DATA = {
         "Given/When/Then forms and test-first cases",
         "Staging experiment plans with abort and no-go conditions"
       ],
+      "touches": {
+        "reads": [
+          "reliability-review report or the journey and dependency you give",
+          "project SLOs, reliability checklist and Toolbelt references and templates"
+        ],
+        "writes": [
+          ".atb-work/failure-scenario-design/<scope>.md or a path you name (not at Light level)",
+          ".atb-work/.gitignore (a * line)"
+        ],
+        "runs": [],
+        "network": [
+          "official documentation sites of fault tools (only when a plan names tool settings)"
+        ],
+        "posts": [],
+        "note": "The agent runs what the instructions name. Plans only: it never runs fault injection, load or restore tools."
+      },
       "example_prompts": [
         "Write failure scenarios for the payment dependency in this reliability review.",
         "Plan a staging game day for zone loss."
@@ -470,6 +623,23 @@ window.AGENT_TOOLBELT_DATA = {
         "Evidence links",
         "Explicit resume instructions"
       ],
+      "touches": {
+        "reads": [
+          "session state",
+          "plan, investigation or other durable state file",
+          "branch, working tree and commit state",
+          "recorded check results"
+        ],
+        "writes": [
+          "a handoff file in the OS temporary folder, or the phase handoff path",
+          "project knowledge notes for lessons (only when authorized)"
+        ],
+        "runs": [
+          "git (branch and working tree state)"
+        ],
+        "network": [],
+        "posts": []
+      },
       "example_prompts": [
         "Write a resumable handoff for the current implementation state.",
         "Capture decisions, checks, risks, and the exact next step for another agent."
@@ -513,6 +683,22 @@ window.AGENT_TOOLBELT_DATA = {
         "Activity log",
         "Resume and reconciliation instructions"
       ],
+      "touches": {
+        "reads": [
+          "plan, ticket or PRD linked by the phase",
+          "phase files, handoffs and context packet",
+          "git status and diff"
+        ],
+        "writes": [
+          "phase-NN.md, phase-NN-handoff.md and context-packet.md under .acc/phases/<room>/ (or docs/agent-command-center/phases/)",
+          "commits of phase files (only when the project tracks them)"
+        ],
+        "runs": [
+          "git"
+        ],
+        "network": [],
+        "posts": []
+      },
       "example_prompts": [
         "Set up durable phase context for this multi-step implementation.",
         "Reconcile the plan, progress, evidence, and next task before continuing."
@@ -557,6 +743,42 @@ window.AGENT_TOOLBELT_DATA = {
         "Evidence summary",
         "Corrections or next-phase conditions"
       ],
+      "touches": {
+        "reads": [
+          "phase PR, its diff, checks and comments",
+          "acceptance criteria and plan section (file, URL or tracker)",
+          "git history and working tree state",
+          "project instructions, package scripts and build files",
+          "session evidence packet"
+        ],
+        "writes": [
+          ".atb-work/phase-gate/<slug>/ and .atb-work/evidence/ (check log, evidence packet)",
+          ".atb-work/.gitignore (a * line)",
+          "Git tree objects from the evidence recorder",
+          "review outputs of pr-review (.atb-work/pr-review/ and .git/pr-review-rejections.jsonl)",
+          "source and test edits, commits on the phase branch and the pr-improve ledger (only with --merge)"
+        ],
+        "runs": [
+          "python3 skills/phase-gate/scripts/merge-check.py (only with --merge)",
+          "python3 shared/contracts/scripts/evidence-packet.py",
+          "git",
+          "gh (GitHub)",
+          "az (Azure Repos)",
+          "a command from caller, such as the test, lint or type check command",
+          "pr-review in a fresh subagent and pr-improve for fixes",
+          "only a word in merge-check.py, not started: open"
+        ],
+        "network": [
+          "github.com (GitHub PRs)",
+          "dev.azure.com or visualstudio.com (Azure Repos PRs)",
+          "the site of an --intent URL or tracker item"
+        ],
+        "posts": [
+          "PR review summary and inline comments (on by default; not with --no-post)",
+          "push of fix commits to the phase branch (only with --merge)",
+          "merge of the phase PR, and branch deletion when no open PR depends on it (only with --merge)"
+        ]
+      },
       "example_prompts": [
         "Review this phase against its acceptance criteria and decide whether it can close.",
         "Run a phase gate and list required corrections before continuing."
@@ -612,6 +834,43 @@ window.AGENT_TOOLBELT_DATA = {
         "Plan readiness and requirement coverage",
         "Red/green test evidence and unit-test coverage gaps"
       ],
+      "touches": {
+        "reads": [
+          "requirements, briefs, approved tickets, plans",
+          "repository code, tests and config",
+          "diffs, git history, PR metadata",
+          "package registry and docs (only for the reuse check)"
+        ],
+        "writes": [
+          "plan or execution record",
+          "source and test files, feature files, step definitions",
+          "branches and commits",
+          ".atb-work/phased-delivery/ scratch and ledger (removed for that plan when finished)",
+          ".atb-work/evidence/ check log and packet",
+          ".atb-work/.gitignore and .atb-work/phased-delivery/.gitignore",
+          "report files and screenshots under .atb-work/"
+        ],
+        "runs": [
+          "git",
+          "gh or az (PR work)",
+          "a command from caller, such as the test command, coverage and repository checks",
+          "python3 (react-rule-scan.py, evidence-packet.py)",
+          "code-quality-gate, bdd-scenarios and webapp-testing steps when they apply",
+          "subagents (independent review, or delegation when you ask)"
+        ],
+        "network": [
+          "github.com (only for GitHub PRs or tickets)",
+          "dev.azure.com (only for Azure Repos)",
+          "your Jira site (only when tickets live there)",
+          "package registries and public source hosting (only for the reuse check or an approved dependency)"
+        ],
+        "posts": [
+          "branch pushes (when delivery is authorized)",
+          "one PR per phase, and retargets of stacked PRs (when authorized)",
+          "screenshots attached to a PR (only with an upload you allowed)",
+          "merge, publish or deploy (only when you explicitly authorize it)"
+        ]
+      },
       "example_prompts": [
         "Use Phased Delivery to implement these approved tickets as stacked PRs, one ticket per PR.",
         "Plan and deliver this requirement in reviewable phases.",
@@ -667,6 +926,35 @@ window.AGENT_TOOLBELT_DATA = {
         "Updated tests or docs",
         "Rereview evidence"
       ],
+      "touches": {
+        "reads": [
+          "review findings: pr-review report, reply blocks or human review threads",
+          "PR metadata, diff, git history and source",
+          "project rules and .pr-review.md"
+        ],
+        "writes": [
+          ".atb-work/pr-improve/<target>/ baseline, initial diff and ledger",
+          ".atb-work/pr-improve/.gitignore",
+          ".atb-work/pr-review/ files and .git/pr-review-rejections.jsonl (from the re-reviews)",
+          "source and test edits inside the frozen scope",
+          "commits (only when you or the calling workflow authorize them)"
+        ],
+        "runs": [
+          "git",
+          "a command from caller, such as the test command",
+          "pr-review each round, with sub-agents",
+          "python3 tier-signals.py and react-rule-scan.py (in the re-review)",
+          "gh or az (PR targets)"
+        ],
+        "network": [
+          "github.com or dev.azure.com (only for a PR target or its review threads)",
+          "the git remote (git fetch, and push if authorized)"
+        ],
+        "posts": [
+          "pushes to the PR branch (only when you or the calling workflow authorize them)"
+        ],
+        "note": "The re-review does not pass --comment."
+      },
       "example_prompts": [
         "Apply the actionable review findings on this pull request and rerun checks.",
         "Improve this PR from the review comments, preserving intent and documenting tradeoffs."
@@ -715,6 +1003,45 @@ window.AGENT_TOOLBELT_DATA = {
         "Evidence and severity",
         "Approval or correction recommendation"
       ],
+      "touches": {
+        "reads": [
+          "diff of a PR, branch or local changes, and changed and neighbor files",
+          "git history (log, blame, show)",
+          "project standards, .pr-review.md and risk areas from the base branch",
+          "PR title, body, comments, review threads, linked issues and work items",
+          "intent files or URLs and a session evidence packet",
+          "rejection memory"
+        ],
+        "writes": [
+          ".atb-work/pr-review/<slug>/ (intent copies, frozen diff, findings) and .atb-work/pr-review/<slug>.md",
+          ".atb-work/.gitignore (a * line)",
+          ".git/pr-review-rejections.jsonl",
+          "remote-tracking refs (git fetch)",
+          ".pr-review.md (only through /pr-review-init without --print)",
+          ".atb-work/ready-gate/evidence.tsv (only for a readiness check with the ready gate installed)",
+          "a benchmark ledger file (only for a benchmark run)",
+          "source edits (only when you ask to apply review fixes)"
+        ],
+        "runs": [
+          "git",
+          "gh (GitHub)",
+          "az (Azure Repos)",
+          "python3 scripts: tier-signals.py, check-lines.py, fingerprint.py, review-verdict.py, react-rule-scan.py",
+          "jq and shasum or sha256sum (when needed)",
+          "required tests, lint and build commands, and ready-evidence.sh (only for a readiness check)"
+        ],
+        "network": [
+          "github.com (PR targets and GitHub issue intent)",
+          "dev.azure.com or visualstudio.com (Azure Repos)",
+          "the git remote (git fetch for branch and Azure targets)",
+          "the site of an --intent URL"
+        ],
+        "posts": [
+          "PR review summary and inline comments (only with --comment)",
+          "Azure Repos vote (only when you ask)"
+        ],
+        "note": "/review-diff never posts and reads no PR."
+      },
       "example_prompts": [
         "Review this PR for correctness, regressions, and maintainability.",
         "Perform a risk-focused code review of this diff and report actionable findings first."
@@ -769,6 +1096,32 @@ window.AGENT_TOOLBELT_DATA = {
         "Evidence references",
         "Explicit unresolved decisions"
       ],
+      "touches": {
+        "reads": [
+          "PR review threads, reviews and comments",
+          "PR metadata",
+          "diff and git log since the reviewed commit",
+          "code, or comments you paste when there is no host"
+        ],
+        "writes": [
+          "source files (only when you ask for follow-up changes)",
+          "temporary request body files for posting",
+          "fetched git refs"
+        ],
+        "runs": [
+          "git",
+          "gh",
+          "az"
+        ],
+        "network": [
+          "github.com (GitHub PRs)",
+          "dev.azure.com (Azure Repos PRs)"
+        ],
+        "posts": [
+          "replies on review threads and PR comments (only with --post, after confirmation)",
+          "thread status changed to resolved (only when you explicitly ask)"
+        ]
+      },
       "example_prompts": [
         "Draft evidence-backed replies to the open review threads.",
         "Respond to these PR comments and distinguish fixes from justified non-changes."
@@ -815,6 +1168,25 @@ window.AGENT_TOOLBELT_DATA = {
         "Evidence and assumptions",
         "Decision-ready opportunity brief"
       ],
+      "touches": {
+        "reads": [
+          "supplied research, product data and support reports",
+          "files you name"
+        ],
+        "writes": [
+          ".atb-work/product-discovery/<slug>.md or the path you name (only for a durable artifact)",
+          ".atb-work/.gitignore",
+          "a product measurement plan file (when useful)"
+        ],
+        "runs": [],
+        "network": [
+          "your ticket tracker (only if the next action needs tickets)"
+        ],
+        "posts": [
+          "external tickets (only when the requested next action needs them)"
+        ],
+        "note": "The agent runs what the instructions name. It does not scan the repository."
+      },
       "example_prompts": [
         "Explore this product problem and produce a decision-ready brief.",
         "Identify assumptions, evidence gaps, and the smallest useful experiment for this idea."
@@ -865,6 +1237,23 @@ window.AGENT_TOOLBELT_DATA = {
         "Uncertainty and counterevidence",
         "Continue, revise, stop, or gather-evidence decision"
       ],
+      "touches": {
+        "reads": [
+          "the original hypothesis, supplied measurements and permitted research",
+          "Toolbelt evidence and measurement references and templates"
+        ],
+        "writes": [
+          ".atb-work/product-outcome-review/<scope>.md or a path you name, with calculation inputs and output (only for a durable record)",
+          ".atb-work/.gitignore (a * line) (only for a durable record)"
+        ],
+        "runs": [
+          "python3 (statistics calculations, with a checked library or the standard library)"
+        ],
+        "network": [
+          "connected research sources (only when you permit them)"
+        ],
+        "posts": []
+      },
       "example_prompts": [
         "Did this experiment improve the original customer problem?",
         "Review activation results after the signup population changed."
@@ -914,6 +1303,26 @@ window.AGENT_TOOLBELT_DATA = {
         "SLO and observability gaps with owners",
         "Reliability requirements with verification levels"
       ],
+      "touches": {
+        "reads": [
+          "design documents, stories, plans",
+          "code and config",
+          "SLOs, alerts, runbooks, dashboards, capacity and restore evidence you supply"
+        ],
+        "writes": [
+          ".atb-work/reliability-review/ report",
+          ".atb-work/.gitignore"
+        ],
+        "runs": [
+          "a read-only probe, such as a health request to a local copy (only when you agree)"
+        ],
+        "network": [
+          "official platform documentation sites (to verify a setting or limit)",
+          "a copy of the service on your machine (read-only probe, only when you agree)"
+        ],
+        "posts": [],
+        "note": "Analysis only."
+      },
       "example_prompts": [
         "Run a reliability review on this design before we build it.",
         "Is this service ready for production? Check it against its reliability requirements."
@@ -964,6 +1373,25 @@ window.AGENT_TOOLBELT_DATA = {
         "Dropped candidates with reasons",
         "Approved risk-area lists in each repository"
       ],
+      "touches": {
+        "reads": [
+          "source, config, docs, CODEOWNERS and git history of one repo or each repo in a folder",
+          "workspace map (--atlas)",
+          "existing .pr-review.md or AGENTS.md risk lists, and other skills' output if present"
+        ],
+        "writes": [
+          "risk-areas-review.md at the repo root or in the swept folder",
+          "## Risk areas in .pr-review.md or AGENTS.md of each approved repo (only --apply; replacing a section needs your confirmation)"
+        ],
+        "runs": [
+          "git (log, ls-files)",
+          "find",
+          "sub-agents for a sweep"
+        ],
+        "network": [],
+        "posts": [],
+        "note": "Does not commit. Does not read .env, key or credential files."
+      },
       "example_prompts": [
         "Draft the risk areas for this repository.",
         "Sweep the repos in this folder for risk areas and use the workspace map as evidence."
@@ -1011,6 +1439,28 @@ window.AGENT_TOOLBELT_DATA = {
         "Incremental changes",
         "Compatibility and verification evidence"
       ],
+      "touches": {
+        "reads": [
+          "the whole codebase: source, manifests, lockfiles, build and CI config, docs, assets"
+        ],
+        "writes": [
+          "plan file (when you ask for a durable plan, and in apply mode)",
+          "source, config, docs, manifest and lockfile edits, including removal of old code (only when you ask to apply)",
+          "codemod scripts",
+          "git worktrees and their branches (only for parallel work)"
+        ],
+        "runs": [
+          "search and AST tools such as grep, rg, ts-morph or jscodeshift",
+          "git (worktrees)",
+          "codemods, compile, type check, tests and build",
+          "the package manager (library swaps)"
+        ],
+        "network": [
+          "package registry (only when the change adds or upgrades a package)"
+        ],
+        "posts": [],
+        "note": "Fan out mode can start many subagents."
+      },
       "example_prompts": [
         "Plan a safe retrofit of this repository to the new API.",
         "Inventory the migration surface, apply the change incrementally, and verify compatibility."
@@ -1057,6 +1507,45 @@ window.AGENT_TOOLBELT_DATA = {
         "Review scope and policy",
         "Failure and reporting handling"
       ],
+      "touches": {
+        "reads": [
+          "open PR lists, diffs, descriptions, linked issues, review markers",
+          "repository instructions and .pr-review.md from the base branch",
+          "seen ledger and rejection memory in .git/"
+        ],
+        "writes": [
+          ".git/pr-review-seen.jsonl",
+          ".git/pr-review-rejections.jsonl",
+          ".atb-work/pr-review/ reports and review materials",
+          ".atb-work/.gitignore",
+          "temporary diff, findings and payload files",
+          "fetched git refs",
+          ".github/workflows/agent-pr-review.yml (only when you wire the CI path)"
+        ],
+        "runs": [
+          "git",
+          "gh",
+          "az",
+          "jq",
+          "date",
+          "python3 (tier-signals.py, check-lines.py, react-rule-scan.py; review-verdict.py in CI)",
+          "one pr-review subagent per PR",
+          "/loop or /schedule to repeat the poll (only when you set it up)",
+          "npm and claude -p (in the CI job)"
+        ],
+        "network": [
+          "github.com",
+          "dev.azure.com",
+          "api.anthropic.com (CI job)",
+          "npm registry (CI job)"
+        ],
+        "posts": [
+          "PR reviews with inline comments and a summary (unattended runs post without a prompt; interactive runs ask before the first post)",
+          "CI check result on the PR (event path)",
+          "a scheduled cloud routine (only when you set it up)",
+          "an Azure vote (only when you ask)"
+        ]
+      },
       "example_prompts": [
         "Design the review-on-open behavior for this repository.",
         "Check the existing open-PR review automation for safe scope and clear reporting."
@@ -1104,6 +1593,32 @@ window.AGENT_TOOLBELT_DATA = {
         "Prioritized review list",
         "State and retry behavior"
       ],
+      "touches": {
+        "reads": [
+          "the queue database",
+          "git head SHA and repo path",
+          "PR diff, comments, review markers and project rules (worker)"
+        ],
+        "writes": [
+          "local SQLite queue ~/.review-queue/queue.db or REVIEW_QUEUE_DB / --db (not changed by a --report-only trial, apart from creating it)",
+          ".atb-work/pr-review/ files and .git/pr-review-rejections.jsonl in each reviewed repo (worker)"
+        ],
+        "runs": [
+          "bash review-queue.sh",
+          "sqlite3",
+          "git",
+          "pr-review in sub-agents (with python3 scripts such as tier-signals.py)",
+          "gh or az (worker)"
+        ],
+        "network": [
+          "github.com or dev.azure.com (to resolve a PR and in the worker)",
+          "the git remote (git fetch in the review)"
+        ],
+        "posts": [
+          "PR review comments and summaries (worker, /pr-review --comment; not with --report-only or for a branch target)"
+        ],
+        "note": "A producer only writes a queue row. /loop repeats the worker."
+      },
       "example_prompts": [
         "Design a durable review queue for these pull requests.",
         "Inspect the review queue state and identify the next safe review jobs."
@@ -1152,6 +1667,29 @@ window.AGENT_TOOLBELT_DATA = {
         "Severity and evidence",
         "Remediation recommendations"
       ],
+      "touches": {
+        "reads": [
+          "repository code, config, dependency manifests, lockfiles and CI definitions",
+          "git history (commit ids and file names for secret search)",
+          "MCP and tool approval config files",
+          "supplied logs, architecture, design and threat reports"
+        ],
+        "writes": [
+          ".atb-work/security-audit/<scope>/ (request, supplied artifacts, command output) and .atb-work/security-audit/<scope>.md",
+          ".atb-work/.gitignore (a * line)"
+        ],
+        "runs": [
+          "git log and git grep",
+          "local static analyzers and offline lockfile audit commands",
+          "authorized active tests (only with written authorization and a confirmation)"
+        ],
+        "network": [
+          "external advisory sources (only with network authority)",
+          "the named target systems (only for authorized active testing)"
+        ],
+        "posts": [],
+        "note": "Repository files stay unchanged."
+      },
       "example_prompts": [
         "Run a bounded security audit of this change and prioritize findings.",
         "Inspect this repository for exploitable configuration and dependency risks."
@@ -1198,6 +1736,20 @@ window.AGENT_TOOLBELT_DATA = {
         "Evidence-backed current-state gap report or approved shaped brief",
         "Scope boundary and unanswered questions"
       ],
+      "touches": {
+        "reads": [
+          "product ask, tickets, briefs",
+          "repository code, docs, tests and config"
+        ],
+        "writes": [
+          ".atb-work/shape-up/ gap review, brief, requirement map and tickets, or paths you name",
+          ".atb-work/.gitignore"
+        ],
+        "runs": [],
+        "network": [],
+        "posts": [],
+        "note": "The agent runs what the instructions name. It may use safe runtime checks in a gap review. Edits no code."
+      },
       "example_prompts": [
         "Review this requirement against the current system and tell me what gaps and questions we are missing.",
         "Shape this idea into a bounded delivery brief."
@@ -1247,6 +1799,29 @@ window.AGENT_TOOLBELT_DATA = {
         "Rollout and rollback plan",
         "Post-release verification"
       ],
+      "touches": {
+        "reads": [
+          "merged commits, PRs and tags",
+          "CI/CD and deploy config",
+          "release policy, docs and readiness evidence"
+        ],
+        "writes": [
+          "release artifacts, changelog and docs (only when you explicitly ask)",
+          "git tags and release records (only after confirmation)"
+        ],
+        "runs": [
+          "git",
+          "gh or az to read PRs",
+          "deploy, tag, push and rollout commands (only when you own the deploy and confirm each one)"
+        ],
+        "network": [
+          "github.com or dev.azure.com (PRs)",
+          "the git remote and the deploy target (only for confirmed actions)"
+        ],
+        "posts": [
+          "tags, pushes, deploys and rollout changes (only after your explicit confirmation; never on NO-GO)"
+        ]
+      },
       "example_prompts": [
         "Prepare this change for a safe release and include rollback checks.",
         "Create the rollout, monitoring, and post-release verification plan for this feature."
@@ -1301,6 +1876,19 @@ window.AGENT_TOOLBELT_DATA = {
         "Rule-numbered check report in check mode",
         "Text without AI writing tropes"
       ],
+      "touches": {
+        "reads": [
+          "the text or documents you give",
+          "Toolbelt writing rules and references"
+        ],
+        "writes": [
+          "the documents you ask it to write or rewrite (check mode only replies in chat)"
+        ],
+        "runs": [],
+        "network": [],
+        "posts": [],
+        "note": "The agent runs what the instructions name."
+      },
       "example_prompts": [
         "Rewrite this README with simple-english.",
         "Check this runbook against ASD-STE100.",
@@ -1345,6 +1933,35 @@ window.AGENT_TOOLBELT_DATA = {
         "Behavior-preservation evidence",
         "Removed complexity"
       ],
+      "touches": {
+        "reads": [
+          "diff, named files or areas",
+          "git history and blame",
+          "linter config and package manifest",
+          "a PR (only when it is the scope)"
+        ],
+        "writes": [
+          ".atb-work/simplify-code/ report",
+          ".atb-work/.gitignore",
+          "source edits (only the cleanups you select)",
+          "temporary mutation of a source file, then restored, with a backup in the OS temporary folder",
+          "commits of the cleanup (when you want them)"
+        ],
+        "runs": [
+          "git",
+          "gh (only when the scope is a PR)",
+          "python3 (report-path.py, leads.py, mutation-check.py, react-rule-scan.py)",
+          "a command from caller, such as the test command",
+          "configured linter, and a codemod for very large cleanups",
+          "only named in a script, not started: node"
+        ],
+        "network": [
+          "github.com (only when the scope is a GitHub PR)"
+        ],
+        "posts": [
+          "a separate PR for the cleanup (only when you ask)"
+        ]
+      },
       "example_prompts": [
         "Simplify this module without changing its public behavior.",
         "Find safe dead-code and duplication reductions in this area and verify them."
@@ -1394,6 +2011,27 @@ window.AGENT_TOOLBELT_DATA = {
         "Question packet for each owner",
         "Readiness verdict"
       ],
+      "touches": {
+        "reads": [
+          "ticket or story, its comments and linked sources",
+          "repository code, docs and history",
+          "project Definition of Ready"
+        ],
+        "writes": [
+          ".atb-work/story-refinement/<item>/ source materials, spec, readiness findings and question packets (outputs go to the folder you name, if any)",
+          ".atb-work/.gitignore"
+        ],
+        "runs": [
+          "git (check-ignore, show)",
+          "shasum",
+          "sub-agents"
+        ],
+        "network": [
+          "your ticket tracker (GitHub, Azure Boards or Jira) and linked pages, to read"
+        ],
+        "posts": [],
+        "note": "Edits no code and publishes nothing. ticket-sync publishes separately."
+      },
       "example_prompts": [
         "Refine PROJ-123 before tomorrow's refinement meeting.",
         "Is this story ready to build? Check it with product, QA, and SRE lenses."
@@ -1446,6 +2084,28 @@ window.AGENT_TOOLBELT_DATA = {
         "Scoped drift report and evidence checkpoint",
         "Canonical quality command with CI and release wiring, and a list of checks pending adoption"
       ],
+      "touches": {
+        "reads": [
+          "code, tests, tooling config, CI, PR templates, docs and ownership files",
+          "git revision, working tree state and history",
+          "review threads, reverts and saved review reports"
+        ],
+        "writes": [
+          "contribution or style guide, agent file or README pointer, and check proposals (with --write or an authorized refresh)",
+          "checkpoint file such as docs/conventions-state.json (when a guide is persisted)",
+          "check config, package scripts, quality command, CI and release steps (only with --rails; it can revert its own changes)"
+        ],
+        "runs": [
+          "python3 skills/style-guide-init/scripts/conventions_state.py",
+          "git",
+          "repository checks and the quality command (with --rails, or to verify guide commands)"
+        ],
+        "network": [
+          "the PR host, such as github.com or dev.azure.com (only for authorized remote metadata)"
+        ],
+        "posts": [],
+        "note": "--print and --check change no files."
+      },
       "example_prompts": [
         "Create a contribution guide from the actual code, tests, tooling and CI, flagging stale written guidance.",
         "Check what changed since this guide was reviewed and refresh only the affected conventions.",
@@ -1502,6 +2162,34 @@ window.AGENT_TOOLBELT_DATA = {
         "Current repository map with source revisions and coverage limits, when requested",
         "Readiness findings, open decisions, owners, and verification gaps"
       ],
+      "touches": {
+        "reads": [
+          "requirements, decision records, design documents, diagrams",
+          "repository code, infrastructure config and git history",
+          "product documentation on the web (to verify version limits)"
+        ],
+        "writes": [
+          "design documents, diagrams, decision records, repository maps and glossary",
+          ".atb-work/system-design/ record",
+          ".atb-work/threat-model/ and .atb-work/reliability-review/ reports (from the linked reviews)",
+          ".atb-work/.gitignore"
+        ],
+        "runs": [
+          "python3 (open_decisions.py, svg_check.py)",
+          "git",
+          "sha256sum or shasum",
+          "an available diagram renderer",
+          "threat-model and reliability-review steps",
+          "subagents (deep level)",
+          "only named in a script, not started: open, node"
+        ],
+        "network": [
+          "vendor documentation sites (only to verify product limits)"
+        ],
+        "posts": [
+          "published documents (only when the project authorizes it)"
+        ]
+      },
       "example_prompts": [
         "Help our team work through this system design question and compare viable approaches.",
         "Design this service and review its attack paths.",
@@ -1556,6 +2244,28 @@ window.AGENT_TOOLBELT_DATA = {
         "Options and confidence",
         "Test strategy and next workflow"
       ],
+      "touches": {
+        "reads": [
+          "the backlog item",
+          "code, tests, dependencies, CI and deploy config",
+          "package metadata, CVE, license and migration notes from web sources"
+        ],
+        "writes": [
+          ".atb-work/tech-backlog-assessment/<slug>.md or the path you name",
+          ".atb-work/.gitignore",
+          "source edits (only after you accept and ask to implement)",
+          "an isolated copy changed by migration tools (only when authorized)"
+        ],
+        "runs": [
+          "repository searches",
+          "migration tools (only when authorized, in an isolated copy)"
+        ],
+        "network": [
+          "package registries, advisory databases and official docs (when they affect the recommendation)"
+        ],
+        "posts": [],
+        "note": "Report only by default."
+      },
       "example_prompts": [
         "Should we replace this library or keep the current implementation?",
         "Assess this upgrade using official version changes and actual API usage."
@@ -1602,6 +2312,25 @@ window.AGENT_TOOLBELT_DATA = {
         "Priority and confidence reasons",
         "Selected assessment candidates and coverage limits"
       ],
+      "touches": {
+        "reads": [
+          "code, tests, dependencies, build, deployment and operations files, docs",
+          "git history, existing debt records and operational data"
+        ],
+        "writes": [
+          ".atb-work/tech-debt-discovery/<scope>.md, an existing register or a path you name (only when a durable output is requested)",
+          ".atb-work/.gitignore (a * line)"
+        ],
+        "runs": [
+          "git",
+          "existing configured analysis tools (within your authority)"
+        ],
+        "network": [
+          "primary web sources for dependency support and advisories (only when they affect a decision)"
+        ],
+        "posts": [],
+        "note": "No code edits and no tickets."
+      },
       "example_prompts": [
         "Find the highest-value maintenance work in this repository.",
         "Review code organization and dependencies for demonstrated maintenance costs."
@@ -1651,6 +2380,29 @@ window.AGENT_TOOLBELT_DATA = {
         "Boundary and negative cases",
         "Traceability to behavior"
       ],
+      "touches": {
+        "reads": [
+          "requirements, risks, failure-scenario cards",
+          "diff, branch or PR, commit messages and linked ticket",
+          "code, callers, existing tests, risk-area list"
+        ],
+        "writes": [
+          ".atb-work/test-case-design/ report, or a folder you name",
+          ".atb-work/.gitignore"
+        ],
+        "runs": [
+          "git",
+          "gh pr diff (GitHub PRs)",
+          "a command from caller, such as the test command (existing tests, when it can)"
+        ],
+        "network": [
+          "github.com (only for GitHub PRs or issues)",
+          "dev.azure.com (only for Azure Repos PRs)",
+          "your Jira site (only for a linked ticket there)"
+        ],
+        "posts": [],
+        "note": "Writes no tests and no production code."
+      },
       "example_prompts": [
         "Design the test cases for this feature, including edge and failure paths.",
         "Turn these acceptance criteria into a prioritized executable test matrix.",
@@ -1706,6 +2458,20 @@ window.AGENT_TOOLBELT_DATA = {
         "Prioritized abuse cases",
         "Mitigation and verification plan"
       ],
+      "touches": {
+        "reads": [
+          "the design, refined story or system description",
+          "code and config that show existing controls"
+        ],
+        "writes": [
+          ".atb-work/threat-model/<slug>.md or the path you name",
+          ".atb-work/.gitignore"
+        ],
+        "runs": [],
+        "network": [],
+        "posts": [],
+        "note": "The agent runs what the instructions name. Analysis only, no active testing."
+      },
       "example_prompts": [
         "Threat-model this feature, focusing on trust boundaries and abuse cases.",
         "Map sensitive data flows and propose mitigations before implementation."
@@ -1754,6 +2520,29 @@ window.AGENT_TOOLBELT_DATA = {
         "Related precedent",
         "Open questions and acceptance gaps"
       ],
+      "touches": {
+        "reads": [
+          "the ticket with its comments and linked documents",
+          "source and target code, tests, fixtures and CI hooks",
+          "open issues about the precedent"
+        ],
+        "writes": [
+          ".atb-work/ticket-discovery/<scope>/ (ticket copy, probe runs) and .atb-work/ticket-discovery/<scope>.md",
+          ".atb-work/.gitignore (a * line)",
+          "throwaway probe files outside tracked files (only when needed)",
+          "code edits (only after you review the brief and ask to continue)"
+        ],
+        "runs": [
+          "git",
+          "the host CLI such as gh or az (when the ticket is on a tracker)",
+          "throwaway probe commands (only when needed)"
+        ],
+        "network": [
+          "the ticket host: github.com, dev.azure.com or a Jira site (only for a tracker ticket or issue search)",
+          "sites of linked documents"
+        ],
+        "posts": []
+      },
       "example_prompts": [
         "Investigate this ticket and identify precedent, scope gaps, and next questions.",
         "Clarify this issue using repository history and related work."
@@ -1800,6 +2589,32 @@ window.AGENT_TOOLBELT_DATA = {
         "Traceability links",
         "Conflict and ownership notes"
       ],
+      "touches": {
+        "reads": [
+          "ticket files",
+          ".tickets.md or .claude/tickets.md from the base branch",
+          "git remote",
+          "existing tracker issues"
+        ],
+        "writes": [
+          "Tracker: lines in ticket files (after a confirmed apply)",
+          "a publish-ready manifest file (offline mode)"
+        ],
+        "runs": [
+          "git",
+          "gh",
+          "jira (or acli or REST calls)",
+          "az"
+        ],
+        "network": [
+          "github.com (GitHub Issues)",
+          "your Jira site (Jira)",
+          "dev.azure.com (Azure Boards)"
+        ],
+        "posts": [
+          "new and updated tickets, labels and dependency links (only after you confirm the preview)"
+        ]
+      },
       "example_prompts": [
         "Plan the safe synchronization between this change and its delivery ticket.",
         "Reconcile repository progress with the tracker and report conflicts."
@@ -1847,6 +2662,24 @@ window.AGENT_TOOLBELT_DATA = {
         "Anti-pattern findings with concrete fixes",
         "List of legitimate effects"
       ],
+      "touches": {
+        "reads": [
+          "React source files or changed lines since the default branch",
+          "React version, compiler, framework and lint config"
+        ],
+        "writes": [
+          ".atb-work/use-effect-killer/<slug>.md (report runs)",
+          ".atb-work/.gitignore",
+          "source edits (only when you ask for fixes or a calling workflow applies them)"
+        ],
+        "runs": [
+          "python3 react-rule-scan.py",
+          "git",
+          "a command from caller, such as the focused tests (after a fix)"
+        ],
+        "network": [],
+        "posts": []
+      },
       "example_prompts": [
         "Audit the useEffect calls in src/components.",
         "Check the effects in my branch changes and fix the anti-patterns."
@@ -1894,6 +2727,21 @@ window.AGENT_TOOLBELT_DATA = {
         "Counterexamples and sample limits",
         "Open research questions"
       ],
+      "touches": {
+        "reads": [
+          "supplied interviews, surveys, notes and feedback, or permitted connected sources"
+        ],
+        "writes": [
+          ".atb-work/user-research-synthesis/<scope>.md or the project's research record (only for a durable report)",
+          ".atb-work/.gitignore (a * line)"
+        ],
+        "runs": [],
+        "network": [
+          "connected research sources (only when you permit them)"
+        ],
+        "posts": [],
+        "note": "The agent runs what the instructions name."
+      },
       "example_prompts": [
         "Synthesize these interviews and preserve conflicting accounts.",
         "Find themes in this feedback without inventing population prevalence."
@@ -1941,6 +2789,23 @@ window.AGENT_TOOLBELT_DATA = {
         "Focused refactor",
         "Behavior-preservation checks"
       ],
+      "touches": {
+        "reads": [
+          "components, React version, diff",
+          "bundled rule files"
+        ],
+        "writes": [
+          "component source edits (when the task asks for changes)",
+          ".atb-work/vercel-react-best-practices/ report (scan-and-report runs)",
+          ".atb-work/.gitignore"
+        ],
+        "runs": [
+          "python3 (react-rule-scan.py)",
+          "git (through the scan)"
+        ],
+        "network": [],
+        "posts": []
+      },
       "example_prompts": [
         "Improve this React component API using composition patterns.",
         "Refactor this component to remove prop-driven branching while preserving behavior."
@@ -1988,6 +2853,26 @@ window.AGENT_TOOLBELT_DATA = {
         "Implementation recommendations",
         "Validation approach"
       ],
+      "touches": {
+        "reads": [
+          "React and Next.js source and diff",
+          "package versions, build and runtime config",
+          "rule files"
+        ],
+        "writes": [
+          "source edits (when asked to improve code)",
+          ".atb-work/vercel-react-best-practices/<slug>.md and .atb-work/.gitignore (scan-and-report runs)"
+        ],
+        "runs": [
+          "python3 react-rule-scan.py",
+          "git",
+          "npx svgo (only if the SVG precision rule is applied)"
+        ],
+        "network": [
+          "npm registry (only if npx downloads svgo)"
+        ],
+        "posts": []
+      },
       "example_prompts": [
         "Review this Next.js change against practical performance best practices.",
         "Identify the highest-impact React rendering and data-fetching improvements here."
@@ -2038,6 +2923,23 @@ window.AGENT_TOOLBELT_DATA = {
         "Evidence-backed findings",
         "Focused fixes"
       ],
+      "touches": {
+        "reads": [
+          "React Native and Expo code, package versions and compiler setting",
+          "git diff (through the rule scan)",
+          "bundled rule files and project instructions"
+        ],
+        "writes": [
+          "source edits (only when you ask it to improve code)",
+          "a scan report under .atb-work/ with .atb-work/.gitignore (a * line) (only for a scan-and-report run)"
+        ],
+        "runs": [
+          "python3 shared/contracts/scripts/react-rule-scan.py",
+          "git"
+        ],
+        "network": [],
+        "posts": []
+      },
       "example_prompts": [
         "Review this React Native screen for list and animation performance.",
         "Check my Expo branch changes against the React Native rules."
@@ -2086,6 +2988,31 @@ window.AGENT_TOOLBELT_DATA = {
         "Reduced-motion CSS",
         "Review findings for placement and triggers"
       ],
+      "touches": {
+        "reads": [
+          "app routes, components, stylesheets, diff",
+          "installed React and Next.js versions and docs in node_modules",
+          "react.dev and nextjs.org documentation"
+        ],
+        "writes": [
+          "component and CSS edits (when you ask to add transitions)",
+          "package manifest and lock file (only if React must be upgraded)",
+          ".atb-work/vercel-react-best-practices/ report (scan-and-report runs)",
+          ".atb-work/.gitignore"
+        ],
+        "runs": [
+          "npm ls",
+          "grep",
+          "python3 (react-rule-scan.py, when a React scan applies)",
+          "git",
+          "the project build and app, to verify transitions"
+        ],
+        "network": [
+          "react.dev and nextjs.org (documentation)",
+          "package registry (only if a dependency is upgraded)"
+        ],
+        "posts": []
+      },
       "example_prompts": [
         "Add a shared element transition from the list to the detail page.",
         "Review the view transitions in this change."
@@ -2133,6 +3060,23 @@ window.AGENT_TOOLBELT_DATA = {
         "Severity from the React acceptance contract",
         "Pass list for clean files"
       ],
+      "touches": {
+        "reads": [
+          "UI components, styles, layout and HTML files",
+          "changed files since the default branch",
+          "design system, copy and accessibility policy"
+        ],
+        "writes": [
+          "UI source edits (only when you are building or ask for fixes)"
+        ],
+        "runs": [
+          "git",
+          "python3 react-rule-scan.py"
+        ],
+        "network": [],
+        "posts": [],
+        "note": "A review replies in chat. Browser checks are handed to webapp-testing."
+      },
       "example_prompts": [
         "Review the UI files in my branch against the web interface guidelines.",
         "Check src/components/forms for accessibility and form issues."
@@ -2179,6 +3123,35 @@ window.AGENT_TOOLBELT_DATA = {
         "A report with hooks, MCP commands, executable files, and a not-scanned list",
         "A verdict with reasons and the files to look at"
       ],
+      "touches": {
+        "reads": [
+          "the outside package: a repository commit, folder or zip",
+          "scan.json and the package copy"
+        ],
+        "writes": [
+          ".atb-work/vet-package/<slug>/ (scan.json, review.json, report.md, scanner output)",
+          ".atb-work/.gitignore (a * line)",
+          "a temporary folder with the package copy, deleted after the answer unless you keep it",
+          "SkillSpector install (only if you agree)"
+        ],
+        "runs": [
+          "python3 skills/vet-package/scripts/vet_package.py",
+          "git",
+          "ssh (only for an ssh repository, through git)",
+          "skillspector",
+          "a command from caller: git or the scanner that --scanner names",
+          "a vet-package-reader subagent with read and search tools",
+          "only named in a script, not started: docker, node, npx"
+        ],
+        "network": [
+          "the host of the repository URL you give (https or ssh)",
+          "api.osv.dev (scanner sends dependency names; --osv-db gives a local list)",
+          "addresses that the package names (scanner --transitive, set automatically)",
+          "package registry (only to install SkillSpector)"
+        ],
+        "posts": [],
+        "note": "It never runs package code."
+      },
       "example_prompts": [
         "Check this plugin repository before I install it.",
         "Is it safe to add the skill in this zip file?"
@@ -2223,6 +3196,39 @@ window.AGENT_TOOLBELT_DATA = {
         "Screenshots/logs where useful",
         "Failure and verification report"
       ],
+      "touches": {
+        "reads": [
+          "acceptance criteria, bug report, app code and test config",
+          "README, scripts and .gitignore",
+          "page DOM, console, network requests and server logs"
+        ],
+        "writes": [
+          ".atb-work/webapp-testing/ scripts, installed packages, screenshots, traces and videos",
+          ".atb-work/.gitignore",
+          "setup output such as generated code",
+          "a temporary break of an API answer or expected value, then restored",
+          "test or app changes (only when the task asks)",
+          "test data in the app under test"
+        ],
+        "runs": [
+          "dev server and setup commands",
+          "Playwright, Cypress or project tests",
+          "npx playwright",
+          "browser install",
+          "lsof",
+          "kill of a stale dev server by process ID",
+          "a browser MCP tool"
+        ],
+        "network": [
+          "localhost app",
+          "staging app",
+          "other environments (only when you authorize it)",
+          "package and browser download hosts (when something is missing)"
+        ],
+        "posts": [
+          "actions with test accounts in staging or an authorized environment; destructive ones need approval"
+        ]
+      },
       "example_prompts": [
         "Test this web flow end to end and report any observable failures.",
         "Exercise the changed UI in a browser across the critical user paths."
@@ -2270,6 +3276,28 @@ window.AGENT_TOOLBELT_DATA = {
         "Branch and ownership record",
         "Safe cleanup or handoff instructions"
       ],
+      "touches": {
+        "reads": [
+          "git worktree list, branches and status",
+          "sibling repos under the parent folder"
+        ],
+        "writes": [
+          "worktree folders under <parent>/.worktrees/",
+          "new git branches",
+          "removes worktrees and branches (--force discards changes, only with your approval)",
+          "edits and commits made inside the worktree while doing the task"
+        ],
+        "runs": [
+          "bash worktree.sh",
+          "git"
+        ],
+        "network": [
+          "the git remote (only when work is pushed)"
+        ],
+        "posts": [
+          "pushes from the worktree (only as part of the task)"
+        ]
+      },
       "example_prompts": [
         "Set up an isolated worktree for this implementation and record its ownership.",
         "Inspect active worktrees and prepare a safe workspace for the next agent."
@@ -2315,6 +3343,33 @@ window.AGENT_TOOLBELT_DATA = {
         "Saved report for a shared log",
         "Repeat marks against earlier entries when posted"
       ],
+      "touches": {
+        "reads": [
+          "this session",
+          "phase files, handoffs and bug files",
+          "git commits, PR review threads and CI runs (--feature)",
+          "repository files and the post target's existing entries"
+        ],
+        "writes": [
+          ".atb-work/papercuts/<date>-<scope>.md",
+          ".atb-work/.gitignore (a * line)",
+          "the team Markdown log (only with --post <file>; no commit or push)",
+          "ticket files (only to track a fix as work)"
+        ],
+        "runs": [
+          "git",
+          "gh (GitHub PR data or posting)",
+          "az (Azure data or posting)"
+        ],
+        "network": [
+          "github.com (only for a GitHub PR or issue)",
+          "dev.azure.com (only for Azure PR or work item)",
+          "the Jira or tracker site (only if the feature ticket is there)"
+        ],
+        "posts": [
+          "GitHub issue comment or Azure Boards discussion comment (only with --post, after a preview unless already confirmed)"
+        ]
+      },
       "example_prompts": [
         "What in this repo slowed you down? Run papercuts.",
         "Report the papercuts for feature/export-csv and post them to our papercuts issue."
@@ -2359,6 +3414,19 @@ window.AGENT_TOOLBELT_DATA = {
         "Table that links each part to a ground and a result",
         "Deferred parts with a measurable trigger"
       ],
+      "touches": {
+        "reads": [
+          "the plan and its source requirements",
+          "observed failure records"
+        ],
+        "writes": [
+          "the plan file (only when you ask)"
+        ],
+        "runs": [],
+        "network": [],
+        "posts": [],
+        "note": "The agent runs what the instructions name."
+      },
       "example_prompts": [
         "Simplify this plan: what in it has no requirement behind it?",
         "Run plan-simplify on the design in docs/export-plan.md."
@@ -2403,6 +3471,29 @@ window.AGENT_TOOLBELT_DATA = {
         "Saved report under .atb-work/doc-drift/",
         "Names set aside as not drift"
       ],
+      "touches": {
+        "reads": [
+          "the named Markdown docs",
+          "repository files, code and git history",
+          "AGENTS.md and CLAUDE.md"
+        ],
+        "writes": [
+          ".atb-work/doc-drift/<date>-<slug>.md report",
+          ".atb-work/doc-drift/refs.json",
+          ".atb-work/.gitignore"
+        ],
+        "runs": [
+          "python3 doc_claims.py",
+          "git",
+          "a command from caller, such as the reference report command named in AGENTS.md or CLAUDE.md",
+          "only named in a script, not started: node, npm"
+        ],
+        "network": [
+          "whatever the project's reference report command contacts"
+        ],
+        "posts": [],
+        "note": "Edits no doc or code file."
+      },
       "example_prompts": [
         "Check docs/ against the code and report what no longer matches.",
         "Run doc-drift on README.md and docs/architecture.md before the release."
@@ -2447,6 +3538,32 @@ window.AGENT_TOOLBELT_DATA = {
         "Log of every round with status, metric, and confidence",
         "Result table with baseline, best value, and change in percent"
       ],
+      "touches": {
+        "reads": [
+          "goal, plan, files in scope and metric output",
+          "git state and history"
+        ],
+        "writes": [
+          "an experiment/<goal> branch and sometimes a git worktree",
+          "source edits in scope and commits of kept changes",
+          "discards changes on the experiment branch with git reset --hard and deletes untracked files with git clean -fd (revert)",
+          ".atb-work/experiments/<slug>/ (plan.md, ideas.md, log.jsonl)",
+          ".atb-work/.gitignore (a * line)",
+          "a metric script (only when none exists, with your approval)"
+        ],
+        "runs": [
+          "python3 skills/experiment-loop/scripts/experiment_loop.py",
+          "git",
+          "a command from caller, such as the metric command and the checks command"
+        ],
+        "network": [
+          "github.com, only a source link in a script comment",
+          "hosts that your metric or check commands contact"
+        ],
+        "posts": [
+          "push or PR (only when you ask after the loop ends)"
+        ]
+      },
       "example_prompts": [
         "Run an experiment loop to cut the test suite time. The metric command is `npm test`, and the target is the test runtime.",
         "Tune the bundle size on an experiment branch. Stop after 15 experiments."
@@ -2493,6 +3610,25 @@ window.AGENT_TOOLBELT_DATA = {
         "State table with a result for loading, empty, error, partial, success, and permission",
         "Failures with file and property, and a list of untested checks"
       ],
+      "touches": {
+        "reads": [
+          "design tokens, shared components, styles",
+          "the rendered UI, screenshots",
+          "local references"
+        ],
+        "writes": [
+          "UI source edits (only when you ask for implementation or fixes)",
+          "screenshots or traces in the workspace"
+        ],
+        "runs": [
+          "the app and a browser or browser tests for rendered checks (review or implementation requests)"
+        ],
+        "network": [
+          "localhost app",
+          "an outside research service (only with your consent)"
+        ],
+        "posts": []
+      },
       "example_prompts": [
         "Set the design direction for the new billing dashboard before I build it.",
         "Check this settings page for missing states, polish problems, and accessibility gaps."
@@ -2538,6 +3674,18 @@ window.AGENT_TOOLBELT_DATA = {
         "Trace and verdict for each touchpoint",
         "Findings with file and line, pattern, expected and actual state, and a fix"
       ],
+      "touches": {
+        "reads": [
+          "UI handlers, stores, effects and the code that reads the written fields"
+        ],
+        "writes": [
+          "source fixes and tests (only when you ask)"
+        ],
+        "runs": [],
+        "network": [],
+        "posts": [],
+        "note": "The agent runs what the instructions name. Reads code only by default and replies in chat."
+      },
       "example_prompts": [
         "The new email button does nothing. Trace its handler and find out why.",
         "I changed the store actions. Audit all callers for handlers that undo each other."
@@ -2584,6 +3732,22 @@ window.AGENT_TOOLBELT_DATA = {
         "Validation result for each path, line, and ref",
         "List of checks that did not run"
       ],
+      "touches": {
+        "reads": [
+          "README, entry points, folder structure and config",
+          "changed files for a PR tour",
+          "files at the tour ref"
+        ],
+        "writes": [
+          ".tours/<persona>-<focus>.tour"
+        ],
+        "runs": [],
+        "network": [
+          "the PR host, such as github.com or dev.azure.com (only if a PR tour needs PR data)"
+        ],
+        "posts": [],
+        "note": "The agent runs what the instructions name. Source code stays unchanged."
+      },
       "example_prompts": [
         "Write an onboarding tour of this repository for a new engineer.",
         "Make a tour of this PR that starts with the changed files."
@@ -2628,6 +3792,19 @@ window.AGENT_TOOLBELT_DATA = {
         "Goal with a done check, boundaries, a retry cap, and an escalation",
         "List of failure checks and red lines that the design hits"
       ],
+      "touches": {
+        "reads": [
+          "the task description or an existing loop",
+          "repository tests, checks and docs"
+        ],
+        "writes": [
+          "the loop design or goal file (only when you ask)"
+        ],
+        "runs": [],
+        "network": [],
+        "posts": [],
+        "note": "The agent runs what the instructions name. Designs or reviews a loop and does not wire it."
+      },
       "example_prompts": [
         "Do I need a nightly agent loop that fixes failing tests? Check the design first.",
         "Review this agent loop for ways it could spin or game its own check."
@@ -2674,6 +3851,35 @@ window.AGENT_TOOLBELT_DATA = {
         "A saved tool with a manifest and tests from the real uses",
         "A proposed rule line when the tool meets the promotion rule"
       ],
+      "touches": {
+        "reads": [
+          "project and personal tool libraries and their scripts",
+          "use log",
+          "AGENTS.md or memory that names a library command",
+          "git origin remote of the project"
+        ],
+        "writes": [
+          "use log ~/.local/state/toolsmith/uses.jsonl (or TOOLSMITH_LOG)",
+          "tool folders with script, manifest and tests in .toolsmith/library/ or ~/.local/share/toolsmith/library",
+          "temporary scripts outside the project",
+          "a rule line in the project AGENTS.md or your global instructions (only after you approve)",
+          "moves tool folders between scopes (only after you approve)",
+          "commits of project tools with the task"
+        ],
+        "runs": [
+          "python3 toolsmith.py",
+          "git",
+          "a tool library command named in your instructions",
+          "saved tool scripts and new ad-hoc scripts",
+          "a command from caller, such as the tool's tests"
+        ],
+        "network": [
+          "whatever a saved tool or library command contacts"
+        ],
+        "posts": [
+          "project tools in the task's commit and pull request"
+        ]
+      },
       "example_prompts": [
         "Before you write a parser for these logs, look in the tool library.",
         "This is the second time we needed the CSV dedupe script. Save it as a tool."
@@ -2718,6 +3924,17 @@ window.AGENT_TOOLBELT_DATA = {
         "path:line matches with the words, the way each was found, and a confidence",
         "Not found with the searched words and places"
       ],
+      "touches": {
+        "reads": [
+          "the screenshot you give",
+          "string and translation files, source, templates and routes"
+        ],
+        "writes": [],
+        "runs": [],
+        "network": [],
+        "posts": [],
+        "note": "The agent runs what the instructions name. Read only; it replies in chat."
+      },
       "example_prompts": [
         "Which file draws the screen in this picture?",
         "Find the code behind the error message in this screenshot."

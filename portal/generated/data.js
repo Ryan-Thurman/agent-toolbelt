@@ -6795,27 +6795,34 @@ window.AGENT_TOOLBELT_DATA = {
           "entries": [
             {
               "id": "change-unreleased-fixed-1",
+              "name": "pr-review",
+              "text": "The tool lists of the CI review now allow the scripts that pick the tier and make the comment fingerprint. `pr-review` skips its line check in a run that denies `Write`, and `scripts/test-review-workflow.js` compares the lists with the skill. To update a repository that uses the template, merge the new Toolbelt files to the base branch, and then copy the new workflow file.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-fixed-2",
               "name": null,
               "text": "The portal navigation uses its own row through tablet widths and smaller gaps on phones. Smaller spaces around the phone hero and library heading keep the search field on the first screen at 390 × 844.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-fixed-2",
+              "id": "change-unreleased-fixed-3",
               "name": "claim",
               "text": "The review queue accepts only digits as a job ID, a lease, a maximum number of attempts, and a findings count, also when the value comes from the environment. `claim`, `complete`, and `requeue` refuse any other value that they use, with exit code 1, and change no job. Before, a prepared job ID, lease, or maximum could change more jobs than the caller named. A negative or empty `--lease` is now refused too.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-fixed-3",
+              "id": "change-unreleased-fixed-4",
               "name": "git@",
               "text": "The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on. It lists each watched program there with its line and the number of equal lines, so a comment cannot hide a call.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-fixed-4",
+              "id": "change-unreleased-fixed-5",
               "name": null,
               "text": "The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.",
               "before": null,

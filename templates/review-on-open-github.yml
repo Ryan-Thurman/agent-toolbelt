@@ -108,7 +108,7 @@ jobs:
             exit 1
           fi
           claude -p "/pr-review $PR --comment" \
-            --allowedTools="Bash(gh auth status:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git symbolic-ref:*),Bash(git remote:*),Bash(git fetch:*),Bash(jq:*),Bash(python3 .agents/shared/contracts/scripts/react-rule-scan.py:*),Read,Grep,Glob,Task" \
+            --allowedTools="Bash(gh auth status:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git symbolic-ref:*),Bash(git remote:*),Bash(git fetch:*),Bash(jq:*),Bash(python3 .agents/shared/contracts/scripts/react-rule-scan.py:*),Bash(python3 .agents/skills/pr-review/scripts/tier-signals.py:*),Bash(python3 .agents/skills/pr-review/scripts/fingerprint.py:*),Read,Grep,Glob,Task" \
             --disallowedTools="Edit,Write,NotebookEdit,WebFetch,WebSearch"
 
       # This step decides the result of the job. Green needs a posted review of this head commit

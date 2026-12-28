@@ -160,6 +160,9 @@ python3 skills/pr-review/scripts/check-lines.py <folder>/diff.raw.patch <folder>
 - If an `outside` finding was the target of a merge, run the script on its merged duplicates too, and
   continue with one that passes.
 - If the script exits with an error, keep all findings and write `line check: not run` in the coverage line.
+- In a run that denies `Write`, such as the review workflow of `review-on-open`, skip this check, because
+  it reads two saved files. Keep all findings and write `line check: not run` in the coverage line. This
+  gap alone does not block approval: the critic or the judges open the cited code again.
 
 ## 4. Self-reflect critic pass (falsify, do not verify)
 

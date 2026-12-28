@@ -59,6 +59,66 @@ const review = job.steps.find((step) => step.name === 'Review the PR');
 assert(job.steps.indexOf(review) < job.steps.length - 1);
 assert.strictEqual(typeof review['timeout-minutes'], 'number');
 
+// The tool lists must allow each script that the review skill calls in a CI run.
+const files = (folder) => fs.readdirSync(path.join(repo, folder), { recursive: true })
+  .map((file) => `${folder}/${file.split(path.sep).join('/')}`);
+const skillText = files('skills/pr-review').filter((file) => file.endsWith('.md')).map(read).join('\n');
+// Only paths below these folders count, because the skill has example paths such as src/auth/session.ts.
+const named = new Set((skillText.match(/(?:\.agents|skills|shared|templates)\/[\w./-]+\.(?:py|sh|bash|js|mjs)\b/g) || [])
+  .map((file) => file.replace(/^\.agents\//, '')));
+for (const file of files('skills/pr-review/scripts')) {
+  if (fs.statSync(path.join(repo, file)).isFile() && skillText.includes(path.basename(file))) named.add(file);
+}
+const NOT_IN_CI = {
+  'skills/pr-review/scripts/check-lines.py': 'it reads saved files, Write is denied, and the skill skips it',
+  'skills/pr-review/scripts/review-verdict.py': 'a workflow step runs it after the review, not the reviewer',
+  'hooks/ready-gate/ready-evidence.sh': 'only /pr-ready-check runs it'
+};
+for (const file of Object.keys(NOT_IN_CI)) assert(named.has(file), `NOT_IN_CI has a stale entry: ${file}`);
+const required = [...named].filter((file) => !(file in NOT_IN_CI));
+// SKILL.md names this one only through typescript-react-baseline.md. Do not follow every shared
+// reference here, because they also name scripts of other workflows.
+required.push('shared/contracts/scripts/react-rule-scan.py');
+
+const problems = (list) => {
+  const found = [];
+  const allowed = new Set();
+  for (const entry of list.split(',')) {
+    if (/^((Write|Edit)\b|Bash$)/.test(entry)) found.push(`denied tool: ${entry}`);
+    if (!/^Bash\((python3?|bash|sh|node)\b/.test(entry)) continue;
+    const match = entry.match(/^Bash\(python3 \.agents\/([\w./-]+):\*\)$/);
+    if (!match) found.push(`not an exact script path: ${entry}`);
+    else if (!fs.existsSync(path.join(repo, match[1]))) found.push(`no such script: ${match[1]}`);
+    else if (match[1] in NOT_IN_CI) found.push(`not for CI: ${match[1]}`);
+    else allowed.add(match[1]);
+  }
+  return found.concat(required.filter((file) => !allowed.has(file)).map((file) => `missing: ${file}`));
+};
+
+const lists = (source, flag) => [...source.matchAll(new RegExp(`--${flag}="([^"]*)"`, 'g'))].map((match) => match[1]);
+const allowLists = [...lists(text, 'allowedTools'), ...lists(reference, 'allowedTools')];
+const denyLists = [...lists(text, 'disallowedTools'), ...lists(reference, 'disallowedTools')];
+// One in the template, and the GitHub copy and the Azure sketch in ci-event.md.
+assert.strictEqual(allowLists.length, 3);
+assert.strictEqual(denyLists.length, 3);
+for (const list of denyLists) {
+  for (const tool of ['Write', 'Edit']) assert(list.split(',').includes(tool), `${tool} must stay denied`);
+}
+for (const list of allowLists) {
+  assert.deepStrictEqual(problems(list), []);
+  for (const file of required) {
+    const entry = `Bash(python3 .agents/${file}:*)`;
+    const without = list.split(',').filter((item) => item !== entry).join(',');
+    assert.deepStrictEqual(problems(without), [`missing: ${file}`]);
+  }
+  const unknown = 'skills/pr-review/scripts/does-not-exist.py';
+  assert.deepStrictEqual(problems(`${list},Bash(python3 .agents/${unknown}:*)`), [`no such script: ${unknown}`]);
+  assert.deepStrictEqual(problems(`${list},Bash(python3:*)`), ['not an exact script path: Bash(python3:*)']);
+  for (const tool of ['Write', 'Edit', 'Bash']) {
+    assert.deepStrictEqual(problems(`${list},${tool}`), [`denied tool: ${tool}`]);
+  }
+}
+
 // Run the template shell steps against stubs. No host or model is contacted.
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'toolbelt-review-workflow-'));
 try {
@@ -193,4 +253,4 @@ try {
   fs.rmSync(root, { recursive: true, force: true });
 }
 
-console.log('Review workflow checks passed: trigger, permissions, pins, documented copy, draft, missing key, verdict, and same-head reruns.');
+console.log('Review workflow checks passed: trigger, permissions, pins, documented copy, tool lists, draft, missing key, verdict, and same-head reruns.');

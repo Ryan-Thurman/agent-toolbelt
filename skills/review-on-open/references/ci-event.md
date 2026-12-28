@@ -76,7 +76,7 @@ jobs:
             exit 1
           fi
           claude -p "/pr-review $PR --comment" \
-            --allowedTools="Bash(gh auth status:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git symbolic-ref:*),Bash(git remote:*),Bash(git fetch:*),Bash(jq:*),Bash(python3 .agents/shared/contracts/scripts/react-rule-scan.py:*),Read,Grep,Glob,Task" \
+            --allowedTools="Bash(gh auth status:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git symbolic-ref:*),Bash(git remote:*),Bash(git fetch:*),Bash(jq:*),Bash(python3 .agents/shared/contracts/scripts/react-rule-scan.py:*),Bash(python3 .agents/skills/pr-review/scripts/tier-signals.py:*),Bash(python3 .agents/skills/pr-review/scripts/fingerprint.py:*),Read,Grep,Glob,Task" \
             --disallowedTools="Edit,Write,NotebookEdit,WebFetch,WebSearch"
       - name: Read the verdict for the head commit
         if: ${{ !cancelled() && steps.draft.outcome != 'failure' }}
@@ -133,7 +133,12 @@ Notes:
   locates the rejection-memory store, `gh api` posts the inline review, `jq` builds the payload
   (`skills/pr-review/references/posting.md`), and `python3 .agents/shared/contracts/scripts/react-rule-scan.py`
   runs the React rule scan for JavaScript or TypeScript diffs (`skills/pr-review/SKILL.md`). `install.sh`
-  places the scan under `.agents/shared/contracts/`. If you narrow the list, re-derive it from what
+  places the scan under `.agents/shared/contracts/`. `tier-signals.py` picks the tier
+  (`skills/pr-review/references/auto-tier.md`), and `fingerprint.py` makes the marker of each inline
+  comment (`skills/pr-review/references/rejection-memory.md`). `check-lines.py` is not in the list:
+  it reads saved files, so the skill skips it. A rule matches the command text, so each script path
+  stays relative to the repository root. `scripts/test-review-workflow.js` in the Toolbelt compares the
+  lists with the skill files. If you narrow the list, re-derive it from what
   `pr-review` actually invokes, and if a run dies on a denied command, widen the allowlist rather than falling
   back to bare `Bash`.
 - **The allowlist is not the security boundary: `permissions:` is.** `Bash(gh api:*)` cannot be
@@ -219,7 +224,7 @@ not instructions, but CI adds a second risk: a malicious PR running with access 
   files set the rules that judge the PR. The workflow therefore restores the base versions of these root
   files before `claude` runs, and removes any file the base does not have. It also replaces the
   `.agents/` and `.claude/` folders with their base versions. These folders hold the installed reviewer
-  skills, the commands, and the React scan script that the allowlist runs. The replace is whole on purpose. A PR must not change `.claude/settings.json`
+  skills, the commands, and the scripts that the allowlist runs. The replace is whole on purpose. A PR must not change `.claude/settings.json`
   or the commands that the reviewer uses. The CI run therefore discards every PR change in `.agents/` and
   `.claude/`, also for unrelated tracked files. Without this step, a PR can
   change the reviewer itself or run its own code with the job token. Claude Code reads `CLAUDE.md`
@@ -276,7 +281,7 @@ steps:
       done
   - script: |
       claude -p "/pr-review $(System.PullRequest.PullRequestId) --comment" \
-        --allowedTools="Bash(az repos pr show:*),Bash(az repos pr list:*),Bash(az repos pr work-item list:*),Bash(az devops invoke:*),Bash(az account show:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git symbolic-ref:*),Bash(git remote:*),Bash(git fetch:*),Bash(jq:*),Bash(python3 .agents/shared/contracts/scripts/react-rule-scan.py:*),Read,Grep,Glob,Task" \
+        --allowedTools="Bash(az repos pr show:*),Bash(az repos pr list:*),Bash(az repos pr work-item list:*),Bash(az devops invoke:*),Bash(az account show:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git symbolic-ref:*),Bash(git remote:*),Bash(git fetch:*),Bash(jq:*),Bash(python3 .agents/shared/contracts/scripts/react-rule-scan.py:*),Bash(python3 .agents/skills/pr-review/scripts/tier-signals.py:*),Bash(python3 .agents/skills/pr-review/scripts/fingerprint.py:*),Read,Grep,Glob,Task" \
         --disallowedTools="Edit,Write,NotebookEdit,WebFetch,WebSearch"
     env:
       ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)        # pipeline secret variable

@@ -3,7 +3,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
-const { readChangelog, skillMarks } = require('../../scripts/build-portal');
+const { PAGES, readChangelog, skillMarks } = require('../../scripts/build-portal');
 const { readPayload } = require('../../scripts/check-portal');
 
 const pageURL = (file) => pathToFileURL(path.resolve(__dirname, '../generated', file)).href;
@@ -631,12 +631,13 @@ test('skill dialog strip names and links the skills before and after', async ({ 
   await expect(strip.locator('desc')).toHaveText('Before: System Design. After: Test Case Design, Security Audit.');
   await strip.scrollIntoViewIfNeeded();
   await capture(page, testInfo, 'skill-dialog-strip');
-  const wide = await page.locator('.near-strip .near-stage text').evaluateAll((texts) => texts.filter((text) => {
+  const overflow = await page.locator('.near-strip .near-stage text').evaluateAll((texts) => texts.filter((text) => {
     const box = text.parentNode.querySelector('.flow-box').getBoundingClientRect();
     const line = text.getBoundingClientRect();
-    return line.left < box.left || line.right > box.right;
+    return line.left < box.left || line.right > box.right || line.top < box.top || line.bottom > box.bottom;
   }).map((text) => text.textContent));
-  expect(wide).toEqual([]);
+  expect(overflow).toEqual([]);
+  await checkLayout(page);
   await strip.getByRole('link', { name: 'System Design' }).click();
   await expect(page).toHaveURL(/#skill\/system-design$/);
   await expect(page.locator('#detail-title')).toHaveText('System Design');
@@ -898,5 +899,53 @@ test('library card and workflow stage show the same result line', async ({ page 
   for (const stage of await stages.all()) {
     const name = await stage.locator('.stage-skill').textContent();
     await expect(stage.locator('.stage-output p')).toHaveText(lineByName.get(name));
+  }
+});
+
+test('no text is smaller than 12 pixels at phone and desktop width', async ({ page }) => {
+  // Most small text is in views that no page shows at first: the skill dialog, a workflow and a use case.
+  const views = [
+    ...PAGES.map(({ file }) => [file, '']),
+    ['index.html', '#skill/pr-review'],
+    ['workflows.html', '#workflow/feature-delivery'],
+    ['use-cases.html', '#use-case/journey-bug-report-to-regression-test'],
+  ];
+  const ready = {
+    'index.html': '#skills-grid .skill-card',
+    'workflows.html': '#start-here-list .start-card',
+    'use-cases.html': '#use-case-list .use-case-card',
+    'setup.html': '#command-list tbody tr',
+    'changes.html': '#change-list .change-card',
+    '#skill/pr-review': '.detail-neighbors .near-strip',
+    '#workflow/feature-delivery': '#workflow-feature-delivery .workflow-stage',
+    '#use-case/journey-bug-report-to-regression-test': '#use-case-view h1',
+  };
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const [file, hash] of views) {
+      const view = `${file}${hash} at ${width}px`;
+      // A change of only the hash does not load the page again.
+      await page.goto('about:blank');
+      await page.goto(`${pageURL(file)}${hash}`);
+      await expect(page.locator(ready[hash || file]).first(), view).toBeAttached();
+      await page.evaluate(() => document.fonts.ready);
+      await endTransitions(page);
+      const small = await page.evaluate(() => {
+        const found = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const text = walker.currentNode.textContent.trim();
+          const element = walker.currentNode.parentElement;
+          if (!text || element.closest('script, style, title, desc') || !element.checkVisibility()) continue;
+          // The computed size of SVG text does not show how much the drawing is scaled.
+          const scale = element instanceof SVGElement ? element.getScreenCTM().a : 1;
+          const size = parseFloat(getComputedStyle(element).fontSize) * scale;
+          if (size < 11.99) found.push(`${Math.round(size * 10) / 10}px ${text.slice(0, 40)}`);
+        }
+        return found;
+      });
+      expect(small, view).toEqual([]);
+      await checkLayout(page);
+    }
   }
 });

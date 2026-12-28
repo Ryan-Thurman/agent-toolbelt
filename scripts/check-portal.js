@@ -113,6 +113,35 @@ function checkUseCases(payload, root, skillIds) {
   });
 }
 
+// No text of the portal is smaller than 12 pixels. A size that is relative to its parent needs a floor in pixels.
+function checkFontSizes(styles) {
+  const number = '(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)';
+  const pixels = new RegExp(`^${number}px$`, 'i');
+  const length = new RegExp(`^${number}(?:px|em|rem|vw|vh|%)$`, 'i');
+  const safePixels = (value) => pixels.test(value) && parseFloat(value) >= 12;
+  function safeSize(size) {
+    if (safePixels(size)) return true;
+    // Keep expressions flat: accepting a numeric token inside arbitrary math cannot prove a floor.
+    const expression = size.match(/^(max|clamp)\(([^()]*)\)$/i);
+    if (!expression) return false;
+    const args = expression[2].split(',').map((arg) => arg.trim());
+    if (!args.every((arg) => length.test(arg))) return false;
+    return expression[1].toLowerCase() === 'max'
+      ? args.length >= 2 && args.some(safePixels)
+      : args.length === 3 && safePixels(args[0]);
+  }
+  const declarations = styles.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![-\w])(font(?:-size)?)\s*:\s*([^;}]+)/gi);
+  const small = Array.from(declarations).filter(([, property, raw]) => {
+    const value = raw.replace(/\s*!important\s*$/i, '').trim();
+    if (/^inherit$/i.test(value)) return false;
+    if (property.toLowerCase() === 'font-size') return !safeSize(value);
+    // A slash is a line-height separator only after the complete size expression.
+    const shorthand = value.match(/^(?:(?:normal|italic|oblique|small-caps|bold|bolder|lighter|[1-9]00)\s+)*([a-z]+\([^()]*\)|[^\s/]+)(?:\s*\/\s*[^\s]+)?\s+.+$/i);
+    return !shorthand || !safeSize(shorthand[1]);
+  }).map(([, property, value]) => `${property}: ${value.trim()}`);
+  assert(!small.length, `portal styles set a font size that can be under 12px: ${small.join(', ')}`);
+}
+
 function check(outputDirectory, root = ROOT) {
   const output = path.resolve(outputDirectory);
   GENERATED_FILES.forEach((file) => assert(fs.existsSync(path.join(output, file)), `missing generated portal file: ${file}`));
@@ -121,6 +150,7 @@ function check(outputDirectory, root = ROOT) {
   const allPages = Array.from(pages.values()).join('\n');
   const styles = fs.readFileSync(path.join(output, 'styles.css'), 'utf8');
   const app = fs.readFileSync(path.join(output, 'app.js'), 'utf8');
+  checkFontSizes(styles);
   checkLinks(pages, 'generated portal page');
   assert(index.includes('href="#browse"') && index.includes('id="browse"'), 'the skill library must keep the Browse results anchor: #browse');
   pages.forEach((html, file) => {
@@ -227,6 +257,14 @@ function check(outputDirectory, root = ROOT) {
 function main() {
   const output = process.argv[2] || path.join(ROOT, 'portal', 'generated');
   try {
+    for (const size of ['calc(12px / 2)', '8pt', '0.5vw', 'min(12px, .9em)', '11px', '.9em', '80%', 'small', 'var(--size)', '-12px', 'clamp(8px, 2vw, 24px)']) {
+      for (const declaration of [`font-size: ${size}`, `font: italic 600 ${size}/1.2 sans-serif`]) {
+        assert.throws(() => checkFontSizes(`.sample { ${declaration}; }`), /under 12px/, declaration);
+      }
+    }
+    for (const declaration of ['font-size: 12px', 'font-size: 12.5px !important', 'font-size: inherit', 'font: inherit', 'font: 14px/1 sans-serif', 'font: italic 600 12px/8px sans-serif', 'font-size: max(12px, .9em)', 'font-size: clamp(24px, 2.6vw, 30px)', 'font: 600 clamp(12px, 2vw, 24px)/1.2 sans-serif']) {
+      assert.doesNotThrow(() => checkFontSizes(`.sample { ${declaration}; }`), declaration);
+    }
     const payload = check(output, ROOT);
     console.log(`Portal output check passed: ${payload.skills.length} skills, ${payload.workflows.length} workflows, local sources, and offline references are valid.`);
   } catch (error) {

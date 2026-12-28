@@ -623,8 +623,8 @@ function workflowFlow(workflow, nameById) {
   ].join('');
 }
 
-// The neighbor strip of the skill dialog: before, this skill, after. It is narrow so that it fits a phone.
-const NEAR = { boxWidth: 104, gap: 20, pad: 4, space: 8, heading: 18 };
+// Neighbor names use the workflow line wrapping, so keep its box width too; phones scroll instead of shrinking text.
+const NEAR = { boxWidth: FLOW.boxWidth, gap: 12, pad: 3, space: 8, heading: 18 };
 
 function neighborFlow(skillId, { workflow, name: workflowName, before, after }, nameById) {
   const { boxWidth, gap, pad, space, heading } = NEAR;

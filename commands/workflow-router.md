@@ -22,6 +22,7 @@ Choose from workflows that are actually installed.
 | Answer architecture questions or design a system | `system-design` (it runs `threat-model` for a design proposal) |
 | Review the threats of a design before it is built | `threat-model` |
 | Audit existing code for security problems | `security-audit` |
+| Check an outside skill, plugin or package before you install it | `vet-package` |
 | Review the reliability of a design, or run a production readiness review | `reliability-review` |
 | Plan failure scenarios or staging chaos experiments | `failure-scenario-design` |
 | Check that a built service is ready to launch | `workflows/production-readiness-workflow.md` |

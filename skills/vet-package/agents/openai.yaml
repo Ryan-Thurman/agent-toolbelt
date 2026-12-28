@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vet package"
+  short_description: "Check an outside skill, plugin, or package before you install it."
+  default_prompt: "Check this package before I install it, and give a verdict with evidence."

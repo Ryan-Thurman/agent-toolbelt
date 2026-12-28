@@ -27,6 +27,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Loop design check](#loop-design-check): decide if a task needs an agent loop, then check its goal and stop rules.
 - [Toolsmith](#toolsmith): reuse saved scripts, save a script at its second use, and promote a tool to a rule.
 - [Ticket Sync](#ticket-sync): publish tickets to a tracker.
+- [Vet package](#vet-package): check an outside skill, plugin, or package before you install it.
 
 ## Style guide init
 
@@ -449,6 +450,31 @@ It checks six patterns: sequential undo, async race, stale closure, missing tran
 
 The skill has no command and changes no code unless you ask for fixes. Use `webapp-testing` to confirm a finding in a browser.
 A finding that depends on runtime order is reported as `Suspected`.
+
+## Vet package
+
+The `vet-package` skill checks an outside skill, plugin, or package before you install it.
+It gives APPROVE, CAUTION, or REJECT with reasons and the files to look at.
+
+```sh
+./install.sh --harness all vet-package /path/to/project
+```
+
+The skill has no command. Ask for it by name, or ask if a package is safe to install.
+Give it a repository with a full 40-character commit, a folder, or a zip.
+It needs Python 3.9 or later, Git, and SkillSpector 2.14.0 (`skillspector` on `PATH`).
+Without SkillSpector, each part is listed as not scanned.
+
+The report starts with the hooks, the MCP commands, and the executable files.
+Then it lists what nobody scanned, and the findings with the judgment of a reader that can only read and search.
+The script never runs package code. APPROVE is not possible while a part is neither scanned nor read.
+
+The scanner sends dependency names to `api.osv.dev`.
+When a package tells the agent to fetch instructions from a URL, the scanner also downloads from that address.
+For a private repository, clone it and give the local folder with the commit.
+
+The hook facts come from text matching, and a reader can be wrong. A clean result is not proof that a package is safe.
+In a host that cannot limit the tools of a sub-agent, the verdict stops at CAUTION.
 
 ## Ticket sync
 

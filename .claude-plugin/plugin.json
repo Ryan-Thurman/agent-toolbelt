@@ -11,6 +11,7 @@
   "license": "MIT",
   "keywords": ["developer-tools", "productivity", "software-delivery", "code-review"],
   "skills": "./skills/",
+  "agents": ["./skills/vet-package/agents/vet-package-reader.md"],
   "commands": [
     "./commands/bug-intake.md",
     "./commands/code-smell.md",

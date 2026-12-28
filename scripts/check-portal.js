@@ -155,9 +155,13 @@ function check(outputDirectory, root = ROOT) {
   assert(app.includes('invocationFor(host, skill.id)'), 'skill host invocations must use centralized host templates');
   assert(app.includes('detailTitle.id = \'detail-title\''), 'rendered dialog title must receive detail-title');
   assert(app.includes('dialogReturnFocus'), 'dialog should restore focus after close or Escape');
-  const touchesById = new Map(loadCatalog(root).skills.map((entry) => [entry.id, entry.touches]));
+  const catalog = loadCatalog(root);
+  const touchesById = new Map(catalog.skills.map((entry) => [entry.id, entry.touches]));
+  const headlineById = new Map(catalog.skills.map((entry) => [entry.id, entry.headline_output]));
+  assert.strictEqual(JSON.stringify(payload.choosers), JSON.stringify(catalog.choosers), 'generated choosers must be the catalog choosers');
   payload.skills.forEach((skill) => {
     assert.strictEqual(JSON.stringify(skill.touches), JSON.stringify(touchesById.get(skill.id)), `skill ${skill.id} touches must be the catalog touches`);
+    assert.strictEqual(skill.headline_output, headlineById.get(skill.id), `skill ${skill.id} headline_output must be the catalog line`);
     checkNeighbors(skill, payload.workflows);
     ['reads', 'writes', 'runs', 'network', 'posts'].forEach((key) => assert(Array.isArray(skill.touches && skill.touches[key]), `skill ${skill.id} lacks the touches.${key} list`));
     assert(fs.existsSync(path.join(root, skill.source_path)), `missing skill source: ${skill.source_path}`);

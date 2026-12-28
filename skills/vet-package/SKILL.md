@@ -13,6 +13,7 @@ Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `
 The script collects facts and runs a static scan. A reader with only read and search tools checks the source.
 The entry point is `scripts/vet_package.py`. Its sibling modules separate package copying, fact collection,
 static scanning, shared helpers, and report generation. Keep these files together when you copy the script.
+The entry point turns off Python bytecode writes so helper imports leave no generated files in the skill folder.
 The script then applies the verdict limits. The scanner score alone gives neither REJECT nor APPROVE.
 
 The hook inventory keeps unsupported entries with an unknown status and unresolved reads for the reader.

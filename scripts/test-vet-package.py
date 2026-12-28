@@ -17,6 +17,9 @@ from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
+# Direct helper imports must also leave the skill source tree unchanged.
+sys.dont_write_bytecode = True
+
 HELPER = Path(__file__).resolve().parents[1] / "skills/vet-package/scripts/vet_package.py"
 
 # The fake scanner acts on marker files in the part that it gets.
@@ -59,6 +62,20 @@ DENY_LIST_ISSUE = [{"id": "E2", "category": "data-exfiltration", "pattern": "Cre
 
 
 class VetPackageTest(unittest.TestCase):
+    def test_cli_does_not_write_bytecode_into_skill(self):
+        scripts = self.root / "scripts"
+        scripts.mkdir()
+        for source in HELPER.parent.glob("*.py"):
+            shutil.copy2(source, scripts / source.name)
+        result = subprocess.run(
+            [sys.executable, "-E", str(scripts / HELPER.name), "--help"],
+            capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("scan", result.stdout)
+        self.assertEqual(list(scripts.rglob("__pycache__")), [])
+        self.assertEqual(list(scripts.rglob("*.pyc")), [])
+
     def test_git_environment_excludes_credentials_and_runtime_injection(self):
         with patch.object(sys, "path", [str(HELPER.parent), *sys.path]):
             helper = runpy.run_path(str(HELPER.with_name("vet_package_fetch.py")))

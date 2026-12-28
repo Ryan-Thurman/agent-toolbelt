@@ -62,8 +62,10 @@ Use this checklist when creating or updating a skill:
   Pre-approve only a script that changes nothing. Never pre-approve a script that runs a command
   from its caller or changes files. `scripts/check-skill-shape.sh` checks the form and that the file
   exists. The author and the reviewer check that the script is read-only.
-  `doc-drift` declares `doc_claims.py`, `system-design` declares `svg_check.py`, and
   `pr-review` declares `tier-signals.py` and `fingerprint.py`.
+  As of 2026-12-28, `doc-drift` and `system-design` leave script approval to the host.
+  SkillSpector 2.14.0 reports uncovered file reads with their command-only declarations.
+  Keep these declarations absent until narrow command grants pass the scan.
   Report new static security scan findings to the owner. Do not widen permissions or add
   baseline entries to silence findings about these declarations.
 - Quote a frontmatter value that contains `: ` or ` #`, or that starts with a YAML symbol, in

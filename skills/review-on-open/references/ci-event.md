@@ -137,8 +137,9 @@ Notes:
   (`skills/pr-review/references/auto-tier.md`), and `fingerprint.py` makes the marker of each inline
   comment (`skills/pr-review/references/rejection-memory.md`). `check-lines.py` is not in the list:
   it reads saved files, so the skill skips it. A rule matches the command text, so each script path
-  stays relative to the repository root. `scripts/test-review-workflow.js` in the Toolbelt compares the
-  lists with the skill files. If you narrow the list, re-derive it from what
+  stays relative to the repository root. The workflow test in the Toolbelt source repository compares
+  the lists with the skill files. This test is not part of the installed pack.
+  If you narrow the list, re-derive it from what
   `pr-review` actually invokes, and if a run dies on a denied command, widen the allowlist rather than falling
   back to bare `Bash`.
 - **The allowlist is not the security boundary: `permissions:` is.** `Bash(gh api:*)` cannot be

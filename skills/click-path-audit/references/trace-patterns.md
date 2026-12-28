@@ -54,6 +54,13 @@ with a missing dependency. A functional update, `setX(prev => prev + 1)`, does n
 The label promises an action that the handler does not do. Examples: "Save" only validates,
 "Delete" sets a flag and never calls the API, "Send" calls an endpoint that no longer exists.
 
+**Written and never read** is the same fault: a control saves a value, and no code acts on it. For each
+field that a new control writes, search the whole repository for a reader, also outside the audit scope.
+A reader is code that changes the screen, a request, or other behavior because of the value. The write,
+the type, the default value, a test, and the control that shows its own value are not readers. A field
+with no reader is a finding. If the reader can be outside the repository, for example in a backend
+service, mark the finding `Suspected` and ask the user where the code reads the value.
+
 ### 5. Conditional dead path
 
 A branch guard is false at the time the handler runs, so the main action never runs.

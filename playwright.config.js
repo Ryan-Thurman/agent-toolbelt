@@ -9,7 +9,9 @@ module.exports = defineConfig({
   forbidOnly: Boolean(process.env.CI),
   workers: 2,
   retries: 0,
-  timeout: 45000,
+  // check-plugin-package.sh starts all checks at the same time: on a small CI machine the first tests can take
+  // four times as long. A page that hangs still fails at the time limit of `expect`.
+  timeout: 120000,
   expect: { timeout: 5000 },
   outputDir: path.join(artifacts, 'test-results'),
   reporter: [

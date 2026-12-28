@@ -34,7 +34,8 @@ ALLOWLIST = [
        "optional: the text covers an install without the skill")
       for name in ("SKILL.md", "references/rule-catalog.md", "references/strict-vocabulary.md",
                    "references/trope-list.md", "references/tropes.md", "references/use-cases.md",
-                   "references/word-swaps.md")),
+                   "references/word-swaps.md",
+                   "scripts/check_length.py")),
     ("shared/contracts/references/typescript-react-baseline.md", "shared/contracts/scripts/react-rule-scan.py",
      "the scan runs only when the script is installed"),
     # The auto-agent package requires the standard plugin and says so in each place.

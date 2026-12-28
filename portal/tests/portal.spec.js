@@ -394,6 +394,50 @@ test('primary navigation fits across its responsive breakpoints', async ({ page 
   }
 });
 
+test('skill search sits at the top of the library page at each width', async ({ page }) => {
+  const field = page.locator('.search-field');
+  for (const width of [320, 390, 601, 1200, 1201, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await checkLayout(page);
+    const box = await field.boundingBox();
+    expect(box.y + box.height, `search field at ${width}px`).toBeLessThanOrEqual(200);
+    for (const link of await page.locator('.top-nav a').all()) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
+test('skill search shows the best match while the reader types', async ({ page }) => {
+  const search = page.getByRole('searchbox', { name: 'Search skills' });
+  await search.pressSequentially('review');
+  const first = page.locator('#skills-grid .skill-card').first();
+  await expect(first.locator('h3')).toContainText(/review/i);
+  await expect(first.locator('.skill-match')).toHaveText('Best match: name');
+  await expect(page.locator('.skill-match')).toHaveCount(1);
+  await expect(first.locator('h3')).toBeInViewport({ ratio: 1 });
+  const header = await page.locator('.site-header').boundingBox();
+  expect((await first.locator('h3').boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height);
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(page.locator('#skills-grid .skill-card')).toHaveCount(54);
+  await expect(search).toBeFocused();
+});
+
+test('skill search explains output, prompt, and other text matches', async ({ page }) => {
+  const search = page.getByRole('searchbox', { name: 'Search skills' });
+  for (const query of ['commit', 'checkpoint', 'confidence']) {
+    await search.fill(query);
+    await expect(page.locator('#skills-grid .skill-card').first().locator('.skill-match')).toHaveText(/Best match: (output or prompt|other skill text)/);
+    await expect(page.locator('.skill-match')).toHaveCount(1);
+  }
+  await search.fill('how do i the a to');
+  await expect(page.locator('.skill-match')).toHaveCount(0);
+});
+
+test('skill search field shows only where there are results', async ({ page }) => {
+  await page.goto(pageURL('workflows.html'));
+  await expect(page.locator('#skill-search')).toBeHidden();
+});
+
 async function openSkill(page, id) {
   await page.goto(`${portalURL}#skill/${id}`);
   await expect(page.locator('#skill-detail .skill-id')).toHaveText(id);

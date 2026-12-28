@@ -52,6 +52,8 @@
 
   const changeTones = { Added: 'blue', Changed: 'violet', Removed: 'rose' };
 
+  const commonWords = new Set('a an and are can do for how i in is it me my need of on or the to want we what when with you'.split(' '));
+
   // Hashes of the earlier one-page portal, and the page that now holds each section.
   const movedSections = {
     workflows: 'workflows.html',
@@ -63,6 +65,11 @@
 
   function normalizeText(value) {
     return String(value == null ? '' : value).toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  // The text as words with one space around each, so that includes() finds whole words only.
+  function words(value) {
+    return ` ${normalizeText(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
   }
 
   function unique(values) {
@@ -88,16 +95,56 @@
 
   function filterSkills(skills, options) {
     const settings = options || {};
-    const query = normalizeText(settings.query);
-    const terms = query ? query.split(' ') : [];
     const category = settings.category && settings.category !== 'all' ? settings.category : '';
     const tags = (settings.tags || []).map(normalizeText).filter(Boolean);
     return (skills || []).filter((skill) => {
       if (category && skill.category !== category) return false;
-      if (tags.length && !tags.every((tag) => (skill.tags || []).map(normalizeText).includes(tag))) return false;
-      const searchable = skillSearchText(skill);
-      return terms.every((term) => searchable.includes(term));
+      return !tags.length || tags.every((tag) => (skill.tags || []).map(normalizeText).includes(tag));
     });
+  }
+
+  function queryTerms(query) {
+    return normalizeText(query).split(' ')
+      .map((term) => term.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+      .filter((term) => term && !commonWords.has(term));
+  }
+
+  // The skills that hold every term, best first. The reason names the strongest field that matched.
+  function rankSkills(skills, options) {
+    const terms = queryTerms((options || {}).query);
+    const ranked = filterSkills(skills, options).map((skill) => {
+      // Outputs and prompts rank above the rest, so that a passing word in a description does not decide the order.
+      // avoid_when stays in the rest: it is not a reason to use the skill.
+      const fields = [
+        { reason: 'name', text: normalizeText(`${skill.id} ${skill.display_name}`) },
+        { reason: 'tag', text: normalizeText((skill.tags || []).join(' ')) },
+        { reason: 'use when', text: normalizeText((skill.use_when || []).join(' ')) },
+        { reason: 'output or prompt', text: normalizeText([...(skill.expected_outputs || []), ...(skill.example_prompts || [])].join(' ')) },
+        { reason: 'other skill text', text: skillSearchText(skill) }
+      ];
+      let score = 0;
+      let best = 0;
+      let reason = '';
+      for (const term of terms) {
+        let termScore = 0;
+        for (let index = 0; index < fields.length; index += 1) {
+          const { text } = fields[index];
+          const whole = words(text).includes(words(term));
+          if (!whole && (term.length <= 3 || !text.includes(term))) continue;
+          termScore = 2 * (fields.length - index) + (whole ? 2 : 1);
+          if (termScore > best) {
+            best = termScore;
+            reason = fields[index].reason;
+          }
+          break;
+        }
+        if (!termScore) return null;
+        score += termScore;
+      }
+      return { skill, score, reason };
+    }).filter(Boolean);
+    // The sort is stable: equal scores keep the catalog order.
+    return ranked.sort((left, right) => right.score - left.score);
   }
 
   function parseHash(hash) {
@@ -127,7 +174,6 @@
 
   // The primary purpose, or nothing when the description already says it in the same words.
   function extraPurpose(description, purpose) {
-    const words = (value) => ` ${normalizeText(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
     return words(description).includes(words(purpose)) ? '' : purpose;
   }
 
@@ -590,7 +636,7 @@
       panel.hidden = !isOpen;
       target.replaceChildren();
       if (!isOpen) return;
-      const matches = filterSkills(data.skills, { ...state, category });
+      const matches = rankSkills(data.skills, { ...state, category }).map((result) => result.skill);
       title.textContent = category;
       description.textContent = `${data.category_guidance[category]} ${matches.length} skill${matches.length === 1 ? '' : 's'} shown${state.query ? ' for this search' : ''}.`;
       matches.forEach((skill) => {
@@ -619,7 +665,7 @@
       data.discovery_tags.forEach((tag) => tags.appendChild(makeChip(`#${tag}`, tag, 'tag', state.tags.includes(tag))));
     }
 
-    function renderSkillCard(skill) {
+    function renderSkillCard(skill, reason) {
       const card = createElement('article', 'skill-card');
       card.dataset.skillId = skill.id;
       applyCategory(card, skill.category);
@@ -644,6 +690,7 @@
       title.appendChild(open);
       card.appendChild(title);
       card.appendChild(createElement('p', 'skill-id', skill.id));
+      if (reason) card.appendChild(createElement('p', 'skill-match', `Best match: ${reason}`));
       card.appendChild(createElement('p', 'skill-purpose', skill.short_description));
       const output = createElement('div', 'skill-output');
       output.appendChild(createElement('span', 'output-label', 'Result'));
@@ -654,14 +701,14 @@
     }
 
     function renderSkills() {
-      const results = filterSkills(data.skills, state);
+      const results = rankSkills(data.skills, state);
       const grid = byId('skills-grid');
       const empty = byId('empty-state');
       grid.replaceChildren();
-      results.forEach((skill) => grid.appendChild(renderSkillCard(skill)));
+      results.forEach(({ skill, reason }, index) => grid.appendChild(renderSkillCard(skill, index === 0 ? reason : '')));
       empty.hidden = results.length !== 0;
       const summary = byId('result-summary');
-      summary.textContent = results.length === data.skills.length && !state.query && state.category === 'all' && !state.tags.length
+      summary.textContent = results.length === data.skills.length && state.category === 'all' && !state.tags.length
         ? `Showing all ${data.skills.length} skills`
         : `${results.length} skill${results.length === 1 ? '' : 's'} match your filters`;
       const clearSearch = byId('clear-search');
@@ -1364,6 +1411,8 @@
         state.query = event.target.value;
         renderSkills();
         renderCategoryBucketPanel();
+        // The results move up to the reader. Hiding the hero instead would not help a reader who is lower in the list.
+        if (state.query) documentRef.querySelector('.results-bar').scrollIntoView({ block: 'start' });
       });
       on('clear-search', 'click', () => {
         state.query = '';
@@ -1444,5 +1493,5 @@
     return { state, openSkill, openWorkflow, renderSkills };
   }
 
-  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterChangeGroups, filterSkills, inlineParts, invocationFor, init, normalizeText, parseHash, serializeHash, skillSearchText, themeState };
+  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterChangeGroups, filterSkills, inlineParts, invocationFor, init, normalizeText, parseHash, rankSkills, serializeHash, skillSearchText, themeState };
 }));

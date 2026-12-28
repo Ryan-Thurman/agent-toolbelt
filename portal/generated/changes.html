@@ -26,6 +26,13 @@
         <a href="setup.html" data-nav="setup">Setup</a>
         <a href="changes.html" data-nav="changes" aria-current="page">What changed</a>
       </nav>
+      <label class="search-field" for="skill-search">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <span class="sr-only">Search skills</span>
+        <input id="skill-search" type="search" placeholder="Search skills, tasks, or keywords…" autocomplete="off" aria-keyshortcuts="Control+k Meta+k">
+        <button class="clear-search" id="clear-search" type="button" aria-label="Clear search" hidden>Clear</button>
+        <kbd class="search-shortcut" aria-hidden="true">Ctrl / ⌘ K</kbd>
+      </label>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Use dark theme" aria-pressed="false">Dark mode</button>
     </div>
   </header>

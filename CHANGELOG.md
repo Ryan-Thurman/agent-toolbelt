@@ -4,6 +4,8 @@
 
 ### Changed
 
+- The portal ranks skill search results by where each word matches: the name first, then tags, then the "use when" rules, then outputs and prompts, then the rest. The first result says where it matched, including outputs, prompts, and other skill text. Common words such as "how" and "the" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.
+  Before: Results kept the catalog order, a short word also matched inside other words, and the search field was below the introduction.
 - The portal skill dialog starts with the name, one line, and the invocation for the host that you choose, with an example prompt and a copy button. A new "What it touches" block shows what goes in, what comes out, and the `touches` lists of the catalog. A strip for each workflow shows the skills before and after the skill, in place of the workflow membership and related skill lists. A skill that is not a stage of a workflow still shows its related skills.
   Before: The dialog showed the workflow membership and related skill lists.
 - The review workflow template now fails closed. The job `agent-review` is green only when the head commit has a posted review from an accepted account with the verdict `APPROVE`, and a draft, a fork PR, or a Dependabot PR is red. The actions and Claude Code have fixed versions, the checkout keeps no token, and the job has time limits. The head-SHA review marker has a new field, `verdict=<verdict>`. Merge the new Toolbelt files to the base branch before you copy the new workflow. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).

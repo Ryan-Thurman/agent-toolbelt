@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { build, normalizePortalPayload, plainText, readChangelog, readRelease, skillMarks, skillNeighbors, workflowFlow } = require('./build-portal');
-const { categoryBucketState, categorySkillIds, filterSkills, inlineParts, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose } = require('../portal/src/app');
+const { categoryBucketState, categorySkillIds, filterSkills, inlineParts, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose, rankSkills } = require('../portal/src/app');
 
 const payload = normalizePortalPayload();
 
@@ -34,9 +34,34 @@ payload.categories.forEach((category) => {
 });
 assert.strictEqual(categoryBucketState(null, payload.categories[0], payload.categories), payload.categories[0], 'bucket selection should expand a valid category');
 assert.strictEqual(categoryBucketState(payload.categories[0], payload.categories[0], payload.categories), null, 'selecting an open bucket should collapse it');
-assert(filterSkills(payload.skills, { query: 'browser flow' }).some((skill) => skill.id === 'webapp-testing'), 'search should include prompts and use-when text');
+const ranked = (query, options) => rankSkills(payload.skills, { ...options, query });
+const holdsWord = (value, word) => new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`, 'i').test(value);
+assert(ranked('browser flow').some(({ skill }) => skill.id === 'webapp-testing'), 'search should include prompts and use-when text');
+assert.match(`${ranked('review')[0].skill.id} ${ranked('review')[0].skill.display_name}`, /review/i, 'a name match ranks first');
+assert.strictEqual(ranked('review')[0].reason, 'name', 'the first result says why it matched');
+for (const field of ['expected_outputs', 'example_prompts', 'description', 'short_description', 'category', 'primary_purpose', 'preferred_context', 'avoid_when']) {
+  const text = 'checkpoint';
+  const skill = { id: 'fixture', display_name: 'Fixture', [field]: ['expected_outputs', 'example_prompts', 'avoid_when'].includes(field) ? [text] : text };
+  for (const query of [text, 'checkp']) {
+    const [result] = rankSkills([skill], { query });
+    assert.strictEqual(result.reason, ['expected_outputs', 'example_prompts'].includes(field) ? 'output or prompt' : 'other skill text', `${field} explains a match for ${query}`);
+  }
+}
+for (const query of ['commit', 'checkpoint', 'confidence']) {
+  assert(ranked(query)[0].reason, `the catalog's top result explains ${query}`);
+}
+const commit = ranked('commit')[0].skill;
+assert(commit.id !== 'simple-english' || holdsWord(`${commit.id} ${commit.display_name}`, 'commit'), 'a writing skill is not first for commit');
+assert(ranked('how do I test?').length > 0, 'common words do not block a search');
+assert(ranked('how do I test?').every(({ skill }) => skillSearchText(skill).includes('test')), 'each result holds the term that is left');
+['', 'how do i the a to'].forEach((query) => {
+  assert.deepStrictEqual(ranked(query).map(({ skill }) => skill.id), payload.skills.map((skill) => skill.id), `all skills in catalog order: "${query}"`);
+});
+assert(ranked('pr').length > 0 && ranked('pr').every(({ skill }) => holdsWord(skillSearchText(skill), 'pr')), 'a short term matches whole words only');
+assert.deepStrictEqual(ranked('plan').map(({ skill }) => skill.id).sort(), payload.skills.filter((skill) => skillSearchText(skill).includes('plan')).map((skill) => skill.id).sort(), 'a longer term still matches a part of a word');
+assert(ranked('review', { category: 'Security & Risk', tags: ['security'] }).every(({ skill }) => skill.category === 'Security & Risk' && skill.tags.includes('security')), 'category and tags combine with a query');
 assert(filterSkills(payload.skills, { category: 'Security & Risk', tags: ['security'] }).every((skill) => skill.category === 'Security & Risk' && skill.tags.includes('security')), 'combined category and tag filters should narrow results');
-assert.strictEqual(filterSkills(payload.skills, { query: 'phrase-that-does-not-exist' }).length, 0, 'no-result search should be empty');
+assert.strictEqual(ranked('phrase-that-does-not-exist').length, 0, 'no-result search should be empty');
 assert.deepStrictEqual(clearFilters(), { query: '', category: 'all', tags: [] }, 'clearFilters should restore the neutral filter state');
 assert.deepStrictEqual(parseHash('#skill/pr-review'), { type: 'skill', id: 'pr-review' }, 'skill hash should parse');
 assert.deepStrictEqual(parseHash('#workflow/bug-fixing'), { type: 'workflow', id: 'bug-fixing' }, 'workflow hash should parse');

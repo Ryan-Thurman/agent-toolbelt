@@ -6465,7 +6465,7 @@ window.AGENT_TOOLBELT_DATA = {
       "intro": "",
       "counts": {
         "added": 31,
-        "changed": 13,
+        "changed": 14,
         "removed": 1
       },
       "groups": [
@@ -6696,90 +6696,97 @@ window.AGENT_TOOLBELT_DATA = {
           "entries": [
             {
               "id": "change-unreleased-changed-1",
+              "name": null,
+              "text": "The portal ranks skill search results by where each word matches: the name first, then tags, then the \"use when\" rules, then outputs and prompts, then the rest. The first result says where it matched, including outputs, prompts, and other skill text. Common words such as \"how\" and \"the\" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.",
+              "before": "Results kept the catalog order, a short word also matched inside other words, and the search field was below the introduction.",
+              "items": []
+            },
+            {
+              "id": "change-unreleased-changed-2",
               "name": "touches",
               "text": "The portal skill dialog starts with the name, one line, and the invocation for the host that you choose, with an example prompt and a copy button. A new \"What it touches\" block shows what goes in, what comes out, and the `touches` lists of the catalog. A strip for each workflow shows the skills before and after the skill, in place of the workflow membership and related skill lists. A skill that is not a stage of a workflow still shows its related skills.",
               "before": "The dialog showed the workflow membership and related skill lists.",
               "items": []
             },
             {
-              "id": "change-unreleased-changed-2",
+              "id": "change-unreleased-changed-3",
               "name": "agent-review",
               "text": "The review workflow template now fails closed. The job `agent-review` is green only when the head commit has a posted review from an accepted account with the verdict `APPROVE`, and a draft, a fork PR, or a Dependabot PR is red. The actions and Claude Code have fixed versions, the checkout keeps no token, and the job has time limits. The head-SHA review marker has a new field, `verdict=<verdict>`. Merge the new Toolbelt files to the base branch before you copy the new workflow. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-3",
+              "id": "change-unreleased-changed-4",
               "name": "experiment-loop",
               "text": "`experiment-loop` measures a noise band before the first round. The new `baseline` command runs the metric command on unchanged code, and `evaluate` keeps a change only for a gain larger than the band. `init --guard` stores metrics that must not get worse. After 5 failures in a row (`--max-failures`), `log` prints `STOP` and `status` shows `stop`. A log without a band works as before. The confidence score is now information only.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-4",
+              "id": "change-unreleased-changed-5",
               "name": null,
               "text": "The portal draws each workflow as a flow strip above its stage list, with an arrow for each catalog next step and branch lines below the row. A click on a box moves to that stage, and \"Compare with\" shows a second strip and names the skills that both use. The overview cards name the first and last skill and count the stages and gates instead of showing dots.",
               "before": "The overview cards showed dots.",
               "items": []
             },
             {
-              "id": "change-unreleased-changed-5",
+              "id": "change-unreleased-changed-6",
               "name": "gate: \"human\"",
               "text": "A workflow stage in the catalog accepts `gate: \"human\"` for a stage where a person approves or decides. The catalog validator refuses other values.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-6",
+              "id": "change-unreleased-changed-7",
               "name": "pr-review",
               "text": "`pr-review` tells its facet sub-agents and its judges to say that they used an MCP server or tool only when their tool list holds it and they called it. The tools that a sub-agent gets do not change. The idea comes from codebase-memory-mcp (MIT).",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-7",
+              "id": "change-unreleased-changed-8",
               "name": "pr-review",
               "text": "`pr-review` reports how many lines of each changed file it read. A facet now returns one object with `findings` and `filesRead`, and a bare findings array stays valid as \"not reported\". The report has a \"Lines read\" table at every tier, with the highest count of all facets. A file with 0 lines read gets no finding, and an in-scope file of this kind is an approval-blocking gap. The counts are the statement of the reviewer, and no check measures them.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-8",
+              "id": "change-unreleased-changed-9",
               "name": "vet-package",
               "text": "`vet-package` gives at most CAUTION when the scanner gave no report for any part, for example when SkillSpector is not installed. Before, a full read by the reader could give APPROVE. The report also shows the scanner version.",
               "before": "A full read by the reader could give APPROVE.",
               "items": []
             },
             {
-              "id": "change-unreleased-changed-9",
+              "id": "change-unreleased-changed-10",
               "name": "$agent-toolbelt:skill-name",
               "text": "The portal shows the install from GitHub for each host, then the update commands, then the commands for development from a clone. Each block has its own copy button. Claude Code is the first host, and the portal adds Pi (not tested in Pi). The Codex invocation form is now `$agent-toolbelt:skill-name`, as in the README. On a phone, an \"Install\" link in the first screen goes to the setup page. `scripts/validate-catalog.js` fails when the README host table and the catalog differ.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-10",
+              "id": "change-unreleased-changed-11",
               "name": "vet-package",
               "text": "`vet-package` and its tests turn off Python bytecode writes so helper imports do not add generated files to the skill security scan.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-11",
+              "id": "change-unreleased-changed-12",
               "name": "vet-package",
               "text": "`vet-package` passes no value of the parent environment to Git or to the scanner. One file of the skill starts both. A repository that needs an SSH agent, a password, or a proxy must be cloned first. The option `--osv-db` gives the scanner the path of a local vulnerability list.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-12",
+              "id": "change-unreleased-changed-13",
               "name": "commands/",
               "text": "The skill security scan also scans `commands/` and `shared/`, which the plugin ships to each project. Each of the three folders has a time limit of 600 seconds. A folder whose scan does not finish or fails is \"not scanned\", and the check fails. The scanner pin moves to SkillSpector 2.14.0.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-changed-13",
+              "id": "change-unreleased-changed-14",
               "name": "shared/contracts/references/code-mode-sorting.md",
               "text": "The \"Mini app\" bucket of `shared/contracts/references/code-mode-sorting.md` saves a script at its second use, not its third, and adds the promotion rule for a rule line.",
               "before": "The bucket saved a script at its third use.",

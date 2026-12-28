@@ -14,6 +14,7 @@
 
 ### Added
 
+- A skill can set `effort` in its frontmatter. The shape check accepts `low`, `medium`, `high`, `xhigh`, and `max`, and fails on another value. `skills/README.md` says when to use it. No skill sets it. The idea comes from [carrel](https://github.com/FengZhenfei/carrel) (MIT).
 - The skill authoring checklist in `skills/README.md` has three more lines of advice: run the same input again after you change a skill, try to remove a rule before you add one, and stop a long skill when an extra round adds no evidence and settles no conflict. No script checks them. The ideas come from [Archify](https://github.com/tt-a1i/archify) (Apache-2.0) and [carrel](https://github.com/FengZhenfei/carrel) (MIT).
 - The shared evidence reference has five claim tags for the source of a claim: `checked in code`, `from a code index`, `reported`, `inferred`, and `assumed`. A claim that says "measured" without the command and its output is `reported`. The phased delivery plan, shape-up brief, and system design templates list the tags. The idea comes from [ai-memory](https://github.com/akitaonrails/ai-memory) (MIT).
 - Each skill in `catalog/agent-toolbelt.json` has a `touches` field: what it reads, writes, runs, contacts, and posts. The catalog check requires the five lists, and it requires the programs and hosts of the script reach list for a skill with scripts. The portal data has the field, and the skill dialog shows it. `skills/README.md` describes it.

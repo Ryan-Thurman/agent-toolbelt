@@ -60,6 +60,14 @@ Use this checklist when creating or updating a skill:
 - Quote a frontmatter value that contains `: ` or ` #`, or that starts with a YAML symbol, in
   skills and commands. The `name` must equal the folder, with at most 64 lower-case letters,
   digits, or hyphens. The same check fails on each.
+- Leave `effort` out of the frontmatter by default. Add it only when the owner of
+  the skill asks for a level for that skill. The optional field takes `low`,
+  `medium`, `high`, `xhigh`, or `max`, as one plain value.
+  `scripts/check-skill-shape.sh` fails on another value. As of 2026-12-27, the
+  Claude Code skill documentation says that the level applies to the rest of the
+  current turn and overrides the session level. Thus a low level weakens the rest
+  of the turn, and `high` lowers a session that runs at `xhigh`. Other hosts can
+  ignore the field. This was not checked.
 - Use a placeholder for a home path, such as `/Users/<you>/` or `/home/user/`,
   in `skills/`, `shared/`, `commands/`, `templates/`, and `workflows/`. The check
   fails on a path that contains a real user name. It passes `$VAR`, `${VAR}`,

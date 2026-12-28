@@ -4,10 +4,12 @@
 
 ### Fixed
 
+- The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on. It lists each watched program there with its line and the number of equal lines, so a comment cannot hide a call.
 - The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.
 
 ### Added
 
+- The package check compares the programs and hosts of each shipped script with an expected list (`scripts/test-script-reach.py`). It reads the `.py`, `.sh`, `.js`, and `.bash` files below `skills/`, `shared/`, `optional/`, and `plugins/`. A new or removed program or host fails the check until the list changes. The test only reads text. It is not a sandbox, and the file header states what it cannot see.
 - The `system-design` diagram rules ask the view that draws a flow to show its guard, such as an access check, or its failure path, with the outcome. A view that then exceeds a size limit is split. The rule adapts [Archify](https://github.com/tt-a1i/archify) (Apache-2.0).
 - `templates/system-design.md` has a table of planned endpoints with who may use each one and why it is public. Its open question table now also has Affects, Default, and Status. Both tables apply at the Standard and Deep levels. `skills/system-design/scripts/open_decisions.py` reads a design file and lists each question that is not `decided` and each endpoint with an empty access cell. It reports a missing table as unknown, and it only reports: open items do not fail it. `scripts/test-open-decisions.py` tests the script. The idea comes from [floorplan](https://github.com/haydenschmitty/floorplan) (MIT).
 - `wiki/Workflows.md` shows one Mermaid flowchart for each catalog workflow, with its branches and the stages where you decide. `scripts/build-wiki-diagrams.js` writes each chart between two marker comments, and `--check` fails when a chart does not match the catalog. The portal and the wiki diagrams use the same graph function. `scripts/test-build-wiki-diagrams.js` tests the script.

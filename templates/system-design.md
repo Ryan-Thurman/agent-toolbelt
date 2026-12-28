@@ -3,6 +3,7 @@
 Reuse the project's document format when one exists.
 Scale this template to the scoped design and retain reasons for material exclusions.
 Keep unknown targets and unresolved decisions explicit.
+Tag each claim that a decision depends on: `checked in code`, `from a code index`, `reported`, `inferred`, or `assumed`.
 
 ## Document identity and sources
 

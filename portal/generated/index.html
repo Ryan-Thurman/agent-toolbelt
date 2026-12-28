@@ -24,7 +24,15 @@
         <a href="workflows.html" data-nav="workflows">Workflows</a>
         <a href="use-cases.html" data-nav="use-cases">Use cases</a>
         <a href="setup.html" data-nav="setup">Setup</a>
+        <a href="changes.html" data-nav="changes">What changed</a>
       </nav>
+      <label class="search-field" for="skill-search">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <span class="sr-only">Search skills</span>
+        <input id="skill-search" type="search" placeholder="Search skills, tasks, or keywords…" autocomplete="off" aria-keyshortcuts="Control+k Meta+k">
+        <button class="clear-search" id="clear-search" type="button" aria-label="Clear search" hidden>Clear</button>
+        <kbd class="search-shortcut" aria-hidden="true">Ctrl / ⌘ K</kbd>
+      </label>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Use dark theme" aria-pressed="false">Dark mode</button>
     </div>
   </header>
@@ -76,16 +84,6 @@
             </div>
           </aside>
           <div class="catalog-content">
-            <div class="finder-controls">
-              <label class="search-label" for="skill-search">What do you need to do?</label>
-              <label class="search-field" for="skill-search">
-                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-                <span class="sr-only">Search skills</span>
-                <input id="skill-search" type="search" placeholder="Search skills, tasks, or keywords…" autocomplete="off" aria-keyshortcuts="Control+k Meta+k">
-                <button class="clear-search" id="clear-search" type="button" aria-label="Clear search" hidden>Clear</button>
-                <kbd class="search-shortcut" aria-hidden="true">Ctrl / ⌘ K</kbd>
-              </label>
-            </div>
             <details class="discovery-walkthrough">
               <summary id="walkthrough-title">Explore the categories <span>Find where to start</span></summary>
               <div class="walkthrough-heading">
@@ -126,7 +124,8 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <p><strong>Agent Toolbelt</strong> is an independent, general-purpose skill collection.</p>
-      <p>Source paths stay canonical in <code>skills/&lt;id&gt;/SKILL.md</code>. <a class="inline-link" href="setup.html#capabilities">About the plugin</a></p>
+      <p>Source paths stay canonical in <code>skills/&lt;id&gt;/SKILL.md</code>. <a class="inline-link" href="setup.html#commands">All commands</a></p>
+      <p>Version 1.7.1, released on 2026-12-23</p>
     </div>
   </footer>
 

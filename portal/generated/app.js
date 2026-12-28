@@ -50,17 +50,26 @@
     'End-to-end journeys': 'lime'
   };
 
+  const changeTones = { Added: 'blue', Changed: 'violet', Removed: 'rose' };
+
+  const commonWords = new Set('a an and are can do for how i in is it me my need of on or the to want we what when with you'.split(' '));
+
   // Hashes of the earlier one-page portal, and the page that now holds each section.
   const movedSections = {
     workflows: 'workflows.html',
     'start-here': 'workflows.html',
     'use-cases': 'use-cases.html',
     hosts: 'setup.html',
-    capabilities: 'setup.html#capabilities'
+    capabilities: 'setup.html#commands'
   };
 
   function normalizeText(value) {
     return String(value == null ? '' : value).toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  // The text as words with one space around each, so that includes() finds whole words only.
+  function words(value) {
+    return ` ${normalizeText(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
   }
 
   function unique(values) {
@@ -86,16 +95,56 @@
 
   function filterSkills(skills, options) {
     const settings = options || {};
-    const query = normalizeText(settings.query);
-    const terms = query ? query.split(' ') : [];
     const category = settings.category && settings.category !== 'all' ? settings.category : '';
     const tags = (settings.tags || []).map(normalizeText).filter(Boolean);
     return (skills || []).filter((skill) => {
       if (category && skill.category !== category) return false;
-      if (tags.length && !tags.every((tag) => (skill.tags || []).map(normalizeText).includes(tag))) return false;
-      const searchable = skillSearchText(skill);
-      return terms.every((term) => searchable.includes(term));
+      return !tags.length || tags.every((tag) => (skill.tags || []).map(normalizeText).includes(tag));
     });
+  }
+
+  function queryTerms(query) {
+    return normalizeText(query).split(' ')
+      .map((term) => term.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+      .filter((term) => term && !commonWords.has(term));
+  }
+
+  // The skills that hold every term, best first. The reason names the strongest field that matched.
+  function rankSkills(skills, options) {
+    const terms = queryTerms((options || {}).query);
+    const ranked = filterSkills(skills, options).map((skill) => {
+      // Outputs and prompts rank above the rest, so that a passing word in a description does not decide the order.
+      // avoid_when stays in the rest: it is not a reason to use the skill.
+      const fields = [
+        { reason: 'name', text: normalizeText(`${skill.id} ${skill.display_name}`) },
+        { reason: 'tag', text: normalizeText((skill.tags || []).join(' ')) },
+        { reason: 'use when', text: normalizeText((skill.use_when || []).join(' ')) },
+        { reason: 'output or prompt', text: normalizeText([...(skill.expected_outputs || []), ...(skill.example_prompts || [])].join(' ')) },
+        { reason: 'other skill text', text: skillSearchText(skill) }
+      ];
+      let score = 0;
+      let best = 0;
+      let reason = '';
+      for (const term of terms) {
+        let termScore = 0;
+        for (let index = 0; index < fields.length; index += 1) {
+          const { text } = fields[index];
+          const whole = words(text).includes(words(term));
+          if (!whole && (term.length <= 3 || !text.includes(term))) continue;
+          termScore = 2 * (fields.length - index) + (whole ? 2 : 1);
+          if (termScore > best) {
+            best = termScore;
+            reason = fields[index].reason;
+          }
+          break;
+        }
+        if (!termScore) return null;
+        score += termScore;
+      }
+      return { skill, score, reason };
+    }).filter(Boolean);
+    // The sort is stable: equal scores keep the catalog order.
+    return ranked.sort((left, right) => right.score - left.score);
   }
 
   function parseHash(hash) {
@@ -105,7 +154,7 @@
     const split = value.split(separator);
     const type = split[0];
     const id = split.slice(1).join(separator);
-    if (type === 'skill' || type === 'workflow') return { type, id: decodeURIComponent(id) };
+    if (type === 'skill' || type === 'workflow' || type === 'use-case') return { type, id: decodeURIComponent(id) };
     return { type: value, id: null };
   }
 
@@ -125,8 +174,14 @@
 
   // The primary purpose, or nothing when the description already says it in the same words.
   function extraPurpose(description, purpose) {
-    const words = (value) => ` ${normalizeText(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
     return words(description).includes(words(purpose)) ? '' : purpose;
+  }
+
+  // A reader can type the command with its slash.
+  function filterCommands(commands, query) {
+    const needle = String(query || '').trim().toLowerCase().replace(/^\//, '');
+    return commands.filter((command) => [command.name, command.description, command.skill || '']
+      .some((value) => value.toLowerCase().includes(needle)));
   }
 
   function categorySkillIds(skills, category) {
@@ -136,6 +191,32 @@
   function categoryBucketState(currentCategory, nextCategory, categories) {
     if (!Array.isArray(categories) || !categories.includes(nextCategory)) return currentCategory || null;
     return currentCategory === nextCategory ? null : nextCategory;
+  }
+
+  // The library without a search: each category that has a shown skill, in the order of the catalog.
+  // A chooser shows one time, in the category of its first skill. Its other skills can be in other categories.
+  function librarySections(shown, data) {
+    const categoryOf = new Map(data.skills.map((skill) => [skill.id, skill.category]));
+    return data.categories.map((category) => ({
+      category,
+      skills: shown.filter((skill) => skill.category === category),
+      choosers: (data.choosers || []).filter((chooser) => categoryOf.get(chooser.skills[0]) === category)
+    })).filter((section) => section.skills.length);
+  }
+
+  // The changelog marks that the page draws: code spans and https links. All other markup stays text.
+  function inlineParts(text) {
+    const source = String(text == null ? '' : text);
+    const parts = [];
+    let end = 0;
+    for (const match of source.matchAll(/`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^\s()]+)\)/g)) {
+      if (match.index > end) parts.push({ type: 'text', text: source.slice(end, match.index) });
+      if (match[1] !== undefined) parts.push({ type: 'code', text: match[1] });
+      else parts.push({ type: 'link', text: match[2], href: match[3] });
+      end = match.index + match[0].length;
+    }
+    if (end < source.length) parts.push({ type: 'text', text: source.slice(end) });
+    return parts;
   }
 
   function themeState(savedTheme, prefersDark) {
@@ -149,10 +230,19 @@
     };
   }
 
+  function filterChangeGroups(groups, value, supportsUntilFound) {
+    const active = supportsUntilFound ? value : 'all';
+    groups.forEach((group) => {
+      if (active === 'all' || group.dataset.changeGroup === active) group.removeAttribute('hidden');
+      else group.setAttribute('hidden', 'until-found');
+    });
+    return active;
+  }
+
   function init(data, documentOverride) {
     const documentRef = documentOverride || (typeof document !== 'undefined' ? document : null);
     if (!data || !documentRef) return null;
-    const state = { ...clearFilters(), expandedCategory: null, workflow: null, stage: 0, compare: '' };
+    const state = { ...clearFilters(), expandedCategory: null, workflow: null, stage: 0, compare: '', useCase: null };
     const byId = (id) => documentRef.getElementById(id);
     const page = documentRef.body.dataset.page || 'index';
     const on = (id, type, handler) => { const element = byId(id); if (element) element.addEventListener(type, handler); };
@@ -365,7 +455,6 @@
 
     function renderHosts() {
       setText('skill-count', data.skills.length);
-      setText('plugin-skill-count', data.skills.length);
       setText('workflow-count', data.workflows.length);
       setText('host-count', data.hosts.length);
       const hosts = byId('hero-hosts');
@@ -564,7 +653,7 @@
       panel.hidden = !isOpen;
       target.replaceChildren();
       if (!isOpen) return;
-      const matches = filterSkills(data.skills, { ...state, category });
+      const matches = rankSkills(data.skills, { ...state, category }).map((result) => result.skill);
       title.textContent = category;
       description.textContent = `${data.category_guidance[category]} ${matches.length} skill${matches.length === 1 ? '' : 's'} shown${state.query ? ' for this search' : ''}.`;
       matches.forEach((skill) => {
@@ -593,7 +682,7 @@
       data.discovery_tags.forEach((tag) => tags.appendChild(makeChip(`#${tag}`, tag, 'tag', state.tags.includes(tag))));
     }
 
-    function renderSkillCard(skill) {
+    function renderSkillCard(skill, reason, headingTag) {
       const card = createElement('article', 'skill-card');
       card.dataset.skillId = skill.id;
       applyCategory(card, skill.category);
@@ -602,33 +691,75 @@
       const category = createElement('span', 'skill-card-category', skill.category);
       head.appendChild(category);
       if (skill.documentation_completeness.status === 'specialized') head.appendChild(createElement('span', 'specialized-badge', 'Specialized'));
+      const mark = data.skill_marks[skill.id];
+      if (mark) {
+        const link = createElement('a', 'skill-mark', mark.word);
+        link.href = `changes.html#${mark.entry}`;
+        link.setAttribute('aria-label', `${mark.word}: ${skill.display_name}, see what changed`);
+        head.appendChild(link);
+      }
       card.appendChild(head);
       // The title button covers the whole card, so the card is one target.
-      const title = createElement('h3');
+      const title = createElement(headingTag);
       const open = createElement('button', 'card-open', skill.display_name);
       open.type = 'button';
       open.dataset.openSkill = skill.id;
       title.appendChild(open);
       card.appendChild(title);
       card.appendChild(createElement('p', 'skill-id', skill.id));
+      if (reason) card.appendChild(createElement('p', 'skill-match', `Best match: ${reason}`));
       card.appendChild(createElement('p', 'skill-purpose', skill.short_description));
       const output = createElement('div', 'skill-output');
       output.appendChild(createElement('span', 'output-label', 'Result'));
-      const outputs = skill.expected_outputs || [];
-      output.appendChild(createElement('p', '', outputs[outputs.length - 1] || skill.primary_purpose));
+      output.appendChild(createElement('p', '', skill.headline_output));
       card.appendChild(output);
       return card;
     }
 
+    function renderChooser(chooser) {
+      const table = createElement('table', 'chooser');
+      table.appendChild(createElement('caption', '', `Which one? ${chooser.title}`));
+      const head = table.appendChild(createElement('thead')).appendChild(createElement('tr'));
+      ['Your situation', 'Skill'].forEach((label) => {
+        const cell = createElement('th', '', label);
+        cell.scope = 'col';
+        head.appendChild(cell);
+      });
+      const body = table.appendChild(createElement('tbody'));
+      chooser.rows.forEach((row) => {
+        const line = body.appendChild(createElement('tr'));
+        line.appendChild(createElement('td', '', row.question));
+        line.appendChild(createElement('td')).appendChild(skillChip(row.skill));
+      });
+      return table;
+    }
+
+    function renderSkillGroup({ category, skills, choosers }, index) {
+      const section = createElement('section', 'skill-group');
+      applyCategory(section, category);
+      const heading = createElement('h3', 'skill-group-title', category);
+      heading.id = `skill-group-${index + 1}`;
+      section.setAttribute('aria-labelledby', heading.id);
+      const cards = createElement('div', 'skills-grid');
+      skills.forEach((skill) => cards.appendChild(renderSkillCard(skill, '', 'h4')));
+      section.append(heading, ...choosers.map(renderChooser), cards);
+      return section;
+    }
+
     function renderSkills() {
-      const results = filterSkills(data.skills, state);
+      const results = rankSkills(data.skills, state);
       const grid = byId('skills-grid');
       const empty = byId('empty-state');
       grid.replaceChildren();
-      results.forEach((skill) => grid.appendChild(renderSkillCard(skill)));
+      // A query of common words only ranks nothing, so it keeps the categories.
+      if (queryTerms(state.query).length) {
+        results.forEach(({ skill, reason }, index) => grid.appendChild(renderSkillCard(skill, index === 0 ? reason : '', 'h3')));
+      } else {
+        grid.append(...librarySections(results.map((result) => result.skill), data).map(renderSkillGroup));
+      }
       empty.hidden = results.length !== 0;
       const summary = byId('result-summary');
-      summary.textContent = results.length === data.skills.length && !state.query && state.category === 'all' && !state.tags.length
+      summary.textContent = results.length === data.skills.length && state.category === 'all' && !state.tags.length
         ? `Showing all ${data.skills.length} skills`
         : `${results.length} skill${results.length === 1 ? '' : 's'} match your filters`;
       const clearSearch = byId('clear-search');
@@ -693,9 +824,10 @@
         stageElement.appendChild(main);
 
         const aside = createElement('div', 'stage-aside');
-        if (skill && skill.expected_outputs.length) {
+        if (skill) {
+          // The card shows the same field, so one skill never has two result lines.
           const output = createElement('div', 'stage-output');
-          output.append(createElement('span', 'stage-label', 'Output'), createElement('p', '', skill.expected_outputs[0]));
+          output.append(createElement('span', 'stage-label', 'Output'), createElement('p', '', skill.headline_output));
           aside.appendChild(output);
         }
         const prompt = createElement('details', 'stage-prompt');
@@ -780,23 +912,16 @@
             card.id = `use-case-${useCase.slug}`;
             const title = createElement('h3');
             const link = createElement('a', '', useCase.title);
-            link.href = useCase.source_url;
-            link.target = '_blank';
-            link.rel = 'noopener';
+            link.href = serializeHash('use-case', useCase.slug);
             title.appendChild(link);
             card.appendChild(title);
-            // Show who the page is for, then what the reader gets, so the cards scan in the same order.
-            const sentences = (useCase.summary || '').split(/(?<=\.)\s+(?=[A-Z])/);
-            const outcome = sentences.slice(1).find((sentence) => /^You (get|finish with)\b/.test(sentence));
-            if (outcome && /^This page is for /.test(sentences[0])) {
-              card.appendChild(createElement('p', 'use-case-summary', sentences[0].replace(/^This page is for /, 'For ')));
-              card.appendChild(createElement('p', 'use-case-outcome', outcome));
-            } else if (useCase.summary) {
-              card.appendChild(createElement('p', 'use-case-summary', useCase.summary));
-            }
+            card.appendChild(createElement('p', 'use-case-summary', useCase.summary));
             const skills = createElement('div', 'detail-related use-case-skills');
             useCase.skills.forEach((skillId) => skills.appendChild(skillChip(skillId)));
             card.appendChild(skills);
+            const source = sourceLink(useCase);
+            source.setAttribute('aria-label', `Source file: ${useCase.title}`);
+            card.appendChild(source);
             grid.appendChild(card);
           });
           section.appendChild(grid);
@@ -825,46 +950,207 @@
       draw();
     }
 
-    function renderTooling() {
-      const target = byId('tooling-groups');
-      if (!target) return;
-      target.replaceChildren();
-      const order = ['still-required', 'optional-compatibility', 'deprecated', 'removable'];
-      const labels = {
-        'still-required': 'Still required',
-        'optional-compatibility': 'Optional compatibility',
-        deprecated: 'Deprecated',
-        removable: 'Removable'
+    function sourceLink(useCase) {
+      const link = createElement('a', 'inline-link use-case-source', 'Source file');
+      link.href = useCase.source_url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      return link;
+    }
+
+    function renderUseCase(useCase) {
+      const view = byId('use-case-view');
+      view.dataset.categoryTone = roleTones[useCase.group] || 'slate';
+      const title = createElement('h1', 'page-title', useCase.title);
+      title.tabIndex = -1;
+      const skills = createElement('div', 'detail-related use-case-skills');
+      useCase.skills.forEach((skillId) => skills.appendChild(skillChip(skillId)));
+      const body = createElement('div', 'use-case-body');
+      // The build escapes all text in it.
+      body.innerHTML = useCase.html;
+      view.replaceChildren(createElement('p', 'eyebrow', useCase.group), title, skills, sourceLink(useCase), body);
+    }
+
+    // The use cases page shows the index, or one use case. The index stays drawn, so that its role filter stays.
+    // The same slug again changes nothing: popstate and hashchange both come here, and a new view would take
+    // the focus from the link that a closed skill dialog gives it back to.
+    function showUseCase(slug) {
+      const useCase = (data.use_cases || []).find((entry) => entry.slug === slug);
+      const next = useCase ? useCase.slug : null;
+      if (next === state.useCase) return;
+      const previous = state.useCase;
+      state.useCase = next;
+      byId('use-case-index').hidden = Boolean(useCase);
+      byId('use-case-detail').hidden = !useCase;
+      if (useCase) {
+        renderUseCase(useCase);
+        byId('main-content').scrollIntoView({ block: 'start' });
+        byId('use-case-view').querySelector('h1').focus({ preventScroll: true });
+        return;
+      }
+      const card = byId(`use-case-${previous}`);
+      if (card) card.querySelector('h3 a').focus();
+      else byId('main-content').scrollIntoView({ block: 'start' });
+    }
+
+    function showHeading(id) {
+      const heading = byId(id);
+      if (!heading || !byId('use-case-view').contains(heading)) return;
+      heading.tabIndex = -1;
+      heading.scrollIntoView({ block: 'start' });
+      heading.focus({ preventScroll: true });
+    }
+
+    function appendInline(parent, text) {
+      inlineParts(text).forEach((part) => {
+        if (part.type === 'code') parent.appendChild(createElement('code', '', part.text));
+        else if (part.type === 'link') {
+          const link = createElement('a', 'inline-link');
+          appendInline(link, part.text);
+          link.href = part.href;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          parent.appendChild(link);
+        } else parent.appendChild(documentRef.createTextNode(part.text));
+      });
+      return parent;
+    }
+
+    function changeCard(entry) {
+      const card = createElement('article', 'change-card');
+      card.id = entry.id;
+      const column = (label, text) => {
+        const element = createElement('div', 'change-column');
+        if (label) element.appendChild(createElement('p', 'change-label', label));
+        element.appendChild(appendInline(createElement('p', 'change-text'), text));
+        return element;
       };
-      const groups = new Map(order.map((lifecycle) => [lifecycle, []]));
-      data.tooling_audit.forEach((entry) => {
-        if (!groups.has(entry.lifecycle)) groups.set(entry.lifecycle, []);
-        groups.get(entry.lifecycle).push(entry);
+      const after = column(entry.before ? 'After' : '', entry.text);
+      if (entry.items.length) {
+        const list = createElement('ul', 'change-items');
+        entry.items.forEach((item) => list.appendChild(appendInline(createElement('li'), item)));
+        after.appendChild(list);
+      }
+      if (entry.before) {
+        card.classList.add('has-before');
+        card.appendChild(column('Before', entry.before));
+      }
+      card.appendChild(after);
+      return card;
+    }
+
+    function changeRelease(release) {
+      const section = createElement('section', 'change-release');
+      const heading = createElement('h2', '', release.version ? `v${release.version}` : 'Unreleased');
+      heading.id = `release-${release.id.replace(/\./g, '-')}`;
+      section.setAttribute('aria-labelledby', heading.id);
+      if (release.released) {
+        const date = createElement('time', 'change-date', release.released);
+        date.dateTime = release.released;
+        heading.append(' ', date);
+      }
+      const counts = createElement('ul', 'change-counts');
+      ['added', 'changed', 'removed'].forEach((name) => {
+        const count = createElement('li');
+        count.dataset.count = name;
+        count.append(createElement('strong', '', String(release.counts[name])), ` ${name}`);
+        counts.appendChild(count);
       });
-      order.forEach((lifecycle) => {
-        const entries = groups.get(lifecycle);
-        if (!entries || !entries.length) return;
-        const group = createElement('section', 'tooling-group');
-        const heading = createElement('div', 'tooling-group-title');
-        heading.appendChild(createElement('span', '', labels[lifecycle] || lifecycle));
-        heading.appendChild(createElement('span', 'lifecycle-label', `${entries.length} surfaces`));
-        heading.lastChild.dataset.lifecycle = lifecycle;
-        group.appendChild(heading);
-        const list = createElement('div', 'tooling-items');
-        entries.forEach((entry) => {
-          const surface = createElement('details', 'tooling-surface');
-          surface.appendChild(createElement('summary', '', entry.label));
-          surface.appendChild(createElement('p', '', entry.purpose));
-          const recommendation = createElement('p');
-          recommendation.appendChild(createElement('strong', '', 'Recommendation: '));
-          recommendation.appendChild(documentRef.createTextNode(entry.recommendation));
-          surface.appendChild(recommendation);
-          list.appendChild(surface);
+      section.append(heading, counts);
+      if (release.intro) section.appendChild(appendInline(createElement('p', 'change-intro'), release.intro));
+      release.groups.forEach((group) => {
+        // The filter hides this wrapper. It has no box of its own, so a hidden group takes no space.
+        const wrapper = createElement('div', 'change-group');
+        wrapper.dataset.changeGroup = group.name.toLowerCase();
+        wrapper.dataset.categoryTone = changeTones[group.name] || 'slate';
+        const body = createElement('div', 'change-group-body');
+        body.appendChild(createElement('h3', 'change-group-title', group.name));
+        group.entries.forEach((entry) => body.appendChild(changeCard(entry)));
+        wrapper.appendChild(body);
+        section.appendChild(wrapper);
+      });
+      return section;
+    }
+
+    // beforematch is the feature signal for searchable hidden="until-found" content.
+    const supportsUntilFound = 'onbeforematch' in documentRef.createElement('div');
+
+    function setChangeFilter(value) {
+      const list = byId('change-list');
+      value = filterChangeGroups(list.querySelectorAll('.change-group'), value, supportsUntilFound);
+      byId('change-filters').querySelectorAll('.chip').forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filterValue === value)));
+    }
+
+    function renderChanges() {
+      const list = byId('change-list');
+      const chips = byId('change-filters');
+      if (!list || !chips) return;
+      byId('change-filter-note').hidden = supportsUntilFound;
+      list.replaceChildren(...data.releases.map(changeRelease));
+      chips.replaceChildren(...['All', 'Added', 'Changed', 'Removed'].map((label) => {
+        const chip = createElement('button', 'chip', label);
+        chip.type = 'button';
+        chip.dataset.filterValue = label.toLowerCase();
+        chip.disabled = !supportsUntilFound && label !== 'All';
+        chip.addEventListener('click', () => setChangeFilter(chip.dataset.filterValue));
+        return chip;
+      }));
+      // The browser found a match in a hidden group: show all, so the chips agree with the page.
+      list.addEventListener('beforematch', () => setChangeFilter('all'));
+      setChangeFilter('all');
+    }
+
+    // The browser looks for the anchor before this file draws the cards, so go to the card here.
+    function showChange(id) {
+      const card = byId(id);
+      if (!card || !card.classList.contains('change-card')) return;
+      setChangeFilter('all');
+      card.scrollIntoView({ block: 'start' });
+    }
+
+    function renderCommands() {
+      const target = byId('command-list');
+      if (!target) return;
+      const input = byId('command-filter');
+      const draw = () => {
+        const shown = filterCommands(data.commands, input.value);
+        setText('command-count', shown.length === data.commands.length
+          ? `${shown.length} commands`
+          : `${shown.length} of ${data.commands.length} commands`);
+        if (!shown.length) {
+          target.replaceChildren(createElement('p', 'command-empty', 'No commands match this filter.'));
+          return;
+        }
+        const table = createElement('table', 'command-table');
+        table.setAttribute('aria-labelledby', 'commands-title');
+        const head = table.appendChild(createElement('thead')).appendChild(createElement('tr'));
+        ['Command', 'What it does', 'Skill'].forEach((label) => {
+          const cell = createElement('th', '', label);
+          cell.scope = 'col';
+          head.appendChild(cell);
         });
-        group.appendChild(list);
-        target.appendChild(group);
-      });
-      setText('tooling-count', `${data.tooling_audit.length} cataloged surfaces`);
+        const body = table.appendChild(createElement('tbody'));
+        shown.forEach((command) => {
+          const line = body.appendChild(createElement('tr'));
+          line.appendChild(createElement('td')).appendChild(createElement('code', '', `/${command.name}`));
+          line.appendChild(createElement('td', '', command.description));
+          const skill = line.appendChild(createElement('td'));
+          if (command.skill) skill.appendChild(skillChip(command.skill));
+        });
+        target.replaceChildren(table);
+      };
+      input.addEventListener('input', draw);
+      draw();
+    }
+
+    function renderOptionalPlugins() {
+      const target = byId('optional-plugin-list');
+      if (!target) return;
+      target.replaceChildren(...data.optional_plugins.map((plugin) => {
+        const item = createElement('li');
+        item.append(createElement('code', '', plugin.name), ` ${plugin.description}`);
+        return item;
+      }));
     }
 
     function detailBlock(title, className) {
@@ -994,7 +1280,16 @@
       if (skill.documentation_completeness.status === 'specialized') header.appendChild(createElement('span', 'specialized-badge', 'Specialized compatibility skill'));
       detail.appendChild(header);
       detail.appendChild(createElement('p', 'detail-description', skill.short_description));
-      detail.append(invocationBlock(skill), touchesBlock(skill));
+      detail.appendChild(invocationBlock(skill));
+      // Below the invocation: a skill can have many commands, and the host and Copy controls stay in the first view.
+      const commands = data.commands.filter((command) => command.skill === skill.id);
+      if (commands.length) {
+        const line = createElement('p', 'detail-commands');
+        line.appendChild(createElement('strong', '', 'Commands'));
+        commands.forEach((command) => line.append(' ', createElement('code', '', `/${command.name}`)));
+        detail.appendChild(line);
+      }
+      detail.appendChild(touchesBlock(skill));
 
       const grid = createElement('div', 'detail-grid');
       const use = detailBlock('Use when');
@@ -1039,9 +1334,7 @@
         cases.forEach((useCase) => {
           const item = createElement('li');
           const link = createElement('a', '', useCase.title);
-          link.href = useCase.source_url;
-          link.target = '_blank';
-          link.rel = 'noopener';
+          link.href = `use-cases.html${serializeHash('use-case', useCase.slug)}`;
           item.appendChild(link);
           caseList.appendChild(item);
         });
@@ -1069,6 +1362,7 @@
     // The address to show when no skill dialog is open.
     function restingUrl() {
       if (page === 'workflows' && state.workflow) return serializeHash('workflow', state.workflow);
+      if (state.useCase) return serializeHash('use-case', state.useCase);
       return `${window.location.pathname}${window.location.search}`;
     }
 
@@ -1133,6 +1427,14 @@
         return;
       }
       closeDialog(false);
+      if (page === 'changes') showChange(window.location.hash.slice(1));
+      if (page === 'use-cases') {
+        if (locationHash.type === 'use-case') {
+          const [slug, heading] = locationHash.id.split('/');
+          showUseCase(slug);
+          if (heading) showHeading(heading);
+        } else if (locationHash.type === 'start') showUseCase(null);
+      }
       if (page !== 'workflows') return;
       if (locationHash.type === 'workflow' && workflowById.has(locationHash.id)) showWorkflow(locationHash.id, true);
       else if (locationHash.type === 'start') showWorkflow(null, false);
@@ -1223,6 +1525,8 @@
         state.query = event.target.value;
         renderSkills();
         renderCategoryBucketPanel();
+        // The results move up to the reader. Hiding the hero instead would not help a reader who is lower in the list.
+        if (state.query) documentRef.querySelector('.results-bar').scrollIntoView({ block: 'start' });
       });
       on('clear-search', 'click', () => {
         state.query = '';
@@ -1251,6 +1555,11 @@
       showWorkflow(null, false);
       window.history.pushState(null, '', restingUrl());
       byId('main-content').scrollIntoView({ block: 'start' });
+    });
+    on('use-case-back', 'click', (event) => {
+      event.preventDefault();
+      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}`);
+      showUseCase(null);
     });
     documentRef.addEventListener('click', (event) => {
       const skillButton = event.target.closest('[data-open-skill]');
@@ -1297,10 +1606,12 @@
     }
     renderWorkflowView();
     renderUseCases();
-    renderTooling();
+    renderChanges();
+    renderCommands();
+    renderOptionalPlugins();
     applyHash();
     return { state, openSkill, openWorkflow, renderSkills };
   }
 
-  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterSkills, invocationFor, init, normalizeText, parseHash, serializeHash, skillSearchText, themeState };
+  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterChangeGroups, filterCommands, filterSkills, inlineParts, invocationFor, init, librarySections, normalizeText, parseHash, rankSkills, serializeHash, skillSearchText, themeState };
 }));

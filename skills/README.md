@@ -68,6 +68,14 @@ Use this checklist when creating or updating a skill:
 - Quote a frontmatter value that contains `: ` or ` #`, or that starts with a YAML symbol, in
   skills and commands. The `name` must equal the folder, with at most 64 lower-case letters,
   digits, or hyphens. The same check fails on each.
+- Leave `effort` out of the frontmatter by default. Add it only when the owner of
+  the skill asks for a level for that skill. The optional field takes `low`,
+  `medium`, `high`, `xhigh`, or `max`, as one plain value.
+  `scripts/check-skill-shape.sh` fails on another value. As of 2026-12-27, the
+  Claude Code skill documentation says that the level applies to the rest of the
+  current turn and overrides the session level. Thus a low level weakens the rest
+  of the turn, and `high` lowers a session that runs at `xhigh`. Other hosts can
+  ignore the field. This was not checked.
 - Use a placeholder for a home path, such as `/Users/<you>/` or `/home/user/`,
   in `skills/`, `shared/`, `commands/`, `templates/`, and `workflows/`. The check
   fails on a path that contains a real user name. It passes `$VAR`, `${VAR}`,
@@ -121,11 +129,17 @@ Use this checklist when creating or updating a skill:
   job.
 - Prune no-ops and sediment: remove lines that do not change agent behavior,
   stale provenance notes, or branches no current workflow can reach.
+- After you change a skill, run the same input again and compare the results.
+- Before you add a rule, try to remove one.
+- In a long skill with rounds, each extra round must add evidence or settle a
+  conflict. Otherwise, the skill stops.
 - Phrase the target behavior positively first. Keep prohibitions only for hard
   safety guardrails, and pair each one with the action the agent takes
   instead.
 
 - Fill the `touches` field of the catalog entry. See [What a skill touches](#what-a-skill-touches).
+- Write the `headline_output` line of the catalog entry, and add a row to a similar group. See
+  [Result line and "Which one?" tables](#result-line-and-which-one-tables).
 
 Applied check:
 
@@ -139,6 +153,25 @@ Applied check:
   and output. Keep `## On-demand references` as navigation only. Reviewer safety
   lives in `references/review-rubric.md`, and provider, posting, tier, and schema
   mechanics belong in the other referenced files.
+
+## Result line and "Which one?" tables
+
+`headline_output` is the one result that a user gets from the skill, in at most
+80 characters. The skill card and each workflow stage show this line. The skill
+dialog still lists all `expected_outputs`.
+
+`choosers` in `catalog/agent-toolbelt.json` holds the tables that compare similar
+skills. Each entry has a `title`, a list of `skills`, and `rows`. Each row has a
+`question`, which states the situation of the reader, and the `skill` that fits.
+Write the question from the `use_when` and `avoid_when` lines of the skill.
+
+The library shows a table under the category of the first skill in `skills`. A
+search shows no table. When a new skill is similar to the skills of a table, add
+it to `skills` and add a row.
+
+`scripts/validate-catalog.js` requires the line and checks its length. It makes
+sure that each skill of a table exists and is in at least one row. It cannot test
+whether a line or a question is true, so a reviewer reads them.
 
 ## What a skill touches
 

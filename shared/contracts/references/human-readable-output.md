@@ -136,6 +136,7 @@ If a skill is not installed, use this file alone.
 | An error message, runbook, incident report, release notes, commit message, or UI copy | `skills/simple-english/references/use-cases.md` |
 | You need a plain word for an overused word | `skills/simple-english/references/word-swaps.md` |
 | A trope review of long text or client copy, or a pattern that the table above does not cover | `skills/simple-english/references/trope-list.md`. Read `skills/simple-english/references/tropes.md` only when you need examples for a trope that you found. |
+| A PR description or another long text that a person reads | Run `python3 skills/simple-english/scripts/check_length.py <file>`. It reports long sentences and paragraphs. |
 
 ## Choose the format
 

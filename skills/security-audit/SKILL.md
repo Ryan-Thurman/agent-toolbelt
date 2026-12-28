@@ -24,7 +24,22 @@ Audit a bounded target for security risks. Default behavior is read-only review.
    Do not copy repository files there.
 2. Before you run any local tool, send data to a network service, or start active testing,
    read `references/audit-boundaries.md`.
+   The configuration of the target can name programs that Git starts.
+   Start each of your own Git commands in the target with these options:
+   `git -c core.fsmonitor=false -c core.hooksPath=/dev/null -c log.showSignature=false -c format.pretty=medium --no-optional-locks --no-lazy-fetch --no-pager`.
+   This common prefix alone does not make arbitrary Git commands safe. Apply the command restrictions below as well.
+   - Add `--no-textconv --no-ext-diff` to each `git log`, `git show`, and `git whatchanged`,
+     because these commands can run text conversion programs when they display patches.
+   - Keep `format.pretty=medium`. A configured format can start the signature program in a `git log` without `--format`.
+   - If your Git version rejects `--no-lazy-fetch`, remove that option and set the environment variable
+     `GIT_ALLOW_PROTOCOL=none` for the command. Do not use `GIT_NO_LAZY_FETCH=1` alone,
+     because an older Git ignores it with no message.
+   - When the target comes from outside, do not run `git status`, `git diff`, a checkout, or a submodule command there.
+     They can start a content filter or read the configuration of a submodule. Read the files directly.
 3. Inspect the target against `shared/contracts/references/security-checklist.md`.
+   When the target runs Git or listens on a loopback address, include the rows
+   "Git on an outside folder" and "Local HTTP server". Read the code for these rows.
+   Do not start the server or the Git call.
 4. Check dependencies offline first:
    - Read the manifests and lockfiles. Record the resolved versions of direct and security-relevant packages.
    - Run a lockfile audit command only when it can run without network access.
@@ -36,6 +51,7 @@ Audit a bounded target for security risks. Default behavior is read-only review.
      `references/mcp-config-review.md`. Classify each server's package selector, and review
      tool approvals and literal secrets. This check is static. Never run a configured command.
 5. Check secret exposure:
+   - Use the Git options of step 2 in each Git command here.
    - Search the working tree, CI definitions, and example configuration for credential patterns.
    - Search Git history for removed secrets with `git log --all -G<pattern> --format='%h %s'` and
      `git log --all --diff-filter=A --name-only`. For a revision, use `git grep -l <pattern> <revision>`.

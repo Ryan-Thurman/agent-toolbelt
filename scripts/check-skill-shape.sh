@@ -92,7 +92,7 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
     status=1
   fi
 
-  unexpected_keys="$(printf '%s\n' "$frontmatter" | grep -E '^[A-Za-z0-9_-]+:' | grep -Ev '^(name|description|allowed-tools):' || true)"
+  unexpected_keys="$(printf '%s\n' "$frontmatter" | grep -E '^[A-Za-z0-9_-]+:' | grep -Ev '^(name|description|allowed-tools|effort):' || true)"
   if [ -n "$unexpected_keys" ]; then
     echo "! $skill_rel: unexpected frontmatter keys:" >&2
     printf '%s\n' "$unexpected_keys" >&2
@@ -124,6 +124,25 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
         status=1
       fi
     done <<< "$allowed_lines"
+  fi
+
+  # effort is optional, with the values of Claude Code. The value includes any
+  # continuation line or second effort key, so both fail.
+  if printf '%s\n' "$frontmatter" | grep -q '^effort:'; then
+    effort="$(printf '%s\n' "$frontmatter" | awk '
+      { sub(/[[:space:]]+$/, "") }
+      /^effort:/ { in_effort = 1; sub(/^effort:[[:space:]]+/, ""); print; next }
+      /^[[:space:]]*(#|$)/ { next }
+      /^[^[:space:]]/ { in_effort = 0 }
+      in_effort
+    ')"
+    case "$effort" in
+      low|medium|high|xhigh|max) ;;
+      *)
+        echo "! $skill_rel: effort must be one plain value: low, medium, high, xhigh, or max" >&2
+        status=1
+        ;;
+    esac
   fi
 
   description="$(printf '%s\n' "$frontmatter" | sed -n 's/^description:[[:space:]]*//p')"

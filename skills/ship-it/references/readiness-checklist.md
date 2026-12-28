@@ -6,10 +6,27 @@ skips the accessibility/Web-Vitals rows. A docs change skips most of this.
 ## Code quality (always)
 
 - [ ] Tests pass (unit, integration, e2e as applicable).
+- [ ] Only for a change behind a feature flag: the old tests pass with the flag off, and then with the flag on.
 - [ ] Build succeeds. Lint and type-checking pass with no new warnings.
 - [ ] Reviewed/approved. No debug remnants (`console.log`, `debugger`) or unresolved launch-blocking
       TODOs in production code.
 - [ ] Error handling covers the expected failure modes of the change.
+
+For the flag row, the old tests are the tests that exist on the base branch. Do not change an old test file.
+If the change edits an old test file, the row stays open. Use the same test command for both runs, and change
+only the flag value. Run only the tests that the project allows. If the project forbids the full suite, name the
+tests that ran.
+
+If an old test fails with the flag off, stop. The verdict is NO-GO. Correct or revert the change, and never edit a
+test to make this run pass. If an old test fails with the flag on, keep the flag off and name the failed test.
+
+Put one line in the pull request, or in the release package when the pull request is merged:
+
+- Both runs passed: `Flag check: safe while off. The old tests passed with the flag off and then on (<tests that ran>).`
+- A run failed: `Flag check: the run with the flag <off or on> failed (<test names>).`
+- A run is missing: `Flag check: the run with the flag <off or on> did not happen (<reason>).`
+
+Never write the first line unless both runs happened and passed.
 
 ## Security
 

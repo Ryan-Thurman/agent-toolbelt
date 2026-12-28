@@ -41,6 +41,8 @@ Read `references/modes.md` before you run either flow. It owns the steps and the
   head before any merge.
 - **Solo mode merges only an approved phase PR.** Apply the precondition in `references/merge.md`,
   including its Phased Delivery rule. Never force-push or rewrite shared history.
+  The last line of the merge check is `NEXT: <code>`: `merge-if-reviewed` (exit 0), `hold` (exit 1), or
+  `fix-setup` (exit 2). `merge-if-reviewed` does not prove a review. The precondition still applies.
 
 ## Inputs
 

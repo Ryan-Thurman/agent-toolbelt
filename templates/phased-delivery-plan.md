@@ -3,6 +3,8 @@
 Use this template only when an existing approved plan cannot hold the execution
 state. Link to source requirements or tickets instead of copying them wholesale.
 Keep the project's approved requirements and tickets as the scope authorities.
+Tag each claim that a decision depends on: `checked in code`,
+`from a code index`, `reported`, `inferred`, or `assumed`.
 
 ## Source and approval
 

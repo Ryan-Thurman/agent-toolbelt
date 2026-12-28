@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Exercise the frontmatter, allowed-tools, personal-path, pack-reference, and total
-description length checks of check-skill-shape.sh.
+"""Exercise the frontmatter, allowed-tools, effort level, personal-path, pack-reference,
+and total description length checks of check-skill-shape.sh.
 
 Each test builds a small skill tree in a temporary folder, copies the checker
 into that folder, and runs it. The permission regression also reads the shipped skills.
@@ -154,8 +154,23 @@ class SkillShapeTests(unittest.TestCase):
             with self.subTest(lines=lines):
                 self.assert_fails(self.check_allowed(*lines), message)
 
-    def test_other_frontmatter_key_fails(self):
-        self.write_skill([PLAIN, "model: x"])
+    # Effort level
+
+    def test_valid_effort_passes(self):
+        for value in ("low", "medium", "high", "xhigh", "max"):
+            with self.subTest(value=value):
+                self.write_skill([PLAIN, f"effort: {value}"])
+                self.assert_passes(self.check())
+
+    def test_invalid_effort_fails(self):
+        for lines in (["effort: huge"], ["effort:"], ["effort:high"], ["effort: high", "  er"],
+                      ["effort: high", "effort: low"]):
+            with self.subTest(lines=lines):
+                self.write_skill([PLAIN, *lines])
+                self.assert_fails(self.check(), "effort must be")
+
+    def test_model_key_fails(self):
+        self.write_skill([PLAIN, "model: opus"])
         self.assert_fails(self.check(), "unexpected frontmatter keys")
 
     # Flow sequences

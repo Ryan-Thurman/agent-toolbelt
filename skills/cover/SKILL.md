@@ -65,6 +65,9 @@ Never edit production code to make a test pass.
    `/cover-gaps` report if one exists). For a recorded bug gap, the exact user-visible symptom.
 4. **Propose** each test with the behavior it pins, the risk it guards, its kind (pinning or
    red -> green regression lock), and its target file. Flag determinism hazards.
+   For each new test, also answer in one sentence: which real mistake makes it fail, does a refactor
+   with the same behavior make it fail, and which other check already catches the mistake. The answers
+   help the user select. They change no existing test.
    Stop here and wait for the user's selection. When no person can answer, apply no test. Write the
    proposal to `.atb-work/cover/<scope-slug>.md`, as `shared/contracts/references/execution.md`
    ("Durable report location") requires, and print its path. Then stop.

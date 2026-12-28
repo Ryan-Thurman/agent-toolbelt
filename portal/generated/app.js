@@ -154,7 +154,7 @@
     const split = value.split(separator);
     const type = split[0];
     const id = split.slice(1).join(separator);
-    if (type === 'skill' || type === 'workflow') return { type, id: decodeURIComponent(id) };
+    if (type === 'skill' || type === 'workflow' || type === 'use-case') return { type, id: decodeURIComponent(id) };
     return { type: value, id: null };
   }
 
@@ -242,7 +242,7 @@
   function init(data, documentOverride) {
     const documentRef = documentOverride || (typeof document !== 'undefined' ? document : null);
     if (!data || !documentRef) return null;
-    const state = { ...clearFilters(), expandedCategory: null, workflow: null, stage: 0, compare: '' };
+    const state = { ...clearFilters(), expandedCategory: null, workflow: null, stage: 0, compare: '', useCase: null };
     const byId = (id) => documentRef.getElementById(id);
     const page = documentRef.body.dataset.page || 'index';
     const on = (id, type, handler) => { const element = byId(id); if (element) element.addEventListener(type, handler); };
@@ -912,23 +912,16 @@
             card.id = `use-case-${useCase.slug}`;
             const title = createElement('h3');
             const link = createElement('a', '', useCase.title);
-            link.href = useCase.source_url;
-            link.target = '_blank';
-            link.rel = 'noopener';
+            link.href = serializeHash('use-case', useCase.slug);
             title.appendChild(link);
             card.appendChild(title);
-            // Show who the page is for, then what the reader gets, so the cards scan in the same order.
-            const sentences = (useCase.summary || '').split(/(?<=\.)\s+(?=[A-Z])/);
-            const outcome = sentences.slice(1).find((sentence) => /^You (get|finish with)\b/.test(sentence));
-            if (outcome && /^This page is for /.test(sentences[0])) {
-              card.appendChild(createElement('p', 'use-case-summary', sentences[0].replace(/^This page is for /, 'For ')));
-              card.appendChild(createElement('p', 'use-case-outcome', outcome));
-            } else if (useCase.summary) {
-              card.appendChild(createElement('p', 'use-case-summary', useCase.summary));
-            }
+            card.appendChild(createElement('p', 'use-case-summary', useCase.summary));
             const skills = createElement('div', 'detail-related use-case-skills');
             useCase.skills.forEach((skillId) => skills.appendChild(skillChip(skillId)));
             card.appendChild(skills);
+            const source = sourceLink(useCase);
+            source.setAttribute('aria-label', `Source file: ${useCase.title}`);
+            card.appendChild(source);
             grid.appendChild(card);
           });
           section.appendChild(grid);
@@ -955,6 +948,57 @@
         chips.appendChild(chip);
       });
       draw();
+    }
+
+    function sourceLink(useCase) {
+      const link = createElement('a', 'inline-link use-case-source', 'Source file');
+      link.href = useCase.source_url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      return link;
+    }
+
+    function renderUseCase(useCase) {
+      const view = byId('use-case-view');
+      view.dataset.categoryTone = roleTones[useCase.group] || 'slate';
+      const title = createElement('h1', 'page-title', useCase.title);
+      title.tabIndex = -1;
+      const skills = createElement('div', 'detail-related use-case-skills');
+      useCase.skills.forEach((skillId) => skills.appendChild(skillChip(skillId)));
+      const body = createElement('div', 'use-case-body');
+      // The build escapes all text in it.
+      body.innerHTML = useCase.html;
+      view.replaceChildren(createElement('p', 'eyebrow', useCase.group), title, skills, sourceLink(useCase), body);
+    }
+
+    // The use cases page shows the index, or one use case. The index stays drawn, so that its role filter stays.
+    // The same slug again changes nothing: popstate and hashchange both come here, and a new view would take
+    // the focus from the link that a closed skill dialog gives it back to.
+    function showUseCase(slug) {
+      const useCase = (data.use_cases || []).find((entry) => entry.slug === slug);
+      const next = useCase ? useCase.slug : null;
+      if (next === state.useCase) return;
+      const previous = state.useCase;
+      state.useCase = next;
+      byId('use-case-index').hidden = Boolean(useCase);
+      byId('use-case-detail').hidden = !useCase;
+      if (useCase) {
+        renderUseCase(useCase);
+        byId('main-content').scrollIntoView({ block: 'start' });
+        byId('use-case-view').querySelector('h1').focus({ preventScroll: true });
+        return;
+      }
+      const card = byId(`use-case-${previous}`);
+      if (card) card.querySelector('h3 a').focus();
+      else byId('main-content').scrollIntoView({ block: 'start' });
+    }
+
+    function showHeading(id) {
+      const heading = byId(id);
+      if (!heading || !byId('use-case-view').contains(heading)) return;
+      heading.tabIndex = -1;
+      heading.scrollIntoView({ block: 'start' });
+      heading.focus({ preventScroll: true });
     }
 
     function appendInline(parent, text) {
@@ -1290,9 +1334,7 @@
         cases.forEach((useCase) => {
           const item = createElement('li');
           const link = createElement('a', '', useCase.title);
-          link.href = useCase.source_url;
-          link.target = '_blank';
-          link.rel = 'noopener';
+          link.href = `use-cases.html${serializeHash('use-case', useCase.slug)}`;
           item.appendChild(link);
           caseList.appendChild(item);
         });
@@ -1320,6 +1362,7 @@
     // The address to show when no skill dialog is open.
     function restingUrl() {
       if (page === 'workflows' && state.workflow) return serializeHash('workflow', state.workflow);
+      if (state.useCase) return serializeHash('use-case', state.useCase);
       return `${window.location.pathname}${window.location.search}`;
     }
 
@@ -1385,6 +1428,13 @@
       }
       closeDialog(false);
       if (page === 'changes') showChange(window.location.hash.slice(1));
+      if (page === 'use-cases') {
+        if (locationHash.type === 'use-case') {
+          const [slug, heading] = locationHash.id.split('/');
+          showUseCase(slug);
+          if (heading) showHeading(heading);
+        } else if (locationHash.type === 'start') showUseCase(null);
+      }
       if (page !== 'workflows') return;
       if (locationHash.type === 'workflow' && workflowById.has(locationHash.id)) showWorkflow(locationHash.id, true);
       else if (locationHash.type === 'start') showWorkflow(null, false);
@@ -1505,6 +1555,11 @@
       showWorkflow(null, false);
       window.history.pushState(null, '', restingUrl());
       byId('main-content').scrollIntoView({ block: 'start' });
+    });
+    on('use-case-back', 'click', (event) => {
+      event.preventDefault();
+      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}`);
+      showUseCase(null);
     });
     documentRef.addEventListener('click', (event) => {
       const skillButton = event.target.closest('[data-open-skill]');

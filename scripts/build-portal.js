@@ -158,6 +158,252 @@ function prepareOutputDirectory(output, generatedFiles) {
   }
 }
 
+// The Markdown of the use case pages: headings, paragraphs, lists, tables, fenced code, code spans,
+// links, and bold. The patterns read the raw text only, and each piece of it is escaped when it is
+// written, so that text of a file cannot become page markup.
+const FENCE = /^( *)(`{3,})[^`]*$/;
+const LIST_ITEM = /^( {0,3})(-|\d{1,9}\.)( +|$)/;
+const TABLE_DIVIDER = /^ *\|( *:?-+:? *\|)+ *$/;
+const startsTable = (lines, index) => lines[index].trimStart().startsWith('|') && TABLE_DIVIDER.test(lines[index + 1] || '');
+
+// The end of the code span that opens at "start", or -1 when no run of the same length closes it.
+function codeSpanEnd(text, start) {
+  const length = text.slice(start).match(/^`+/)[0].length;
+  for (const run of text.slice(start + length).matchAll(/`+/g)) {
+    if (run[0].length === length) return start + length + run.index + length;
+  }
+  return -1;
+}
+
+// The place of "mark" from "start" on, outside code spans. "open" counts nested brackets.
+function findOutsideCode(text, start, mark, open) {
+  let depth = 0;
+  for (let index = start; index < text.length; index += 1) {
+    if (text[index] === '`') {
+      const end = codeSpanEnd(text, index);
+      index = (end < 0 ? index + text.slice(index).match(/^`+/)[0].length : end) - 1;
+    } else if (open && text[index] === open) depth += 1;
+    else if (text.startsWith(mark, index)) {
+      if (!depth) return index;
+      depth -= 1;
+    }
+  }
+  return -1;
+}
+
+function inlineHtml(text, resolveLink, inLink = false) {
+  let html = '';
+  let plain = '';
+  const add = (piece) => {
+    html += escapeXml(plain) + piece;
+    plain = '';
+  };
+  for (let index = 0; index < text.length;) {
+    if (text[index] === '`') {
+      const length = text.slice(index).match(/^`+/)[0].length;
+      const end = codeSpanEnd(text, index);
+      if (end < 0) plain += text.slice(index, index + length);
+      else {
+        const code = text.slice(index + length, end - length);
+        add(`<code>${escapeXml(/^ .*[^ ].* $/.test(code) ? code.slice(1, -1) : code)}</code>`);
+      }
+      index = end < 0 ? index + length : end;
+      continue;
+    }
+    if (text[index] === '[' && !inLink && text[index - 1] !== '!') {
+      const close = findOutsideCode(text, index + 1, ']', '[');
+      // A target with a space, a quote mark, or a bracket is not a link.
+      const target = close < 0 ? null : text.slice(close + 1).match(/^\(([^()\s"'<>`]+)\)/);
+      const link = target && resolveLink(target[1]);
+      if (link) {
+        const outside = link.external ? ' target="_blank" rel="noopener"' : '';
+        add(`<a href="${escapeXml(link.href)}"${outside}>${inlineHtml(text.slice(index + 1, close), resolveLink, true)}</a>`);
+        index = close + 1 + target[0].length;
+        continue;
+      }
+    }
+    if (text.startsWith('**', index)) {
+      const close = findOutsideCode(text, index + 2, '**');
+      const inner = close < 0 ? '' : text.slice(index + 2, close);
+      if (inner && inner === inner.trim()) {
+        add(`<strong>${inlineHtml(inner, resolveLink, inLink)}</strong>`);
+        index = close + 2;
+        continue;
+      }
+    }
+    plain += text[index];
+    index += 1;
+  }
+  add('');
+  return html;
+}
+
+// A pipe in a code span does not split a cell, although GitHub splits there: some rows of the
+// use case pages have a bare pipe in code, and would lose their last cell.
+function tableCells(line) {
+  const row = line.trim();
+  const cells = [''];
+  for (let index = 0; index < row.length;) {
+    const end = row[index] === '`' ? codeSpanEnd(row, index) : -1;
+    if (end > 0) {
+      cells[cells.length - 1] += row.slice(index, end).replace(/\\\|/g, '|');
+      index = end;
+    } else if (row.startsWith('\\|', index)) {
+      cells[cells.length - 1] += '|';
+      index += 2;
+    } else {
+      if (row[index] === '|') cells.push('');
+      else cells[cells.length - 1] += row[index];
+      index += 1;
+    }
+  }
+  if (cells.length > 1 && !cells[cells.length - 1].trim()) cells.pop();
+  return cells.slice(1).map((cell) => cell.trim());
+}
+
+function tableHtml(rows, resolveLink) {
+  const [head, ...body] = rows.map(tableCells);
+  const extra = body.find((cells) => cells.length > head.length);
+  if (extra) throw new Error(`A table row has more cells than its header: ${extra.join(' | ')}`);
+  const names = head.map((cell) => inlineHtml(cell, resolveLink));
+  const label = names.map((name) => name.replace(/<[^>]*>/g, '')).join(', ');
+  const headRow = names.map((name) => `<th scope="col">${name}</th>`).join('');
+  const bodyRows = body.map((cells) => `<tr>${head.map((_, column) => `<td>${inlineHtml(cells[column] || '', resolveLink)}</td>`).join('')}</tr>`).join('');
+  // A box that scrolls must take keyboard focus and have a name.
+  return `<div class="use-case-scroll" role="region" tabindex="0" aria-label="Table: ${label}"><table><thead><tr>${headRow}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
+}
+
+// "tight" is for a list item with no blank line: its paragraphs have no <p>.
+function blocksHtml(lines, resolveLink, headings, tight = false) {
+  const html = [];
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index];
+    const fence = line.match(FENCE);
+    const heading = line.match(/^(#{1,6})\s+(.*)$/);
+    const first = line.match(LIST_ITEM);
+    if (!line.trim()) {
+      index += 1;
+    } else if (fence) {
+      const close = new RegExp(`^ *${fence[2]}\`* *$`);
+      const indent = new RegExp(`^ {0,${fence[1].length}}`);
+      const code = [];
+      for (index += 1; index < lines.length && !close.test(lines[index]); index += 1) code.push(lines[index].replace(indent, ''));
+      if (index === lines.length) throw new Error(`A code fence never closes: ${line.trim()}`);
+      index += 1;
+      html.push(`<pre><code>${escapeXml(code.join('\n'))}</code></pre>`);
+    } else if (heading) {
+      // The page title is the h1, so no heading of the text is one.
+      const level = Math.max(2, heading[1].length);
+      const id = `uc-${slug(plainText(heading[2]))}`;
+      const count = (headings.get(id) || 0) + 1;
+      headings.set(id, count);
+      html.push(`<h${level} id="${count > 1 ? `${id}-${count - 1}` : id}">${inlineHtml(heading[2].trim(), resolveLink)}</h${level}>`);
+      index += 1;
+    } else if (startsTable(lines, index)) {
+      const rows = [line];
+      for (index += 2; index < lines.length && lines[index].trimStart().startsWith('|'); index += 1) rows.push(lines[index]);
+      html.push(tableHtml(rows, resolveLink));
+    } else if (first) {
+      const ordered = first[2] !== '-';
+      const items = [];
+      let marker = first;
+      while (marker && (marker[2] !== '-') === ordered) {
+        const width = marker[0].length;
+        const indent = new RegExp(`^ {0,${width}}`);
+        const item = [lines[index].slice(width)];
+        const inside = new RegExp(`^ {${marker[1].length + 2}}`);
+        for (index += 1; index < lines.length && (!lines[index].trim() || inside.test(lines[index])); index += 1) item.push(lines[index].replace(indent, ''));
+        while (item.length && !item[item.length - 1].trim()) item.pop();
+        items.push(`<li>${blocksHtml(item, resolveLink, headings, item.every((value) => value.trim()))}</li>`);
+        marker = index < lines.length ? lines[index].match(LIST_ITEM) : null;
+      }
+      const tag = ordered ? 'ol' : 'ul';
+      const start = ordered && Number.parseInt(first[2], 10) !== 1 ? ` start="${Number.parseInt(first[2], 10)}"` : '';
+      html.push(`<${tag}${start}>${items.join('')}</${tag}>`);
+    } else {
+      const text = [line.trim()];
+      for (index += 1; index < lines.length; index += 1) {
+        const next = lines[index];
+        // As in GitHub, a numbered list cuts a paragraph only when it starts at 1.
+        if (!next.trim() || FENCE.test(next) || /^#{1,6}\s/.test(next) || /^ {0,3}(-|1\.) /.test(next) || startsTable(lines, index)) break;
+        text.push(next.trim());
+      }
+      const inner = inlineHtml(text.join(' '), resolveLink);
+      html.push(tight ? inner : `<p>${inner}</p>`);
+    }
+  }
+  return html.join('\n');
+}
+
+// The words of the source that the HTML must hold. This reads the file on its own, apart from the
+// block parser, so that one fault of the parser cannot hide itself.
+function sourceWords(markdown) {
+  const kept = [];
+  let prose = [];
+  let fence = null;
+  const flush = () => {
+    // Drop link targets. A code span and an image keep theirs, and so does a target that is no link.
+    kept.push(prose.join('\n').replace(/(`+)[\s\S]*?\1|!\[[^\]]*\]\([^)]*\)|\]\(([^()\s"'<>`]+)\)/g,
+      (all, ticks, target) => (target && !/^(?!https:\/\/)([a-z][a-z0-9+.-]*:|\/\/)/i.test(target) ? ']' : all)));
+    prose = [];
+  };
+  markdown.split(/\r?\n/).forEach((line) => {
+    const mark = line.match(/^\s*(?:(?:-|\d+\.) +)?(`{3,})[^`]*$/);
+    if (fence) {
+      if (mark && mark[1].length >= fence.length && line.trim() === mark[1]) fence = null;
+      else kept.push(line);
+    } else if (mark) {
+      flush();
+      fence = mark[1];
+    } else if (!line.trim() || TABLE_DIVIDER.test(line)) {
+      flush();
+    } else {
+      prose.push(line.replace(/^\s*(-|\d{1,9}\.)( +|$)/, ''));
+    }
+  });
+  flush();
+  return kept.join('\n').match(/[\p{L}\p{N}]+/gu) || [];
+}
+
+function checkWords(markdown, html) {
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+  const shown = html.replace(/<[^>]*>/g, ' ').replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => entities[name]).match(/[\p{L}\p{N}]+/gu) || [];
+  const source = sourceWords(markdown);
+  const length = Math.max(source.length, shown.length);
+  for (let index = 0; index < length; index += 1) {
+    if (source[index] !== shown[index]) {
+      throw new Error(`The HTML does not hold the words of the source. First difference: "${source[index] || ''}" in the source, "${shown[index] || ''}" in the HTML, after "${source.slice(Math.max(0, index - 5), index).join(' ')}".`);
+    }
+  }
+}
+
+function useCaseHtml(markdown, resolveLink) {
+  const html = blocksHtml(markdown.split(/\r?\n/), resolveLink, new Map());
+  checkWords(markdown, html);
+  return html;
+}
+
+// Where a link of a use case page goes in the portal. The paths are relative to wiki/use-cases/.
+function useCaseLink(target, { root, slug: current, skillIds }) {
+  if (target.startsWith('https://')) return { href: target, external: true };
+  if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) return null;
+  const [file, anchor] = target.split('#');
+  const inCase = (name, heading) => ({ href: `#use-case/${name}${heading ? `/uc-${heading}` : ''}` });
+  if (!file) return inCase(current, anchor);
+  const relative = path.posix.join('wiki/use-cases', file);
+  const full = path.join(root, relative);
+  if (path.posix.isAbsolute(file) || relative.startsWith('../') || !fs.existsSync(full) || !fs.statSync(full).isFile()) {
+    throw new Error(`A link goes to no file of the repository: ${target}`);
+  }
+  if (relative === 'wiki/use-cases/README.md') return { href: 'use-cases.html' };
+  const useCase = relative.match(/^wiki\/use-cases\/([^/]+)\.md$/);
+  if (useCase) return inCase(useCase[1], anchor);
+  const skill = relative.match(/^skills\/([^/]+)\/SKILL\.md$/);
+  if (skill && skillIds.has(skill[1])) return { href: `#skill/${skill[1]}` };
+  return { href: `${REPOSITORY_URL}/blob/main/${relative}${anchor ? `#${anchor}` : ''}`, external: true };
+}
+
 const USE_CASE_GROUPS = [
   ['qa', 'QA and test'], ['dev', 'Developer'], ['product', 'Product'],
   ['arch', 'Architecture, SRE, and security'], ['sre', 'Architecture, SRE, and security'], ['sec', 'Architecture, SRE, and security'],
@@ -165,11 +411,11 @@ const USE_CASE_GROUPS = [
 ];
 
 // Read wiki/use-cases/*.md. The pages own the content; the portal shows the title, the summary,
-// the group from the file-name prefix, and the skills that the header table names.
+// the group from the file-name prefix, the skills that the header table names, and the page as HTML.
 function loadUseCases(root, skillIds) {
   const folder = path.join(root, 'wiki', 'use-cases');
   if (!fs.existsSync(folder)) return [];
-  return fs.readdirSync(folder).filter((name) => name.endsWith('.md') && name !== 'README.md').sort().map((name) => {
+  const useCases = fs.readdirSync(folder).filter((name) => name.endsWith('.md') && name !== 'README.md').sort().map((name) => {
     const slug = name.replace(/\.md$/, '');
     const text = fs.readFileSync(path.join(folder, name), 'utf8');
     const lines = text.split('\n');
@@ -190,6 +436,13 @@ function loadUseCases(root, skillIds) {
     if (!skills.length) named.forEach((id) => { if (skillIds.has(id)) skills.push(id); });
     const prefix = slug.split('-')[0];
     const group = (USE_CASE_GROUPS.find(([key]) => key === prefix) || [null, 'Other'])[1];
+    let html;
+    try {
+      // The view writes the title as its own h1.
+      html = useCaseHtml(lines.slice(start).join('\n'), (target) => useCaseLink(target, { root, slug, skillIds }));
+    } catch (error) {
+      throw new Error(`wiki/use-cases/${name}: ${error.message}`);
+    }
     return {
       order: USE_CASE_GROUPS.findIndex(([key]) => key === prefix),
       slug,
@@ -199,9 +452,17 @@ function loadUseCases(root, skillIds) {
       roles: cells[0] || '',
       skills,
       source_path: `wiki/use-cases/${name}`,
-      source_url: `${REPOSITORY_URL}/blob/main/wiki/use-cases/${name}`
+      source_url: `${REPOSITORY_URL}/blob/main/wiki/use-cases/${name}`,
+      html
     };
-  })
+  });
+  const bySlug = new Map(useCases.map((useCase) => [useCase.slug, useCase]));
+  useCases.forEach((useCase) => {
+    for (const [, target, heading] of useCase.html.matchAll(/<a href="#use-case\/([^"/]+)\/(uc-[^"]*)"/g)) {
+      if (!bySlug.get(target).html.includes(` id="${heading}"`)) throw new Error(`${useCase.source_path}: A link goes to a heading that does not exist: ${target}#${heading.slice(3)}`);
+    }
+  });
+  return useCases
     // Show the groups in role order (USE_CASE_GROUPS), not in file-name order.
     .sort((a, b) => (a.order < 0 ? 99 : a.order) - (b.order < 0 ? 99 : b.order) || a.slug.localeCompare(b.slug))
     .map(({ order, ...useCase }) => useCase);
@@ -480,7 +741,7 @@ function normalizePortalPayload(root = ROOT, options = {}) {
     };
   });
   return {
-    generated_from: 'catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml + plugin.json + CHANGELOG.md + commands/*.md + plugins/*/.claude-plugin/plugin.json',
+    generated_from: 'catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml + plugin.json + CHANGELOG.md + commands/*.md + wiki/use-cases/*.md + plugins/*/.claude-plugin/plugin.json',
     repository_url: REPOSITORY_URL,
     version: release.version,
     released: release.released,
@@ -539,4 +800,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { build, loadCommands, loadOptionalPlugins, normalizePortalPayload, plainText, prepareOutputDirectory, readChangelog, readRelease, renderPage, skillMarks, skillNeighbors, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };
+module.exports = { build, loadCommands, loadOptionalPlugins, loadUseCases, useCaseHtml, normalizePortalPayload, plainText, prepareOutputDirectory, readChangelog, readRelease, renderPage, skillMarks, skillNeighbors, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };

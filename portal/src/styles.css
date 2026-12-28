@@ -484,11 +484,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .start-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workflow-layout { grid-template-columns: 210px minmax(0, 1fr); gap: 20px; }
 }
-/* Below these widths, five navigation links need less space, then a row of their own. */
+/* Give all five links their own row before they crowd the brand and theme button. */
 @media (max-width: 900px) {
   .top-nav { gap: 18px; margin-left: 0; }
 }
-@media (min-width: 601px) and (max-width: 700px) {
+@media (min-width: 601px) and (max-width: 900px) {
   html { scroll-padding-top: 112px; }
   .header-inner { flex-wrap: wrap; row-gap: 0; padding-top: 12px; }
   .theme-toggle { margin-left: auto; }
@@ -517,9 +517,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .brand { font-size: 14px; }
   .brand-mark { width: 28px; height: 28px; }
   .theme-toggle { margin-left: auto; min-height: 36px; font-size: 11px; }
-  .top-nav { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 10px; margin-left: 0; }
+  .top-nav { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; margin-top: 10px; margin-left: 0; }
   .top-nav a { padding: 9px 0 12px; font-size: 12px; }
-  .hero-grid { grid-template-columns: 1fr; gap: 22px; padding-top: 24px; padding-bottom: 24px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 16px; padding-top: 16px; padding-bottom: 16px; }
   .hero h1 { margin-bottom: 10px; font-size: 34px; }
   .hero-lede { font-size: 13px; }
   .library-overview { gap: 16px; margin-top: 12px; font-size: 11px; }
@@ -539,8 +539,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .task-arrow { top: auto; bottom: 8px; right: 8px; font-size: 12px; }
   .task-entry > p { display: none; }
   .section { padding: 36px 0; }
-  .finder { padding-top: 24px; }
-  .finder-heading { gap: 12px; margin-bottom: 18px; }
+  .finder { padding-top: 16px; }
+  .finder-heading { gap: 12px; margin-bottom: 12px; }
   .finder-heading h2 { font-size: 20px; }
   .finder-heading > .inline-link { max-width: 120px; font-size: 11px; text-align: right; }
   .catalog-intro { font-size: 12px; }

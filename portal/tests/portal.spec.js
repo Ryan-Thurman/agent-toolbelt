@@ -376,6 +376,16 @@ test('phone first screen has the install link and the search field', async ({ pa
   await expect(page).toHaveURL(/setup\.html$/);
 });
 
+test('primary navigation fits across its responsive breakpoints', async ({ page }) => {
+  for (const width of [320, 390, 600, 601, 700, 701, 800, 801, 900, 901]) {
+    await page.setViewportSize({ width, height: 844 });
+    await checkLayout(page);
+    for (const link of await page.locator('.top-nav a').all()) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
 async function openSkill(page, id) {
   await page.goto(`${portalURL}#skill/${id}`);
   await expect(page.locator('#skill-detail .skill-id')).toHaveText(id);

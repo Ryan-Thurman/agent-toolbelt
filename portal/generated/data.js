@@ -6795,13 +6795,20 @@ window.AGENT_TOOLBELT_DATA = {
           "entries": [
             {
               "id": "change-unreleased-fixed-1",
+              "name": null,
+              "text": "The portal navigation uses its own row through tablet widths and smaller gaps on phones. Smaller spaces around the phone hero and library heading keep the search field on the first screen at 390 × 844.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-unreleased-fixed-2",
               "name": "git@",
               "text": "The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on. It lists each watched program there with its line and the number of equal lines, so a comment cannot hide a call.",
               "before": null,
               "items": []
             },
             {
-              "id": "change-unreleased-fixed-2",
+              "id": "change-unreleased-fixed-3",
               "name": null,
               "text": "The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.",
               "before": null,

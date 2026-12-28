@@ -242,6 +242,86 @@ function workflowFlow(workflow, nameById) {
   ].join('');
 }
 
+// The neighbor strip of the skill dialog: before, this skill, after. It is narrow so that it fits a phone.
+const NEAR = { boxWidth: 104, gap: 20, pad: 4, space: 8, heading: 18 };
+
+function neighborFlow(skillId, { workflow, name: workflowName, before, after }, nameById) {
+  const { boxWidth, gap, pad, space, heading } = NEAR;
+  const { lineHeight, point } = FLOW;
+  const name = (skill) => nameById.get(skill) || skill;
+  const boxHeight = 12 + lineHeight * Math.max(...[skillId, ...before, ...after].map((skill) => wrapName(name(skill)).length));
+  const rows = Math.max(1, before.length, after.length);
+  const bodyHeight = rows * boxHeight + (rows - 1) * space;
+  const width = pad * 2 + 3 * boxWidth + 2 * gap;
+  const height = pad * 2 + heading + bodyHeight;
+  const left = (column) => pad + column * (boxWidth + gap);
+  const centerY = pad + heading + bodyHeight / 2;
+  // Each column is centered on the box of this skill.
+  const top = (count, index) => centerY - (count * boxHeight + (count - 1) * space) / 2 + index * (boxHeight + space);
+
+  const text = (className, column, y, value) => `<text class="${className}" x="${left(column) + boxWidth / 2}" y="${y}" text-anchor="middle">${escapeXml(value)}</text>`;
+  const box = (skill, column, y, className) => {
+    const lines = wrapName(name(skill));
+    const first = y + (boxHeight - lines.length * lineHeight) / 2 + lineHeight - 3;
+    return [
+      `<g class="near-stage" data-skill="${escapeXml(skill)}">`,
+      `<rect class="flow-box${className}" x="${left(column)}" y="${y}" width="${boxWidth}" height="${boxHeight}" rx="${point / 2}"/>`,
+      ...lines.map((value, line) => text('flow-name', column, first + line * lineHeight, value)),
+      '</g>'
+    ].join('');
+  };
+  const link = (skill, column, y) => `<a href="#skill/${escapeXml(skill)}" aria-label="${escapeXml(name(skill))}">${box(skill, column, y, '')}</a>`;
+  const arrowHead = (x, y) => `M${x - 6} ${y - 4}L${x} ${y}L${x - 6} ${y + 4}`;
+  const line = (d) => `<path class="flow-line" d="${d}"/>`;
+
+  const parts = [];
+  before.forEach((skill, index) => {
+    const y = top(before.length, index) + boxHeight / 2;
+    const start = left(0) + boxWidth;
+    const end = left(1);
+    parts.push(line(`M${start} ${y}H${start + gap / 2}V${centerY}H${end}${arrowHead(end, centerY)}`));
+  });
+  after.forEach((skill, index) => {
+    const y = top(after.length, index) + boxHeight / 2;
+    const start = left(1) + boxWidth;
+    const end = left(2);
+    parts.push(line(`M${start} ${centerY}H${start + gap / 2}V${y}H${end}${arrowHead(end, y)}`));
+  });
+  ['Before', 'This skill', 'After'].forEach((value, column) => parts.push(text('flow-number', column, pad + 11, value)));
+  before.forEach((skill, index) => parts.push(link(skill, 0, top(before.length, index))));
+  parts.push(box(skillId, 1, top(1, 0), ' near-current'));
+  after.forEach((skill, index) => parts.push(link(skill, 2, top(after.length, index))));
+  if (!before.length) parts.push(text('flow-number', 0, centerY + 4, 'none'));
+  if (!after.length) parts.push(text('flow-number', 2, centerY + 4, 'none'));
+
+  const list = (skills) => skills.map(name).join(', ') || 'none';
+  const id = `near-${escapeXml(skillId)}-${escapeXml(workflow)}`;
+  return [
+    `<svg class="flow-strip near-strip" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="group" aria-labelledby="${id}-title" aria-describedby="${id}-desc">`,
+    `<title id="${id}-title">${escapeXml(`${name(skillId)} in ${workflowName}`)}</title>`,
+    `<desc id="${id}-desc">${escapeXml(`Before: ${list(before)}. After: ${list(after)}.`)}</desc>`,
+    ...parts,
+    '</svg>'
+  ].join('');
+}
+
+// For each workflow where the skill is a stage, the skills that lead to it and that it leads to.
+// The graph is the one of the workflow strips and the wiki diagrams.
+function skillNeighbors(skillId, workflows, nameById) {
+  return workflows.flatMap((workflow) => {
+    const { stages, edges, outside } = workflowGraph(workflow);
+    const own = new Set(stages.flatMap((stage, index) => (stage.skill === skillId ? [index] : [])));
+    if (!own.size) return [];
+    const before = [...new Set(edges.filter((edge) => own.has(edge.to)).map((edge) => stages[edge.from].skill))];
+    const after = [...new Set([
+      ...edges.filter((edge) => own.has(edge.from)).map((edge) => stages[edge.to].skill),
+      ...outside.filter((exit) => own.has(exit.from)).map((exit) => exit.skill)
+    ])];
+    const entry = { workflow: workflow.id, name: workflow.name, before, after };
+    return [{ ...entry, svg: neighborFlow(skillId, entry, nameById) }];
+  });
+}
+
 function normalizePortalPayload(root = ROOT) {
   const errors = validate(root);
   if (errors.length) throw new Error(`Catalog validation failed before portal build:\n${errors.join('\n')}`);
@@ -249,6 +329,7 @@ function normalizePortalPayload(root = ROOT) {
   const canonicalResult = discoverCanonicalSkills(root);
   const canonicalById = new Map(canonicalResult.skills.map((skill) => [skill.id, skill]));
   const hostPolicy = catalog.catalog.host_compatibility;
+  const nameById = new Map(canonicalResult.skills.map((skill) => [skill.id, skill.display_name]));
   const skills = catalog.skills.map((entry) => {
     const canonical = canonicalById.get(entry.id);
     return {
@@ -270,11 +351,11 @@ function normalizePortalPayload(root = ROOT) {
       workflow_membership: entry.workflow_membership,
       documentation_completeness: entry.documentation_completeness,
       recommended_changes: entry.recommended_changes,
+      neighbors: skillNeighbors(entry.id, catalog.workflows, nameById),
       source_path: canonical.skill_path,
       source_url: `${REPOSITORY_URL}/blob/main/${canonical.skill_path}`
     };
   });
-  const nameById = new Map(skills.map((skill) => [skill.id, skill.display_name]));
   return {
     generated_from: 'catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml',
     repository_url: REPOSITORY_URL,
@@ -325,4 +406,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { build, normalizePortalPayload, plainText, prepareOutputDirectory, renderPage, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };
+module.exports = { build, normalizePortalPayload, plainText, prepareOutputDirectory, renderPage, skillNeighbors, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };

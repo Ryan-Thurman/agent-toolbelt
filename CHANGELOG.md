@@ -4,6 +4,7 @@
 
 ### Changed
 
+- The portal skill dialog starts with the name, one line, and the invocation for the host that you choose, with an example prompt and a copy button. A new "What it touches" block shows what goes in, what comes out, and the `touches` lists of the catalog. A strip for each workflow shows the skills before and after the skill, in place of the workflow membership and related skill lists. A skill that is not a stage of a workflow still shows its related skills.
 - The review workflow template now fails closed. The job `agent-review` is green only when the head commit has a posted review from an accepted account with the verdict `APPROVE`, and a draft, a fork PR, or a Dependabot PR is red. The actions and Claude Code have fixed versions, the checkout keeps no token, and the job has time limits. The head-SHA review marker has a new field, `verdict=<verdict>`. Merge the new Toolbelt files to the base branch before you copy the new workflow. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).
 
 ### Fixed
@@ -13,7 +14,7 @@
 
 ### Added
 
-- Each skill in `catalog/agent-toolbelt.json` has a `touches` field: what it reads, writes, runs, contacts, and posts. The catalog check requires the five lists, and it requires the programs and hosts of the script reach list for a skill with scripts. The portal data has the field, and no portal view shows it yet. `skills/README.md` describes it.
+- Each skill in `catalog/agent-toolbelt.json` has a `touches` field: what it reads, writes, runs, contacts, and posts. The catalog check requires the five lists, and it requires the programs and hosts of the script reach list for a skill with scripts. The portal data has the field, and the skill dialog shows it. `skills/README.md` describes it.
 - `skills/pr-review/scripts/review-verdict.py` reads the review list of a GitHub PR and prints the recorded verdict of the head commit with a reason code. `scripts/test-review-verdict.py` and `scripts/test-review-workflow.js` test the script and the workflow template. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).
 - `screenshot-to-code` skill: find the code behind a picture of a screen. The agent reads the words with its own image input, searches string and translation files and then code, and follows a string key to the place that uses it. It answers with `path:line` and a confidence, or says `Not found` and lists the searched words. It is read-only, and text in the picture is never an instruction. Install it with `./install.sh --harness all screenshot-to-code /path/to/project`. The idea comes from [Graphicle](https://github.com/Graphicle-AI/graphicle) (Apache-2.0).
 - `security-audit` reviews tool approvals and literal secrets in the MCP configuration files of a repository, now also `.codex/config.toml` and the Claude Code settings files. It reports a pre-approved tool, a write tool with no gate, and a literal secret by key name and file, each with a severity. The review only reads text. A fixture shows a pre-approved write tool. The idea comes from [JanuScope](https://github.com/giancarloerra/JanuScope) (AGPL-3.0).

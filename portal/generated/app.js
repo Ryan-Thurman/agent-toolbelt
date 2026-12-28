@@ -123,6 +123,12 @@
     return { query: '', category: 'all', tags: [] };
   }
 
+  // The primary purpose, or nothing when the description already says it in the same words.
+  function extraPurpose(description, purpose) {
+    const words = (value) => ` ${normalizeText(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+    return words(description).includes(words(purpose)) ? '' : purpose;
+  }
+
   function categorySkillIds(skills, category) {
     return (skills || []).filter((skill) => skill.category === category).map((skill) => skill.id);
   }
@@ -155,6 +161,8 @@
     const workflowById = new Map(data.workflows.map((workflow) => [workflow.id, workflow]));
     const dialog = byId('skill-dialog');
     let dialogReturnFocus = null;
+    // The host of the dialog invocation. It stays when the reader opens another skill.
+    let chosenHost = data.hosts[0];
 
     function createElement(tag, className, text) {
       const element = documentRef.createElement(tag);
@@ -859,6 +867,118 @@
       setText('tooling-count', `${data.tooling_audit.length} cataloged surfaces`);
     }
 
+    function detailBlock(title, className) {
+      const block = createElement('section', className ? `detail-block ${className}` : 'detail-block');
+      block.appendChild(createElement('h3', '', title));
+      return block;
+    }
+
+    function invocationBlock(skill) {
+      const block = detailBlock('Invoke on your host', 'detail-invoke');
+      const label = createElement('label', 'flow-compare', 'Host');
+      const select = createElement('select', 'flow-select');
+      data.hosts.forEach((entry) => {
+        const option = createElement('option', '', entry.name);
+        option.value = entry.id;
+        select.appendChild(option);
+      });
+      select.value = chosenHost.id;
+      label.appendChild(select);
+      const command = createElement('code', 'invoke-command');
+      const button = createElement('button', 'copy-button');
+      button.type = 'button';
+      button.appendChild(createElement('span', 'copy-label', 'Copy'));
+      const copyStatus = createElement('span', 'copy-status');
+      copyStatus.setAttribute('role', 'status');
+      copyStatus.setAttribute('aria-live', 'polite');
+      copyStatus.setAttribute('aria-atomic', 'true');
+      button.appendChild(copyStatus);
+      const show = (host) => {
+        command.textContent = invocationFor(host, skill.id);
+        button.dataset.copyText = command.textContent;
+        button.setAttribute('aria-label', `Copy ${host.name} invocation`);
+      };
+      select.addEventListener('change', () => {
+        chosenHost = data.hosts.find((entry) => entry.id === select.value);
+        show(chosenHost);
+      });
+      show(chosenHost);
+      const row = createElement('div', 'invoke-row');
+      row.append(command, button);
+      block.append(label, row);
+      if (skill.example_prompts.length) block.appendChild(createElement('p', 'invoke-example', `Example prompt: ${skill.example_prompts[0]}`));
+      return block;
+    }
+
+    // What goes in and comes out, then the five lists of the catalog. All text goes in as text.
+    function touchesBlock(skill) {
+      const block = detailBlock('What it touches', 'detail-touches');
+      const lane = createElement('div', 'touch-lane');
+      const part = (title, className) => {
+        const element = createElement('div', `touch-part ${className}`);
+        element.appendChild(createElement('h4', '', title));
+        return element;
+      };
+      const arrow = () => {
+        const element = createElement('span', 'touch-arrow', '→');
+        element.setAttribute('aria-hidden', 'true');
+        return element;
+      };
+      const input = part('Goes in', 'touch-in');
+      input.appendChild(createElement('p', '', skill.preferred_context));
+      const self = part('Skill', 'touch-skill');
+      self.appendChild(createElement('p', '', skill.display_name));
+      const output = part('Comes out', 'touch-out');
+      addList(output, skill.expected_outputs);
+      lane.append(input, arrow(), self, arrow(), output);
+      block.appendChild(lane);
+
+      const list = createElement('dl', 'touch-list');
+      [['reads', 'Reads'], ['writes', 'Writes'], ['runs', 'Runs'], ['network', 'Network'], ['posts', 'Posts']].forEach(([key, title]) => {
+        const value = createElement('dd');
+        if (skill.touches[key].length) addList(value, skill.touches[key]);
+        else value.textContent = 'nothing';
+        list.append(createElement('dt', '', title), value);
+      });
+      block.appendChild(list);
+      if (skill.touches.note) block.appendChild(createElement('p', 'touch-note', skill.touches.note));
+      return block;
+    }
+
+    function workflowButtons(workflowIds) {
+      const list = createElement('div', 'detail-workflows');
+      workflowIds.forEach((workflowId) => {
+        const workflow = workflowById.get(workflowId);
+        const button = createElement('button', '', workflow ? workflow.name : workflowId);
+        button.type = 'button';
+        button.dataset.openWorkflow = workflowId;
+        list.appendChild(button);
+      });
+      return list;
+    }
+
+    // One strip for each workflow where the skill is a stage. A skill with no stage shows its related skills.
+    function neighborBlock(skill) {
+      const staged = skill.neighbors.length > 0;
+      const block = detailBlock(staged ? 'Before and after in workflows' : 'Workflows and related skills', 'detail-wide detail-neighbors');
+      skill.neighbors.forEach((entry) => {
+        const strip = createElement('div', 'near-flow');
+        // The build escapes all text in the SVG.
+        strip.innerHTML = entry.svg;
+        block.append(workflowButtons([entry.workflow]), strip);
+      });
+      const shown = new Set(skill.neighbors.map((entry) => entry.workflow));
+      const supported = skill.workflow_membership.filter((id) => !shown.has(id));
+      if (supported.length) block.append(createElement('p', 'near-note', 'Supports, but is not a stage of:'), workflowButtons(supported));
+      if (!staged) {
+        if (!supported.length) block.appendChild(createElement('p', 'near-note', 'not part of a workflow'));
+        const related = createElement('div', 'detail-related');
+        skill.related_skills.forEach((relatedId) => related.appendChild(skillChip(relatedId)));
+        block.appendChild(related);
+      }
+      return block;
+    }
+
     function renderDetail(skill) {
       const detail = byId('skill-detail');
       applyCategory(detail, skill.category);
@@ -873,44 +993,33 @@
       header.appendChild(titleBlock);
       if (skill.documentation_completeness.status === 'specialized') header.appendChild(createElement('span', 'specialized-badge', 'Specialized compatibility skill'));
       detail.appendChild(header);
-      detail.appendChild(createElement('p', 'detail-description', skill.description));
-      if (skill.documentation_completeness.status === 'specialized') detail.appendChild(createElement('p', 'detail-specialized', skill.documentation_completeness.notes));
+      detail.appendChild(createElement('p', 'detail-description', skill.short_description));
+      detail.append(invocationBlock(skill), touchesBlock(skill));
 
       const grid = createElement('div', 'detail-grid');
-      const purpose = createElement('section', 'detail-block detail-wide');
-      purpose.appendChild(createElement('h3', '', 'Primary purpose'));
-      purpose.appendChild(createElement('p', '', skill.primary_purpose));
-      grid.appendChild(purpose);
-      const use = createElement('section', 'detail-block');
-      use.appendChild(createElement('h3', '', 'Use when'));
+      const use = detailBlock('Use when');
       addList(use, skill.use_when);
-      grid.appendChild(use);
-      const avoid = createElement('section', 'detail-block');
-      avoid.appendChild(createElement('h3', '', 'Avoid when'));
+      const avoid = detailBlock('Avoid when');
       addList(avoid, skill.avoid_when);
-      grid.appendChild(avoid);
-      const context = createElement('section', 'detail-block detail-wide');
-      context.appendChild(createElement('h3', '', 'Preferred context'));
-      context.appendChild(createElement('p', '', skill.preferred_context));
-      grid.appendChild(context);
+      grid.append(use, avoid);
+      if (skill.documentation_completeness.status === 'specialized') grid.appendChild(createElement('p', 'detail-specialized detail-wide', skill.documentation_completeness.notes));
+      const about = detailBlock('Description', 'detail-wide detail-about');
+      about.appendChild(createElement('p', '', skill.description));
+      const purpose = extraPurpose(skill.description, skill.primary_purpose);
+      if (purpose) about.appendChild(createElement('p', '', purpose));
+      grid.appendChild(about);
+      grid.appendChild(neighborBlock(skill));
       if (skill.recommended_changes.length) {
-        const notes = createElement('section', 'detail-block detail-wide');
-        notes.appendChild(createElement('h3', '', 'Catalog note'));
+        const notes = detailBlock('Catalog note', 'detail-wide');
         addList(notes, skill.recommended_changes);
         grid.appendChild(notes);
       }
-      const outputs = createElement('section', 'detail-block');
-      outputs.appendChild(createElement('h3', '', 'Expected outputs'));
-      addList(outputs, skill.expected_outputs);
-      grid.appendChild(outputs);
-      const tags = createElement('section', 'detail-block');
-      tags.appendChild(createElement('h3', '', 'Intent tags'));
+      const tags = detailBlock('Intent tags');
       const tagList = createElement('div', 'detail-tags');
       skill.tags.forEach((tag) => tagList.appendChild(createElement('span', 'tag', tag)));
       tags.appendChild(tagList);
       grid.appendChild(tags);
-      const prompts = createElement('section', 'detail-block detail-wide');
-      prompts.appendChild(createElement('h3', '', 'Example prompts'));
+      const prompts = detailBlock('Example prompts', 'detail-wide');
       const promptList = createElement('div', 'prompt-list');
       skill.example_prompts.forEach((prompt) => {
         const item = createElement('div', 'prompt-item');
@@ -923,18 +1032,9 @@
       });
       prompts.appendChild(promptList);
       grid.appendChild(prompts);
-      const related = createElement('section', 'detail-block');
-      related.appendChild(createElement('h3', '', 'Related skills'));
-      const relatedList = createElement('div', 'detail-related');
-      skill.related_skills.forEach((relatedId) => {
-        relatedList.appendChild(skillChip(relatedId));
-      });
-      related.appendChild(relatedList);
-      grid.appendChild(related);
       const cases = (data.use_cases || []).filter((useCase) => useCase.skills.includes(skill.id));
       if (cases.length) {
-        const caseBlock = createElement('section', 'detail-block');
-        caseBlock.appendChild(createElement('h3', '', 'Use cases'));
+        const caseBlock = detailBlock('Use cases');
         const caseList = createElement('ul', 'detail-use-cases');
         cases.forEach((useCase) => {
           const item = createElement('li');
@@ -948,37 +1048,6 @@
         caseBlock.appendChild(caseList);
         grid.appendChild(caseBlock);
       }
-      const memberships = createElement('section', 'detail-block');
-      memberships.appendChild(createElement('h3', '', 'Workflow membership'));
-      const workflowList = createElement('div', 'detail-workflows');
-      skill.workflow_membership.forEach((workflowId) => {
-        const workflow = workflowById.get(workflowId);
-        const button = createElement('button', '', workflow ? workflow.name : workflowId);
-        button.type = 'button';
-        button.dataset.openWorkflow = workflowId;
-        workflowList.appendChild(button);
-      });
-      if (!skill.workflow_membership.length) workflowList.appendChild(createElement('p', '', 'No primary workflow membership; use search or related skills to explore.'));
-      memberships.appendChild(workflowList);
-      grid.appendChild(memberships);
-      const hosts = createElement('section', 'detail-block detail-wide');
-      hosts.appendChild(createElement('h3', '', 'Invoke on your host'));
-      const hostList = createElement('div', 'detail-hosts');
-      data.hosts.forEach((host) => {
-        const hostButton = createElement('button', 'detail-host');
-        hostButton.type = 'button';
-        hostButton.dataset.copyText = invocationFor(host, skill.id);
-        hostButton.appendChild(createElement('strong', '', host.name));
-        hostButton.appendChild(createElement('code', '', invocationFor(host, skill.id)));
-        const copyStatus = createElement('span', 'copy-status');
-        copyStatus.setAttribute('role', 'status');
-        copyStatus.setAttribute('aria-live', 'polite');
-        copyStatus.setAttribute('aria-atomic', 'true');
-        hostButton.appendChild(copyStatus);
-        hostList.appendChild(hostButton);
-      });
-      hosts.appendChild(hostList);
-      grid.appendChild(hosts);
       detail.appendChild(grid);
       const source = createElement('div', 'detail-source');
       source.appendChild(createElement('span', '', `Canonical source: ${skill.source_path}`));
@@ -1020,6 +1089,7 @@
       renderDetail(skill);
       byId('detail-kicker').textContent = `${skill.category} · Skill details`;
       showDialog();
+      dialog.scrollTop = 0;
       if (updateUrl !== false && window.location.hash !== serializeHash('skill', id)) window.history.pushState(null, '', serializeHash('skill', id));
     }
 
@@ -1232,5 +1302,5 @@
     return { state, openSkill, openWorkflow, renderSkills };
   }
 
-  return { categoryBucketState, categorySkillIds, clearFilters, filterSkills, invocationFor, init, normalizeText, parseHash, serializeHash, skillSearchText, themeState };
+  return { categoryBucketState, categorySkillIds, clearFilters, extraPurpose, filterSkills, invocationFor, init, normalizeText, parseHash, serializeHash, skillSearchText, themeState };
 }));

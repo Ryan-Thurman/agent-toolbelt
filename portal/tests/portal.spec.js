@@ -372,6 +372,90 @@ test('phone first screen has the install link and the search field', async ({ pa
   await expect(page).toHaveURL(/setup\.html$/);
 });
 
+async function openSkill(page, id) {
+  await page.goto(`${portalURL}#skill/${id}`);
+  await expect(page.locator('#skill-detail .skill-id')).toHaveText(id);
+}
+
+test('skill dialog has the invocation inside its first 600 pixels', async ({ page }, testInfo) => {
+  const ids = await page.evaluate(() => window.AGENT_TOOLBELT_DATA.skills.map((skill) => skill.id));
+  const low = [];
+  for (const id of ids) {
+    await openSkill(page, id);
+    const bottom = await page.locator('#skill-dialog').evaluate((dialog) => dialog.querySelector('.detail-invoke').getBoundingClientRect().bottom - dialog.getBoundingClientRect().top + dialog.scrollTop);
+    if (bottom > 600) low.push(`${id}: ${bottom}`);
+    expect(await page.locator('#skill-dialog').evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth), `${id} is wider than the dialog`).toBe(true);
+  }
+  expect(low).toEqual([]);
+  await openSkill(page, 'pr-review');
+  await capture(page, testInfo, 'skill-dialog-first-screen');
+});
+
+test('skill dialog copies the invocation of the chosen host', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openSkill(page, 'pr-review');
+  const block = page.locator('.detail-invoke');
+  await block.getByLabel('Host').selectOption('codex');
+  await expect(block.locator('.invoke-command')).toHaveText('$agent-toolbelt:pr-review');
+  const copy = block.getByRole('button', { name: 'Copy Codex invocation' });
+  await copy.click();
+  await expect(copy.locator('.copy-status')).toHaveText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('$agent-toolbelt:pr-review');
+  await openSkill(page, 'worktree');
+  await expect(page.locator('.invoke-command')).toHaveText('$agent-toolbelt:worktree');
+});
+
+test('skill dialog shows the catalog touches, and nothing for an empty list', async ({ page }) => {
+  await openSkill(page, 'pr-review');
+  const values = page.locator('.touch-list dd');
+  const touches = await page.evaluate(() => window.AGENT_TOOLBELT_DATA.skills.find((skill) => skill.id === 'pr-review').touches);
+  for (const [index, key] of ['reads', 'writes', 'runs', 'network', 'posts'].entries()) {
+    if (touches[key].length) await expect(values.nth(index).locator('li')).toHaveText(touches[key]);
+    else await expect(values.nth(index)).toHaveText('nothing');
+  }
+  // No catalog skill has five empty lists, so make one.
+  await page.evaluate(() => {
+    window.AGENT_TOOLBELT_DATA.skills.find((skill) => skill.id === 'worktree').touches = { reads: [], writes: [], runs: [], network: [], posts: [] };
+    window.location.hash = 'skill/worktree';
+  });
+  await expect(page.locator('#detail-title')).toHaveText('Worktree');
+  await expect(values).toHaveText(['nothing', 'nothing', 'nothing', 'nothing', 'nothing']);
+});
+
+test('skill dialog strip names and links the skills before and after', async ({ page }, testInfo) => {
+  await openSkill(page, 'threat-model');
+  const strip = page.locator('.detail-neighbors .near-strip').first();
+  await expect(strip.locator('desc')).toHaveText('Before: System Design. After: Test Case Design, Security Audit.');
+  await strip.scrollIntoViewIfNeeded();
+  await capture(page, testInfo, 'skill-dialog-strip');
+  const wide = await page.locator('.near-strip .near-stage text').evaluateAll((texts) => texts.filter((text) => {
+    const box = text.parentNode.querySelector('.flow-box').getBoundingClientRect();
+    const line = text.getBoundingClientRect();
+    return line.left < box.left || line.right > box.right;
+  }).map((text) => text.textContent));
+  expect(wide).toEqual([]);
+  await strip.getByRole('link', { name: 'System Design' }).click();
+  await expect(page).toHaveURL(/#skill\/system-design$/);
+  await expect(page.locator('#detail-title')).toHaveText('System Design');
+  expect(await page.locator('#skill-dialog').evaluate((dialog) => dialog.scrollTop)).toBe(0);
+});
+
+test('skill dialog of a skill in no workflow passes the accessibility scan', async ({ page }, testInfo) => {
+  const { errors, remoteRequests } = diagnostics.get(page);
+  await openSkill(page, 'worktree');
+  const block = page.locator('.detail-neighbors');
+  await expect(block).toContainText('not part of a workflow');
+  await expect(block.locator('.near-strip')).toHaveCount(0);
+  expect(await block.locator('.skill-chip').count()).toBeGreaterThan(0);
+  await checkLayout(page);
+  await checkAccessibility(page, testInfo, 'skill-dialog-no-workflow');
+  await openSkill(page, 'pr-review');
+  await checkLayout(page);
+  await checkAccessibility(page, testInfo, 'skill-dialog-staged');
+  expect(errors).toEqual([]);
+  expect(remoteRequests).toEqual([]);
+});
+
 async function checkTaskShortcuts(page) {
   const tasks = [
     { id: 'product-discovery', title: 'Product Discovery' },

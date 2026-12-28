@@ -50,6 +50,7 @@ def blocks(text):
     current_item = None
     blank = True
     quote = table = code = False
+    quote_fence = ""
 
     def flush():
         if current:
@@ -69,6 +70,8 @@ def blocks(text):
         line = raw.expandtabs(4).rstrip()
         body = line.lstrip()
         indent = len(line) - len(body)
+        if not body.startswith(">"):
+            quote_fence = ""
         match = FENCE_RE.match(body)
         if fence:
             # Fences cannot lazily continue outside their list container.
@@ -96,7 +99,7 @@ def blocks(text):
         if after_blank or item:
             while items and indent < items[-1][0]:
                 items.pop()
-        if item:
+        while item:
             flush()
             quote = table = False
             marker = item.group(1)
@@ -105,20 +108,41 @@ def blocks(text):
             items.append((indent + width, number))
             if len(marker) > width:
                 blank = code = True
-                continue
+                break
             body = body[item.end():]
             indent += width
             match = FENCE_RE.match(body)
+            item = None if RULE_RE.match(body) else ITEM_RE.match(body)
+        if code:
+            continue
         # A backtick in the info text means an inline code span, not a fence.
         if match and not (match.group(1)[0] == "`" and "`" in match.group(2)):
             flush()
+            # A fence interrupts a lazy list continuation at its actual column.
+            while items and indent < items[-1][0]:
+                items.pop()
             fence = match.group(1)
             fence_base = items[-1][0] if items else 0
             quote = table = False
             continue
         if body.startswith(">"):
             flush()
-            quote = True
+            quoted = re.sub(r"^(?:>\s?)+", "", body).lstrip()
+            quoted_match = FENCE_RE.match(quoted)
+            if quote_fence:
+                if (quoted_match and quoted_match.group(1).startswith(quote_fence)
+                    and not quoted_match.group(2).strip()):
+                    quote_fence = ""
+                quote = False
+            elif quoted_match and not (quoted_match.group(1)[0] == "`"
+                                       and "`" in quoted_match.group(2)):
+                quote_fence = quoted_match.group(1)
+                quote = False
+            else:
+                # Only a paragraph can continue without a quote marker.
+                quote = bool(quoted) and not (HEADING_RE.match(quoted)
+                                             or RULE_RE.match(quoted)
+                                             or UNDERLINE_RE.match(quoted))
             continue
         if HEADING_RE.match(body):
             flush()

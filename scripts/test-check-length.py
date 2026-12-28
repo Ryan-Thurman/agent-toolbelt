@@ -117,6 +117,18 @@ class CheckLengthTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(self.findings(text), [])
 
+    def test_fences_resolve_list_containers(self):
+        for text in [f"- Item\n```\n{LONG}\n```",
+                     f"- - ```\n    {LONG}\n    ```"]:
+            with self.subTest(text=text):
+                self.assertEqual(self.findings(text), [])
+
+    def test_quote_block_boundaries_end_lazy_continuation(self):
+        for prefix in ["> # Heading", "> ---", "> ```\n> code\n> ```"]:
+            with self.subTest(prefix=prefix):
+                self.assertEqual(self.starts(f"{prefix}\n{LONG}"),
+                                 [f"<stdin>:{prefix.count(chr(10)) + 2}"])
+
     def test_unclosed_list_fence_ends_with_its_container(self):
         cases = [
             (f"- ```\n  code\n{LONG}", 3),

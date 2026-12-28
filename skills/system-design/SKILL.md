@@ -1,6 +1,8 @@
 ---
 name: system-design
 description: Work through system design questions, compare options, and create or review architecture documents, diagrams, and decision records. Also map implemented architecture; use phased-delivery for implementation planning.
+allowed-tools:
+  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/svg_check.py" *)
 ---
 
 # System design

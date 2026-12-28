@@ -101,14 +101,19 @@ class SkillShapeTests(unittest.TestCase):
 
     # Allowed tools
 
-    def test_file_read_skills_keep_host_approval(self):
-        # Command-only declarations leave file reads uncovered by the scanner.
-        # Keep host approval until narrow grants cover the scripts' capabilities.
-        for name in ("doc-drift", "system-design"):
+    def test_read_only_script_declarations(self):
+        for name, script in (("doc-drift", "doc_claims.py"), ("system-design", "svg_check.py")):
             with self.subTest(skill=name):
                 skill = SCRIPTS.parent / "skills" / name / "SKILL.md"
                 frontmatter = skill.read_text().split("---", 2)[1]
-                self.assertNotRegex(frontmatter, r"(?m)^(allowed-tools|permissions):")
+                declarations = [
+                    line for line in frontmatter.splitlines()
+                    if line and not line.startswith(("name:", "description:"))
+                ]
+                self.assertEqual(declarations, [
+                    "allowed-tools:",
+                    f'  - Bash(python3 "${{CLAUDE_SKILL_DIR}}/scripts/{script}" *)',
+                ])
 
     ENTRY = '  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/check.py" *)'
 

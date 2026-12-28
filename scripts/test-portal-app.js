@@ -253,4 +253,17 @@ try {
   fs.rmSync(previewRoot, { recursive: true, force: true });
 }
 
+// The library without a search.
+const { librarySections } = require('../portal/src/app');
+const sections = librarySections(payload.skills, payload);
+assert.deepStrictEqual(sections.map((section) => section.category), payload.categories, 'the categories keep the catalog order');
+assert.deepStrictEqual(sections.flatMap((section) => section.skills.map((skill) => skill.id)).sort(), payload.skills.map((skill) => skill.id).sort(), 'each skill shows one time');
+assert.deepStrictEqual(sections.flatMap((section) => section.choosers.map((chooser) => chooser.title)).sort(), payload.choosers.map((chooser) => chooser.title).sort(), 'each chooser shows one time');
+const planSection = sections.find((section) => section.category === 'Discovery & Planning');
+assert(planSection.choosers.some((chooser) => chooser.title === 'Plan the work'), 'the plan table is with the planning skills');
+const onlySecurity = librarySections(filterSkills(payload.skills, { category: 'Security & Risk' }), payload);
+assert.deepStrictEqual(onlySecurity.map((section) => section.category), ['Security & Risk'], 'a category with no shown skill is left out');
+const reviewRows = payload.choosers.find((chooser) => chooser.title === 'Review a change').rows.map((row) => row.skill);
+categorySkillIds(payload.skills, 'Review & Quality').forEach((id) => assert(reviewRows.includes(id), `the review table has no row for ${id}`));
+
 console.log('Portal app helper tests passed: search, combined filters, clear/no-result, hashes, related identifiers, and host invocations.');

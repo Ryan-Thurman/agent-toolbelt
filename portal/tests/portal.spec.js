@@ -716,3 +716,50 @@ test('what changed page shows every release of the changelog', async ({ page }, 
   expect(errors).toEqual([]);
   expect(remoteRequests).toEqual([]);
 });
+
+test('library groups the cards by category and compares similar skills', async ({ page }, testInfo) => {
+  const { categories, skills } = await page.evaluate(() => window.AGENT_TOOLBELT_DATA);
+  await expect(page.locator('#skills-grid .skill-group-title')).toHaveText(categories);
+  const table = page.getByRole('table', { name: 'Which one? Review a change' });
+  for (const skill of skills.filter((entry) => entry.category === 'Review & Quality')) {
+    await expect(table.locator(`[data-open-skill="${skill.id}"]`).first()).toBeVisible();
+  }
+  const chip = table.locator('[data-open-skill="pr-review"]');
+  await chip.click();
+  await expect(page.locator('#detail-title')).toHaveText('PR Review');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(chip).toBeFocused();
+  await table.scrollIntoViewIfNeeded();
+  await capture(page, testInfo, 'chooser');
+  await checkLayout(page);
+  await checkAccessibility(page, testInfo, 'grouped-library');
+  await page.setViewportSize({ width: 320, height: 844 });
+  await checkLayout(page);
+});
+
+test('library search shows one ranked list without categories or tables', async ({ page }) => {
+  const headings = page.locator('#skills-grid .skill-group-title');
+  const tables = page.locator('#skills-grid table');
+  await page.getByRole('searchbox', { name: 'Search skills' }).fill('review');
+  await expect(headings).toHaveCount(0);
+  await expect(tables).toHaveCount(0);
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(headings).toHaveCount(8);
+  await expect(tables).toHaveCount(3);
+});
+
+test('library card and workflow stage show the same result line', async ({ page }) => {
+  const cards = await page.locator('#skills-grid .skill-card').evaluateAll((elements) => elements.map((card) => [
+    card.querySelector('.card-open').textContent,
+    card.querySelector('.skill-output p').textContent,
+  ]));
+  const lineByName = new Map(cards);
+  await page.goto(`${pageURL('workflows.html')}#workflow/feature-delivery`);
+  const stages = page.locator('#workflow-feature-delivery .workflow-stage');
+  await expect(stages).toHaveCount(8);
+  for (const stage of await stages.all()) {
+    const name = await stage.locator('.stage-skill').textContent();
+    await expect(stage.locator('.stage-output p')).toHaveText(lineByName.get(name));
+  }
+});

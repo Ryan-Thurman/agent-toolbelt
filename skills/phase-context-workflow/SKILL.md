@@ -58,6 +58,8 @@ Keep attempt counts, unresolved operation outcomes, and the owner of each next a
 - Use `/clear` only after a handoff or context packet holds what the next session needs.
 - Use `/compact` while the phase continues and a summary of the session is still useful.
 - Before a reset in the middle of a phase, write a short recovery note in the phase file or packet.
+- Put the quotes of the user under Goal in the handoff, packet, or recovery note, as the `handoff` skill says.
+- After a clear or a compaction, read those quotes again, and the original prompts when they are still available. When they and the summary disagree, the words of the user win. Say so in your first answer.
 - Set `Safe to clear` to `Yes` only when all important context is in files.
 
 ## Related contracts and skills

@@ -273,8 +273,10 @@ multi-session and multi-agent failure). Useful in any lane.
 
 It leads with the single concrete **next action**, references the lane's durable state file (the
 bug-investigation file, the implementation plan, or the retrofit plan) instead of duplicating it,
-captures what has been ruled out, redacts secrets, and stays compact. It is bundled with the
-`bug-to-fix` pack and also installs standalone for the other lanes.
+captures what has been ruled out, redacts secrets, and stays compact. It also copies at most three
+short quotes of the user (the main request, the last correction, and a limit that still holds), and
+these words win over the summary. It is bundled with the `bug-to-fix` pack and also installs
+standalone for the other lanes.
 
 ## Papercuts
 

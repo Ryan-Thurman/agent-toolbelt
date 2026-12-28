@@ -12,6 +12,11 @@ Write these in `plan.md`. Do not measure the baseline until each one has a value
   A gain on a proxy alone does not prove that the user task improved.
 - **Hard constraints.** The checks that must pass for each kept change, for example tests, output equality, a size limit, or a correctness count.
   A hard constraint is pass or fail. Do not mix it into the metric as a weight.
+- **Guard metrics.** Name each number that must not get worse. A guard is a hard constraint with a number.
+  `baseline` measures the noise band of the metric and of each guard from at least 3 runs of unchanged code.
+  `measure` prints the median of the metric on its first line, followed by each guard as `NAME=VALUE`.
+  The helper reads each value as a decimal number and keeps all its digits, also in the log. It refuses a calculation
+  that needs rounding, so a gain that is equal to the band is never kept.
 - **Expected results.** If the metric compares output with expected output, the expected output must come from a source other than the code under test.
   Do not copy expected results from a candidate run.
 - **The budget.** The stop condition, and also the most time or money that the loop can spend.
@@ -36,6 +41,9 @@ Improve the code. Do not lower the standard to get a better number.
 ## Compare with the best kept change
 
 `evaluate` compares each candidate with the best kept value in the log, not with the last round. Do not keep a change that only beats the round before it.
+A gain must be larger than the noise band. Each guard compares with its baseline value, not with the last kept change.
+Pass the first line from `measure` unchanged to `evaluate --metric` and `log --metric`, and pass each guard line to `evaluate --guard`.
+Do not round these values: rounding can turn a gain inside or equal to the band into a false keep, including in later comparisons with the best kept value.
 When a round changes more than one thing, you cannot tell which change moved the number. Split it into separate rounds.
 
 ## Held-back cases

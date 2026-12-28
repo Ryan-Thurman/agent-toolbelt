@@ -65,6 +65,13 @@ class RedGreenTests(unittest.TestCase):
     def assert_result(self, done, code, text):
         self.assertEqual(done.returncode, code, done.stdout + done.stderr)
         self.assertIn(text, done.stdout + done.stderr)
+        last = {0: "NEXT: fix-proven", 1: "NEXT: check-test", 2: "NEXT: fix-setup"}[code]
+        self.assertEqual(done.stdout.splitlines()[-1], last)
+
+    def test_help_prints_no_next_step(self):
+        done = subprocess.run([sys.executable, str(SCRIPT), "--help"], env=self.environment, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotIn("\nNEXT:", done.stdout)
 
     def test_uncommitted_fix_and_untracked_test_are_proven(self):
         self.assert_result(self.check(), 0, "RED then GREEN")

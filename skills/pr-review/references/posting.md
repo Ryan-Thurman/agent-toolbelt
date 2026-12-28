@@ -29,7 +29,16 @@ location (no batch object) plus a PR-level summary thread.
 - Include the coverage/limits line and any acceptance coverage table from `output-format.md`.
   A partial review then keeps its scope gaps when posted.
 - End the summary with the **head-SHA review marker** (see Idempotency):
-  `<!-- pr-review:head=<headSha> tier=<tier> -->`.
+  `<!-- pr-review:head=<headSha> tier=<tier> verdict=<verdict> -->`.
+  `<headSha>` is the full commit SHA, not a short form. `<verdict>` is one of three values:
+  - `approve` for `APPROVE`
+  - `request-changes` for `REQUEST CHANGES`
+  - `needs-discussion` for `NEEDS DISCUSSION`
+
+  Example: `<!-- pr-review:head=0123456789abcdef0123456789abcdef01234567 tier=standard verdict=approve -->`
+
+  Write the marker one time, as the last text of the summary. Do not quote `pr-review:head=` elsewhere in
+  the summary.
 - Each inline comment body =
   ```
   **<bucket·severity>: <title>**
@@ -157,13 +166,39 @@ summary text and do not gate the merge from the tool.
   and Azure permits self-votes. Still **do not auto-vote** by default. Map verdict -> vote only when
   the user explicitly asks (e.g. "and set my vote"). Posting comments must never silently change a vote.
 
+The workflow template of `review-on-open` turns the recorded verdict into the result of its job. A
+repository setting decides if that result blocks a merge.
+
+## Read the recorded verdict
+
+A program reads the verdict from the marker of a posted GitHub review:
+
+```bash
+gh api --paginate repos/{owner}/{repo}/pulls/<N>/reviews \
+  | python3 skills/pr-review/scripts/review-verdict.py --head <headSha> --authors <login[,login]>
+```
+
+A review counts only when its author is in `--authors`, and its `commit_id` and marker SHA both equal
+`--head`. The newest review of that commit decides. The script prints one line:
+`review-verdict: <green|red> reason=<code> head=<sha> review=<id or none> tier=<tier or none>`.
+
+| Reason code | Meaning | Exit status |
+|---|---|---|
+| `approve` | The recorded verdict is `approve`. This is the only green result. | 0 |
+| `request-changes` | The recorded verdict is `request-changes`. | 1 |
+| `needs-discussion` | The recorded verdict is `needs-discussion`. | 1 |
+| `no-record` | No review with a marker comes from an accepted account. | 1 |
+| `other-commit` | Markers exist, but none is for this head commit. | 1 |
+| `broken-record` | The review of this head commit has a marker or `commit_id` that is not valid. | 1 |
+| `bad-input` | An argument is wrong, or the input is not one or more JSON arrays of reviews. | 2 |
+
 ## Idempotency (re-running `--comment`)
 
 Re-running otherwise double-posts. Use two markers:
 
 | Marker | Where | Meaning |
 |---|---|---|
-| `<!-- pr-review:head=<headSha> tier=<tier> -->` | end of the summary body | This head commit has a posted review. |
+| `<!-- pr-review:head=<headSha> tier=<tier> verdict=<verdict> -->` | end of the summary body | This head commit has a posted review. |
 | `<!-- pr-review:<facet>:<fingerprint> -->` | end of each inline comment | This finding is already posted (`rejection-memory.md`). |
 
 This file owns both markers. `triggers.md` says how each trigger uses the head-SHA marker.

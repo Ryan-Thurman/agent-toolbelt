@@ -62,6 +62,8 @@ The poll also writes a ledger entry per reviewed PR and prints the summary from 
 The installer writes `templates/review-on-open-github.yml` to `.agents/templates/`. It does not wire the event path.
 Copy the file to `.github/workflows/agent-pr-review.yml`. The event path is wired after the copy.
 The `ANTHROPIC_API_KEY` secret must also exist.
+The job of the event path is green only when the head commit has a posted review with the verdict `APPROVE`.
+Read `references/ci-event.md` -> "The job result" for each reason code of a red job.
 
 ## References
 

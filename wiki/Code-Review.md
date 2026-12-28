@@ -197,7 +197,8 @@ Two triggers, pick by host:
   posts inline findings. Each CI run is a brand-new process, so the reviewer is
   structurally isolated from the agent that wrote the PR. Uses the untrusted
   `pull_request` context with a read-scoped token (never `pull_request_target`).
-  Hardening notes are in `skills/review-on-open/references/ci-event.md`.
+  The job is green only when the head commit has a posted review with the verdict
+  `APPROVE`. Hardening notes are in `skills/review-on-open/references/ci-event.md`.
 - **Host-agnostic poller** (Azure Repos, mixed hosts, or local watching):
 
   ```text
@@ -205,7 +206,7 @@ Two triggers, pick by host:
   ```
 
   One poll lists open PRs and reviews each PR whose current head has no
-  `<!-- pr-review:head=<sha> -->` summary marker. Each review runs in a fresh
+  `<!-- pr-review:head=<sha> tier=<tier> verdict=<verdict> -->` summary marker. Each review runs in a fresh
   sub-agent. `pr-review` writes that marker when it posts, so a poll and a CI run
   do not post twice. The local `.git/pr-review-seen.jsonl` ledger is only a cache.
   Run it with `/loop 10m /review-on-open` (local) or a `/schedule` cloud routine.

@@ -37,7 +37,7 @@ The procedure has this order because the trigger is only safe after you know wha
 
 ## Steps
 
-A head SHA is the commit ID at the tip of a PR branch. The skill reviews each head SHA at most once. It records that in a marker, `<!-- pr-review:head=<head-sha> tier=<tier> -->`, at the end of the posted summary.
+A head SHA is the commit ID at the tip of a PR branch. The skill reviews each head SHA at most once. It records that in a marker, `<!-- pr-review:head=<head-sha> tier=<tier> verdict=<verdict> -->`, at the end of the posted summary.
 
 | Step | Do | Why | Done when |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ A head SHA is the commit ID at the tip of a PR branch. The skill reviews each he
 - If `gh` or `az` is missing or not authenticated, stop. The poller cannot list PRs without the host CLI. It has no git-only fallback.
 - If the repository has old open PRs, run `--dry-run` first. The poller serves the oldest update first. Pass `--since=<ISO time>` on the first run (`references/poller.md`, step 4), or narrow with `--label=<label>` or `--author=<login>`, and start with a small `--max`. In the run, `--since` cut 44 due PRs to 2, but that list was partly verified (see "What you get").
 - If the review bot account also opens PRs, skip them before the due check, unless you want self-review. State the rule that you applied.
-- If a PR is a draft, both triggers skip it. A draft that is marked ready gets its review, because `ready_for_review` is in the workflow's `types` list.
+- If a PR is a draft, both triggers give it no review. The CI job of a draft is red. A draft that is marked ready gets its review, because `ready_for_review` is in the workflow's `types` list.
 - If you want a specific depth, pass `--tier=light|standard|deep`. For a bot, the skill recommends that you omit it.
 - If a person runs `/review-on-open` interactively, the skill asks before its first post and then continues. Unattended runs (CI, `/schedule`) post without a prompt.
 - Stop when each due PR has a posted review or a logged failure. The event path is wired when a copy of the template is in `.github/workflows/` (any file name) and the `ANTHROPIC_API_KEY` secret exists.
@@ -145,14 +145,15 @@ What you must check in the output:
 
 - The poll lists the PRs that you expect, with a reason for each, and a deferred list.
 - The coverage paragraph of a rehearsal names each skipped check. Widen the allowlist for one named command. Never use a bare `Bash`.
-- The verdict is informational. On GitHub the review is posted as a `COMMENT` event and does not block the merge (`skills/pr-review/references/posting.md`, "Verdict vs review event").
-- A posted summary ends with the `pr-review:head=<head-sha>` marker.
+- On GitHub the review is posted as a `COMMENT` event, so the review itself does not block the merge. The CI job is green only for the verdict `APPROVE`, and a repository setting decides if a red job blocks the merge (`skills/pr-review/references/posting.md`, "Verdict -> review state").
+- A posted summary ends with the `pr-review:head=<head-sha>` marker, which also records the tier and the verdict.
 
 ## Not exercised
 
 The run did not prove these items. The evidence that proves each one is in the second part of each line.
 
 - A GitHub Actions run. The run read and parsed the workflow file, and ran its restore step by hand. Proof: a CI log of a test PR that shows the review job passing, with a `pr-review:head=<sha>` line from the step 5 check.
+- The step that turns the recorded verdict into the job result. The run was older than this step. Proof: a CI log of a test PR with a `review-verdict:` line.
 - Any posting with `--comment`, on GitHub or Azure Repos. Proof: the step 5 check on a test PR returns one marker line.
 - `az repos pr list`, the Azure Pipelines sketch, `/loop`, and `/schedule`. The `az` command is not installed in the run. The sketch carries the tool lists, full-depth checkout, and base-ref restore, which the run read but did not run. Proof: a poll or pipeline run on Azure Repos that lists a due PR, and a `/loop` tick that logs a summary line.
 - The interactive confirm before the first post. Proof: a live `/review-on-open` run that asks once before the first post.
@@ -164,7 +165,7 @@ The run did not prove these items. The evidence that proves each one is in the s
 - You write `Bash` in the allowlist, or you put a space after `--allowedTools`. A bare `Bash` allows `gh pr merge` and `git push`. The space form can swallow the prompt. Use the `=`-joined form of the template.
 - You skip the commit in step 6, or you commit the files only on the PR branch. CI then has no `/pr-review` command, because the workflow does not install the Toolbelt. Check the first CI log for an unknown `/pr-review`. This is not run.
 - You start the poller live on a repository with old PRs. It reviews the oldest first and posts to PRs that nobody has touched for years. Run `--dry-run`, set `--max` first, and pass `--since=<ISO time>` on the first run.
-- You treat `REQUEST CHANGES` as a merge block. The verdict is informational by default. Practice, not stated in the skill: to block merges, use the host's branch protection.
+- You treat `REQUEST CHANGES` as a merge block. The posted review does not block. The CI job is red, but it blocks only when the host's branch protection requires the check `agent-review`.
 - You trust the local ledger more than the host marker. The ledger is a cache. A routine that starts from a fresh clone has no ledger. The marker on the host is the record.
 - You expect a dry run to show review content. It lists due PRs only. Use the local rehearsal in step 7 to see a review.
 - You expect the poller to post as a separate bot account. Practice, not stated in the skill: it posts as the account that is signed in to `gh` or `az`. Sign in with a bot account if you want a separate identity, and skip that account's own PRs.

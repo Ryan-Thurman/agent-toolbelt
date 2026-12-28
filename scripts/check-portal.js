@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { ROOT, discoverCanonicalSkills, loadCatalog } = require('./catalog-lib');
-const { GENERATED_FILES, PAGES } = require('./build-portal');
+const { GENERATED_FILES, PAGES, readRelease } = require('./build-portal');
 
 function readPayload(outputDirectory) {
   const scriptPath = path.join(outputDirectory, 'data.js');
@@ -90,6 +90,11 @@ function check(outputDirectory, root = ROOT) {
   assert(styles.includes('grid-column: 1 / -1'), 'search control should use a compact full-width row');
   const payload = readPayload(output);
   assert(payload && payload.skills && payload.workflows, 'generated data payload is incomplete');
+  const { version } = JSON.parse(fs.readFileSync(path.join(root, 'plugin.json'), 'utf8'));
+  const { released } = readRelease(root);
+  assert.strictEqual(payload.version, version, 'generated portal version must be the version of plugin.json');
+  assert.strictEqual(payload.released, released, 'generated portal release date must be the date in CHANGELOG.md');
+  pages.forEach((html, file) => assert(html.includes(`Version ${version}, released on ${released}<`), `${file} must show the version and its release date`));
   const canonical = discoverCanonicalSkills(root).skills;
   assert.strictEqual(payload.skills.length, 54, 'generated portal must contain 54 standard skills');
   assert.strictEqual(JSON.stringify(Array.from(payload.skills, (skill) => skill.id).sort()), JSON.stringify(canonical.map((skill) => skill.id).sort()), 'generated skill IDs must match canonical IDs');

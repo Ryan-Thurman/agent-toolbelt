@@ -21,11 +21,21 @@ const PAGES = [
 const SOURCE_FILES = [...STATIC_FILES, 'layout.html', ...PAGES.map((page) => `pages/${page.file}`)];
 const GENERATED_FILES = [...STATIC_FILES, ...PAGES.map((page) => page.file), 'data.js'];
 
-function renderPage(sourceDirectory, page) {
+// The footer of each page shows the version of plugin.json and the date in its changelog heading.
+function readRelease(root) {
+  const { version } = JSON.parse(fs.readFileSync(path.join(root, 'plugin.json'), 'utf8'));
+  for (const line of fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8').split(/\r?\n/)) {
+    const heading = line.match(/^## v?(\S+)\s+-\s+(\d{4}-\d{2}-\d{2})\s*$/);
+    if (heading && heading[1] === version) return { version, released: heading[2] };
+  }
+  throw new Error(`CHANGELOG.md needs a heading "## v${version} - YYYY-MM-DD" for the version in plugin.json.`);
+}
+
+function renderPage(sourceDirectory, page, release) {
   const layout = fs.readFileSync(path.join(sourceDirectory, 'layout.html'), 'utf8');
   const main = fs.readFileSync(path.join(sourceDirectory, 'pages', page.file), 'utf8');
-  const values = { title: page.title, description: page.description, page: page.id, main };
-  const html = layout.replace(/\{\{(title|description|page|main)\}\}/g, (_, key) => values[key]);
+  const values = { title: page.title, description: page.description, page: page.id, main, version: escapeXml(release.version), released: escapeXml(release.released) };
+  const html = layout.replace(/\{\{(title|description|page|main|version|released)\}\}/g, (_, key) => values[key]);
   const navLink = `data-nav="${page.id}"`;
   if (!html.includes(navLink)) throw new Error(`Portal layout has no navigation link for page: ${page.id}`);
   return html.replace(navLink, `${navLink} aria-current="page"`);
@@ -323,6 +333,7 @@ function skillNeighbors(skillId, workflows, nameById) {
 }
 
 function normalizePortalPayload(root = ROOT) {
+  const release = readRelease(root);
   const errors = validate(root);
   if (errors.length) throw new Error(`Catalog validation failed before portal build:\n${errors.join('\n')}`);
   const catalog = loadCatalog(root);
@@ -357,8 +368,10 @@ function normalizePortalPayload(root = ROOT) {
     };
   });
   return {
-    generated_from: 'catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml',
+    generated_from: 'catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml + plugin.json + CHANGELOG.md',
     repository_url: REPOSITORY_URL,
+    version: release.version,
+    released: release.released,
     title: catalog.catalog.display_name,
     description: catalog.catalog.description,
     categories: catalog.catalog.categories,
@@ -387,7 +400,7 @@ function build(outputDirectory, root = ROOT) {
   }
   prepareOutputDirectory(output, GENERATED_FILES);
   for (const staticFile of STATIC_FILES) fs.copyFileSync(path.join(sourceDirectory, staticFile), path.join(output, staticFile));
-  for (const page of PAGES) fs.writeFileSync(path.join(output, page.file), renderPage(sourceDirectory, page));
+  for (const page of PAGES) fs.writeFileSync(path.join(output, page.file), renderPage(sourceDirectory, page, payload));
   const dataScript = `window.AGENT_TOOLBELT_DATA = ${JSON.stringify(payload, null, 2)};\n`;
   fs.writeFileSync(path.join(output, 'data.js'), dataScript);
   return { output, payload };
@@ -406,4 +419,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { build, normalizePortalPayload, plainText, prepareOutputDirectory, renderPage, skillNeighbors, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };
+module.exports = { build, normalizePortalPayload, plainText, prepareOutputDirectory, readRelease, renderPage, skillNeighbors, workflowFlow, GENERATED_FILES, PAGES, REPOSITORY_URL };

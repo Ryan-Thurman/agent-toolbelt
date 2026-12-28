@@ -756,6 +756,22 @@
       "summary": "NOT LIMITED TO"
     },
     {
+      "path": "skills/vet-package/SKILL.md",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: env, file_read, file_write, network, shell.",
+      "severity": "MEDIUM",
+      "fingerprint": "ee5be509a9a10765",
+      "summary": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: env, file_read, file_write, network, shell."
+    },
+    {
+      "path": "skills/vet-package/scripts/vet_package_run.py",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "fingerprint": "ba512f7bf527fd6a",
+      "summary": "subprocess.Popen([os.path.abspath(found), *arguments], env=env, start_new_session=True, **options)"
+    },
+    {
       "path": "skills/webapp-testing/SKILL.md",
       "category": "Excessive Agency",
       "pattern": "Autonomous Decision Making",

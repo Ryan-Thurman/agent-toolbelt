@@ -25,13 +25,13 @@ Usage:
 
 import argparse
 import json
-import math
 import re
 import statistics
 import subprocess
 import sys
 import time
-from decimal import Decimal, localcontext
+import uuid
+from decimal import Context, Decimal, Inexact, setcontext
 from pathlib import Path
 
 PROTECTED = {"main", "master", "trunk", "develop", "dev", "production", "prod", "release"}
@@ -77,7 +77,7 @@ def read_log(path):
             if not line.strip():
                 continue
             try:
-                entry = json.loads(line)
+                entry = json.loads(line, parse_float=Decimal, parse_constant=Decimal)
             except ValueError:
                 continue
             if entry.get("type") == "config":
@@ -96,46 +96,44 @@ def require_config(path):
     return config, rows, band
 
 
-def dec(value):
-    """Decimal form of a float, so that a difference equal to the band stays equal."""
-    return Decimal(str(value))
+def number(text):
+    """A metric keeps all digits of its text, from the METRIC line through the log to the decision."""
+    try:
+        return Decimal(text)
+    except ArithmeticError:
+        raise ValueError(text) from None
 
 
-def difference(left, right):
-    """Subtract without rounding, even when the values have distant exponents."""
-    left, right = dec(left), dec(right)
-    with localcontext() as context:
-        context.prec = max(left.adjusted(), right.adjusted()) - min(
-            left.as_tuple().exponent, right.as_tuple().exponent) + 2
-        return left - right
-
-
-def median_of(values):
-    return float(statistics.median(dec(v) for v in values))
+def dump(value, **options):
+    """JSON text. A Decimal becomes a number with all its digits."""
+    mark = uuid.uuid4().hex
+    text = json.dumps(value, default=lambda item: f"{mark}{item}{mark}", **options)
+    return re.sub(f'"{mark}(.*?){mark}"', r"\1", text)
 
 
 def spread_of(values):
-    return difference(max(values), min(values))
-
-
-def noise_band(stored):
-    """Use the exact spread; older logs can recover it from their samples."""
-    if "bandExact" in stored:
-        return dec(stored["bandExact"])
-    if "values" in stored:
-        return spread_of(stored["values"])
-    return dec(stored["band"])
+    return max(values) - min(values)
 
 
 def plain(value):
-    """Full precision, without a trailing '.0'."""
-    if isinstance(value, Decimal):
+    """All digits, with no trailing zeros. No exponent, because argparse reads "-1e-07" as an option."""
+    value = Decimal(value)
+    if not value.is_finite():
         return str(value)
-    return repr(value).removesuffix(".0")
+    value = value.normalize()
+    return f"{value:f}" if abs(value.adjusted()) < 400 else str(value)
 
 
 def better(value, other, direction):
     return value < other if direction == "lower" else value > other
+
+
+def change(value, base, digits=None):
+    """The change in percent, for information only, or None for a base of 0."""
+    if not float(base):
+        return None
+    percent = (float(value) - float(base)) / float(base) * 100
+    return percent if digits is None else round(percent, digits)
 
 
 def best_kept(rows, direction):
@@ -147,7 +145,7 @@ def best_kept(rows, direction):
 
 def confidence(rows, direction):
     """Best improvement over the baseline, divided by the median absolute deviation."""
-    values = [r["metric"] for r in rows if r["status"] in ("keep", "discard")]
+    values = [float(r["metric"]) for r in rows if r["status"] in ("keep", "discard")]
     if len(values) < 3 or not rows:
         return None
     median = statistics.median(values)
@@ -155,7 +153,7 @@ def confidence(rows, direction):
     best = best_kept(rows, direction)
     if mad == 0 or best is None or best == rows[0]["metric"]:
         return None
-    return round(abs(best - rows[0]["metric"]) / mad, 2)
+    return round(abs(float(best) - float(rows[0]["metric"])) / mad, 2)
 
 
 def label(score):
@@ -204,7 +202,7 @@ def run_metric(args, names):
             if not found:
                 print(f"crash: no 'METRIC {name}=<number>' line in the output", file=sys.stderr)
                 return None
-            values[name].append(float(found[-1]))
+            values[name].append(number(found[-1]))
     return values
 
 
@@ -253,22 +251,17 @@ def cmd_baseline(args):
     values = run_metric(args, [metric, *guards])
     if values is None:
         return 2
-    if not all(math.isfinite(v) for series in values.values() for v in series):
-        print("crash: a METRIC value is not a finite number", file=sys.stderr)
-        return 2
-    # Keep the numeric field for readers of existing logs; decisions use the exact text.
-    stats = {name: {"values": series, "median": median_of(series),
-                    "band": float(spread_of(series)), "bandExact": str(spread_of(series))}
+    stats = {name: {"values": series, "median": statistics.median(series), "band": spread_of(series)}
              for name, series in values.items()}
     main_stats = stats[metric]
     entry = {"type": "band", **main_stats, "guards": {name: stats[name] for name in guards}}
     row = new_row(rows, config["direction"], git("rev-parse", "--short=7", "HEAD"),
                   main_stats["median"], "keep", "baseline")
     with open(args.log, "a") as handle:
-        handle.write(json.dumps(entry) + "\n" + json.dumps(row) + "\n")
-    print(f"baseline: {metric}={plain(main_stats['median'])}, noise band {plain(noise_band(main_stats))} from {args.runs} runs")
+        handle.write(dump(entry) + "\n" + dump(row) + "\n")
+    print(f"baseline: {metric}={plain(main_stats['median'])}, noise band {plain(main_stats['band'])} from {args.runs} runs")
     for name in guards:
-        print(f"  guard {name}={plain(stats[name]['median'])}, noise band {plain(noise_band(stats[name]))}")
+        print(f"  guard {name}={plain(stats[name]['median'])}, noise band {plain(stats[name]['band'])}")
 
 
 def cmd_measure(args):
@@ -276,12 +269,11 @@ def cmd_measure(args):
     if values is None:
         return 2
     series = values[args.metric_name]
-    # Keep the numeric first line, but round-trip the median without display rounding.
-    print(plain(median_of(series)))
+    print(plain(statistics.median(series)))
     for name in args.guard:
-        print(f"{name}={plain(median_of(values[name]))}")
+        print(f"{name}={plain(statistics.median(values[name]))}")
     if args.runs > 1:
-        print(f"runs: {', '.join(f'{v:g}' for v in series)}", file=sys.stderr)
+        print(f"runs: {', '.join(map(plain, series))}", file=sys.stderr)
     return 0
 
 
@@ -296,10 +288,10 @@ def guard_values(config, specs):
         if name in found:
             raise SystemExit(f"error: guard '{name}' is given more than one time")
         try:
-            found[name] = float(text)
+            found[name] = number(text)
         except ValueError:
-            found[name] = math.nan
-        if not math.isfinite(found[name]):
+            found[name] = Decimal("NaN")
+        if not found[name].is_finite():
             raise SystemExit(f"error: guard '{name}' needs a finite number")
     missing = [name for name in names if name not in found]
     if missing:
@@ -313,11 +305,10 @@ def worse_guards(config, band, found):
     for guard in config.get("guards", []):
         name = guard["name"]
         stored = band["guards"][name]
-        loss = (difference(found[name], stored["median"]) if guard["direction"] == "lower"
-                else difference(stored["median"], found[name]))
-        if loss > noise_band(stored):
+        loss = found[name] - stored["median"] if guard["direction"] == "lower" else stored["median"] - found[name]
+        if loss > stored["band"]:
             reasons.append(f"guard {name} got worse: {plain(found[name])} vs baseline {plain(stored['median'])}, "
-                           f"noise band {plain(noise_band(stored))}")
+                           f"noise band {plain(stored['band'])}")
     return reasons
 
 
@@ -334,24 +325,24 @@ def cmd_evaluate(args):
     if base is None:
         print("DECISION: keep (no baseline yet; this run is the baseline)")
         return
-    improved = better(args.metric, base, direction)
+    improved = not args.metric.is_nan() and better(args.metric, base, direction)
     decision = "keep" if improved else "discard"
     if band:
-        if not math.isfinite(args.metric):
+        if not args.metric.is_finite():
             raise SystemExit("error: --metric needs a finite number")
-        gain = (difference(base, args.metric) if direction == "lower"
-                else difference(args.metric, base))
+        gain = base - args.metric if direction == "lower" else args.metric - base
         reasons = worse_guards(config, band, found)
         if reasons:
             decision = "discard (" + "; ".join(reasons) + ")"
-        elif improved and gain <= noise_band(band):
+        elif improved and gain <= band["band"]:
             decision = "discard (inside the noise band)"
-    delta = args.metric - base
-    pct = f"{delta / base * 100:+.1f}%" if base else "n/a"
+    delta = float(args.metric - base)
+    percent = change(args.metric, base)
     print("DECISION: " + decision)
-    print(f"  metric {args.metric:g} vs {'best kept' if best is not None else 'baseline'} {base:g} ({delta:+.4g}, {pct}); {direction} is better")
+    print(f"  metric {plain(args.metric)} vs {'best kept' if best is not None else 'baseline'} {plain(base)} "
+          f"({delta:+.4g}, {'n/a' if percent is None else f'{percent:+.1f}%'}); {direction} is better")
     if band:
-        print(f"  noise band {plain(noise_band(band))}; a gain must be larger")
+        print(f"  noise band {plain(band['band'])}; a gain must be larger")
     score = confidence(rows + [{"metric": args.metric, "status": "keep"}], direction)
     if score is not None:
         print(f"  confidence {score}x ({label(score)})" + (", information only" if band else ""))
@@ -370,8 +361,8 @@ def cmd_log(args):
     commit = args.commit or git("rev-parse", "--short=7", "HEAD")
     entry = new_row(rows, config["direction"], commit, args.metric, args.status, args.description, note)
     with open(args.log, "a") as handle:
-        handle.write(json.dumps(entry) + "\n")
-    print(f"logged #{entry['run']}: {args.status}, {config['metricName']}={args.metric:g}"
+        handle.write(dump(entry) + "\n")
+    print(f"logged #{entry['run']}: {args.status}, {config['metricName']}={plain(args.metric)}"
           + (f", confidence {entry['confidence']}x ({label(entry['confidence'])})" if entry["confidence"] is not None else ""))
     if stop_reached(config, rows + [entry]):
         print(f"STOP: {failures_in_a_row(rows + [entry])} failures in a row")
@@ -398,11 +389,11 @@ def cmd_status(args):
     score = confidence(rows, direction)
     best = best_kept(rows, direction)
     base = rows[0]["metric"] if rows else None
-    print(json.dumps({
+    print(dump({
         "name": config["name"], "branch": config["branch"], "startCommit": config["startCommit"][:7],
         "metric": config["metricName"], "direction": direction, "runs": len(rows),
         "kept": sum(r["status"] == "keep" for r in rows), "baseline": base, "bestKept": best,
-        "changePercent": round((best - base) / base * 100, 2) if best is not None and base else None,
+        "changePercent": change(best, base, 2) if best is not None else None,
         "confidence": score,
         "failuresInARow": failures_in_a_row(rows), "stop": stop_reached(config, rows),
     }, indent=2))
@@ -433,11 +424,11 @@ def main():
     p.add_argument("metric_command", nargs=argparse.REMAINDER)
     p = sub.add_parser("evaluate")
     p.add_argument("--log", required=True)
-    p.add_argument("--metric", required=True, type=float)
+    p.add_argument("--metric", required=True, type=number)
     p.add_argument("--guard", action="append", default=[], metavar="NAME=VALUE")
     p = sub.add_parser("log")
     p.add_argument("--log", required=True)
-    p.add_argument("--metric", required=True, type=float)
+    p.add_argument("--metric", required=True, type=number)
     p.add_argument("--status", required=True, choices=STATUSES)
     p.add_argument("--description", required=True)
     p.add_argument("--commit")
@@ -450,7 +441,14 @@ def main():
     args = parser.parse_args()
     handler = {"preflight": cmd_preflight, "init": cmd_init, "baseline": cmd_baseline, "measure": cmd_measure, "evaluate": cmd_evaluate,
                "log": cmd_log, "revert": cmd_revert, "status": cmd_status}[args.action]
-    return handler(args) or 0
+    # An operation that would round a metric is an error, so no decision rests on a rounded number.
+    exact = Context(prec=2000)
+    exact.traps[Inexact] = True
+    setcontext(exact)
+    try:
+        return handler(args) or 0
+    except ArithmeticError:
+        raise SystemExit("error: the metric values cannot be compared exactly (not a number, or too many digits)")
 
 
 if __name__ == "__main__":

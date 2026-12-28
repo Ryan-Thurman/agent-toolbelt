@@ -207,8 +207,7 @@ class ExperimentLoopTests(unittest.TestCase):
     def check_nonrepresentable_band(self, direction, sign):
         low, high = 0.12345678901234566, 1.2345678901234567
         self.session(*[{"m": sign * v} for v in (low, high, high)], direction=direction)
-        entries = [json.loads(line) for line in (self.repo / self.log).read_text().splitlines()]
-        self.assertEqual(entries[1]["bandExact"], "1.11111110111111104")
+        self.assertIn('"band": 1.11111110111111104,', (self.repo / self.log).read_text())
         self.assertEqual(self.decision(sign * low), "discard (inside the noise band)")
         self.assertEqual(self.decision(sign * 0.1234567890123457), "discard (inside the noise band)")
         self.assertEqual(self.decision(sign * 0.1234567890123456), "keep")
@@ -217,12 +216,6 @@ class ExperimentLoopTests(unittest.TestCase):
         self.record("keep", sign * -low)
         self.assertEqual(self.decision(sign * -high), "discard (inside the noise band)")
         self.assertEqual(self.decision(sign * -1.234567890123457), "keep")
-        # Logs written before bandExact existed retain their original samples.
-        path = self.repo / self.log
-        entries = [json.loads(line) for line in path.read_text().splitlines()]
-        del entries[1]["bandExact"]
-        path.write_text("".join(json.dumps(entry) + "\n" for entry in entries))
-        self.assertEqual(self.decision(sign * -high), "discard (inside the noise band)")
 
     def test_nonrepresentable_lower_band_across_kept_rounds(self):
         self.check_nonrepresentable_band("lower", 1)
@@ -236,14 +229,71 @@ class ExperimentLoopTests(unittest.TestCase):
                      extra=("--guard", "size:lower", "--guard", "score:higher"))
         self.assertEqual(self.decision(9, f"size={high}", f"score={-high}"), "keep")
         self.record("keep", 9)
-        path = self.repo / self.log
-        entries = [json.loads(line) for line in path.read_text().splitlines()]
-        for guard in entries[1]["guards"].values():
-            self.assertEqual(guard.pop("bandExact"), "1.11111110111111104")
-        path.write_text("".join(json.dumps(entry) + "\n" for entry in entries))
-        self.assertEqual(self.decision(8, f"size={high}", f"score={-high}"), "keep")
         self.assertIn("guard size got worse", self.decision(8, "size=1.234567890123457", f"score={-high}"))
         self.assertIn("guard score got worse", self.decision(8, f"size={high}", "score=-1.234567890123457"))
+
+    def measured(self, *values, sign=1):
+        return self.run_helper("measure", "--metric-name", "m", "--runs", str(len(values)),
+                               *self.metric_script(*[{"m": sign * v} for v in values])).stdout.strip()
+
+    def test_the_median_of_an_even_number_of_runs_is_exact(self):
+        for direction, sign in (("lower", 1), ("higher", -1)):
+            with self.subTest(direction=direction):
+                self.session(*[{"m": sign * v} for v in (0.5, 1.0000000000000007, 1.0000000000000009, 1.5)],
+                             direction=direction)
+                self.assertEqual(self.decision(sign * 8.5e-16), "discard (inside the noise band)")
+                self.assertEqual(self.decision(sign * 8e-16), "discard (inside the noise band)")
+                self.assertEqual(self.decision(sign * 7.9e-16), "keep")
+                (self.repo / self.log).unlink()
+                self.git("branch", "-q", "-m", direction)
+
+    def test_a_measured_median_is_exact_in_each_later_round(self):
+        for direction, sign in (("lower", 1), ("higher", -1)):
+            with self.subTest(direction=direction):
+                self.session(*[{"m": sign * v} for v in (1.2, 1.4000000000000001, 1.6)], direction=direction)
+                equal = self.measured(1.0, 1.0000000000000002, sign=sign)
+                self.assertEqual(equal.lstrip("-"), "1.0000000000000001")
+                self.assertEqual(self.decision(equal), "discard (inside the noise band)")
+                kept = self.measured(0.9999999999999998, 1.0000000000000002, sign=sign)
+                self.assertEqual(self.decision(kept), "keep")
+                kept = self.measured(0.9999999999999999, 1.0, sign=sign)
+                self.assertEqual(self.decision(kept), "keep")
+                self.record("keep", kept)
+                self.assertIn(kept, (self.repo / self.log).read_text())
+                self.assertEqual(self.decision(self.measured(0.5999999999999999, 0.6, sign=sign)),
+                                 "discard (inside the noise band)")
+                self.assertEqual(self.decision(self.measured(0.5999999999999998, 0.6, sign=sign)), "keep")
+                (self.repo / self.log).unlink()
+                self.git("branch", "-q", "-m", direction)
+
+    def test_the_median_of_a_guard_is_exact(self):
+        sizes = (1.0, 1.0, 1.0000000000000002, 1.4)
+        self.session(*[{"m": 10, "size": -v, "score": v} for v in sizes],
+                     extra=("--guard", "size:lower", "--guard", "score:higher"))
+        self.assertIn("guard score got worse", self.decision(9, "size=-1", "score=0.6"))
+        self.assertIn("guard size got worse", self.decision(9, "size=-0.6", "score=1"))
+        self.assertEqual(self.decision(9, "size=-0.6000000000000001", "score=0.6000000000000001"), "keep")
+
+    def test_numbers_that_need_rounding_are_refused(self):
+        self.git("checkout", "-q", "-b", "experiment/t")
+        self.run_helper("init", "--log", self.log, "--name", "t", "--metric-name", "m")
+        before = (self.repo / self.log).read_bytes()
+        runs = ({"m": "1e-1500"}, {"m": "1e1500"}, {"m": 1})
+        result = self.run_helper("baseline", "--log", self.log, "--runs", "3", *self.metric_script(*runs), ok=False)
+        self.assertIn("cannot be compared exactly", result.stderr)
+        self.assertEqual((self.repo / self.log).read_bytes(), before)
+
+    def test_a_small_negative_metric_has_no_exponent(self):
+        self.session(*[{"m": -1e-07}] * 3)
+        self.assertEqual(self.measured(-2e-07), "-0.0000002")
+        self.assertEqual(self.decision(self.measured(-2e-07)), "keep")
+
+    def test_text_in_the_log_stays_as_it_was(self):
+        self.session(*[{"m": 10}] * 3)
+        self.run_helper("log", "--log", self.log, "--metric", "9.10", "--status", "keep", "--description", '1.50 "x"',
+                        "--note", '{"a": 0.10, "b": "2.50"}')
+        row = json.loads((self.repo / self.log).read_text().splitlines()[-1])
+        self.assertEqual((row["metric"], row["description"], row["note"]), (9.1, '1.50 "x"', {"a": 0.1, "b": "2.50"}))
 
     def test_measure_preserves_precision_and_numeric_first_line_before_guards(self):
         result = self.run_helper("measure", "--metric-name", "m", "--guard", "size", "--runs", "2",

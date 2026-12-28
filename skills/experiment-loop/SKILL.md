@@ -41,7 +41,6 @@ The loop runs on its own branch in a clean working tree. It never touches `main`
    Add `--guard <name>:<lower|higher>` for each guard metric. Add `--max-failures <n>` to change the limit of 5 failures in a row.
 4. **Measure the baseline** with `scripts/experiment_loop.py baseline --log <log> [--runs N] -- <metric command>`, before you change any code.
    It runs the command 5 times by default, and 3 times or more. It records the noise band (the largest value minus the smallest one) and writes the baseline row.
-   Primary and guard bands retain the exact decimal spread of the parsed values, so float rounding cannot change a boundary decision.
    Do not log the baseline again.
 
 ## One round
@@ -49,7 +48,7 @@ The loop runs on its own branch in a clean working tree. It never touches `main`
 1. Read `plan.md` and `ideas.md`. Pick one hypothesis. Save `BASE=$(git rev-parse HEAD)`.
 2. Make the smallest change that tests it. Edit only files in scope.
 3. Run `scripts/experiment_loop.py measure --metric-name <name> [--guard <name>] [--runs N] -- <metric command>`, with `--guard` for each guard metric. A crash or a timeout is status `crash`.
-   The first output line is the numeric median at full precision. Pass it unchanged to `evaluate --metric` and `log --metric` so rounding cannot change a noise-band decision.
+   The first output line is the median with all its digits. Pass it unchanged to `evaluate --metric` and `log --metric`.
 4. If a checks command exists and the measurement succeeded, run it. A failure is status `checks_failed`.
 5. Run `evaluate --log <log> --metric <value> [--guard <name>=<value>]`, with each guard line that `measure` printed. Follow its `keep` or `discard`.
    It keeps only a gain larger than the noise band with no guard worse than its own band. The confidence score is information only.

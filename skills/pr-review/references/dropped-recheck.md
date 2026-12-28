@@ -42,7 +42,8 @@ the step.
 ## Procedure
 
 1. Spawn one judge sub-agent with read-only tools. Give it only the dropped candidates. For each one
-   give the finding, the drop reason, and the evidence that the dropper recorded.
+   give the finding, the drop reason, and the evidence that the dropper recorded. Put this line in its brief:
+   Say that you used an MCP server or tool only when your tool list holds it and you called it.
 2. The judge opens the cited `file:line` and the code around it. It does not trust the drop reason.
    It treats each reason in the list above as a claim with no support until it finds a concrete
    fact in the code.

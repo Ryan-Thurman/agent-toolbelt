@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Exercise the frontmatter, personal-path, and pack-reference checks of check-skill-shape.sh.
+"""Exercise the frontmatter, personal-path, pack-reference, and total
+description length checks of check-skill-shape.sh.
 
 Each test builds a small skill tree in a temporary folder, copies the checker
 into that folder, and runs it. The real repository is not read.
@@ -35,12 +36,12 @@ class SkillShapeTests(unittest.TestCase):
         for name in ("lib.sh", "migrate-layout.bash"):
             shutil.copy(SCRIPTS.parent / "install" / name, self.root / "install" / name)
 
-    def write_skill(self, description_lines, extra=None):
-        skill = self.root / "skills" / "demo"
+    def write_skill(self, description_lines, extra=None, name="demo"):
+        skill = self.root / "skills" / name
         (skill / "agents").mkdir(parents=True, exist_ok=True)
         (skill / "agents" / "openai.yaml").write_text(OPENAI_YAML)
-        frontmatter = "---\nname: demo\n" + "\n".join(description_lines) + "\n---\n\n# Demo\n"
-        (skill / "SKILL.md").write_text(frontmatter)
+        frontmatter = f"---\nname: {name}\n" + "\n".join(description_lines) + "\n---\n\n# Demo\n"
+        (skill / "SKILL.md").write_text(frontmatter, encoding="utf-8")
         for rel, text in (extra or {}).items():
             path = self.root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -427,6 +428,30 @@ class SkillShapeTests(unittest.TestCase):
         (self.root / "skills" / "other" / "references" / "a.md").write_text("A\n")
         self.write_pack("  skill demo SKILL.md")
         self.assert_passes(self.check())
+
+    # Total description length
+
+    def write_total(self, total):
+        """Write two skills whose descriptions have `total` characters together."""
+        start = "Use when demo runs. Not for other tasks. "
+        for name, length in (("demo", total // 2), ("other", total - total // 2)):
+            # One long non-ASCII word: under the word limit, and 2 bytes per character.
+            description = start + "\u00e9" * (length - len(start))
+            self.write_skill([f"description: {description}"], name=name)
+
+    def test_total_description_length_over_limit_fails(self):
+        self.write_total(13001)
+        result = self.check()
+        self.assert_fails(result, "all descriptions have 13001 characters, limit is 13000")
+        self.assertIn("skill descriptions: 13001 characters", result.stdout)
+        self.assertIn("6501 skills/other/SKILL.md", result.stdout)
+        self.assertIn("6500 skills/demo/SKILL.md", result.stdout)
+
+    def test_total_description_length_at_limit_passes(self):
+        self.write_total(13000)
+        result = self.check()
+        self.assert_passes(result)
+        self.assertIn("skill descriptions: 13000 characters", result.stdout)
 
 
 if __name__ == "__main__":

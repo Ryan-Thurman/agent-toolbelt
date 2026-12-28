@@ -68,7 +68,10 @@ Use this checklist when creating or updating a skill:
   `scripts/test-skill-shape.py` tests both rules.
 - Make the description pay for its context load. Use leading words users and
   agents actually say, and keep distinct trigger branches rather than repeated
-  synonyms.
+  synonyms. All `skills/*/SKILL.md` descriptions together have a limit of 13,000
+  characters. `scripts/check-skill-shape.sh` prints the sum and the five longest,
+  and it fails above the limit. Shorten text to fit a new skill, and do not raise
+  the limit. Commands and the auto agent plugin are not counted.
 - Keep ownership clear: command files own argument syntax and user-facing entry
   text. `SKILL.md` owns process, invariants, gates, mutation policy, and output
   contracts. `agents/openai.yaml` owns host UI metadata. References own

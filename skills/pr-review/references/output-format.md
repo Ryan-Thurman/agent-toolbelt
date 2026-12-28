@@ -171,12 +171,13 @@ with its tag inline. It is already downranked one bucket:
 _memory: 2 findings downranked (previously rejected) · store: .git/pr-review-rejections.jsonl_
 ```
 
-Candidate ledger. Add this line at standard and deep tier when the critic or the judges dropped or
-merged any candidate (`dropped-recheck.md`). Each dropped candidate needs its counter-evidence in the
-working record. If the recheck did not run, write `recheck: not run`:
+Candidate ledger. Add this line at standard and deep tier when the line check, the critic, or the
+judges dropped or merged any candidate (`dropped-recheck.md`). Each dropped candidate needs its
+counter-evidence in the working record. Give the number of drops that were outside the diff. If the
+recheck did not run, write `recheck: not run`. Do not write it when all drops came from the line check:
 
 ```markdown
-_candidates: 14 raised · 9 kept · 3 merged · 2 dropped (1 restored by recheck, 1 restored by audit)_
+_candidates: 14 raised · 9 kept · 3 merged · 2 dropped, 1 outside the diff (1 restored by recheck, 1 restored by audit)_
 ```
 
 At deep tier, the counts are final after the drop audit (`deep-tier.md` section 4). A restored

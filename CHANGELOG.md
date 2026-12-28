@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on and lists a watched program behind a comment mark with its line.
+- The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on. From the first comment mark there, it lists each watched program with its line and the number of equal lines, so a comment cannot hide a call.
 - The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.
 
 ### Added

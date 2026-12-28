@@ -10,9 +10,11 @@ A new program, a new host, or a removed one fails until EXPECTED in this file ch
   through a local wrapper.
 - Shell and JavaScript: each word of the watch list, also in a string, a template, a regex or a heredoc.
   Two small lexers remove the comments first: in JavaScript "//" and "/* */", in shell a "#" at the start
-  of a word outside quotes, "${...}", arithmetic and heredoc bodies. A "#!" line and a "-->" line are not removed.
-- Where a lexer cannot know what is a comment, it removes none from that place on. A watched word behind a
-  comment mark there is listed with its line. This applies to open quotes, brackets or heredocs and:
+  of a word outside quotes, "${...}", arithmetic and heredoc bodies. A "-->" line of JavaScript is a comment too.
+  A "#!" line is not removed.
+- Where a lexer cannot know what is a comment, it removes none from that place on. From the first comment mark
+  there, each watched word is listed with its line and the number of equal lines, and never as the word alone.
+  So a comment there cannot hide a call. This applies to open quotes, brackets or heredocs and:
   in JavaScript, a "/" after "}", "++", "--", a word of UNSURE_WORDS, the string of an import or a name at
   the end of a line, "<!--", and JSX; in shell, "$[", "$((" that does not end with "))", a "(" after one of
   "?*+@!", a "'" in a "${...}" inside double quotes, and a backtick command with a backslash or a heredoc
@@ -33,6 +35,7 @@ The test only reads text. It is not a sandbox.
 """
 
 import ast
+from collections import Counter
 from pathlib import Path
 import re
 import shutil
@@ -242,8 +245,10 @@ def javascript_comments(text):
                 position = token.end()
                 continue
             if new_line and text.startswith("-->", position):
+                # A comment in a script. In a module it is a syntax error, because "--" cannot stand before ">".
                 end = LINE_END.search(text, position)
-                position = end.start() if end else len(text)     # a comment in a script: kept as text
+                comments.append((position, end.start() if end else len(text)))
+                position = comments[-1][1]
                 continue
             if kind == "string":
                 slash = "unsure" if last in ("from", "import") else "division"
@@ -496,16 +501,15 @@ def text_programs(text, javascript=False):
         code[start:end] = " " * (end - start)
     code = "".join(code)
     pattern = JS_MARK if javascript else SHELL_MARK
-    programs, position = set(), 0
-    for line in text.splitlines(keepends=True):
-        end = position + len(line)
-        marks = [mark.start() for start, stop in unclear if start < end and stop > position
-                 for mark in [pattern.search(text, max(start, position), min(stop, end))] if mark]
-        mark = min(marks, default=end)
-        programs.update(WATCH.findall(code[position:mark]))
-        programs.update(f"{word} in the line: {line.strip()}" for word in WATCH.findall(code[mark:end]))
-        position = end
-    return programs
+    unsure = [(mark.start(), stop) for start, stop in unclear for mark in [pattern.search(text, start, stop)] if mark]
+    programs, lines = set(), Counter()
+    for word in WATCH.finditer(code):
+        if any(start <= word.start() < stop for start, stop in unsure):
+            line = text[text.rfind("\n", 0, word.start()) + 1:].split("\n", 1)[0].strip()
+            lines[f"{word[0]} in the line: {line}"] += 1
+        else:
+            programs.add(word[0])
+    return programs | {entry if count == 1 else f"{entry} ({count} times)" for entry, count in lines.items()}
 
 
 def hosts_in(text):
@@ -625,6 +629,9 @@ class ScriptReachTests(unittest.TestCase):
             'exec(`\n  git clone https://a.example/b &&',
             'const text = "a\\\n cd a//b; \\\n";',
             'const tag = <p>\n// </p>;',
+            'const ratio = {} / 2;\n/*\n curl x\n*/\n',
+            'const element = <div/>;\n/*\n curl x\n*/\n',
+            '--> curl x\n',
         ):
             with self.subTest(source=source):
                 before = self.fixture("a.js", source)
@@ -642,6 +649,16 @@ class ScriptReachTests(unittest.TestCase):
                 after = self.fixture("a.sh", source + "; curl x\n")
                 self.assertEqual(1, len(differences({"skills/a.sh": before}, {"skills/a.sh": after})))
                 self.assertIn("curl", " ".join(after[0]))
+
+    def test_a_comment_in_an_unclear_part_hides_no_equal_call(self):
+        for name, source, call in (
+            ("a.sh", "x=$[1] # curl x\n", "curl x\n"), ("a.sh", "x=$[1] # a\ncat <<E\ncurl x\nE\n", "curl x\n"),
+            ("a.js", "const ratio = {} / 2;\n/*\n f(`curl`);\n*/\n", "f(`curl`);\n"),
+        ):
+            with self.subTest(source=source):
+                before, after = self.fixture(name, source), self.fixture(name, source + call)
+                self.assertTrue(differences({name: before}, {name: after}))
+                self.assertTrue(differences({name: after}, {name: before}))
 
     def test_byte_string_commands(self):
         for call in ('subprocess.run([b"{}"])', 'subprocess.run(b"/usr/bin/{} x", shell=True)', 'os.system(b"{} x")',
@@ -726,6 +743,7 @@ class ScriptReachTests(unittest.TestCase):
             ("a.js", "const x = 1; // curl x\n"), ("a.js", "const r = f() / 2; // curl x\n"),
             ("a.js", 'const s = "a"; // curl\n'), ("a.js", "f(a, /* curl */ b);\n"),
             ("a.js", "const t = `a ${ {b: `c`}.b } //`;\n// curl x\n"),
+            ("a.js", "--> curl x\n"), ("a.js", "f()\n  /* a */ --> curl x\nf();\n"),
             ("a.js", "if (a) /[//]/.test(v); // curl\n"), ("a.js", "for await (const a of b) /x/.test(a); // curl\n"),
         ):
             with self.subTest(source=source):

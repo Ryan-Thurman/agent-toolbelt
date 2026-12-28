@@ -2691,6 +2691,50 @@ window.AGENT_TOOLBELT_DATA = {
       "recommended_changes": [],
       "source_path": "skills/toolsmith/SKILL.md",
       "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/toolsmith/SKILL.md"
+    },
+    {
+      "id": "screenshot-to-code",
+      "display_name": "Screenshot to Code",
+      "short_description": "Find the code behind a screenshot from the words in it.",
+      "default_prompt": "Use $screenshot-to-code to find the files that draw the screen in this picture.",
+      "description": "Find the code behind a screenshot from the words in it, and answer with path:line matches and a confidence. Use when the user has a picture of a screen but no file name. Read-only. Not for defects (use bug-to-fix).",
+      "category": "Discovery & Planning",
+      "tags": [
+        "ui",
+        "repository",
+        "read-only"
+      ],
+      "primary_purpose": "Find the code behind a screenshot from the words in it, and report path:line matches with a confidence.",
+      "use_when": [
+        "The user has a picture of a screen but no file name.",
+        "A screen needs to be traced to its component or string file before other work."
+      ],
+      "avoid_when": [
+        "The task is to fix a defect that the picture shows. Use bug-to-fix.",
+        "The file is already known and the task is to explain it. Use code-tour."
+      ],
+      "preferred_context": "The screenshot and the repository that draws the screen.",
+      "expected_outputs": [
+        "path:line matches with the words, the way each was found, and a confidence",
+        "Not found with the searched words and places"
+      ],
+      "example_prompts": [
+        "Which file draws the screen in this picture?",
+        "Find the code behind the error message in this screenshot."
+      ],
+      "related_skills": [
+        "bug-to-fix",
+        "click-path-audit",
+        "code-tour"
+      ],
+      "workflow_membership": [],
+      "documentation_completeness": {
+        "status": "complete",
+        "notes": "Canonical skill and agent metadata are present."
+      },
+      "recommended_changes": [],
+      "source_path": "skills/screenshot-to-code/SKILL.md",
+      "source_url": "https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/skills/screenshot-to-code/SKILL.md"
     }
   ],
   "workflows": [

@@ -23,6 +23,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Doc drift](#doc-drift): detect-only report of docs that no longer match the code.
 - [UI design direction](#ui-design-direction): a design contract before UI work, and state, polish, and accessibility checks after.
 - [Click path audit](#click-path-audit): read-only trace of UI handlers to find buttons that do nothing.
+- [Screenshot to code](#screenshot-to-code): find the code behind a picture of a screen.
 - [Experiment loop](#experiment-loop): bounded metric tuning on a dedicated branch.
 - [Loop design check](#loop-design-check): decide if a task needs an agent loop, then check its goal and stop rules.
 - [Toolsmith](#toolsmith): reuse saved scripts, save a script at its second use, and promote a tool to a rule.
@@ -451,6 +452,20 @@ It checks six patterns: sequential undo, async race, stale closure, missing tran
 
 The skill has no command and changes no code unless you ask for fixes. Use `webapp-testing` to confirm a finding in a browser.
 A finding that depends on runtime order is reported as `Suspected`.
+
+## Screenshot to code
+
+The `screenshot-to-code` skill finds the code behind a picture of a screen.
+It reads the words in the picture, searches string and translation files and then code,
+and answers with `path:line` and a confidence.
+
+```sh
+./install.sh --harness all screenshot-to-code /path/to/project
+```
+
+The skill has no command and changes no file. Give it the picture and ask where the screen comes from.
+`Not found` means that no searched word led to a line that the agent opened. The answer lists those words
+and the searched places. It does not guess a path.
 
 ## Vet package
 

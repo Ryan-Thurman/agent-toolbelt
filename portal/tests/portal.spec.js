@@ -252,7 +252,8 @@ test('use cases page groups by role, filters, and links to skill details', async
   const total = await cards.count();
   expect(total).toBeGreaterThan(0);
   expect(await page.locator('#use-case-list .use-case-section').count()).toBeGreaterThan(1);
-  for (const summary of await page.locator('.use-case-summary').allTextContents()) expect(summary).not.toMatch(/`|\]\(/);
+  const summaries = await page.evaluate(() => window.AGENT_TOOLBELT_DATA.use_cases.map((useCase) => useCase.summary));
+  expect((await page.locator('.use-case-summary').allTextContents()).sort()).toEqual(summaries.sort());
   await checkLayout(page);
   await capture(page, testInfo, 'use-cases');
   await checkAccessibility(page, testInfo, 'use-cases');
@@ -271,6 +272,94 @@ test('use cases page groups by role, filters, and links to skill details', async
   await page.locator('.detail-workflows button').first().click();
   await expect(page).toHaveURL(/workflows\.html#workflow\//);
   await expect(page.locator('#workflow-list .workflow-card')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('a use case opens in its own view from a card and a deep link, and the way back keeps the role', async ({ page }, testInfo) => {
+  const { errors, remoteRequests } = diagnostics.get(page);
+  const slug = 'journey-bug-report-to-regression-test';
+  await page.goto(pageURL('use-cases.html'));
+  const role = page.locator('#use-case-groups').getByRole('button', { name: 'End-to-end journeys' });
+  await role.click();
+  const title = page.locator(`#use-case-${slug} h3 a`);
+  await title.click();
+  const view = page.locator('#use-case-view');
+  await expect(page).toHaveURL(new RegExp(`#use-case/${slug}$`));
+  await expect(page.locator('#use-case-index')).toBeHidden();
+  await expect(view.locator('h1')).toBeFocused();
+  await expect(view.locator('table').first()).toBeVisible();
+  await expect(view.locator('pre').first()).toBeVisible();
+  await expect(view.locator('li').first()).toBeVisible();
+  await checkLayout(page);
+  await capture(page, testInfo, 'use-case');
+  await checkAccessibility(page, testInfo, 'use-case');
+
+  await page.locator('#use-case-back').click();
+  await expect(page).toHaveURL(/use-cases\.html$/);
+  await expect(role).toHaveAttribute('aria-pressed', 'true');
+  await expect(title).toBeFocused();
+  await title.click();
+  await expect(view).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#use-case-index')).toBeVisible();
+  await expect(role).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto(`${pageURL('use-cases.html')}#use-case/no-such-use-case`);
+  await expect(page.locator('#use-case-index')).toBeVisible();
+  await expect(page.locator('#use-case-detail')).toBeHidden();
+  expect(errors).toEqual([]);
+  expect(remoteRequests).toEqual([]);
+});
+
+test('a use case view opens skill dialogs and keeps its place when one closes', async ({ page }) => {
+  const { errors, remoteRequests } = diagnostics.get(page);
+  const address = `${pageURL('use-cases.html')}#use-case/dev-run-agents-in-parallel`;
+  await page.goto(address);
+  const view = page.locator('#use-case-view');
+  await expect(view.locator('h1')).toBeVisible();
+  for (const opener of [view.locator('.use-case-skills button').first(), view.locator('.use-case-body a[href^="#skill/"]').first()]) {
+    await opener.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page).toHaveURL(address);
+    await expect(view).toBeVisible();
+    await expect(opener).toBeFocused();
+  }
+
+  await page.goto(`${portalURL}#skill/worktree`);
+  await page.locator('.detail-use-cases a').first().click();
+  await expect(page).toHaveURL(/use-cases\.html#use-case\//);
+  await expect(view.locator('h1')).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
+
+  await page.goto(`${pageURL('use-cases.html')}#use-case/ops-gate-each-phase`);
+  const link = view.locator('.use-case-body a[href*="/uc-"]').first();
+  const target = (await link.getAttribute('href')).split('/').pop();
+  await link.click();
+  await expect(view.locator(`#${target}`)).toBeFocused();
+  await expect(view.locator(`#${target}`)).toBeInViewport();
+  expect(errors).toEqual([]);
+  expect(remoteRequests).toEqual([]);
+});
+
+test('each use case fits the window, and a wide table scrolls in its own box', async ({ page }, testInfo) => {
+  const { errors } = diagnostics.get(page);
+  await page.goto(pageURL('use-cases.html'));
+  const slugs = await page.evaluate(() => window.AGENT_TOOLBELT_DATA.use_cases.map((useCase) => useCase.slug));
+  await endTransitions(page);
+  const wide = [];
+  for (const slug of slugs) {
+    await page.evaluate((value) => { window.location.hash = `#use-case/${value}`; }, slug);
+    await expect(page.locator('#use-case-view h1')).toBeFocused();
+    const fit = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth <= window.innerWidth,
+      scrolls: Array.from(document.querySelectorAll('.use-case-scroll')).some((box) => box.scrollWidth > box.clientWidth)
+    }));
+    if (!fit.page) wide.push(slug);
+    if (testInfo.project.use.isMobile && slug === 'journey-bug-report-to-regression-test') expect(fit.scrolls).toBe(true);
+  }
+  expect(wide).toEqual([]);
   expect(errors).toEqual([]);
 });
 

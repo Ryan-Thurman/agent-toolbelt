@@ -5,7 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { build, loadCommands, normalizePortalPayload, plainText, readChangelog, readRelease, skillMarks, skillNeighbors, workflowFlow } = require('./build-portal');
+const { build, loadCommands, loadUseCases, useCaseHtml, normalizePortalPayload, plainText, readChangelog, readRelease, skillMarks, skillNeighbors, workflowFlow } = require('./build-portal');
 const { categoryBucketState, categorySkillIds, filterCommands, filterSkills, inlineParts, invocationFor, parseHash, serializeHash, clearFilters, skillSearchText, themeState, extraPurpose, rankSkills } = require('../portal/src/app');
 
 const payload = normalizePortalPayload();
@@ -236,5 +236,84 @@ assert(found('smells').includes('code-smell'), 'the filter reads the description
 assert(found('simplify-code').includes('code-smell'), 'the filter reads the skill');
 assert.strictEqual(found('').length, payload.commands.length);
 assert.deepStrictEqual(found('no-such-command'), []);
+
+// The use case pages as HTML, with a small fixture folder.
+const useCaseRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-toolbelt-portal-use-cases-'));
+try {
+  const write = (file, lines) => {
+    fs.mkdirSync(path.dirname(path.join(useCaseRoot, file)), { recursive: true });
+    fs.writeFileSync(path.join(useCaseRoot, file), lines.join('\n'));
+  };
+  const convert = (lines, file = 'qa-one.md') => {
+    write(`wiki/use-cases/${file}`, ['# One', '', ...lines]);
+    return loadUseCases(useCaseRoot, new Set(['known'])).find((useCase) => `${useCase.slug}.md` === file).html;
+  };
+  ['wiki/use-cases/README.md', 'skills/known/SKILL.md', 'wiki/Home.md'].forEach((file) => write(file, ['# Target']));
+  write('wiki/use-cases/dev-two.md', ['# Two', '', '## Its part']);
+  const outside = ' target="_blank" rel="noopener"';
+  assert.strictEqual(convert([
+    'A **bold `x|y`** word',
+    'on two lines.',
+    '',
+    '## Solo mode',
+    '',
+    '### `run` it',
+    '',
+    '- One',
+    '  wrapped.',
+    '  - Nested',
+    '',
+    '2. Step:',
+    '',
+    '   ```bash',
+    '   echo "a"',
+    '     indented',
+    '   ```',
+    '',
+    '   Then.',
+    '',
+    '| Name | `a|b` |',
+    '| --- | --- |',
+    '| x \\| y | `c|d` |',
+    '| short |',
+    '',
+    '[case](dev-two.md) [part](dev-two.md#its-part) [list](README.md) [skill](../../skills/known/SKILL.md)',
+    '[here](#solo-mode) [home](../Home.md#top) [web](https://example.com/a)',
+    '',
+    '> quoted ![image](x.png)'
+  ]), [
+    '<p>A <strong>bold <code>x|y</code></strong> word on two lines.</p>',
+    '<h2 id="uc-solo-mode">Solo mode</h2>',
+    '<h3 id="uc-run-it"><code>run</code> it</h3>',
+    '<ul><li>One wrapped.\n<ul><li>Nested</li></ul></li></ul>',
+    '<ol start="2"><li><p>Step:</p>\n<pre><code>echo &quot;a&quot;\n  indented</code></pre>\n<p>Then.</p></li></ol>',
+    '<div class="use-case-scroll" role="region" tabindex="0" aria-label="Table: Name, a|b"><table><thead><tr><th scope="col">Name</th><th scope="col"><code>a|b</code></th></tr></thead><tbody><tr><td>x | y</td><td><code>c|d</code></td></tr><tr><td>short</td><td></td></tr></tbody></table></div>',
+    `<p><a href="#use-case/dev-two">case</a> <a href="#use-case/dev-two/uc-its-part">part</a> <a href="use-cases.html">list</a> <a href="#skill/known">skill</a> <a href="#use-case/qa-one/uc-solo-mode">here</a> <a href="https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/wiki/Home.md#top"${outside}>home</a> <a href="https://example.com/a"${outside}>web</a></p>`,
+    '<p>&gt; quoted ![image](x.png)</p>'
+  ].join('\n'));
+
+  // Markup of a file is text in each place where text can be.
+  for (const attack of ['<script>alert(1)</script>', '<img src=x onerror=1>', '[x](https://a.test/"onmouseover="y)', '[x](javascript:alert(1))']) {
+    const html = convert([attack, '', `## ${attack}`, '', `| ${attack} |`, '| --- |', `| ${attack} |`, '', `[${attack}](dev-two.md)`, '', `\`${attack}\``, '', '```', attack, '```']);
+    assert(!/<(script|img)|href="javascript:|<a [^>]*onmouseover/.test(html), `markup stays text: ${attack}`);
+    assert(!/href="(?!#use-case\/dev-two")/.test(html), `no link comes from ${attack}`);
+    const escaped = attack.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    if (attack.startsWith('<')) assert(html.split(escaped).length > 6, `the text of ${attack} shows in each place`);
+  }
+
+  const fails = (lines, message) => assert.throws(() => convert(lines), (error) => error.message.startsWith('wiki/use-cases/qa-one.md: ') && message.test(error.message));
+  fails(['```', 'open'], /never closes/);
+  fails(['| a |', '| --- |', '| b | c |'], /more cells/);
+  fails(['[gone](gone.md)'], /no file/);
+  fails(['[out](../../../etc/hosts)'], /no file/);
+  fails(['[here](#gone)'], /heading that does not exist/);
+  fails(['[part](dev-two.md#gone)'], /heading that does not exist/);
+  assert.throws(() => useCaseHtml('[a](data:text)', () => ({ href: 'use-cases.html' })), /does not hold the words/, 'a lost word fails');
+} finally {
+  fs.rmSync(useCaseRoot, { recursive: true, force: true });
+}
+const useCaseFiles = fs.readdirSync(path.join(__dirname, '..', 'wiki', 'use-cases')).filter((file) => file.endsWith('.md') && file !== 'README.md');
+assert.strictEqual(payload.use_cases.filter((useCase) => useCase.html).length, useCaseFiles.length, 'each use case file converts');
+assert.deepStrictEqual(parseHash('#use-case/dev-two/uc-its-part'), { type: 'use-case', id: 'dev-two/uc-its-part' });
 
 console.log('Portal app helper tests passed: search, combined filters, clear/no-result, hashes, related identifiers, and host invocations.');

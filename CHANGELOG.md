@@ -4,6 +4,8 @@
 
 ### Changed
 
+- The portal shows each use case in its own view on `use-cases.html`, with a deep link `#use-case/<slug>`, the skills as buttons that open their dialogs, and a small link to the source file. A card shows the whole summary. The use case links of a skill dialog open the view.
+  Before: A card cut the summary, and each use case link opened the Markdown source on GitHub in a new tab.
 - The portal setup page lists each command of `commands/*.md` in a table with a filter, with what the command does and a link to the skill that it runs, and it lists the optional plugins. A skill dialog names the commands that run the skill.
   Before: The setup page showed a tooling inventory for maintainers, and the portal did not list the commands.
 - The portal skill library shows the cards under a heading for each category, and a "Which one?" table compares similar skills for review, test, and planning work. Each skill has one result line, `headline_output` in the catalog, which the card and the workflow stage both show. A search stays one ranked list.

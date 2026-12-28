@@ -85,6 +85,33 @@ function checkCommands(payload, root, skillIds) {
   assert.strictEqual(JSON.stringify(payload.optional_plugins), JSON.stringify(plugins), 'generated optional plugins must be the plugin manifests');
 }
 
+// The tags that the converter of the build writes, each with the attributes that it can have.
+const USE_CASE_TAGS = {
+  h2: ['id'], h3: ['id'], h4: ['id'], h5: ['id'], h6: ['id'], p: [], ul: [], ol: ['start'], li: [], pre: [], code: [], strong: [],
+  a: ['href', 'target', 'rel'], div: ['class', 'role', 'tabindex', 'aria-label'], table: [], thead: [], tbody: [], tr: [], th: ['scope'], td: []
+};
+
+// Lists the use case files itself, as checkCommands does. The page view takes the HTML as markup.
+function checkUseCases(payload, root, skillIds) {
+  const files = fs.readdirSync(path.join(root, 'wiki', 'use-cases')).filter((file) => file.endsWith('.md') && file !== 'README.md').map((file) => file.slice(0, -'.md'.length));
+  assert.strictEqual(JSON.stringify(Array.from(payload.use_cases, (useCase) => useCase.slug).sort()), JSON.stringify(files.sort()), 'generated portal must list each use-case file one time');
+  const slugs = new Set(files);
+  payload.use_cases.forEach(({ slug, html }) => {
+    assert(html, `use case has no HTML: ${slug}`);
+    html.split('<').slice(1).forEach((part) => {
+      const tag = part.match(/^(\/?)([a-z0-9]+)((?: [a-z-]+="[^"<>]*")*)>/);
+      assert(tag && Object.hasOwn(USE_CASE_TAGS, tag[2]), `use case ${slug} has markup that is not allowed: <${part.slice(0, 40)}`);
+      Array.from(tag[3].matchAll(/ ([a-z-]+)="([^"]*)"/g)).forEach(([, name, value]) => {
+        assert(!tag[1] && USE_CASE_TAGS[tag[2]].includes(name), `use case ${slug} has an attribute that is not allowed: ${tag[2]} ${name}`);
+        if (name !== 'href') return;
+        const inside = value.match(/^#(use-case|skill)\/([^/]+)/);
+        assert(inside || value === 'use-cases.html' || value.startsWith('https://'), `use case ${slug} has a link that is not allowed: ${value}`);
+        if (inside) assert((inside[1] === 'skill' ? skillIds : slugs).has(inside[2]), `use case ${slug} links to an unknown ${inside[1]}: ${value}`);
+      });
+    });
+  });
+}
+
 function check(outputDirectory, root = ROOT) {
   const output = path.resolve(outputDirectory);
   GENERATED_FILES.forEach((file) => assert(fs.existsSync(path.join(output, file)), `missing generated portal file: ${file}`));
@@ -134,6 +161,7 @@ function check(outputDirectory, root = ROOT) {
     assert(fs.existsSync(path.join(root, useCase.source_path)), `use-case source is missing: ${useCase.source_path}`);
     useCase.skills.forEach((id) => assert(skillIds.has(id), `use case ${useCase.slug} names an unknown skill: ${id}`));
   });
+  checkUseCases(payload, root, skillIds);
   checkCommands(payload, root, skillIds);
   assert(!('tooling_audit' in payload), 'the maintainer inventory must stay out of the portal');
   const setup = pages.get('setup.html');

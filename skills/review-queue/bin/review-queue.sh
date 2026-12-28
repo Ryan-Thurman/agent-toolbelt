@@ -27,6 +27,11 @@ command -v sqlite3 >/dev/null 2>&1 || die "sqlite3 not found on PATH"
 # Double single-quotes for safe interpolation into SQL string literals.
 esc() { printf '%s' "${1-}" | sed "s/'/''/g"; }
 
+# Numbers go into SQL text without quotes or esc, so they must be digits only.
+# Call this as a plain statement: inside $(...), die would exit only the subshell.
+# Each command checks what it uses, so a bad setting does not break the others.
+whole_number() { [[ "$2" =~ ^[0-9]+$ ]] || die "$1 must be a whole number"; }
+
 # Pull --flag value pairs out of "$@" into FLAG_<name> vars; leaves positionals.
 # Portable to bash 3.2 (stock macOS): no associative arrays — indirect vars via
 # printf -v + ${!ref}. Flag names are sanitized to a valid identifier.
@@ -124,6 +129,8 @@ SQL
 cmd_claim() {
   local worker; worker="$(esc "$(flag worker "worker")")"
   local lease; lease="$(flag lease "$LEASE_SECS")"
+  whole_number "claim: --lease (or REVIEW_QUEUE_LEASE)" "$lease"
+  whole_number "REVIEW_QUEUE_MAX_ATTEMPTS" "$MAX_ATTEMPTS"
   # One transaction: reap stale leases (dead-letter the maxed-out), then claim
   # the oldest pending and return it. RETURNING gives the claimed row as JSON.
   local out
@@ -147,10 +154,11 @@ SQL
 
 cmd_complete() {
   local id verdict findings notes worker out
-  id="$(esc "${POSITIONAL[0]-$(flag id)}")"
+  id="${POSITIONAL[0]-$(flag id)}"
   verdict="$(esc "$(flag verdict)")"; findings="$(flag findings)"; notes="$(esc "$(flag notes)")"
   worker="$(esc "$(flag worker)")"
   [ -n "$id" ] || die "complete: job id required"
+  whole_number "complete: job id" "$id"
   [ -n "$worker" ] || die "complete: --worker required (the id that claimed the job)"
   case "$verdict" in
     ""|"APPROVE"|"REQUEST CHANGES"|"NEEDS DISCUSSION") ;;
@@ -158,7 +166,7 @@ cmd_complete() {
   esac
   local f_sql="NULL"
   if [ -n "$findings" ]; then
-    [[ "$findings" =~ ^[0-9]+$ ]] || die "complete: --findings must be a whole number"
+    whole_number "complete: --findings" "$findings"
     f_sql="$findings"
   fi
   # Guarded update: only the worker that holds the claim can complete the job.
@@ -175,10 +183,12 @@ SQL
 
 cmd_requeue() {
   local id notes worker out
-  id="$(esc "${POSITIONAL[0]-$(flag id)}")"; notes="$(esc "$(flag notes)")"
+  id="${POSITIONAL[0]-$(flag id)}"; notes="$(esc "$(flag notes)")"
   worker="$(esc "$(flag worker)")"
   [ -n "$id" ] || die "requeue: job id required"
+  whole_number "requeue: job id" "$id"
   [ -n "$worker" ] || die "requeue: --worker required (the id that claimed the job)"
+  whole_number "REVIEW_QUEUE_MAX_ATTEMPTS" "$MAX_ATTEMPTS"
   # Back to pending, unless it has exhausted its attempts → dead-letter.
   # Guarded like complete: a worker can release only a job it still holds.
   out="$(sqljson <<SQL

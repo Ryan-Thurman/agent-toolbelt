@@ -103,5 +103,6 @@ next job skips that number. A gap does not mean a lost job.
 ## Exit codes
 
 `0` success (including a clean empty `[]` from `claim`). Non-zero with a message on stderr for: missing
-`sqlite3`, missing required flags, or an unknown command. The worker treats a non-zero claim as
+`sqlite3`, missing required flags, a job id, lease, maximum of attempts, or findings count that is not a
+whole number (digits only), or an unknown command. The worker treats a non-zero claim as
 "back off and retry next tick", never as "job done".

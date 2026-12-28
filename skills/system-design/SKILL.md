@@ -71,6 +71,8 @@ Publish generated documents only when the project authorizes it.
 5. Resolve design findings and record their disposition.
    Apply the readiness checks from the design method.
    Resolve repository facts and delegated choices directly. Surface only decisions that require the source owner.
+   At the Standard and Deep levels, run `python3 skills/system-design/scripts/open_decisions.py <design-file>`.
+   Show the listed items to the source owner. A table that the script does not find means unknown, not that nothing is open.
 6. Hand the design and security requirements to the requested planning or test-design workflow.
 
 ## Completion and maintenance

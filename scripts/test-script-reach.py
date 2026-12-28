@@ -159,8 +159,10 @@ def literal(node):
 def command_name(call, name):
     # os.spawn* takes the mode first.
     position = 1 if name.startswith("os.spawn") else 0
-    command = call.args[position] if len(call.args) > position else next(
-        (k.value for k in call.keywords if k.arg in ("args", "cmd", "command", "program", "path", "file")), None)
+    keywords = {keyword.arg: keyword.value for keyword in call.keywords}
+    # "executable" replaces the first word, and os.exec* and os.spawn* start "path" or "file", not "args".
+    command = keywords.get("executable") or (call.args[position] if len(call.args) > position else next(
+        (keywords[k] for k in ("path", "file", "program", "args", "argv", "cmd", "command") if k in keywords), None))
     if isinstance(command, (ast.List, ast.Tuple)) and command.elts:
         command = command.elts[0]
     return first_word(literal(command) or "") or FROM_CALLER
@@ -661,6 +663,18 @@ class ScriptReachTests(unittest.TestCase):
                 before, after = self.fixture(name, source), self.fixture(name, source + call)
                 self.assertTrue(differences({name: before}, {name: after}))
                 self.assertTrue(differences({name: after}, {name: before}))
+
+    def test_changed_command_outside_the_watch_list(self):
+        for call in ('subprocess.run(["{}"])', 'subprocess.Popen(args="{} x")', 'subprocess.getoutput(cmd="{} x")',
+                     'subprocess.run(["a"], executable="/bin/{}")', 'os.system(command="{} x")', 'os.popen(cmd="{} x")',
+                     'os.execvp(args=["a"], file="{}")', 'os.spawnv(mode=0, args=["a"], path="/bin/{}")',
+                     'os.posix_spawn(argv=["a"], path="/bin/{}", env=e)', 'pty.spawn(argv=["{}"])', 'pty.spawn("{}")',
+                     'asyncio.create_subprocess_exec(program="{}")', 'asyncio.create_subprocess_shell(cmd="{} x")'):
+            with self.subTest(call=call):
+                before, after = (self.fixture("a.py", "import asyncio, os, pty, subprocess\n" + call.format(name))
+                                 for name in ("one", "two"))
+                self.assertEqual(["skills/a.py: new program two", "skills/a.py: gone program one"],
+                                 differences({"skills/a.py": before}, {"skills/a.py": after}))
 
     def test_byte_string_commands(self):
         for call in ('subprocess.run([b"{}"])', 'subprocess.run(b"/usr/bin/{} x", shell=True)', 'os.system(b"{} x")',

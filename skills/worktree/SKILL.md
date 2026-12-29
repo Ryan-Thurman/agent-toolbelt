@@ -1,6 +1,8 @@
 ---
 name: worktree
 description: Create, list, and remove isolated git worktrees for multi-agent shared repo directories. Use when several sessions need separate branches, or when a task wants an isolated checkout without disturbing the main tree.
+allowed-tools:
+  - Bash(git worktree list *)
 ---
 
 # worktree
@@ -23,6 +25,14 @@ task's work inside the worktree as normal.
 - **Use the harness instead** for parallel fan-out inside one `Workflow` run. Pass
   `isolation: 'worktree'` to those `agent()` calls. The harness creates and removes each worktree.
 - **Skip it** when you are the only agent in the directory and a normal branch is enough.
+
+## Current worktrees
+
+This is the output of `git worktree list` at the time the skill loaded, at most 20 lines. If you
+see a command and not its output, run it yourself. An empty list means that the current folder is
+not in a Git repository.
+
+!`git worktree list 2>/dev/null | head -n 20 || true`
 
 ## Claim, work, hand back
 

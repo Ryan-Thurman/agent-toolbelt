@@ -112,6 +112,7 @@ class SkillShapeTests(unittest.TestCase):
                 f'Bash(python3 "${{CLAUDE_SKILL_DIR}}/scripts/{script}" *)'
                 for script in ("tier-signals.py", "fingerprint.py")
             ],
+            "worktree": ["Bash(git worktree list *)"],
         })
 
     ENTRY = '  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/check.py" *)'
@@ -122,7 +123,8 @@ class SkillShapeTests(unittest.TestCase):
         return self.check()
 
     def test_allowed_script_entries_pass(self):
-        for entries in ([self.ENTRY], [self.ENTRY, self.ENTRY.replace("check.py", "other.py")]):
+        for entries in ([self.ENTRY], [self.ENTRY, self.ENTRY.replace("check.py", "other.py")],
+                        ["  - Bash(git worktree list *)"]):
             with self.subTest(entries=entries):
                 self.assert_passes(self.check_allowed("allowed-tools:", *entries))
 
@@ -134,6 +136,8 @@ class SkillShapeTests(unittest.TestCase):
             ["allowed-tools:", "  - Bash(*)"],
             ["allowed-tools:", "  - Bash(python3 *)"],
             ["allowed-tools:", "  - Read"],
+            ["allowed-tools:", "  - Bash(git worktree *)"],
+            ["allowed-tools:", "  - Bash(git *)"],
             ["allowed-tools:", self.ENTRY.replace("scripts/check.py", "scripts/../scripts/check.py")],
             ["allowed-tools:", self.ENTRY + " Bash"],
             ["allowed-tools:", self.ENTRY, "  - Bash"],

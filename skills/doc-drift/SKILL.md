@@ -32,8 +32,10 @@ Process one doc at a time so that the output of a large folder stays readable.
    The command can exit with a code other than 0 when it has findings. Use the file when it holds JSON.
    With no such command, a command that is not installed, or output that is not JSON, use no report.
    This is the normal case and not an error.
-   Then run `scripts/doc_claims.py --root <repo> <doc>...` from this skill folder.
-   With a report, run it by its full path from the repository root and add `--refs-report .atb-work/doc-drift/refs.json`.
+   Then run this command from the repository root:
+   `python3 "${CLAUDE_SKILL_DIR}/scripts/doc_claims.py" --root <repo> <doc>...`
+   If `${CLAUDE_SKILL_DIR}` is not replaced, use the folder that contains this SKILL.md.
+   With a report, add `--refs-report .atb-work/doc-drift/refs.json`.
    It lists the paths, commands, flags, and symbols that each doc names, and checks that each one exists.
    The default output lists only names that are missing or cannot be checked.
    If Python is not available, read the doc and use `git grep` for each name.

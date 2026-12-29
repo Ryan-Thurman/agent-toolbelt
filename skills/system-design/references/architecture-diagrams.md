@@ -113,7 +113,9 @@ Check current-state paths and relationships against source evidence.
 Check proposed views against the requirements, decision records, and design narrative.
 Render with an available project renderer and inspect layout, labels, syntax, and edge direction.
 
-When you draw an SVG by hand, run `python3 scripts/svg_check.py <file>` from this skill folder before you render it.
+When you draw an SVG by hand, run `python3 "${CLAUDE_SKILL_DIR}/scripts/svg_check.py" <file>` before you render it.
+`${CLAUDE_SKILL_DIR}` is the folder that contains the SKILL.md of this skill.
+Write its full path in the command and keep the quotes.
 The script also checks each inline `<svg>` element in an HTML or Markdown file.
 It reports clipped content, text that does not fit its node, overlapping nodes, connectors that pass through a node, diagonal or stacked connectors, crowded connector ends, the node and arrow budget, and the accessible SVG contract.
 The accessible SVG contract is `role="img"`, a `<title>` as the first child, a `<desc>`, unique ids, and `aria-labelledby` that names the title id and then the desc id.

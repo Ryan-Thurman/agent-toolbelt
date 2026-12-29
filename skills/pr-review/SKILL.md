@@ -1,6 +1,9 @@
 ---
 name: pr-review
 description: Review a PR, branch, or local diff with a tiered, multi-agent code-review process (light/standard/deep). Use before merge or when auditing changed code for bugs, security, performance, reliability, tests, maintainability, and standards compliance.
+allowed-tools:
+  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/tier-signals.py" *)
+  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/fingerprint.py" *)
 ---
 
 # pr-review
@@ -102,6 +105,17 @@ It includes a recheck of the dropped findings (`references/dropped-recheck.md`).
 Maximum-coverage review for large, risky, hot-path, or high-blast-radius changes. Follow
 `references/fan-out.md` with the changes in `references/deep-tier.md`. Deep also runs the
 dropped-findings recheck.
+
+## Bundled scripts
+
+Run each script from the target repository. If `${CLAUDE_SKILL_DIR}` is not replaced, use the folder that contains this SKILL.md.
+The review workflow of `review-on-open` allows a script only by its path from the repository root. If the folder is
+not replaced there, write `python3 .agents/skills/pr-review/scripts/<name>.py`, without quotes.
+
+- Tier signals: `python3 "${CLAUDE_SKILL_DIR}/scripts/tier-signals.py" "$range"`.
+  `references/auto-tier.md` defines `$range` and the input for a GitHub PR.
+- Finding fingerprint: `python3 "${CLAUDE_SKILL_DIR}/scripts/fingerprint.py" <facet> <path>`.
+  It reads the root issue from standard input (`references/rejection-memory.md`).
 
 ## On-demand references
 

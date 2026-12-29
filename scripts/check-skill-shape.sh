@@ -11,9 +11,9 @@ description_limit=45
 description_total_limit=13000
 description_total=0
 description_lengths=""
-# An allowed-tools entry is one script of the skill's own scripts/
-# folder, or the one command below. The name has no slash, so a path cannot leave that folder. The check
-# does not prove that a script is read-only. See skills/README.md.
+# An allowed-tools entry is one script of the skill's own scripts/ folder, or the
+# one command below. The script name has no slash, so a path cannot leave that
+# folder. The check does not prove that a script is read-only. See skills/README.md.
 allowed_tools_entry='^ *- Bash\(python3 "\$\{CLAUDE_SKILL_DIR\}/scripts/([A-Za-z0-9_-]+\.py)" \*\)$'
 # Exact text only: a wider git pattern also pre-approves commands that change things.
 allowed_command_entry='^ *- Bash\(git worktree list \*\)$'

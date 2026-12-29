@@ -11,10 +11,12 @@ description_limit=45
 description_total_limit=13000
 description_total=0
 description_lengths=""
-# The one form of an allowed-tools entry: one script of the skill's own scripts/
-# folder. The name has no slash, so a path cannot leave that folder. The check
-# does not prove that a script is read-only. See skills/README.md.
+# An allowed-tools entry is one script of the skill's own scripts/ folder, or the
+# one command below. The script name has no slash, so a path cannot leave that
+# folder. The check does not prove that a script is read-only. See skills/README.md.
 allowed_tools_entry='^ *- Bash\(python3 "\$\{CLAUDE_SKILL_DIR\}/scripts/([A-Za-z0-9_-]+\.py)" \*\)$'
+# Exact text only: a wider git pattern also pre-approves commands that change things.
+allowed_command_entry='^ *- Bash\(git worktree list \*\)$'
 # Routing check: a description should say what the skill is for and what it is
 # not for. It only warns, so existing skills can be fixed over time.
 # Set SKILL_SHAPE_STRICT_ROUTING=1 to make a warning fail the check.
@@ -116,8 +118,9 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
     fi
     while IFS= read -r line; do
       [ -n "$allowed_lines" ] || break
+      [[ "$line" =~ $allowed_command_entry ]] && continue
       if [[ ! "$line" =~ $allowed_tools_entry ]]; then
-        echo "! $skill_rel: allowed-tools takes only list entries of the form - Bash(python3 \"\${CLAUDE_SKILL_DIR}/scripts/<name>.py\" *), found: $line" >&2
+        echo "! $skill_rel: allowed-tools takes only list entries of the form - Bash(python3 \"\${CLAUDE_SKILL_DIR}/scripts/<name>.py\" *) or - Bash(git worktree list *), found: $line" >&2
         status=1
       elif [ ! -f "$skill_dir/scripts/${BASH_REMATCH[1]}" ]; then
         echo "! $skill_rel: allowed-tools names a missing script scripts/${BASH_REMATCH[1]}" >&2

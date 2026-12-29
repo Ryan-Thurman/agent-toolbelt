@@ -58,13 +58,17 @@ Use this checklist when creating or updating a skill:
   scalar such as `|` or `>`, even with a trailing comment. Do not continue the
   value on an indented line. `scripts/check-skill-shape.sh` fails on each.
 - `allowed-tools` is optional. It holds only list entries of the form
-  `Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/<name>.py" *)`, and `SKILL.md` writes the same command.
+  `Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/<name>.py" *)`, or the exact text
+  `Bash(git worktree list *)`, and `SKILL.md` writes the same command.
   Pre-approve only a script that changes nothing. Never pre-approve a script that runs a command
   from its caller or changes files. `scripts/check-skill-shape.sh` checks the form and that the file
   exists. The author and the reviewer check that the script is read-only.
-  `pr-review` declares `tier-signals.py` and `fingerprint.py`.
+  `pr-review` declares `tier-signals.py` and `fingerprint.py`. `worktree` declares
+  `git worktree list`.
   As of 2026-12-28, `doc-drift` and `system-design` have no entry, because the security scan
   (SkillSpector 2.14.0) reports the file reads of their scripts as not covered by one.
+- An injected command (`` !`command` ``) reads only and cannot fail: end it with `|| true`.
+  Claude Code runs it when the skill loads, and a failed or refused command stops the whole skill.
 - Quote a frontmatter value that contains `: ` or ` #`, or that starts with a YAML symbol, in
   skills and commands. The `name` must equal the folder, with at most 64 lower-case letters,
   digits, or hyphens. The same check fails on each.

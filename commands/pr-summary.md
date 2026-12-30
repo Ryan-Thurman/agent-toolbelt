@@ -30,6 +30,8 @@ Exactly one target, in one of these forms:
 - `https://github.com/<owner>/<repo>/pull/<n>`
 - `https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<id>` or `https://<org>.visualstudio.com/<project>/_git/<repo>/pullrequest/<id>`. A URL with no `<project>` part names a project with the same name as the repository.
 
+A number has only digits, no leading zero, and a value from 1 to 2147483647. This holds for `42`, for `#42`, and for the number in a URL. Check it before the first call, because `gh` takes a larger number as the name of a branch.
+
 Text after the number in a URL that starts with `/`, `?`, or `#` is ignored. The summary covers the whole pull request.
 
 For a number, take the host, owner or organization, project, and repository from `git remote get-url origin`. The host must be exactly `github.com`, `dev.azure.com`, `<org>.visualstudio.com`, or one of the Azure SSH hosts `ssh.dev.azure.com` and `vs-ssh.visualstudio.com`. An SSH path of Azure is `v3/<org>/<project>/<repo>`. A `DefaultCollection` part of a path is not the project.
@@ -79,7 +81,7 @@ The parts are: title, body, state, checks, reviews, open threads, general commen
 
 A part counts as read only when all of these are true:
 
-- Each call for it ended with exit status 0. The one exception is the "no checks" answer of `gh pr checks` below.
+- Each call for it ended with exit status 0.
 - Except for the "no checks" answer below, its output parses as the expected JSON structure, with the containers and fields needed for that part. Missing output, `null`, an error object, or an unexpected structure is not an empty collection. Reject GraphQL `errors` even with exit status 0. Only an explicit empty array at the expected collection path means zero items. Host-defined optional fields can be absent, as specified below.
 - The last page has no next page.
 - The count matches, where the host gives a count.
@@ -97,26 +99,44 @@ Use the argument handling above. Name the host in each call, so that `GH_HOST` c
 
 | Part | Read |
 |---|---|
-| title, body, state, general comments, review requests, assignees | `gh pr view <n> --repo github.com/<owner>/<repo> --json title,body,state,isDraft,author,url,changedFiles,comments,reviewRequests,assignees` |
+| title, body, state, general comments, review requests, assignees | `gh pr view <n> --repo github.com/<owner>/<repo> --json number,title,body,state,isDraft,author,url,changedFiles,comments,reviewRequests,assignees` |
 | reviews | `gh api --hostname github.com --paginate repos/<owner>/<repo>/pulls/<n>/reviews` |
 | changed files | `gh api --hostname github.com --paginate repos/<owner>/<repo>/pulls/<n>/files --jq 'map({filename,previous_filename,status,additions,deletions,changes,sha})'` |
-| checks | `gh pr checks <n> --repo github.com/<owner>/<repo> --json name,state,bucket,link,workflow,event` |
+| checks | the checks query below |
 | open threads | the two GraphQL queries of the thread reference, with `--hostname github.com` |
 
 - In the GraphQL queries, pass `owner` and `name` with `-f`, not `-F`. `-F` turns a name such as `2048` into a number.
 - Run the second query for each thread whose comments have `hasNextPage` true.
-- Expect a PR object from `pr view`, arrays from reviews/checks, and one metadata array per page from files. Threads require the queried GraphQL objects, `nodes` arrays, and boolean `pageInfo.hasNextPage` for threads and comments. Each file needs a string `filename` and `status`. Each review needs its state, and each check needs its name and state. An absent check bucket remains open. Nullable authors and optional links do not make a part unread.
+- Expect a PR object from `pr view`, an array from reviews, and one metadata array per page from files. The `number` of the PR object, and of the checks answer, must be the number of the target. If it is not, it is another pull request: use nothing from it. Threads require the queried GraphQL objects, `nodes` arrays, and boolean `pageInfo.hasNextPage` for threads and comments. Each file needs a string `filename` and `status`. Each review needs its state, and each check needs its name. A check with no state is open. Nullable authors and optional links do not make a part unread.
 - The files query projects each page before it reaches the reader. The allowlist excludes `patch` and unknown fields, because these can contain code. Keep the call's exit status and every page array. Do not use a shell pipe or read a raw response to repair a failed projection.
 - The number of files must equal `changedFiles`. If it does not, the list was cut. Do not use `gh pr view --json files`: it stops at 100 files with no sign.
-- `gh pr checks` exit status 1 with the text "no checks reported on the" means that the checks were read and the host reports none. Each other failure means that the checks were not read. Do not use `statusCheckRollup`: it also holds older runs of a check.
+- Do not use `gh pr checks`: it can drop a restarted check that still waits, and it takes two checks with one label for the same one.
 - A list of review requests or assignees with exactly 100 entries counts as cut.
-- Link of a thread: `<pull request url>#discussion_r<databaseId of its first comment>`. Link of a review: its `html_url`. Link of a check: its `link`.
+- Link of a thread: `<pull request url>#discussion_r<databaseId of its first comment>`. Link of a review: its `html_url`. Link of a check: its `detailsUrl` or `targetUrl`.
+
+The checks query, with the names and the number of the target:
+
+```bash
+gh api graphql --hostname github.com --paginate -f owner=<owner> -f name=<repo> -F n=<n> -f query='
+  query($owner:String!,$name:String!,$n:Int!,$endCursor:String){repository(owner:$owner,name:$name){
+    pullRequest(number:$n){number commits(last:1){nodes{commit{oid statusCheckRollup{
+      contexts(first:100,after:$endCursor){totalCount pageInfo{hasNextPage endCursor} nodes{__typename
+        ... on CheckRun{databaseId name status conclusion detailsUrl
+          checkSuite{databaseId app{databaseId} workflowRun{event workflow{databaseId name}}}}
+        ... on StatusContext{context state targetUrl}}}}}}}}}}'
+```
+
+- A `statusCheckRollup` that is null, for a commit with an `oid`, means that the host reports no checks. A missing commit or field means that the checks were not read.
+- The pages must name one `oid`, and together they must hold `totalCount` checks. If not, the checks were not read.
+- The answer already holds only the newest attempt of each run. Keep each check in it, also two with the same name.
+- Leave out a check run only when a newer run replaced it: another check run has the same `app`, workflow `databaseId`, `event`, and `name`, and a higher `checkSuite.databaseId`. When one of these is absent, keep both.
+- Do not compare times: a check that still waits can have none.
 
 ### Azure Repos
 
 Pass `--organization https://dev.azure.com/<org>` (or `https://<org>.visualstudio.com`) to each call. Every Azure data call must pass `--output json`, including calls inherited from the thread reference. Replace inherited output aliases or formats, and do not use a query that removes fields needed for the summary. This overrides the user's configured output format. Use the argument handling above for organization URLs and all route parameters.
 
-- Title, body (`description`), state (`status`, `isDraft`), author (`createdBy`), and reviewers with their votes: `az repos pr show --id <id> --output json`. The answer must name the same decoded project and repository as the URL or `origin`, without regard to case. If it does not, it is another pull request: use nothing from it. Require an object with `pullRequestId`, `title`, `status`, boolean `isDraft`, `repository.id`, `repository.name`, `repository.project.id`, `repository.project.name`, and a `reviewers` array with numeric votes. A null or omitted `description` means no description. A null or absent author means the account is not available. Use this full object for the route identifiers instead of the reference's reduced `pr show` query.
+- Title, body (`description`), state (`status`, `isDraft`), author (`createdBy`), and reviewers with their votes: `az repos pr show --id <id> --output json`. The answer must name the same decoded project and repository as the URL or `origin`, without regard to case. If it does not, it is another pull request: use nothing from it. Require an object with the `pullRequestId` of the target, `title`, `status`, boolean `isDraft`, `repository.id`, `repository.name`, `repository.project.id`, `repository.project.name`, and a `reviewers` array with numeric votes. A null or omitted `description` means no description. A null or absent author means the account is not available. Use this full object for the route identifiers instead of the reference's reduced `pr show` query.
 - Threads and general comments: `az devops invoke --area git --resource pullRequestThreads --output json`, with the route parameters from the thread reference. Require an object with a `value` array, each thread's `id`, and a `comments` array with comment types and text for nondeleted comments. An absent thread status means open with "no status". Deleted comments can lack text. A missing comments array does not mean a system-only thread.
 - Checks: `az repos pr policy list --id <id> --top 100 --skip <k> --output json`, until an explicit empty array. Require an array of policy objects with identifiers, configuration names, and status words. These are the branch policies.
 - Changed files: `az devops invoke --area git --resource pullRequestIterations --output json`, then `az devops invoke --area git --resource pullRequestIterationChanges --output json` for the newest iteration with the query parameter `$top=2000`. Both calls need project, repository, and pull request route identifiers. The changes call also needs the iteration identifier. Iterations require a `value` array with numeric `id` fields. An empty iteration list cannot establish an empty changed-file list. Validate each changes page as described below.
@@ -149,7 +169,8 @@ Use host fields only. A comment that says "fixed" or "resolved" does not change 
 | Azure thread | `fixed`, `closed`, `wontFix`, `byDesign`, a deleted thread, a thread with only system comments | all others, also `pending`, `unknown`, and no status |
 | GitHub review | a `CHANGES_REQUESTED` with a later `APPROVED` of the same `user.login`, and each other review state | each other `CHANGES_REQUESTED`. A later `COMMENTED` does not close it. A review with no user is never closed by another one |
 | Azure vote | above -5 | -5 and -10 |
-| GitHub check | bucket `pass` or `skipping` | all other buckets |
+| GitHub check run | `status` is `COMPLETED` and `conclusion` is `SUCCESS`, `NEUTRAL`, or `SKIPPED` | all others, also with no conclusion |
+| GitHub commit status | `state` is `SUCCESS` | all others |
 | Azure policy | `approved` or `notApplicable` | all other statuses |
 
 Show an open Azure thread, check, or policy with the state word of the host. These thread rules replace the filters of the thread reference, because that reference selects threads to answer and a summary needs all open threads.

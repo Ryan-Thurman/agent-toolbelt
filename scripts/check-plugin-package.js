@@ -437,12 +437,12 @@ for (const [id, hasLicenseText] of Object.entries(copiedSkills)) {
 }
 
 // llms.txt tells an agent which pages matter, so no link in it can be dead. Closed rule: a line is blank,
-// the "# " title on line 1, a "## " heading, a "> " summary, or "- [name](link): text". Names and text hold
-// no brackets and no address. A link is a blob/main address of a file or a tree/main address of a folder.
-// Each part of its path is the exact name, in the same case, and does not start with a dot. An anchor is
-// allowed and not checked.
+// the "# " title on line 1, a "## " heading, a "> " summary, or "- [name](link): text". Names and text are
+// letters, digits, spaces, and , . : ; ' ( ) - without "www.", so no address that GitHub turns into a link
+// fits. A link is a blob/main address of a file or a tree/main address of a folder. Each part of its path is
+// the exact name, in the same case, and does not start with a dot. An anchor is allowed and not checked.
 // Every other form fails.
-const llmsText = "(?:(?!://)[^\\[\\]<>])+";
+const llmsText = "(?:(?![Ww]{3}\\.)[A-Za-z0-9 ,.:;'()-])+";
 const llmsPlainLine = new RegExp(`^(?:## |> )${llmsText}$`);
 const llmsLinkLine = new RegExp(`^- \\[${llmsText}\\]\\(https://github\\.com/Ryan-Thurman/agent-toolbelt/`
   + `(blob|tree)/main/([A-Za-z0-9._/-]+)(?:#[A-Za-z0-9_-]+)?\\): ${llmsText}$`);

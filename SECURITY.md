@@ -9,7 +9,7 @@ Before you report a fault, make sure that it is in the latest release or on `mai
 
 Do not put the details of a fault in a public issue, pull request, or discussion.
 
-1. Open the [Security tab](https://github.com/Ryan-Thurman/agent-toolbelt/security) of this repository.
+1. Open the [security page](https://github.com/Ryan-Thurman/agent-toolbelt/security) of this repository.
 2. Select "Report a vulnerability". Only you and the maintainers can read the report.
 
 If you do not see that button, private reporting is not on for this repository.
@@ -20,11 +20,11 @@ There is no reward and no fixed reply time.
 
 ## What to include
 
-- The release or commit, and the host that you use
+- The release or commit, and the agent that you use (Claude Code, Codex, or Cursor)
 - The file or skill that has the fault
 - The steps to show it, and what an attacker can get
 
 ## Scope
 
-In scope are the skills, the scripts, and the installer of this repository.
+In scope is what this repository ships: the skills, commands, workflows, hooks, templates, scripts, and the installer.
 An outside tool that a skill calls is not in scope. Report its faults to its own owners.

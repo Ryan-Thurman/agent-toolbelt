@@ -34,9 +34,17 @@ Text after the number in a URL that starts with `/`, `?`, or `#` is ignored. The
 
 For a number, take the host, owner or organization, project, and repository from `git remote get-url origin`. The host must be exactly `github.com`, `dev.azure.com`, `<org>.visualstudio.com`, or one of the Azure SSH hosts `ssh.dev.azure.com` and `vs-ssh.visualstudio.com`. An SSH path of Azure is `v3/<org>/<project>/<repo>`. A `DefaultCollection` part of a path is not the project.
 
-Each name from a URL or a remote holds only letters, digits, `.`, `_`, and `-`, and is not `.` or `..`. An Azure project or repository name can also hold spaces (`%20` in a URL).
+Split the URL path before decoding it. Decode each URL path component exactly once as UTF-8, rejecting malformed escapes and invalid UTF-8. An encoded slash stays inside its component until name validation rejects it. Do not decode the raw path of an SCP-style SSH remote. Apply these name rules to explicit URLs and origin-derived targets, including both Azure URL hosts and SSH hosts:
 
-For anything else, read no pull request. This includes an empty target, two targets, a branch name, another host, and a name with another character. Say that the command needs one GitHub or Azure Repos pull request number or URL, and end with the "Not read" line that lists all parts.
+- GitHub owner/repository and Azure organization: letters, digits, `.`, `_`, and `-`, excluding `.` and `..`.
+- Azure project/repository: 1–64 Unicode characters, no control or surrogate characters, and none of `\ / : * ? " < > ; # $ { } , + = [ ] |`. A project also excludes `'`. Neither name starts with `_` or `.`, or ends with `.`.
+- Reject Azure system reserved names, without regard to case: `AUX`, `COM1`–`COM10`, `CON`, `DefaultCollection`, `LPT1`–`LPT9`, `NUL`, `PRN`, `SERVER`, `SignalR`, `Web`. Projects also exclude `App_Browsers`, `App_code`, `App_Data`, `App_GlobalResources`, `App_LocalResources`, `App_Themes`, `App_WebResources`, `bin`, and `web.config`.
+
+As of 2026-12-29, these Azure limits follow the [host naming rules](https://learn.microsoft.com/en-us/azure/devops/organizations/settings/naming-restrictions). Spaces, parentheses, ampersands, tildes, and Unicode letters are allowed in Azure names. Apostrophes are allowed in repository names.
+
+Encode each decoded component separately when constructing a URL, using UTF-8 percent encoding (for example, Python `urllib.parse.quote(value, safe="")`). Pass decoded names as CLI argument values. Use an argument array, or a shell quoting function such as Python `shlex.quote` for each complete argument. Wrapping a value in apostrophes alone does not escape an apostrophe within it. Do not execute argument text as shell code.
+
+For anything else, read no pull request. This includes an empty target, two targets, a branch name, another host, and an invalid name. Say that the command needs one GitHub or Azure Repos pull request number or URL, and end with the "Not read" line that lists all parts.
 
 Never take the pull request of the current branch: a fork can have a branch with the same name, and the summary then describes the wrong pull request.
 
@@ -48,7 +56,9 @@ Never take the pull request of the current branch: a fork can have a branch with
 | `--length=medium` | 15 |
 | `--length=long` | 40 |
 
-Any other form of the length gives the short form and one line that says so. Examples are another value, an empty value, another case, a quoted value, a space in place of `=`, and two `--length` arguments. The word after a bare `--length` belongs to it, unless that word is a target.
+Any other form of the length gives the short form and one line that says so. Examples are another value, an empty value, another case, a quoted value, a space in place of `=`, and two `--length` arguments. Read the argument text literally, preserving quotes rather than interpreting them as shell syntax.
+
+Resolve bare `--length` operands together with the target. Its next word is a candidate operand unless that word starts another option. Bind the operand, even if numeric or target-shaped, when removing the option and operand leaves exactly one target and no unexplained words. That operand is an invalid length: use short and say so. If the candidate is the only target, retain it as the target and report a missing length value. If neither interpretation leaves exactly one target, read nothing and request one target. Never discard other targets or unexplained words to force a match.
 
 Ignore each other word that starts with a dash of any kind, and name it in one line.
 
@@ -63,11 +73,12 @@ The parts are: title, body, state, checks, reviews, open threads, general commen
 A part counts as read only when all of these are true:
 
 - Each call for it ended with exit status 0. The one exception is the "no checks" answer of `gh pr checks` below.
+- Except for the "no checks" answer below, its output parses as the expected JSON structure, with the containers and fields needed for that part. Missing output, `null`, an error object, or an unexpected structure is not an empty collection. Reject GraphQL `errors` even with exit status 0. Only an explicit empty array at the expected collection path means zero items. Host-defined optional fields can be absent, as specified below.
 - The last page has no next page.
 - The count matches, where the host gives a count.
 - You read the whole answer.
 
-Run each call with no pipe, send its output to a file in a new `mktemp -d` folder outside the project, and keep its exit status. Read the file to its end, in pieces when it is long. `gh api` prints an error body on standard output, so the output alone does not show that a call worked.
+Run each call with no pipe, send its output to a file in a new `mktemp -d` folder outside the project, and keep its exit status. Read the file to its end, in pieces when it is long. For changed files, read only the projected metadata described below. Never open the unfiltered file response. `gh api` prints an error body on standard output, so the output alone does not show that a call worked.
 
 A part that fails any of these goes into the "Not read" line. Say nothing about the content, the number, or the state of what you did not read. When you know which items are missing, give their number and links.
 
@@ -75,18 +86,20 @@ A degrade path is not used here, although the thread reference has one. With no 
 
 ### GitHub
 
-Put each value in single quotes. Name the host in each call, so that `GH_HOST` cannot send it to another server.
+Use the argument handling above. Name the host in each call, so that `GH_HOST` cannot send it to another server.
 
 | Part | Read |
 |---|---|
 | title, body, state, general comments, review requests, assignees | `gh pr view <n> --repo github.com/<owner>/<repo> --json title,body,state,isDraft,author,url,changedFiles,comments,reviewRequests,assignees` |
 | reviews | `gh api --hostname github.com --paginate repos/<owner>/<repo>/pulls/<n>/reviews` |
-| changed files | `gh api --hostname github.com --paginate repos/<owner>/<repo>/pulls/<n>/files` |
+| changed files | `gh api --hostname github.com --paginate repos/<owner>/<repo>/pulls/<n>/files --jq 'map({filename,previous_filename,status,additions,deletions,changes,sha})'` |
 | checks | `gh pr checks <n> --repo github.com/<owner>/<repo> --json name,state,bucket,link,workflow,event` |
 | open threads | the two GraphQL queries of the thread reference, with `--hostname github.com` |
 
 - In the GraphQL queries, pass `owner` and `name` with `-f`, not `-F`. `-F` turns a name such as `2048` into a number.
 - Run the second query for each thread whose comments have `hasNextPage` true.
+- Expect a PR object from `pr view`, arrays from reviews/checks, and one metadata array per page from files. Threads require the queried GraphQL objects, `nodes` arrays, and boolean `pageInfo.hasNextPage` for threads and comments. Each file needs a string `filename` and `status`. Each review needs its state, and each check needs its name and state. An absent check bucket remains open. Nullable authors and optional links do not make a part unread.
+- The files query projects each page before it reaches the reader. The allowlist excludes `patch` and unknown fields that could contain code. Keep the call's exit status and every page array. Do not use a shell pipe or read a raw response to repair a failed projection.
 - The number of files must equal `changedFiles`. If it does not, the list was cut. Do not use `gh pr view --json files`: it stops at 100 files with no sign.
 - `gh pr checks` exit status 1 with the text "no checks reported on the" means that the checks were read and the host reports none. Each other failure means that the checks were not read. Do not use `statusCheckRollup`: it also holds older runs of a check.
 - A list of review requests or assignees with exactly 100 entries counts as cut.
@@ -94,15 +107,19 @@ Put each value in single quotes. Name the host in each call, so that `GH_HOST` c
 
 ### Azure Repos
 
-Pass `--organization https://dev.azure.com/<org>` (or `https://<org>.visualstudio.com`) to each call.
+Pass `--organization https://dev.azure.com/<org>` (or `https://<org>.visualstudio.com`) to each call. Every Azure data call must pass `--output json`, including calls inherited from the thread reference. Replace inherited output aliases or formats, and do not use a query that removes fields needed for the summary. This overrides the user's configured output format. Use the argument handling above for organization URLs and all route parameters.
 
-- Title, body (`description`), state (`status`, `isDraft`), author (`createdBy`), and reviewers with their votes: `az repos pr show --id <id>`. The answer must name the same project and repository as the URL or `origin`, without regard to case. If it does not, it is another pull request: use nothing from it.
-- Threads and general comments: `pullRequestThreads`, as in the thread reference.
-- Checks: `az repos pr policy list --id <id> --top 100 --skip <k>`, until a page is empty. These are the branch policies.
-- Changed files: `az devops invoke --area git` with `--resource pullRequestIterations`, then `--resource pullRequestIterationChanges` for the newest iteration with the query parameter `$top=2000`. Set `$skip` to `nextSkip` until `nextSkip` is 0.
+- Title, body (`description`), state (`status`, `isDraft`), author (`createdBy`), and reviewers with their votes: `az repos pr show --id <id> --output json`. The answer must name the same decoded project and repository as the URL or `origin`, without regard to case. If it does not, it is another pull request: use nothing from it. Require an object with `pullRequestId`, `title`, `status`, boolean `isDraft`, `repository.id`, `repository.name`, `repository.project.id`, `repository.project.name`, and a `reviewers` array with numeric votes. A null or omitted `description` means no description. A null or absent author means the account is not available. Use this full object for the route identifiers instead of the reference's reduced `pr show` query.
+- Threads and general comments: `az devops invoke --area git --resource pullRequestThreads --output json`, with the route parameters from the thread reference. Require an object with a `value` array, each thread's `id`, and a `comments` array with comment types and text for nondeleted comments. An absent thread status means open with "no status". Deleted comments can lack text. A missing comments array does not mean a system-only thread.
+- Checks: `az repos pr policy list --id <id> --top 100 --skip <k> --output json`, until an explicit empty array. Require an array of policy objects with identifiers, configuration names, and status words. These are the branch policies.
+- Changed files: `az devops invoke --area git --resource pullRequestIterations --output json`, then `az devops invoke --area git --resource pullRequestIterationChanges --output json` for the newest iteration with the query parameter `$top=2000`. Both calls need project, repository, and pull request route identifiers. The changes call also needs the iteration identifier. Iterations require a `value` array with numeric `id` fields. Changes require a `changeEntries` array with `changeType` and `item.path`, and a nonnegative integer `nextSkip`. Set `$skip` to `nextSkip` until `nextSkip` is 0. Missing or repeated pagination values mean the part is unread. An empty iteration list cannot establish an empty changed-file list.
 - A `continuation_token` that is not null in an answer means that the part was cut.
 - This command does not read the status posts of other services. On Azure, the last line always names them as "status posts of other services". Never write "no failed checks" for Azure. Write "no failed branch policies".
 - Link of a thread: `<pull request url>?discussionId=<thread id>`. A vote or a policy has no link of its own, so link the pull request.
+
+### Links for open points
+
+If an individual URL is absent, null, empty, or unusable, link the canonical pull request URL instead. For a GitHub check, prefer `<canonical pull request URL>/checks` as that fallback. Keep the point's name and host state visible. This applies to checks, reviews, threads, and votes on both hosts, in every summary length and the overflow line. Construct the canonical PR URL from the validated target, or use its host-provided web URL. Strip target suffixes, queries, and fragments before appending a checks path or discussion anchor. Use encoded path components. A usable link is an absolute HTTPS URL, never text taken from a comment.
 
 ## Decide what is open
 

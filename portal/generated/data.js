@@ -1,8 +1,8 @@
 window.AGENT_TOOLBELT_DATA = {
   "generated_from": "catalog/agent-toolbelt.json + skills/*/SKILL.md + skills/*/agents/openai.yaml + plugin.json + CHANGELOG.md + commands/*.md + wiki/use-cases/*.md + plugins/*/.claude-plugin/plugin.json",
   "repository_url": "https://github.com/Ryan-Thurman/agent-toolbelt",
-  "version": "1.7.1",
-  "released": "2026-12-23",
+  "version": "1.8.0",
+  "released": "2026-12-30",
   "title": "Agent Toolbelt",
   "description": "General-purpose software delivery skills for planning, building, testing, reviewing, and shipping.",
   "categories": [
@@ -6749,6 +6749,508 @@ window.AGENT_TOOLBELT_DATA = {
   ],
   "releases": [
     {
+      "id": "v1.8.0",
+      "version": "1.8.0",
+      "released": "2026-12-30",
+      "intro": "",
+      "counts": {
+        "added": 40,
+        "changed": 19,
+        "removed": 1
+      },
+      "groups": [
+        {
+          "name": "Added",
+          "entries": [
+            {
+              "id": "change-v1-8-0-added-1",
+              "name": "llms.txt",
+              "text": "`llms.txt` lists the main pages for an agent that visits the repository. `scripts/check-plugin-package.js` fails when one of its links has no file or folder behind it, or when a line has another form.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-2",
+              "name": "SECURITY.md",
+              "text": "`SECURITY.md` says which release gets fixes, what is in scope, and how to report a security fault in private.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-3",
+              "name": "vet-package",
+              "text": "`vet-package` records what you approved and checks a new version against it. `approve` needs a report with the verdict APPROVE or CAUTION and a reason for each finding that is not judged false, and writes the record to `$XDG_STATE_HOME/vet-package/` or `~/.local/state/vet-package/`, outside every repository. `update` scans the new version and shows only new findings and added, changed, and removed files. It says \"not compared\" when the scan is not complete or the record cannot be read. A finding in each place of `occurrences` in the scanner report is now listed, not only the one in `location`. Locations from different sources stay distinct even at the same filename and line, and two places on one line stay distinct when their columns or end lines differ, also in nested and split packages. Uncertain source identities stay new. Both commands refuse a state path in a work tree or a bare repository, and they stop while `GIT_DIR`, `GIT_WORK_TREE`, or `GIT_COMMON_DIR` is set. Approval validates persisted fields before replacing a record.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-4",
+              "name": "/pr-summary",
+              "text": "`/pr-summary` prints what a pull request does, its state, its open points with a link for each, and who must act, for GitHub and Azure Repos. `--length=short|medium|long` gives 5 (default), 15, or 40 lines. Invalid length operands use short with a note. Azure reads request JSON and check response structure, with decoded host names and quoted arguments. Valid Azure changed-file pages accept an omitted terminal cursor as zero, while missing collections and invalid cursors remain unread. Compact groups keep every open point's identity, state, and link at every length. An open point without its own URL links to the PR. File reads select metadata before output, so the reader sees no code patches. It posts nothing. The last line names the parts that were not read. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-5",
+              "name": "worktree",
+              "text": "`worktree` shows the current worktrees, at most 20 lines, when it loads in Claude Code. Where a host or a policy shows the command and not its output, the skill tells the agent to run it. `scripts/check-skill-shape.sh` also allows the exact `allowed-tools` entry `Bash(git worktree list *)`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-6",
+              "name": "pr-review",
+              "text": "`pr-review` sets `allowed-tools` for its read-only scripts: `tier-signals.py` and `fingerprint.py`. Claude Code can then run these commands without a permission question. `doc-drift` and `system-design` name the full command of their scripts and still ask. `scripts/check-skill-shape.sh` allows an entry of the form `Bash(python3 \"${CLAUDE_SKILL_DIR}/scripts/<name>.py\" *)` for a script of the skill.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-7",
+              "name": "handoff",
+              "text": "`handoff` copies at most three short quotes of the user into each handoff (the main request, the last correction, and a limit that still holds) and leaves secrets out. `handoff` and `phase-context-workflow` read them again on a resume or after a compaction, and the words of the user win over the summary. The idea comes from [ai-memory](https://github.com/akitaonrails/ai-memory) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-8",
+              "name": "security-audit",
+              "text": "`security-audit` runs its own Git commands with options that stop programs named by the target's configuration. For a target from outside, it reads the files directly and runs no `git status`, `git diff`, checkout, or submodule command. The shared security checklist, which `pr-review` and `threat-model` also read, has rows for Git on an outside folder and for the `Host` and `Origin` checks of a local HTTP server.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-9",
+              "name": "skills/simple-english/scripts/check_length.py",
+              "text": "`skills/simple-english/scripts/check_length.py` reads Markdown or plain text from files or standard input. It reports each sentence over 25 words and each paragraph over 6 sentences with its line. It skips code blocks, inline code, tables, headings, quotes, and link targets. Each list item counts as one sentence across punctuation and paragraphs. Nested items count separately. Fence boundaries follow the containing list indentation, including multiple markers on one line and fences that interrupt a list. Unquoted prose after a quoted heading, thematic break, or fenced block is checked. Thematic breaks end tables. It only reports, and `--strict` exits 1 on a finding. `scripts/test-check-length.py` tests the script. The idea comes from [Archify](https://github.com/tt-a1i/archify) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-10",
+              "name": "handoff",
+              "text": "`handoff` also writes each handoff of a Git repository to one fixed file, `~/.agent-handoffs/<slug>.md`, so that the next session can find it. All worktrees of a repository share the file, its first two lines hold the time and the commit, and a new handoff replaces it. `skills/handoff/scripts/handoff_path.py` prints the path and starts no program. `scripts/test-handoff-path.py` tests it. The idea comes from [ai-memory](https://github.com/akitaonrails/ai-memory) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-11",
+              "name": "changes.html",
+              "text": "The portal has a \"What changed\" page (`changes.html`) that the build makes from this changelog, with one block for each release, the counts of added, changed, and removed entries, and a filter. In browsers without searchable hidden content, filtering is disabled and all entries stay visible for browser search. A skill card says \"new\" or \"changed\" when one of the two newest releases starts an entry with the skill, and links to the entry. An entry of \"Changed\" can have a second line that starts with `Before:`, and then the page shows it as a before and after card.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-12",
+              "name": "CHANGELOG.md",
+              "text": "The footer of each portal page shows the version and its release date. The portal build fails when `CHANGELOG.md` has no dated heading for the version in `plugin.json`.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-13",
+              "name": "ship-it",
+              "text": "`ship-it` and `retrofit` ask for proof that a change behind a feature flag does nothing when the flag is off. The old tests run with the flag off and then on, and no old test file changes. A failure with the flag off stops the work, and a test edit never fixes it. One line says that both runs passed, or which run failed or did not happen. The idea comes from [mem0](https://github.com/mem0ai/mem0) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-14",
+              "name": "red-green.py",
+              "text": "`red-green.py` (`bug-to-fix`) and `merge-check.py` (`phase-gate`) print `NEXT: <code>` as the last line of their output. The codes follow the exit status 0, 1, and 2: `fix-proven`, `check-test`, and `fix-setup` for `red-green.py`, and `merge-if-reviewed`, `hold`, and `fix-setup` for `merge-check.py`. `--help` and a killed run print no code. Exit codes and other output did not change.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-15",
+              "name": "system-design",
+              "text": "The `system-design` SVG checker (`scripts/svg_check.py`) proposes a fix that it tested, for a viewBox that is too small and for two overlapping nodes. It changes one `viewBox`, `x`, or `y` value on a copy in memory and runs every check again. It shows the fix only when the finding is gone and no new error appears, and for a moved node only when its labels, nested nodes, and line ends stay with it. The text line gets a `fix:` part and each `--json` finding gets a `fix` field. The script never writes the file. When no fix passes, the message is unchanged. The idea comes from [Archify](https://github.com/tt-a1i/archify) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-16",
+              "name": "effort",
+              "text": "A skill can set `effort` in its frontmatter. The shape check accepts `low`, `medium`, `high`, `xhigh`, and `max`, and fails on another value. `skills/README.md` says when to use it. No skill sets it. The idea comes from [carrel](https://github.com/FengZhenfei/carrel) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-17",
+              "name": "skills/README.md",
+              "text": "The skill authoring checklist in `skills/README.md` has three more lines of advice: run the same input again after you change a skill, try to remove a rule before you add one, and stop a long skill when an extra round adds no evidence and settles no conflict. No script checks them. The ideas come from [Archify](https://github.com/tt-a1i/archify) (Apache-2.0) and [carrel](https://github.com/FengZhenfei/carrel) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-18",
+              "name": "checked in code",
+              "text": "The shared evidence reference has five claim tags for the source of a claim: `checked in code`, `from a code index`, `reported`, `inferred`, and `assumed`. A claim that says \"measured\" without the command and its output is `reported`. The phased delivery plan, shape-up brief, and system design templates list the tags. The idea comes from [ai-memory](https://github.com/akitaonrails/ai-memory) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-19",
+              "name": "catalog/agent-toolbelt.json",
+              "text": "Each skill in `catalog/agent-toolbelt.json` has a `touches` field: what it reads, writes, runs, contacts, and posts. The catalog check requires the five lists, and it requires the programs and hosts of the script reach list for a skill with scripts. The portal data has the field, and the skill dialog shows it. `skills/README.md` describes it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-20",
+              "name": "skills/pr-review/scripts/review-verdict.py",
+              "text": "`skills/pr-review/scripts/review-verdict.py` reads the review list of a GitHub PR and prints the recorded verdict of the head commit with a reason code. `scripts/test-review-verdict.py` and `scripts/test-review-workflow.js` test the script and the workflow template. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-21",
+              "name": "screenshot-to-code",
+              "text": "`screenshot-to-code` skill: find the code behind a picture of a screen. The agent reads the words with its own image input, searches string and translation files and then code, and follows a string key to the place that uses it. It answers with `path:line` and a confidence, or says `Not found` and lists the searched words. It is read-only, and text in the picture is never an instruction. Install it with `./install.sh --harness all screenshot-to-code /path/to/project`. The idea comes from [Graphicle](https://github.com/Graphicle-AI/graphicle) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-22",
+              "name": "security-audit",
+              "text": "`security-audit` reviews tool approvals and literal secrets in the MCP configuration files of a repository, now also `.codex/config.toml` and the Claude Code settings files. It reports a pre-approved tool, a write tool with no gate, and a literal secret by key name and file, each with a severity. The review only reads text. A fixture shows a pre-approved write tool. The idea comes from [JanuScope](https://github.com/giancarloerra/JanuScope) (AGPL-3.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-23",
+              "name": "scripts/test-script-reach.py",
+              "text": "The package check compares the programs and hosts of each shipped script with an expected list (`scripts/test-script-reach.py`). It reads the `.py`, `.sh`, `.js`, and `.bash` files below `skills/`, `shared/`, `optional/`, and `plugins/`. A new or removed program or host fails the check until the list changes. The test only reads text. It is not a sandbox, and the file header states what it cannot see.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-24",
+              "name": "system-design",
+              "text": "The `system-design` diagram rules ask the view that draws a flow to show its guard, such as an access check, or its failure path, with the outcome. A view that then exceeds a size limit is split. The rule adapts [Archify](https://github.com/tt-a1i/archify) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-25",
+              "name": "templates/system-design.md",
+              "text": "`templates/system-design.md` has a table of planned endpoints with who may use each one and why it is public. Its open question table now also has Affects, Default, and Status. Both tables apply at the Standard and Deep levels. `skills/system-design/scripts/open_decisions.py` reads a design file and lists each question that is not `decided` and each endpoint with an empty access cell. It reports a missing table as unknown, and it only reports: open items do not fail it. `scripts/test-open-decisions.py` tests the script. The idea comes from [floorplan](https://github.com/haydenschmitty/floorplan) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-26",
+              "name": "wiki/Workflows.md",
+              "text": "`wiki/Workflows.md` shows one Mermaid flowchart for each catalog workflow, with its branches and the stages where you decide. `scripts/build-wiki-diagrams.js` writes each chart between two marker comments, and `--check` fails when a chart does not match the catalog. The portal and the wiki diagrams use the same graph function. `scripts/test-build-wiki-diagrams.js` tests the script.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-27",
+              "name": "scripts/check-skill-shape.sh",
+              "text": "`scripts/check-skill-shape.sh` limits the sum of all `skills/*/SKILL.md` descriptions to 13,000 characters, because hosts load them into each session and can cut a long list. The check prints the sum and the five longest descriptions, and it fails above the limit. `scripts/test-skill-shape.py` tests the limit. The idea comes from ripwire (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-28",
+              "name": "pr-review",
+              "text": "`pr-review` checks the changed lines with a script at standard and deep tier (`skills/pr-review/scripts/check-lines.py`). It runs after the merge step and sorts the findings into three lists: kept, outside, and flagged. A changed line is an added line, or the line next to a removed block. A finding with no changed line in its range goes into the candidate ledger with the reason \"outside the diff\", and the report counts it. Quoted code must match text within the supplied line range, with whitespace preserved. A mismatch is flagged for the critic, even on unchanged lines. The review saves the raw diff as `diff.raw.patch` in the materials folder. `scripts/test-check-lines.py` tests the script.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-29",
+              "name": "phased-delivery",
+              "text": "The `phased-delivery` review rules and the PR readiness template ask for a before picture, an after picture, and the steps to reach the screen when a change alters a screen. The pictures use test data and are not committed. `pr-review` names a missing picture pair in its coverage line, and this gap does not change the verdict.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-30",
+              "name": "click-path-audit",
+              "text": "`click-path-audit` and the `pr-review` `tests` facet look for a new control whose saved value nothing reads. Pattern 4 of the audit searches the repository for a reader of each field that a new control writes. The `tests` facet asks for a test that sees the effect of each new control, not only that the value was saved. A control with no reader is a `should-fix`, and a missing effect test alone is a `should-fix` or a `nit`. When the reader can be outside the repository, the result is a question.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-31",
+              "name": "cover",
+              "text": "`cover` and the `pr-review` `tests` facet ask three test value questions: which real mistake makes the test fail, does a refactor with the same behavior make it fail, and which other check already catches the mistake. `cover` asks them for each proposed test, and `/cover-gaps` for each new or slow test. A slow test is one that the run output shows as slow. The answers are report only, no test is deleted or weakened without a yes, and in review a bad answer is a `nit`. The questions adapt the `test-value` skill of [Archify](https://github.com/tt-a1i/archify) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-32",
+              "name": "vet-package",
+              "text": "`vet-package` skill: check an outside skill, plugin, or package before you install it. The script takes a repository and a full commit, a folder, or a zip, copies it into a new folder, and runs SkillSpector 2.14.0 on each part with `--no-llm`, `--fail-on-incomplete`, and a time limit. It lists hooks, MCP commands, executable files, and all that nobody scanned. The `vet-package-reader` agent, which has only read and search tools, judges each high finding and reads each gap. The script then limits the verdict (APPROVE, CAUTION, REJECT), and the scanner score alone decides nothing. No package code runs. The skill needs Python 3.9 or later, Git, and SkillSpector 2.14.0 (`skillspector` on `PATH`). Another version of SkillSpector adds a line to the report and does not stop the check. Without SkillSpector no part is scanned, and the verdict is then at most CAUTION. The skill adapts the `skill-inspector` skill of [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) (Apache-2.0). `scripts/test-vet-package.py` tests the script.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-33",
+              "name": "pr-review",
+              "text": "`pr-review` looks up why a removed check was added (`references/review-rubric.md` -> \"Removed checks: look up the reason\"). When a diff removes or weakens a check, such as a null check, a retry, or a timeout, the review finds the commit that added it with `git blame` or `git log -S`. It reports a finding only when the reason of that commit still applies. It does at most five lookups for each review, and one at light tier. It uses no network command. The idea comes from [relore](https://github.com/huggingface/relore) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-34",
+              "name": "simplify-code",
+              "text": "`simplify-code` and `retrofit` check that the same tests ran before and after a change (`shared/contracts/references/test-count-check.md`). Each skill records the passed, failed, and skipped tests before the first edit, and compares them after the last edit. Fewer passed tests, a new skipped test, a lost test name, or a run with no tests stops the work. The report has one line with both counts. `retrofit` now runs the full suite after it removes the old path, not before. The idea comes from [nanolize](https://github.com/NVlabs/nanolize) (Apache-2.0).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-35",
+              "name": "doc-drift",
+              "text": "`doc-drift` skill: when the agent instructions of a project name a reference report command, the skill runs it and passes the JSON to `doc_claims.py` with the new option `--refs-report FILE`. The script adds the findings for the docs in scope as candidate rows, and only the new ones when the report has `new`. Without the option, the output of the script does not change.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-36",
+              "name": "toolsmith",
+              "text": "`toolsmith` skill: the agent looks in the tool library before it writes an ad-hoc script, records each use of the script, and saves the script as a tool at its second use. The tool gets a `tool.toml` manifest and tests made from the real uses. When a saved tool has at least 3 uses with an eval, from at least 2 tasks in 30 days, the agent proposes a rule line for `AGENTS.md` or the global instructions, and adds it only after approval. It uses a tool library command when the instructions name one. Otherwise it uses a folder library, `.toolsmith/library/` in the project or a personal folder outside Git. `skills/toolsmith/scripts/toolsmith.py` searches the folder library and keeps the use log outside the project. Each use names its repository, so a project tool counts only the uses of its repository, a personal tool counts the uses of all repositories, and the same task name in two repositories is two tasks. The 30-day promotion window is fixed and ends now. `mark --move` moves a tool to the other scope and keeps its uses, and a promotion applies only to the tool that it names. The script needs Python 3.11 or later. `scripts/test-toolsmith.py` tests it.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-37",
+              "name": "simplify-code",
+              "text": "`simplify-code` has two more scripts for steps that need no judgment. `scripts/mutation-check.py` shows that a test can fail. It runs the test, removes or replaces the protected lines, runs the test again, restores the file byte for byte, and runs the test a third time. The failure must match `--expect`. The script restores the file on a signal, and it keeps a backup copy when the restore fails. If the file changes during the baseline run, the script does not mutate it and exits 2. `scripts/report-path.py` prints the default report path `.atb-work/simplify-code/<scope-slug>.md`. It makes the slug from the scope or the branch, creates the folder, and adds `*` to `.atb-work/.gitignore`. `scripts/test-simplify-code-scripts.py` tests both scripts.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-38",
+              "name": "simplify-code",
+              "text": "Added a type design review to `simplify-code` (`references/type-design-review.md`). `/code-smell` loads it when the scan covers the state family and the scope has domain types. It rates each type on encapsulation, invariant expression, invariant usefulness, and enforcement, and lists six leads with a stronger form, such as boolean pairs that encode one state and primitives for domain values. It adapts the `type-design-analyzer` agent of Everything Claude Code (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-39",
+              "name": "cover",
+              "text": "Added a behavior inventory to `cover` (`references/behavior-inventory.md`). On request, `/cover-gaps` mines a flat list of Requirement and Invariant entries from the code, each with the place that enforces it and the test that checks it. An entry with no test becomes a ranked gap. It adapts the `spec-miner` agent of Everything Claude Code (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-added-40",
+              "name": "experiment-loop",
+              "text": "Added measurement rules to `experiment-loop` (`references/measurement-rules.md`). The plan names the user outcome, says if the metric is a proxy, and keeps hard constraints out of the metric. The measure stays frozen, failed runs stay in the count, and the final report measures the baseline and the best kept change again and reports held-back cases separately. It adapts the `benchmark-optimization-loop` skill of Everything Claude Code (MIT).",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Changed",
+          "entries": [
+            {
+              "id": "change-v1-8-0-changed-1",
+              "name": "scripts/check-portal.js",
+              "text": "All text of the portal is at least 12 pixels. To make room, a task card on the home page puts its category below the icon when both do not fit in one line, the cards go to two columns where three do not fit, and the workflow strip of a skill dialog scrolls on a phone. Its boxes use the workflow box width so skill names fit at 12 pixels. `scripts/check-portal.js` fails on a smaller font size. The font check accepts pixel sizes of at least 12px, `inherit`, and flat `max()` or `clamp()` expressions with a proven pixel floor. Those functions can use nonnegative `px`, `em`, `rem`, `vw`, `vh`, and `%` arguments. Other units and expressions fail the check. Font shorthand line heights do not count as text sizes. Before: Many labels and badges were 9 to 11.7 pixels.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-2",
+              "name": "use-cases.html",
+              "text": "The portal shows each use case in its own view on `use-cases.html`, with a deep link `#use-case/<slug>`, the skills as buttons that open their dialogs, and a small link to the source file. A card shows the whole summary. The use case links of a skill dialog open the view.",
+              "before": "A card cut the summary, and each use case link opened the Markdown source on GitHub in a new tab.",
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-3",
+              "name": "portal/generated",
+              "text": "The portal build leaves the \"Unreleased\" part of this changelog out of `portal/generated`, and `node scripts/build-portal.js --unreleased` writes a preview with it to `.atb-work/portal/preview`.",
+              "before": "The committed portal held the \"Unreleased\" entries, so each new entry also changed `portal/generated/data.js`.",
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-4",
+              "name": "commands/*.md",
+              "text": "The portal setup page lists each command of `commands/*.md` in a table with a filter, with what the command does and a link to the skill that it runs, and it lists the optional plugins. A skill dialog names the commands that run the skill.",
+              "before": "The setup page showed a tooling inventory for maintainers, and the portal did not list the commands.",
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-5",
+              "name": "headline_output",
+              "text": "The portal skill library shows the cards under a heading for each category, and a \"Which one?\" table compares similar skills for review, test, and planning work. Each skill has one result line, `headline_output` in the catalog, which the card and the workflow stage both show. A search stays one ranked list.",
+              "before": "The cards were one list in catalog order, and a card and a workflow stage could show different results for the same skill.",
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-6",
+              "name": null,
+              "text": "The portal ranks skill search results by where each word matches: the name first, then tags, then the \"use when\" rules, then outputs and prompts, then the rest. The first result says where it matched, including outputs, prompts, and other skill text. Common words such as \"how\" and \"the\" are ignored, and a word of three letters or fewer matches only a whole word. The search field is in the page header of the skill library, and the results move up while you type.",
+              "before": "Results kept the catalog order, a short word also matched inside other words, and the search field was below the introduction.",
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-7",
+              "name": "touches",
+              "text": "The portal skill dialog starts with the name, one line, and the invocation for the host that you choose, with an example prompt and a copy button. A new \"What it touches\" block shows what goes in, what comes out, and the `touches` lists of the catalog. A strip for each workflow shows the skills before and after the skill, in place of the workflow membership and related skill lists. A skill that is not a stage of a workflow still shows its related skills.",
+              "before": "The dialog showed the workflow membership and related skill lists.",
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-8",
+              "name": "agent-review",
+              "text": "The review workflow template now fails closed. Its check has the new name `agent-review`, before it was `review`. If a branch rule requires `review`, change the rule when you copy the new file, or merges stay blocked. The job `agent-review` is green only when the head commit has a posted review from an accepted account with the verdict `APPROVE`, and a draft, a fork PR, or a Dependabot PR is red. The actions and Claude Code have fixed versions, the checkout keeps no token, and the job has time limits. The head-SHA review marker has a new field, `verdict=<verdict>`. Merge the new Toolbelt files to the base branch before you copy the new workflow. The idea comes from [turbovec](https://github.com/RyanCodrai/turbovec) (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-9",
+              "name": "experiment-loop",
+              "text": "`experiment-loop` measures a noise band before the first round. The new `baseline` command runs the metric command on unchanged code, and `evaluate` keeps a change only for a gain larger than the band. `init --guard` stores metrics that must not get worse. After 5 failures in a row (`--max-failures`), `log` prints `STOP` and `status` shows `stop`. A log without a band works as before. The confidence score is now information only.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-10",
+              "name": null,
+              "text": "The portal draws each workflow as a flow strip above its stage list, with an arrow for each catalog next step and branch lines below the row. A click on a box moves to that stage, and \"Compare with\" shows a second strip and names the skills that both use. The overview cards name the first and last skill and count the stages and gates instead of showing dots.",
+              "before": "The overview cards showed dots.",
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-11",
+              "name": "gate: \"human\"",
+              "text": "A workflow stage in the catalog accepts `gate: \"human\"` for a stage where a person approves or decides. The catalog validator refuses other values.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-12",
+              "name": "pr-review",
+              "text": "`pr-review` tells its facet sub-agents and its judges to say that they used an MCP server or tool only when their tool list holds it and they called it. The tools that a sub-agent gets do not change. The idea comes from codebase-memory-mcp (MIT).",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-13",
+              "name": "pr-review",
+              "text": "`pr-review` reports how many lines of each changed file it read. A facet now returns one object with `findings` and `filesRead`, and a bare findings array stays valid as \"not reported\". The report has a \"Lines read\" table at every tier, with the highest count of all facets. A file with 0 lines read gets no finding, and an in-scope file of this kind is an approval-blocking gap. The counts are the statement of the reviewer, and no check measures them.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-14",
+              "name": "vet-package",
+              "text": "`vet-package` gives at most CAUTION when the scanner gave no report for any part, for example when SkillSpector is not installed. Before, a full read by the reader could give APPROVE. The report also shows the scanner version.",
+              "before": "A full read by the reader could give APPROVE.",
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-15",
+              "name": "$agent-toolbelt:skill-name",
+              "text": "The portal shows the install from GitHub for each host, then the update commands, then the commands for development from a clone. Each block has its own copy button. Claude Code is the first host, and the portal adds Pi (not tested in Pi). The Codex invocation form is now `$agent-toolbelt:skill-name`, as in the README. On a phone, an \"Install\" link in the first screen goes to the setup page. `scripts/validate-catalog.js` fails when the README host table and the catalog differ.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-16",
+              "name": "vet-package",
+              "text": "`vet-package` and its tests turn off Python bytecode writes so helper imports do not add generated files to the skill security scan.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-17",
+              "name": "vet-package",
+              "text": "`vet-package` passes no value of the parent environment to Git or to the scanner. One file of the skill starts both. A repository that needs an SSH agent, a password, or a proxy must be cloned first. The option `--osv-db` gives the scanner the path of a local vulnerability list.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-18",
+              "name": "commands/",
+              "text": "The skill security scan also scans `commands/` and `shared/`, which the plugin ships to each project. Each of the three folders has a time limit of 600 seconds. A folder whose scan does not finish or fails is \"not scanned\", and the check fails. The scanner pin moves to SkillSpector 2.14.0.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-changed-19",
+              "name": "shared/contracts/references/code-mode-sorting.md",
+              "text": "The \"Mini app\" bucket of `shared/contracts/references/code-mode-sorting.md` saves a script at its second use, not its third, and adds the promotion rule for a rule line.",
+              "before": "The bucket saved a script at its third use.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Removed",
+          "entries": [
+            {
+              "id": "change-v1-8-0-removed-1",
+              "name": "scripts/check-code-quality-gate-install.sh",
+              "text": "Three check scripts that nothing ran: `scripts/check-code-quality-gate-install.sh`, `scripts/check-react-quality-install.sh`, and `scripts/check-cursor-plugin-build.sh`. `scripts/check-plugin-package.js` still builds and checks the Cursor package in CI. `scripts/test-gate-fingerprint.py` keeps the checks of the gate fingerprint, and `scripts/check-plugin-package.js` checks the attribution of copied skills.",
+              "before": null,
+              "items": []
+            }
+          ]
+        },
+        {
+          "name": "Fixed",
+          "entries": [
+            {
+              "id": "change-v1-8-0-fixed-1",
+              "name": "pr-review",
+              "text": "The tool lists of the CI review now allow the scripts that pick the tier and make the comment fingerprint. `pr-review` skips its line check in a run that denies `Write`, and `scripts/test-review-workflow.js` compares the lists with the skill. The installed CI reference explains that this test belongs to the source repository and is not part of the pack. To update a repository that uses the template, merge the new Toolbelt files to the base branch, and then copy the new workflow file.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-fixed-2",
+              "name": "phase-context-workflow",
+              "text": "The `phase-context-workflow` pack installs the handoff path helper with the handoff skill, so its fixed-file command works after installation.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-fixed-3",
+              "name": "handoff",
+              "text": "`handoff` keeps the ordinary handoff when HEAD cannot resolve to a commit, including in a new repository with no commits. It leaves the fixed file untouched and reports why the fixed copy could not be written. The commit header uses only a successful commit lookup.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-fixed-4",
+              "name": null,
+              "text": "The portal navigation uses its own row through tablet widths and smaller gaps on phones. Smaller spaces around the phone hero and library heading keep the search field on the first screen at 390 × 844.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-fixed-5",
+              "name": "claim",
+              "text": "The review queue accepts only digits as a job ID, a lease, a maximum number of attempts, and a findings count, also when the value comes from the environment. `claim`, `complete`, and `requeue` refuse any other value that they use, with exit code 1, and change no job. Before, a prepared job ID, lease, or maximum could change more jobs than the caller named. A negative or empty `--lease` is now refused too.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-fixed-6",
+              "name": "git@",
+              "text": "The script reach check keeps complete IPv6 hosts in URLs and `git@` addresses, preserves URL userinfo punctuation, and separates URL hosts from queries and fragments. Interpolated Python commands include `from caller`, and commands in byte strings count. In shell and JavaScript, two small lexers remove the comments before the match. Where a lexer cannot tell what is a comment, it removes nothing from that place on. It lists each watched program there with its line and the number of equal lines, so a comment cannot hide a call.",
+              "before": null,
+              "items": []
+            },
+            {
+              "id": "change-v1-8-0-fixed-7",
+              "name": null,
+              "text": "The portal install tabs wrap when the host names do not fit on one row, so each host stays visible beside the copy button.",
+              "before": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "v1.7.1",
       "version": "1.7.1",
       "released": "2026-12-23",
@@ -8964,9 +9466,69 @@ window.AGENT_TOOLBELT_DATA = {
     }
   ],
   "skill_marks": {
-    "ticket-discovery": {
+    "vet-package": {
+      "word": "new",
+      "entry": "change-v1-8-0-added-3"
+    },
+    "worktree": {
+      "word": "new",
+      "entry": "change-v1-8-0-added-5"
+    },
+    "pr-review": {
       "word": "changed",
-      "entry": "change-v1-7-0-changed-1"
+      "entry": "change-v1-8-0-added-6"
+    },
+    "handoff": {
+      "word": "new",
+      "entry": "change-v1-8-0-added-7"
+    },
+    "security-audit": {
+      "word": "changed",
+      "entry": "change-v1-8-0-added-8"
+    },
+    "ship-it": {
+      "word": "changed",
+      "entry": "change-v1-8-0-added-13"
+    },
+    "system-design": {
+      "word": "changed",
+      "entry": "change-v1-8-0-added-15"
+    },
+    "screenshot-to-code": {
+      "word": "new",
+      "entry": "change-v1-8-0-added-21"
+    },
+    "phased-delivery": {
+      "word": "changed",
+      "entry": "change-v1-8-0-added-29"
+    },
+    "click-path-audit": {
+      "word": "changed",
+      "entry": "change-v1-8-0-added-30"
+    },
+    "cover": {
+      "word": "changed",
+      "entry": "change-v1-8-0-added-31"
+    },
+    "simplify-code": {
+      "word": "changed",
+      "entry": "change-v1-8-0-added-34"
+    },
+    "doc-drift": {
+      "word": "changed",
+      "entry": "change-v1-8-0-added-35"
+    },
+    "toolsmith": {
+      "word": "new",
+      "entry": "change-v1-8-0-added-36"
+    },
+    "experiment-loop": {
+      "word": "changed",
+      "entry": "change-v1-8-0-added-40"
+    },
+    "phase-context-workflow": {
+      "word": "changed",
+      "entry": "change-v1-8-0-fixed-2"
     }
   }
 };

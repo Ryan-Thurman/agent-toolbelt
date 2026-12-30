@@ -4,6 +4,7 @@
 
 ### Added
 
+- `llms.txt` lists the main pages for an agent that visits the repository. `scripts/check-plugin-package.js` fails when one of its links has no file or folder behind it, or when a line has another form.
 - `SECURITY.md` says which release gets fixes, what is in scope, and how to report a security fault in private.
 - `vet-package` records what you approved and checks a new version against it. `approve` needs a report with the verdict APPROVE or CAUTION and a reason for each finding that is not judged false, and writes the record to `$XDG_STATE_HOME/vet-package/` or `~/.local/state/vet-package/`, outside every repository. `update` scans the new version and shows only new findings and added, changed, and removed files. It says "not compared" when the scan is not complete or the record cannot be read. A finding in each place of `occurrences` in the scanner report is now listed, not only the one in `location`.
   Locations from different sources stay distinct even at the same filename and line, and two places on one line stay distinct when their columns or end lines differ, also in nested and split packages. Uncertain source identities stay new.

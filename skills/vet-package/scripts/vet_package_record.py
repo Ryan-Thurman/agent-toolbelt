@@ -217,7 +217,7 @@ def incomplete_causes(scan):
     elif any(part["status"] != "scanned" for part in scan["parts"]):
         causes.append("a part was not scanned in full")
     if scan["not_scanned"]:
-        causes.append(f"{len(scan['not_scanned'])} not-scanned rows")
+        causes.append(f"not-scanned rows: {len(scan['not_scanned'])}")
     return causes
 
 

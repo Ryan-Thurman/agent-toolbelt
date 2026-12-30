@@ -186,6 +186,7 @@ def coverage_gaps(report, part_files):
 
 
 PROVENANCE = ("source_url", "source_identity", "source_digest", "transitive_depth")
+POSITION = ("start_line", "end_line", "start_column", "end_column")
 
 
 def digest(text):
@@ -223,6 +224,11 @@ def place_path(issue, place, part):
     return path, False, valid and has_text(file) and (has_text(url) or has_text(identity))
 
 
+def position(place):
+    """All that the scanner says about the position, as text: 1, 1.0 and true stay different."""
+    return json.dumps([place.get(name) for name in POSITION])
+
+
 def places_of(issue, part):
     """Return (place, usable) for each place of an issue. A place that cannot be read has no identity."""
     location = issue.get("location") if isinstance(issue.get("location"), dict) else {}
@@ -234,7 +240,7 @@ def places_of(issue, part):
     line = location.get("start_line")
     covered = known and type(line) is int and line > 0 and any(
         usable and place_path(issue, place, part)[2] and place_path(issue, place, part)[0] == path
-        and type(place.get("start_line")) is int and place["start_line"] == line
+        and position(place) == position(location)
         for place, usable in places)
     if not places or location and not covered:
         places.append((location, True))

@@ -549,7 +549,7 @@ hooks:
         self.assertIn("Matched findings in changed files: 1.", text)
 
     def test_what_makes_a_finding_new(self):
-        long = "p" * 130
+        long, place = "p" * 130, {"file": "guard.py", "start_line": 1}
         plain = self.issue("moved", line=1)
         cases = {
             "moved": ([plain], [self.issue("moved", line=41)], 0),
@@ -573,6 +573,11 @@ hooks:
             "a second equal issue": ([plain], [plain, plain], 1),
             "a second place": ([plain], [{**plain, "occurrences": [
                 {"file": "guard.py", "start_line": 1}, {"file": "guard.py", "start_line": 9}]}], 1),
+            "a second place on the line": (
+                [self.issue(location={**place, "start_column": 0, "end_column": 5},
+                            occurrences=[{**place, "start_column": 0, "end_column": 5}])],
+                [self.issue(location={**place, "start_column": 9, "end_column": 14},
+                            occurrences=[{**place, "start_column": 0, "end_column": 5}])], 1),
             "place not in occurrences": ([plain], [{**plain, "occurrences": [
                 {"file": "guard.py", "start_line": 9}]}], 1),
             "empty occurrences": ([plain], [{**plain, "occurrences": []}], 0),
@@ -832,6 +837,17 @@ hooks:
             ({**external, "source_digest": "a"}, {**external, "source_digest": "b"}, {}, 2),
             ({**local, "transitive_depth": 1}, {**local, "transitive_depth": 1}, {}, 2),
         ]
+        # Two places on one line are one place only when the whole position is equal.
+        full = {"end_line": 1, "start_column": 0, "end_column": 5}
+        for source in (local, external):
+            cases += [({**source, **full}, {**source, **full}, {}, 1),
+                      ({**source, "end_line": None}, source, {}, 1)]
+            for name in full:
+                partly = {k: v for k, v in full.items() if k != name}
+                for other in ({**full, name: 7}, partly, {**full, name: None}, {**full, name: str(full[name])},
+                              {**full, name: float(full[name])}):
+                    cases += [({**source, **full}, {**source, **other}, {}, 2),
+                              ({**source, **other}, {**source, **full}, {}, 2)]
         for base, split in ((".", False), ("skills/example", False), ("skills/example", True)):
             for index, (occurrence, location, inherited, count) in enumerate(cases):
                 with self.subTest(base=base, split=split, case=index):
@@ -984,7 +1000,8 @@ hooks:
         text = f'[core]\nworktree = "{project}"\n'
         for name in (".gitconfig", "git/config", "included"):
             (home / name).write_text(text)
-        (home / "include").write_text(f'[include]\npath = "{home / 'included'}"\n')
+        included = home / "included"
+        (home / "include").write_text(f'[include]\npath = "{included}"\n')
         base = {k: v for k, v in self.env.items() if not k.startswith("GIT_CONFIG")}
         for config in ({"HOME": str(home)}, {"XDG_CONFIG_HOME": str(home)}, {"GIT_CONFIG_GLOBAL": str(home / "include")},
                        {"GIT_CONFIG_SYSTEM": str(home / "included")}, {"GIT_CONFIG_PARAMETERS": f"'core.worktree'='{project}'"},

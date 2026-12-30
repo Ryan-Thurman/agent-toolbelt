@@ -6579,6 +6579,11 @@ window.AGENT_TOOLBELT_DATA = {
       "skill": "pr-review-reply"
     },
     {
+      "name": "pr-summary",
+      "description": "Summarize a long pull request and its threads in 5, 15, or 40 lines, with a link for each open point. Read-only, posts nothing",
+      "skill": "pr-review-reply"
+    },
+    {
       "name": "product-discovery",
       "description": "Frame a product opportunity with evidence, risks, assumptions, experiments, and success thresholds before shape-up.",
       "skill": "product-discovery"

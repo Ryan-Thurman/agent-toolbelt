@@ -2926,7 +2926,8 @@
       "headline_output": "A verdict of APPROVE, CAUTION, or REJECT before you install",
       "expected_outputs": [
         "A report with hooks, MCP commands, executable files, and a not-scanned list",
-        "A verdict with reasons and the files to look at"
+        "A verdict with reasons and the files to look at",
+        "For a new version of an approved package, the new findings and the added, changed and removed files"
       ],
       "touches": {
         "reads": [
@@ -2934,7 +2935,8 @@
           "scan.json and the package copy"
         ],
         "writes": [
-          ".atb-work/vet-package/<slug>/ (scan.json, review.json, report.md, scanner output)",
+          ".atb-work/vet-package/<slug>/ (scan.json, review.json, report.md, verdict.json, reasons.json, update.md, scanner output)",
+          "$XDG_STATE_HOME/vet-package/ or ~/.local/state/vet-package/ (approval record, only after your yes)",
           ".atb-work/.gitignore (a * line)",
           "a temporary folder with the package copy, deleted after the answer unless you keep it",
           "SkillSpector install (only if you agree)"

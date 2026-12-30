@@ -1,5 +1,7 @@
 """Shared limits and text helpers for package vetting."""
 
+import hashlib
+import json
 import os
 import re
 import unicodedata
@@ -78,6 +80,22 @@ def walk_files(root):
         dirs.sort()
         for name in sorted(files):
             yield Path(folder, name).relative_to(root).as_posix()
+
+
+def package_files(root):
+    """Return {relative path: [sha256, executable]} for each file of the package copy."""
+    files = {}
+    for rel in walk_files(root):
+        digest, path = hashlib.sha256(), Path(root, rel)
+        with open(path, "rb") as handle:
+            for block in iter(lambda: handle.read(1 << 16), b""):
+                digest.update(block)
+        files[rel] = [digest.hexdigest(), bool(path.stat().st_mode & 0o111)]
+    return files
+
+
+def folder_hash(files):
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode("ascii")).hexdigest()
 
 
 def under(path, base):

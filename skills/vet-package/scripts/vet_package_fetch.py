@@ -140,10 +140,10 @@ def check_git_source(source):
     raise InputError("a repository must be an https address, an ssh address, or a local folder")
 
 
-def git(git_dir, *args):
+def git(git_dir, *args, settings=None):
     command = ["-c", f"core.hooksPath={os.devnull}", f"--git-dir={git_dir}", *args]
     try:
-        with start("git", command, git_dir.parent, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        with start("git", command, git_dir.parent, settings, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                    stderr=subprocess.PIPE) as process:
             try:
                 stdout, stderr = process.communicate(timeout=600)

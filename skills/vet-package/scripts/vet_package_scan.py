@@ -205,15 +205,37 @@ def fingerprint(issue):
     return digest(finding)[:16] if has_text(finding) else None
 
 
-def places_of(issue):
+def place_path(issue, place, part):
+    """Return (effective path, in package, known identity) using the same provenance for every caller."""
+    file = place.get("file")
+    provenance = [place.get(k) if place.get(k) is not None else issue.get(k) for k in PROVENANCE]
+    valid = all(value is None or (type(value) is int and value >= 0 if name == "transitive_depth"
+                                 else has_text(value)) for name, value in zip(PROVENANCE, provenance))
+    downloaded = any(value is not None for value in provenance[:3]) or provenance[3] not in (None, 0)
+    local = valid and has_text(file) and file in part["files"] and not downloaded
+    if local:
+        return join(part["base"], file), True, True
+    url, identity, source_digest, depth = provenance
+    path = ["external", part["name"], url, identity, file]
+    # Keep existing URL identities, but never collapse sources with different extra provenance.
+    if source_digest is not None or depth is not None:
+        path += [source_digest, depth]
+    return path, False, valid and has_text(file) and (has_text(url) or has_text(identity))
+
+
+def places_of(issue, part):
     """Return (place, usable) for each place of an issue. A place that cannot be read has no identity."""
     location = issue.get("location") if isinstance(issue.get("location"), dict) else {}
     occurrences = issue.get("occurrences")
     if occurrences is not None and not isinstance(occurrences, list):
         return [(location, False)]
     places = [(o, True) if isinstance(o, dict) else (location, False) for o in occurrences or []]
-    covered = any(usable and (place.get("file"), place.get("start_line")) ==
-                  (location.get("file"), location.get("start_line")) for place, usable in places)
+    path, _, known = place_path(issue, location, part)
+    line = location.get("start_line")
+    covered = known and type(line) is int and line > 0 and any(
+        usable and place_path(issue, place, part)[2] and place_path(issue, place, part)[0] == path
+        and type(place.get("start_line")) is int and place["start_line"] == line
+        for place, usable in places)
     if not places or location and not covered:
         places.append((location, True))
     return places
@@ -226,17 +248,12 @@ def findings_of(report, part):
         if not isinstance(issue, dict):
             continue
         category, pattern, match = issue.get("category"), issue.get("pattern"), fingerprint(issue)
-        for place, usable in places_of(issue):
+        for place, usable in places_of(issue, part):
             file = place.get("file")
-            # The scanner gives a downloaded file its relative name, so it can look like a package file.
-            downloaded = any(place.get(k) or issue.get(k) for k in PROVENANCE)
-            local = file in part["files"] and not downloaded
-            path = join(part["base"], file) if local else [
-                "external", part["name"], *(place.get(k) or issue.get(k)
-                                            for k in ("source_url", "source_identity")), file]
+            path, local, known = place_path(issue, place, part)
             key = None
             # A place without a file name has no path that could be equal to an approved one.
-            if usable and match and has_text(file) and has_text(category) and has_text(pattern):
+            if usable and known and match and has_text(category) and has_text(pattern):
                 # The raw values, not the shown ones: those are cut, so two findings could become equal.
                 key = digest(json.dumps([path, category, pattern, match]))
             found.append({

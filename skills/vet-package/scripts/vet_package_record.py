@@ -11,6 +11,7 @@ from collections import Counter
 from pathlib import Path
 
 from vet_package_common import InputError, SCHEMA, clean, code, folder_hash
+from vet_package_fetch import git
 
 RECORD_SCHEMA = 1
 VERDICT_SCHEMA = 1
@@ -20,17 +21,38 @@ NO_RECORD = "No approval record for this source. Nothing was compared."
 
 
 def state_folder():
-    """The folder of the records. It is outside every Git work tree."""
+    """The folder of the records. It is outside Git work trees and metadata directories."""
     state = os.environ.get("XDG_STATE_HOME")
     try:
         base = Path(state).expanduser() if state else Path.home() / ".local" / "state"
         folder = (base / "vet-package").resolve()
     except (OSError, RuntimeError) as exc:
         raise InputError(f"cannot find the state folder: {exc}") from exc
-    for parent in (folder, *folder.parents):
-        if os.path.lexists(parent / ".git"):
-            raise InputError(f"the state folder {folder} is inside the Git work tree {parent}. "
+    def exclude(root):
+        if folder == root or root in folder.parents:
+            raise InputError(f"the state folder {folder} is inside the Git work tree or repository {root}. "
                              "Set XDG_STATE_HOME to a folder outside Git.")
+
+    try:
+        for parent in (folder, *folder.parents):
+            metadata = (parent / "HEAD").is_file() and (
+                ((parent / "objects").is_dir() and (parent / "refs").is_dir())
+                or (parent / "commondir").is_file())
+            if os.path.lexists(parent / ".git") or metadata:
+                exclude(parent)
+        for name in ("GIT_WORK_TREE", "GIT_DIR", "GIT_COMMON_DIR"):
+            if os.environ.get(name):
+                exclude(Path(os.environ[name]).resolve())
+        if os.environ.get("GIT_DIR"):
+            git_dir = Path(os.environ["GIT_DIR"]).resolve()
+            settings = {name: os.environ[name] for name in ("GIT_WORK_TREE", "GIT_COMMON_DIR")
+                        if os.environ.get(name)}
+            # Let Git parse core.worktree and includes instead of maintaining a second config parser.
+            if git(git_dir, "rev-parse", "--is-bare-repository", settings=settings).strip() == b"false":
+                root = git(git_dir, "rev-parse", "--show-toplevel", settings=settings)
+                exclude(Path(os.fsdecode(root[:-1])).resolve())
+    except (OSError, RuntimeError) as exc:
+        raise InputError(f"cannot check the state folder: {exc}") from exc
     return folder
 
 
@@ -78,10 +100,13 @@ def is_files(value):
 
 def checked_scan(path):
     data, scan = read_object(path, "scan.json")
-    source, findings = scan.get("source"), scan.get("findings")
+    source, findings, scanner = scan.get("source"), scan.get("findings"), scan.get("scanner")
     if not (has_schema(scan, SCHEMA) and is_files(scan.get("files")) and is_text(scan.get("folder_hash"))
-            and isinstance(source, dict) and "key" in source
-            and isinstance(findings, list) and all(isinstance(f, dict) and "key" in f for f in findings)):
+            and isinstance(source, dict) and is_text_or_none(source.get("key")) and "key" in source
+            and "commit" in source and is_text_or_none(source["commit"])
+            and isinstance(scanner, dict) and "version" in scanner and is_text_or_none(scanner["version"])
+            and isinstance(findings, list) and all(is_finding(f) and is_reason(f.get("id")) for f in findings)
+            and len({f["id"] for f in findings}) == len(findings)):
         raise InputError("scan.json has not the data that a record needs. Run scan again.")
     if scan["folder_hash"] != folder_hash(scan["files"]):
         raise InputError("the folder hash of scan.json does not fit its files. Run scan again.")
@@ -97,7 +122,7 @@ def checked_verdict(scan_path, scan_bytes):
     _, verdict = read_object(path, "verdict.json")
     judgments = verdict.get("judgments")
     if not (has_schema(verdict, VERDICT_SCHEMA) and isinstance(judgments, dict)
-            and all(isinstance(j, dict) for j in judgments.values())):
+            and all(isinstance(j, dict) and is_text_or_none(j.get("judgment")) for j in judgments.values())):
         raise InputError("verdict.json has another format. Run report first.")
     if verdict.get("scan_sha256") != hashlib.sha256(scan_bytes).hexdigest():
         raise InputError("verdict.json is not for this scan.json. Run report first.")
@@ -140,6 +165,9 @@ def approve(scan_path, reasons_path):
         "files": scan["files"],
         "findings": entries,
     }
+    problem = record_problem(record, source["key"])
+    if problem:
+        raise InputError(problem)
     path = record_path(folder, source["key"])
     old, problem = load(path, source["key"])
     write(path, record)
@@ -176,10 +204,16 @@ def write(path, record):
 # ---- Update -------------------------------------------------------------------
 
 
-def is_entry(entry):
+def is_finding(entry):
     return (isinstance(entry, dict) and "line" in entry
-            and all(name in entry and is_text_or_none(entry[name]) for name in ("key", "fingerprint", "judgment"))
-            and all(is_text(entry.get(name)) for name in ("file", "severity", "category", "pattern", "reason")))
+            and (entry["line"] is None or type(entry["line"]) is int and entry["line"] >= 0)
+            and all(name in entry and is_text_or_none(entry[name]) for name in ("key", "fingerprint"))
+            and all(is_text(entry.get(name)) for name in ("file", "severity", "category", "pattern")))
+
+
+def is_entry(entry):
+    return (is_finding(entry) and "judgment" in entry and is_text_or_none(entry["judgment"])
+            and is_text(entry.get("reason")))
 
 
 def load(path, key):
@@ -190,21 +224,27 @@ def load(path, key):
         return None, None
     except (OSError, ValueError, RecursionError) as exc:
         return None, f"the record cannot be read: {exc}"
+    problem = record_problem(record, key)
+    return (None, problem) if problem else (record, None)
+
+
+def record_problem(record, key):
+    """One contract for records before replacement and after reading."""
     if not isinstance(record, dict):
-        return None, "the record is not a JSON object"
+        return "the record is not a JSON object"
     if not has_schema(record, RECORD_SCHEMA):
-        return None, "the record has another schema"
-    if record.get("source") != key:
-        return None, "the record is for another source"
+        return "the record has another schema"
+    if not is_text(record.get("source")) or record["source"] != key:
+        return "the record is for another source"
     if not ("commit" in record and is_text_or_none(record["commit"])
             and "scanner_version" in record and is_text_or_none(record["scanner_version"])
             and record.get("verdict") in APPROVED and is_text(record.get("reason"))
             and is_text(record.get("folder_hash")) and is_files(record.get("files"))
             and isinstance(record.get("findings"), list) and all(map(is_entry, record["findings"]))):
-        return None, "the record has a missing field or a wrong type"
+        return "the record has a missing field or a wrong type"
     if record["folder_hash"] != folder_hash(record["files"]):
-        return None, "the folder hash of the record does not fit its files"
-    return record, None
+        return "the folder hash of the record does not fit its files"
+    return None
 
 
 def incomplete_causes(scan):

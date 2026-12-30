@@ -4,6 +4,8 @@
 A fake scanner stands in for SkillSpector, so no test needs the network or the real scanner.
 """
 
+import copy
+import hashlib
 import json
 import os
 import random
@@ -16,6 +18,7 @@ import unittest
 import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
+from unittest.mock import patch
 
 # Helper imports must also leave the skill source tree unchanged.
 sys.dont_write_bytecode = True
@@ -24,6 +27,8 @@ HELPER = Path(__file__).resolve().parents[1] / "skills/vet-package/scripts/vet_p
 sys.path.insert(0, str(HELPER.parent))
 from vet_package_fetch import shown_source, source_key  # noqa: E402
 from vet_package_scan import findings_of  # noqa: E402
+from vet_package_common import InputError, folder_hash  # noqa: E402
+import vet_package_record as records  # noqa: E402
 
 # The fake scanner acts on marker files in the part that it gets.
 FAKE_SCANNER = r'''
@@ -793,6 +798,194 @@ hooks:
                 self.approve()
                 folder = self.root / (".local/state" if not state else "kept state")
                 self.assertEqual(len(list((folder / "vet-package").glob("*.json"))), 1)
+
+    def test_location_coverage_keeps_distinct_sources(self):
+        local = {"file": "guard.py", "start_line": 1}
+        external = {**local, "source_url": "https://example.invalid/a"}
+        cases = [
+            (external, local, {}, 2), (local, external, {}, 2),
+            (external, {**external, "source_url": "https://example.invalid/b"}, {}, 2),
+            ({**external, "file": "SKILL.md"},
+             {**external, "file": "SKILL.md", "source_url": "https://example.invalid/b"}, {}, 2),
+            ({**local, "source_identity": "a"}, {**local, "source_identity": "b"}, {}, 2),
+            ({**local, "file": "guard.sh", "source_identity": "a"}, {**local, "file": "guard.sh"}, {}, 2),
+        ]
+        for filename in ("SKILL.md", "guard.js", "guard.sh", "src/guard.py", "guard.ts", "guard.rb",
+                         "guard name.py", 'guard"name.py', "guard%20name.py", "別名.py"):
+            cases.append(({**external, "file": filename}, {**local, "file": filename}, {}, 2))
+        for name, value in (("source_digest", "abc"), ("transitive_depth", 1),
+                            ("source_url", "https://example.invalid/a%20b"), ("source_identity", "別名"),
+                            ("source_url", "https://EXAMPLE.invalid/a"), ("source_identity", "x" * 10000)):
+            cases.append(({**local, name: value}, local, {}, 2))
+        cases += [
+            (local, local, {}, 1), (external, external, {}, 1),
+            (local, local, {"transitive_depth": 0}, 1),
+            (local, local, {"source_url": "https://example.invalid/a"}, 1),
+            ({"start_line": 1}, {"start_line": 1}, {}, 2),
+            ({"file": "guard.py"}, {"file": "guard.py"}, {}, 2),
+            ({**local, "source_url": []}, local, {}, 2),
+            ({**local, "source_url": ""}, local, {}, 2),
+            (local, {**local, "start_line": 2}, {}, 2),
+            ({**external, "source_digest": "a"}, {**external, "source_digest": "b"}, {}, 2),
+            ({**local, "transitive_depth": 1}, {**local, "transitive_depth": 1}, {}, 2),
+        ]
+        for base, split in ((".", False), ("skills/example", False), ("skills/example", True)):
+            for index, (occurrence, location, inherited, count) in enumerate(cases):
+                with self.subTest(base=base, split=split, case=index):
+                    part = {"name": base + ("/part-1" if split else ""), "base": base,
+                            "files": [location.get("file", "guard.py")], "split": split}
+                    issue = self.issue(location=location, occurrences=[occurrence], **inherited)
+                    rows = findings_of({"issues": [issue]}, part)
+                    self.assertEqual(len(rows), count)
+                    old = findings_of({"issues": [{**issue, "location": occurrence}]}, part)[:1]
+                    for n, row in enumerate(rows, 1):
+                        row["id"] = f"F{n}"
+                    files = {"guard.py": ["a", False]}
+                    record = {"schema": 1, "source": "fixture", "commit": None, "scanner_version": "1",
+                              "verdict": "CAUTION", "reason": "read", "files": files,
+                              "folder_hash": folder_hash(files),
+                              "findings": [{**f, "judgment": None, "reason": "read"} for f in old]}
+                    scan = {"source": {"key": "fixture", "source": "fixture", "commit": None},
+                            "package_dir": "fixture", "scanner": {"version": "1", "installed": True},
+                            "parts": [{"status": "scanned"}], "not_scanned": [], "findings": rows}
+                    with patch.dict(os.environ, {"XDG_STATE_HOME": str(self.root / "state")}):
+                        path = records.record_path(records.state_folder(), "fixture")
+                        records.write(path, record)
+                        before = path.read_bytes()
+                        for changed in (False, True):
+                            scan["files"] = {"guard.py": ["b" if changed else "a", False]}
+                            scan["folder_hash"] = folder_hash(scan["files"])
+                            for _ in range(2):
+                                text, status = records.compare(scan, "scan.json")
+                                self.assertEqual(status, 0)
+                                if count == 2:
+                                    self.assertNotIn("nothing new", text)
+                                    self.assertNotEqual(self.section(text, "New findings"), "None.")
+                                    expected = len(rows) - int(old[0]["key"] is not None)
+                                    self.assertIn(f"New findings: {expected}.", text)
+                                elif not changed:
+                                    self.assertIn("nothing new", text)
+                        self.assertEqual(path.read_bytes(), before)
+
+    def test_second_scan_keeps_new_local_location_in_both_outputs(self):
+        for prefix, options in (("", ()), ("skills/example/", ()),
+                                ("skills/example/", ("--part-max-files", "2"))):
+            with self.subTest(prefix=prefix, options=options):
+                external = {"file": "src/guard.py", "start_line": 1,
+                            "source_url": "https://example.invalid/a"}
+                old = self.issue(location=external)
+                source = self.approved({prefix + "SKILL.md": "a", prefix + "src/guard.py": "x",
+                                        prefix + "src/ISSUES": [old], prefix + "other/file": "a"})
+                self.write(source, {prefix + "src/guard.py": "y", prefix + "src/ISSUES": [
+                    self.issue(file="src/guard.py", occurrences=[external])]})
+                text = self.update(source, *options)
+                # Splitting can show an external finding again because its part changed.
+                self.assertIn(f"New findings: {2 if options else 1}.", text)
+                self.assertIn(prefix + "src/guard.py", self.section(text, "New findings"))
+                self.assertIn(prefix + "src/guard.py", self.section(text, "Changed files"))
+
+    def test_approval_validates_every_persisted_field(self):
+        self.approved({"SKILL.md": "a", "guard.py": "x", "ISSUES": [self.issue()]})
+        path = self.out / "scan.json"
+        original = json.loads(path.read_text())
+        verdict_path = self.out / "verdict.json"
+        verdict = json.loads(verdict_path.read_text())
+        before = self.records()
+        fields = [("source", "key", ([], 3, None, "")), ("source", "commit", (3, [], False)),
+                  ("scanner", "version", ([], 3, False))]
+        fields += [("finding", name, values) for name, values in (
+            ("id", (None, [], 3, "")), ("key", (3, [], False)), ("fingerprint", ([], 3, False)),
+            ("file", (3, [], None)), ("line", ([], {}, True, "1", -1)),
+            ("severity", (None, [], 3)), ("category", ([], 3, None)), ("pattern", ([], 3, None)))]
+        cases = []
+        for section, field, values in fields:
+            for missing, value in [(True, None)] + [(False, v) for v in values]:
+                scan = copy.deepcopy(original)
+                target = scan["findings"][0] if section == "finding" else scan[section]
+                if missing:
+                    del target[field]
+                else:
+                    target[field] = value
+                cases.append((f"{section}.{field}={value!r}, missing={missing}", scan))
+        for section in ("scanner", "source", "findings"):
+            for value in (None, 3, "", {}):
+                cases.append((section + repr(value), {**original, section: value}))
+        duplicate = copy.deepcopy(original)
+        duplicate["findings"] *= 2
+        cases.append(("duplicate id", duplicate))
+        for name, scan in cases:
+            with self.subTest(name):
+                path.write_text(json.dumps(scan))
+                verdict_path.write_text(json.dumps({**verdict, "scan_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}))
+                result = self.approve({"F1": "read"}, code=2)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(self.records(), before)
+        path.write_text(json.dumps(original))
+        for judgment in ([], {}, 3, True):
+            with self.subTest(judgment=judgment):
+                verdict_path.write_text(json.dumps({**verdict, "scan_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                                                    "judgments": {"F1": {"judgment": judgment}}}))
+                self.approve({"F1": "read"}, code=2)
+                self.assertEqual(self.records(), before)
+        for section, field, value in (("source", "commit", None), ("source", "commit", ""),
+                                       ("scanner", "version", None), ("scanner", "version", ""),
+                                       ("finding", "key", None), ("finding", "fingerprint", None),
+                                       ("finding", "line", None), ("finding", "line", 0),
+                                       ("finding", "category", ""), ("finding", "pattern", "x" * 10000)):
+            with self.subTest(valid=(section, field, value if value is None else str(value)[:30])):
+                scan = copy.deepcopy(original)
+                target = scan["findings"][0] if section == "finding" else scan[section]
+                target[field] = value
+                path.write_text(json.dumps(scan))
+                verdict_path.write_text(json.dumps({**verdict, "scan_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}))
+                for _ in range(2):
+                    self.approve({"F1": "確認済み"})
+                    [record_path] = (self.root / "state/vet-package").glob("*.json")
+                    self.assertIsNone(records.load(record_path, original["source"]["key"])[1])
+
+    def test_state_guard_matches_git_repository_layouts(self):
+        source = self.approved({"SKILL.md": "a"})
+        approved_out = self.out
+        original_env = self.env.copy()
+        metadata = self.root / "archive.git"
+        subprocess.run(["git", "init", "--bare", "--quiet", str(metadata)], env=self.env, check=True)
+        project = self.package({"a": "x"})
+        alias = self.root / "alias"
+        alias.symlink_to(project, target_is_directory=True)
+        settings = {"GIT_DIR": str(metadata), "GIT_WORK_TREE": str(project)}
+        cases = [(metadata, {}), (metadata / "state", {}), (project / "state", settings),
+                 (alias / "state", settings), (self.root / "safe", settings)]
+        rng = random.Random(162)
+        for n in range(40):
+            name = "".join(rng.choice("ab 'é%") for _ in range(12)) + str(n)
+            root = rng.choice((metadata, project, self.root / "outside"))
+            cases.append((root / name, settings))
+        for state, settings in cases:
+            with self.subTest(state=state):
+                state.mkdir(parents=True, exist_ok=True)
+                env = {**original_env, **settings, "XDG_STATE_HOME": str(state)}
+                probe = subprocess.run(["git", "-C", str(state), "rev-parse", "--is-inside-work-tree",
+                                        "--is-inside-git-dir"], env=env, capture_output=True, text=True)
+                inside = "true" in probe.stdout.splitlines()
+                with patch.dict(os.environ, env, clear=True):
+                    if inside:
+                        with self.assertRaises(InputError):
+                            records.state_folder()
+                    else:
+                        self.assertEqual(records.state_folder(), (state / "vet-package").resolve())
+                if inside:
+                    self.env = env
+                    self.out = approved_out
+                    self.assertNotIn("Traceback", self.approve(code=2).stderr)
+                    self.update(source, code=2)
+                    self.assertFalse(self.out.exists())
+                    self.assertFalse((state / "vet-package").exists())
+        self.env = {**original_env, "XDG_STATE_HOME": str(project / "state"), "GIT_DIR": str(metadata)}
+        subprocess.run(["git", "--git-dir", str(metadata), "config", "core.bare", "false"], env=self.env, check=True)
+        subprocess.run(["git", "--git-dir", str(metadata), "config", "core.worktree", str(project)], env=self.env, check=True)
+        self.out = approved_out
+        self.approve(code=2)
+        self.update(source, code=2)
 
     def test_places_of_random_issues_are_never_lost(self):
         """Each object in occurrences, and location, gives a row. Nothing is merged."""

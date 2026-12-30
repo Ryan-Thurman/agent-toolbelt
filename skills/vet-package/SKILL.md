@@ -95,8 +95,10 @@ For a local vulnerability list of the scanner, give its path with `--osv-db`.
 
     Leave out `--reasons` when no finding needs one. `approve` needs the `verdict.json` that step 8 wrote
     next to `scan.json`. The record goes to `$XDG_STATE_HOME/vet-package/`, or to
-    `~/.local/state/vet-package/`, and not into a Git work tree. A new approval of the same source
-    replaces the old record. The script cannot know who ran `approve`.
+    `~/.local/state/vet-package/`, outside Git work trees and repository metadata, including bare repositories.
+    This check also covers paths selected by `GIT_DIR`, `GIT_WORK_TREE`, and `GIT_COMMON_DIR`.
+    A new approval of the same source replaces the old record. Malformed approval data leaves the old record unchanged.
+    The script cannot know who ran `approve`.
 
 ## Check an update
 
@@ -119,7 +121,8 @@ Use this for a new version of a package that has a record. The source must be th
 
 `update` installs nothing, and exit code 0 is not an approval. A finding counts as old when its path,
 category, pattern, and matched text are equal to those of one recorded finding. The lines around it and
-the severity are not compared.
+the severity are not compared. A downloaded file and a package file stay distinct, even at the same name and line.
+An uncertain source identity stays new. A location is covered by an occurrence only when its source, path, and position match.
 
 ## Verdicts
 

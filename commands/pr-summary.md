@@ -112,10 +112,21 @@ Pass `--organization https://dev.azure.com/<org>` (or `https://<org>.visualstudi
 - Title, body (`description`), state (`status`, `isDraft`), author (`createdBy`), and reviewers with their votes: `az repos pr show --id <id> --output json`. The answer must name the same decoded project and repository as the URL or `origin`, without regard to case. If it does not, it is another pull request: use nothing from it. Require an object with `pullRequestId`, `title`, `status`, boolean `isDraft`, `repository.id`, `repository.name`, `repository.project.id`, `repository.project.name`, and a `reviewers` array with numeric votes. A null or omitted `description` means no description. A null or absent author means the account is not available. Use this full object for the route identifiers instead of the reference's reduced `pr show` query.
 - Threads and general comments: `az devops invoke --area git --resource pullRequestThreads --output json`, with the route parameters from the thread reference. Require an object with a `value` array, each thread's `id`, and a `comments` array with comment types and text for nondeleted comments. An absent thread status means open with "no status". Deleted comments can lack text. A missing comments array does not mean a system-only thread.
 - Checks: `az repos pr policy list --id <id> --top 100 --skip <k> --output json`, until an explicit empty array. Require an array of policy objects with identifiers, configuration names, and status words. These are the branch policies.
-- Changed files: `az devops invoke --area git --resource pullRequestIterations --output json`, then `az devops invoke --area git --resource pullRequestIterationChanges --output json` for the newest iteration with the query parameter `$top=2000`. Both calls need project, repository, and pull request route identifiers. The changes call also needs the iteration identifier. Iterations require a `value` array with numeric `id` fields. Changes require a `changeEntries` array with `changeType` and `item.path`, and a nonnegative integer `nextSkip`. Set `$skip` to `nextSkip` until `nextSkip` is 0. Missing or repeated pagination values mean the part is unread. An empty iteration list cannot establish an empty changed-file list.
+- Changed files: `az devops invoke --area git --resource pullRequestIterations --output json`, then `az devops invoke --area git --resource pullRequestIterationChanges --output json` for the newest iteration with the query parameter `$top=2000`. Both calls need project, repository, and pull request route identifiers. The changes call also needs the iteration identifier. Iterations require a `value` array with numeric `id` fields. An empty iteration list cannot establish an empty changed-file list. Validate each changes page as described below.
 - A `continuation_token` that is not null in an answer means that the part was cut.
 - This command does not read the status posts of other services. On Azure, the last line always names them as "status posts of other services". Never write "no failed checks" for Azure. Write "no failed branch policies".
 - Link of a thread: `<pull request url>?discussionId=<thread id>`. A vote or a policy has no link of its own, so link the pull request.
+
+#### Azure changed-file pages
+
+Apply these rules to both Azure organization URL forms and to every page, including the first and last:
+
+- Require an object with an explicit `changeEntries` array. Each entry needs a string `changeType` and a string `item.path`. Missing or null collections, missing entry fields, error objects, failed calls, and cut reads remain unread.
+- If present, `nextSkip` must be a nonnegative integer; reject null, strings, booleans, negative numbers, and fractions. Only an omitted `nextSkip` defaults to 0, and only on an otherwise valid page from a successful, fully read call. An explicit 0 or this omitted default ends pagination, even with exactly 2000 entries or an empty array.
+- `nextTop` may be omitted; if present, it must be a nonnegative integer. It does not replace `nextSkip` or prove that a missing collection is empty. Continue to request `$top=2000`.
+- For a positive `nextSkip`, fetch the next page with `$skip` set to that value. Reject repeated positive cursors. A failed or skipped page means the part is unread; an omitted cursor on another page does not repair it. Keep the general count and full-read checks above.
+
+As of 2026-12-29, Azure's [serialization contract](https://learn.microsoft.com/en-us/dotnet/api/microsoft.teamfoundation.sourcecontrol.webapi.gitpullrequestiterationchanges.nextskip?view=azure-devops-dotnet) omits the default zero, and the [REST examples](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-request-iteration-changes/get?view=azure-devops-rest-7.1) omit terminal pagination fields. This documented default is why an absent cursor differs from a missing collection.
 
 ### Links for open points
 
@@ -148,14 +159,16 @@ When more than one is true, give each name with its reason. For a merged, closed
 
 ## Write the summary
 
-Write each line as one list item, with one statement or one open point. In this order:
+Write each line as one list item. Use one statement or one open point per item when space permits; group open points as described below when needed. In this order:
 
 1. Repository and number with the link, title, and state: draft, open, merged, closed, or abandoned.
 2. What the change does, from the title, the body, and the file names. This command does not read the code diff, so write "The description says ..." and never confirm that the code does it. With no description, say so and name changed files.
 3. The open points, each with its link: checks first, then reviews, then threads.
 4. Who must act.
 
-When the open points do not fit in the limit, state the number that is not shown, with the link of the pull request. One line more than the limit is better than an open point that is left out with no word.
+When the open points do not fit in the limit, shorten their descriptions first. Group compact linked points on one line, separated by semicolons; this applies to all three lengths and both hosts. Keep checks before reviews before threads, also within a group. Each grouped point keeps its own identity (name or thread ID), host state, and link; keep the "anchor moved" note for outdated threads. For duplicate check names, include the workflow/event; for reviews or votes, include the reviewer and a review ID if needed. Escape Markdown in labels and flatten line breaks so free text cannot break the grouped links.
+
+Use each point's usable individual URL, with the canonical fallback only when that URL is unavailable, as defined under "Links for open points". For example: `Threads: [thread 12 — unresolved](<url-12>); [thread 19 — unresolved, anchor moved](<url-19>)`. A fallback link still has a separate label with that point's identity and state. Never replace points with only a count or a shared PR link. One line more than the limit is better than dropping an identity or link.
 
 Write "nothing is open" only when checks, reviews, and open threads were all read. On Azure, write "nothing is open in the threads, votes, and branch policies". If one of them was not read, write "open points are not complete".
 

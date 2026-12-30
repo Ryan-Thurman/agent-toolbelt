@@ -26,6 +26,15 @@ const summaryRules = {
   pages: /The number of files must equal `changedFiles`/,
   failed: /A part that fails any of these goes into the "Not read" line/,
   repeat: /Read all of them at each run/,
+  terminal: /Only an omitted `nextSkip` defaults to 0.*otherwise valid.*successful/,
+  requiredChanges: /Require an object with an explicit `changeEntries` array.*string `changeType`.*string `item.path`/,
+  cursor: /If present, `nextSkip` must be a nonnegative integer.*null.*strings.*booleans/,
+  cursorProgress: /Reject repeated positive cursors.*failed or skipped page/,
+  optionalTop: /`nextTop` may be omitted.*if present.*nonnegative integer/,
+  compact: /Group compact linked points on one line.*all three lengths.*both hosts/,
+  identity: /Each grouped point keeps its own identity.*name or thread ID.*host state.*link.*anchor moved/,
+  overflowLinks: /Use each point's usable individual URL.*canonical fallback only when.*unavailable/,
+  noCountOnly: /Never replace points with only a count or a shared PR link/,
 };
 const summaryCases = [
   ["Azure table: description, vote -10, 80-character title", ["output", "shape"]],
@@ -63,11 +72,52 @@ const summaryCases = [
   ["Azure encoded percent: sdk%2528next%2529", ["names", "origin"]],
   ["Azure malformed encoding: %ZZ", ["names"]],
   ["Two identical calls read again", ["repeat"]],
+  ["Azure add: changeEntries with nextSkip and nextTop omitted", ["terminal", "requiredChanges", "optionalTop"]],
+  ["Azure edit: nextSkip omitted", ["terminal", "requiredChanges"]],
+  ["Azure rename: with item.path; terminal fields omitted", ["terminal", "requiredChanges", "optionalTop"]],
+  ["Azure explicit empty changeEntries, nextSkip omitted", ["terminal", "requiredChanges"]],
+  ["Azure 2000 terminal entries, nextSkip omitted", ["terminal"]],
+  ["Azure nextSkip=2000 then valid final page without nextSkip", ["terminal", "cursorProgress"]],
+  ["visualstudio.com terminal response without nextSkip", ["terminal", "output"]],
+  ["short: four GitHub unresolved discussion URLs", ["compact", "identity", "overflowLinks", "noCountOnly"]],
+  ["medium: twenty open checks with details URLs", ["compact", "identity", "overflowLinks"]],
+  ["long: fifty unresolved threads", ["compact", "identity", "overflowLinks"]],
+  ["short: checks and change requests leave all threads in overflow", ["compact", "identity", "noCountOnly"]],
+  ["short Azure: active and pending discussion URLs", ["compact", "identity", "overflowLinks"]],
+  ["overflow: outdated and bot-authored unresolved threads", ["identity", "overflowLinks"]],
+  ["overflow: check without URL retains name and state", ["identity", "overflowLinks", "link"]],
+  ["Azure missing changeEntries with omitted cursor", ["requiredChanges", "shape"]],
+  ["Azure changeEntries=null with omitted cursor", ["requiredChanges", "shape"]],
+  ["Azure nested item without path on a terminal page", ["requiredChanges"]],
+  ["Azure empty object after successful invoke", ["requiredChanges", "shape"]],
+  ["Azure nextSkip=null, false, negative, fraction, or quoted zero", ["cursor"]],
+  ["Azure nextSkip=2000 repeated after a successful page", ["cursorProgress"]],
+  ["Azure nextTop omitted on a positive-cursor page", ["optionalTop", "cursor"]],
+  ["Azure nextTop=null, string, boolean, or negative", ["optionalTop"]],
+  ["Azure alias -o table inherited by iteration-changes call", ["output"]],
+  ["Azure exit 1 with otherwise valid terminal JSON", ["terminal", "failed"]],
+  ["Azure next page skipped or cut before terminal JSON", ["cursorProgress", "failed"]],
+  ["Azure same omitted-default response twice", ["terminal", "repeat"]],
+  ["long Azure: vote -10 and rejected policies use PR links", ["compact", "identity", "link"]],
+  ["medium visualstudio.com: unknown and no-status threads", ["compact", "identity", "overflowLinks"]],
+  ["short GitHub: duplicate check names in different workflows", ["identity", "overflowLinks"]],
+  ["short GitHub: Unicode check name and percent-encoded URL", ["identity", "overflowLinks"]],
+  ["short: 60000-character description and 2000 open points", ["compact", "identity", "noCountOnly"]],
+  ["medium: empty open-point collection", ["shape"]],
+  ["long: unread threads cannot be reported as empty", ["failed"]],
+  ["short: same grouped-link summary called twice", ["compact", "repeat"]],
 ];
 for (const [label, rules] of summaryCases) {
   for (const rule of rules) {
     if (!summaryRules[rule].test(summary)) errors.push(`pr-summary (${label}): missing ${rule} rule`);
   }
+}
+for (const forbidden of [
+  "Missing or repeated pagination values mean the part is unread",
+  "with one statement or one open point. In this order:",
+  "state the number that is not shown, with the link of the pull request",
+]) {
+  if (summary.includes(forbidden)) errors.push(`pr-summary: conflicting instruction: ${forbidden}`);
 }
 const fileCases = [
   ["modified", [{ filename: "src/cart.js", status: "modified", patch: "+change" }]],

@@ -1,0 +1,26 @@
+# Agent Toolbelt
+
+> Reusable AI-agent skills for software delivery: planning, development, QA, review, research, and release.
+
+## Start here
+
+- [README](https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/README.md): what the Toolbelt is and how to install the plugin
+- [Wiki home](https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/wiki/Home.md): the list of wiki pages
+
+## Guides
+
+- [Installation](https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/wiki/Installation.md): plugin setup, the installer, and first repository setup
+- [Workflows](https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/wiki/Workflows.md): planning, delivery, bug fix, design, and readiness flows
+- [Code review](https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/wiki/Code-Review.md): PR review, quality gate, and review triggers
+- [Utilities](https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/wiki/Utilities.md): testing, security audit, cleanup, release, and handoff skills
+- [Use cases](https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/wiki/use-cases/README.md): real tasks for each role, with a quick path
+
+## Sources
+
+- [Skills](https://github.com/Ryan-Thurman/agent-toolbelt/tree/main/skills): one folder for each skill, with its SKILL.md
+- [Workflow files](https://github.com/Ryan-Thurman/agent-toolbelt/tree/main/workflows): stage maps and playbooks
+
+## Policies
+
+- [Security policy](https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/SECURITY.md): how to report a security fault
+- [License](https://github.com/Ryan-Thurman/agent-toolbelt/blob/main/LICENSE): MIT

@@ -300,3 +300,5 @@ Keep `docs/` and `evals/` out of commits and plugin packages.
 Store durable private reports and project handoffs outside this repository.
 Generate disposable maintainer reports under ignored `.atb-work/`.
 Automated package checks and tests remain part of the maintained source.
+
+To report a security fault, follow [SECURITY.md](SECURITY.md). Do not put its details in a public issue.

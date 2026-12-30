@@ -436,6 +436,55 @@ for (const [id, hasLicenseText] of Object.entries(copiedSkills)) {
   }
 }
 
+// llms.txt tells an agent which pages matter, so no link in it can be dead. Closed rule: a line is blank,
+// the "# " title on line 1, a "## " heading, a "> " summary, or "- [name](link): text". Names and text are
+// letters, digits, spaces, and , . : ; ' ( ) - without "www.", so no address that GitHub turns into a link
+// fits. A link is a blob/main address of a file or a tree/main address of a folder. Each part of its path is
+// the exact name, in the same case, and does not start with a dot. An anchor is allowed and not checked.
+// Every other form fails.
+const llmsText = "(?:(?![Ww]{3}\\.)[A-Za-z0-9 ,.:;'()-])+";
+const llmsPlainLine = new RegExp(`^(?:## |> )${llmsText}$`);
+const llmsLinkLine = new RegExp(`^- \\[${llmsText}\\]\\(https://github\\.com/Ryan-Thurman/agent-toolbelt/`
+  + `(blob|tree)/main/([A-Za-z0-9._/-]+)(?:#[A-Za-z0-9_-]+)?\\): ${llmsText}$`);
+
+function existsInRepo(kind, linkPath) {
+  const parts = linkPath.split("/");
+  let current = root;
+  return parts.every((part, index) => {
+    if (part.startsWith(".")) return false;
+    // A directory listing keeps the case rule on a file system that ignores case.
+    const entry = fs.readdirSync(current, { withFileTypes: true }).find((item) => item.name === part);
+    current = path.join(current, part);
+    if (!entry) return false;
+    return index === parts.length - 1 && kind === "blob" ? entry.isFile() : entry.isDirectory();
+  });
+}
+
+function checkLlmsTxt() {
+  const file = path.join(root, "llms.txt");
+  if (!fs.existsSync(file)) {
+    errors.push("missing llms.txt");
+    return;
+  }
+  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+  if (!new RegExp(`^# ${llmsText}$`).test(lines[0])) errors.push('llms.txt:1: the first line must be the "# " title');
+  let links = 0;
+  lines.forEach((line, index) => {
+    if (index === 0 || line === "" || llmsPlainLine.test(line)) return;
+    const link = line.match(llmsLinkLine);
+    if (!link) {
+      errors.push(`llms.txt:${index + 1}: not a heading, a summary, or "- [name](blob/main or tree/main link): text"`);
+      return;
+    }
+    links++;
+    if (!existsInRepo(link[1], link[2])) {
+      errors.push(`llms.txt:${index + 1}: no ${link[1] === "blob" ? "file" : "folder"} at ${link[2]}`);
+    }
+  });
+  if (!links) errors.push("llms.txt has no link");
+}
+checkLlmsTxt();
+
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "agent-toolbelt-plugin-check-"));
 const build = spawnSync(path.join(root, "build-cursor-plugin.sh"), [tempRoot], {
   cwd: root,

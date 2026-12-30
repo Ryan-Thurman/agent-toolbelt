@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Exercise the frontmatter, personal-path, and pack-reference checks of check-skill-shape.sh.
+"""Exercise the frontmatter, allowed-tools, effort level, personal-path, pack-reference,
+and total description length checks of check-skill-shape.sh.
 
 Each test builds a small skill tree in a temporary folder, copies the checker
-into that folder, and runs it. The real repository is not read.
+into that folder, and runs it. The permission regression also reads the shipped skills.
 """
 
+import re
 import shutil
 import subprocess
 import tempfile
@@ -35,12 +37,12 @@ class SkillShapeTests(unittest.TestCase):
         for name in ("lib.sh", "migrate-layout.bash"):
             shutil.copy(SCRIPTS.parent / "install" / name, self.root / "install" / name)
 
-    def write_skill(self, description_lines, extra=None):
-        skill = self.root / "skills" / "demo"
+    def write_skill(self, description_lines, extra=None, name="demo"):
+        skill = self.root / "skills" / name
         (skill / "agents").mkdir(parents=True, exist_ok=True)
         (skill / "agents" / "openai.yaml").write_text(OPENAI_YAML)
-        frontmatter = "---\nname: demo\n" + "\n".join(description_lines) + "\n---\n\n# Demo\n"
-        (skill / "SKILL.md").write_text(frontmatter)
+        frontmatter = f"---\nname: {name}\n" + "\n".join(description_lines) + "\n---\n\n# Demo\n"
+        (skill / "SKILL.md").write_text(frontmatter, encoding="utf-8")
         for rel, text in (extra or {}).items():
             path = self.root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -97,6 +99,83 @@ class SkillShapeTests(unittest.TestCase):
     def test_quoted_description_passes(self):
         self.write_skill(['description: "Use when demo runs. Not for other tasks."'])
         self.assert_passes(self.check())
+
+    # Allowed tools
+
+    def test_shipped_declarations(self):
+        declared = {
+            path.parent.name: re.findall(r"^  - (.*)$", path.read_text().split("---", 2)[1], re.M)
+            for path in (SCRIPTS.parent / "skills").glob("*/SKILL.md")
+        }
+        self.assertEqual({name: entries for name, entries in declared.items() if entries}, {
+            "pr-review": [
+                f'Bash(python3 "${{CLAUDE_SKILL_DIR}}/scripts/{script}" *)'
+                for script in ("tier-signals.py", "fingerprint.py")
+            ],
+            "worktree": ["Bash(git worktree list *)"],
+        })
+
+    ENTRY = '  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/check.py" *)'
+
+    def check_allowed(self, *lines):
+        scripts = {f"skills/demo/scripts/{name}": "" for name in ("check.py", "other.py")}
+        self.write_skill([PLAIN, *lines], scripts)
+        return self.check()
+
+    def test_allowed_script_entries_pass(self):
+        for entries in ([self.ENTRY], [self.ENTRY, self.ENTRY.replace("check.py", "other.py")],
+                        ["  - Bash(git worktree list *)"]):
+            with self.subTest(entries=entries):
+                self.assert_passes(self.check_allowed("allowed-tools:", *entries))
+
+    def test_wider_allowed_tools_fail(self):
+        cases = (
+            ["allowed-tools: Bash"],
+            ["allowed-tools: [Bash]"],
+            ["allowed-tools:", "  - Bash"],
+            ["allowed-tools:", "  - Bash(*)"],
+            ["allowed-tools:", "  - Bash(python3 *)"],
+            ["allowed-tools:", "  - Read"],
+            ["allowed-tools:", "  - Bash(git worktree *)"],
+            ["allowed-tools:", "  - Bash(git *)"],
+            ["allowed-tools:", self.ENTRY.replace("scripts/check.py", "scripts/../scripts/check.py")],
+            ["allowed-tools:", self.ENTRY + " Bash"],
+            ["allowed-tools:", self.ENTRY, "  - Bash"],
+            ["allowed-tools:", self.ENTRY, "- Bash"],
+            ["allowed-tools:", self.ENTRY, "# note", "  - Bash"],
+        )
+        for lines in cases:
+            with self.subTest(lines=lines):
+                self.assert_fails(self.check_allowed(*lines), "allowed-tools takes only list entries")
+
+    def test_empty_duplicate_and_missing_script_fail(self):
+        cases = {
+            ("allowed-tools:",): "has no entry",
+            ("allowed-tools:", self.ENTRY, "allowed-tools:", self.ENTRY): "at most one allowed-tools",
+            ("allowed-tools:", self.ENTRY.replace("check.py", "gone.py")): "missing script scripts/gone.py",
+        }
+        for lines, message in cases.items():
+            with self.subTest(lines=lines):
+                self.assert_fails(self.check_allowed(*lines), message)
+
+    # Effort level
+
+    def test_valid_effort_passes(self):
+        for value in ("low", "medium", "high", "xhigh", "max"):
+            with self.subTest(value=value):
+                self.write_skill([PLAIN, f"effort: {value}"])
+                self.assert_passes(self.check())
+
+    def test_invalid_effort_fails(self):
+        for lines in (["effort: huge"], ["effort:"], ["effort:high"], ["effort: high", "  er"],
+                      ["effort: high", "effort: low"]):
+            with self.subTest(lines=lines):
+                self.write_skill([PLAIN, *lines])
+                self.assert_fails(self.check(), "effort must be")
+
+    def test_model_key_fails(self):
+        self.write_skill([PLAIN, "model: opus"])
+        self.assert_fails(self.check(), "unexpected frontmatter keys")
 
     # Flow sequences
 
@@ -427,6 +506,30 @@ class SkillShapeTests(unittest.TestCase):
         (self.root / "skills" / "other" / "references" / "a.md").write_text("A\n")
         self.write_pack("  skill demo SKILL.md")
         self.assert_passes(self.check())
+
+    # Total description length
+
+    def write_total(self, total):
+        """Write two skills whose descriptions have `total` characters together."""
+        start = "Use when demo runs. Not for other tasks. "
+        for name, length in (("demo", total // 2), ("other", total - total // 2)):
+            # One long non-ASCII word: under the word limit, and 2 bytes per character.
+            description = start + "\u00e9" * (length - len(start))
+            self.write_skill([f"description: {description}"], name=name)
+
+    def test_total_description_length_over_limit_fails(self):
+        self.write_total(13001)
+        result = self.check()
+        self.assert_fails(result, "all descriptions have 13001 characters, limit is 13000")
+        self.assertIn("skill descriptions: 13001 characters", result.stdout)
+        self.assertIn("6501 skills/other/SKILL.md", result.stdout)
+        self.assertIn("6500 skills/demo/SKILL.md", result.stdout)
+
+    def test_total_description_length_at_limit_passes(self):
+        self.write_total(13000)
+        result = self.check()
+        self.assert_passes(result)
+        self.assertIn("skill descriptions: 13000 characters", result.stdout)
 
 
 if __name__ == "__main__":

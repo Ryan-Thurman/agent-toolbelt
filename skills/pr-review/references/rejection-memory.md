@@ -27,10 +27,12 @@ Line numbers move every commit, so the fingerprint is **content-based, not locat
 fingerprint = first 12 hex characters of SHA-256( facet + "|" + path + "|" + normalize(rootIssue) )
 ```
 
-Compute it with the script. It reads the root issue from standard input:
+Compute it with the script. It reads the root issue from standard input.
+`${CLAUDE_SKILL_DIR}` is the folder that contains the SKILL.md of this skill.
+Write its full path in the command and keep the quotes.
 
 ```bash
-python3 skills/pr-review/scripts/fingerprint.py <facet> <path> <<'ISSUE'
+python3 "${CLAUDE_SKILL_DIR}/scripts/fingerprint.py" <facet> <path> <<'ISSUE'
 <rootIssue>
 ISSUE
 ```

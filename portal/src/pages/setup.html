@@ -11,32 +11,21 @@
       </div>
     </section>
 
-    <section class="section capabilities" id="capabilities" aria-labelledby="capabilities-title">
+    <section class="section commands" id="commands" aria-labelledby="commands-title">
       <div class="shell">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Capabilities</p>
-            <h2 id="capabilities-title">Skills and supporting tools.</h2>
+            <p class="eyebrow">Commands</p>
+            <h2 id="commands-title">Commands</h2>
           </div>
-          <p class="section-intro">The plugin contains the skill library, and commands for Claude Code and Grok Build (formerly Cursor). Installers, hooks, and build tools support installation and maintenance.</p>
+          <p class="section-intro">Claude Code adds a prefix, for example <code>/agent-toolbelt:code-smell</code>. Grok Build (formerly Cursor) uses <code>/code-smell</code>. The Codex plugin loads skills only.</p>
         </div>
-        <div class="capability-columns">
-          <article class="capability-card plugin-capability">
-            <span class="capability-icon" id="plugin-skill-count" aria-hidden="true">53</span>
-            <h3>Plugin skills</h3>
-            <p>Reusable skills for planning, building, testing, reviewing, debugging, security, and release work across Grok Build (formerly Cursor), Claude Code, Codex, Antigravity, and Pi (not tested).</p>
-            <a class="inline-link" href="index.html#skills">Browse all skills <span aria-hidden="true">→</span></a>
-          </article>
-          <div class="tooling-card">
-            <div class="tooling-heading">
-              <div>
-                <span class="eyebrow">Compatibility inventory</span>
-                <h3>Optional utilities and legacy surfaces</h3>
-              </div>
-              <span class="tooling-count" id="tooling-count"></span>
-            </div>
-            <div class="tooling-groups" id="tooling-groups"></div>
-          </div>
-        </div>
+        <label class="command-search" for="command-filter">Filter commands
+          <input type="search" id="command-filter" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="command-count" id="command-count" aria-live="polite"></p>
+        <div id="command-list"></div>
+        <h3 class="optional-plugins-title">Optional plugins</h3>
+        <ul class="optional-plugins" id="optional-plugin-list"></ul>
       </div>
     </section>

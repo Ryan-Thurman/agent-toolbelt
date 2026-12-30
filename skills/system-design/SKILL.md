@@ -59,6 +59,8 @@ Publish generated documents only when the project authorizes it.
 2. Describe components, interfaces, data ownership, deployment, failure behavior, and important alternatives.
    Include views that explain the scoped structure, connected behavior, and trust boundaries.
    Use `references/architecture-diagrams.md` to select, size, and check those views.
+   For an SVG that you draw by hand, run `python3 "${CLAUDE_SKILL_DIR}/scripts/svg_check.py" <file>`.
+   If `${CLAUDE_SKILL_DIR}` is not replaced, use the folder that contains this SKILL.md.
 3. Produce a design draft using the existing project record or `templates/system-design.md`.
    Label current behavior, proposed behavior, assumptions, and unsupported estimates.
    Use `references/decision-records.md` for significant decisions that need a durable explanation.
@@ -71,6 +73,8 @@ Publish generated documents only when the project authorizes it.
 5. Resolve design findings and record their disposition.
    Apply the readiness checks from the design method.
    Resolve repository facts and delegated choices directly. Surface only decisions that require the source owner.
+   At the Standard and Deep levels, run `python3 skills/system-design/scripts/open_decisions.py <design-file>`.
+   Show the listed items to the source owner. A table that the script does not find means unknown, not that nothing is open.
 6. Hand the design and security requirements to the requested planning or test-design workflow.
 
 ## Completion and maintenance

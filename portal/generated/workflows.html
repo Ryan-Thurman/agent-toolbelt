@@ -24,7 +24,15 @@
         <a href="workflows.html" data-nav="workflows" aria-current="page">Workflows</a>
         <a href="use-cases.html" data-nav="use-cases">Use cases</a>
         <a href="setup.html" data-nav="setup">Setup</a>
+        <a href="changes.html" data-nav="changes">What changed</a>
       </nav>
+      <label class="search-field" for="skill-search">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <span class="sr-only">Search skills</span>
+        <input id="skill-search" type="search" placeholder="Search skills, tasks, or keywords…" autocomplete="off" aria-keyshortcuts="Control+k Meta+k">
+        <button class="clear-search" id="clear-search" type="button" aria-label="Clear search" hidden>Clear</button>
+        <kbd class="search-shortcut" aria-hidden="true">Ctrl / ⌘ K</kbd>
+      </label>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Use dark theme" aria-pressed="false">Dark mode</button>
     </div>
   </header>
@@ -37,7 +45,7 @@
             <p class="eyebrow">Workflows</p>
             <h1 class="page-title" id="workflows-title">Follow a task from start to finish.</h1>
           </div>
-          <p class="section-intro">A workflow is a sequence of skills for one task. Each dot is one stage, in the color of its skill category. Choose the stages that fit your task.</p>
+          <p class="section-intro">A workflow is a sequence of skills for one task. Each card names the first and the last skill and counts the stages and gates. A gate is a stage where you decide. Choose the stages that fit your task.</p>
         </div>
         <div class="start-grid" id="start-here-list"></div>
         <div class="workflow-layout" id="workflow-detail" hidden>
@@ -54,7 +62,8 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <p><strong>Agent Toolbelt</strong> is an independent, general-purpose skill collection.</p>
-      <p>Source paths stay canonical in <code>skills/&lt;id&gt;/SKILL.md</code>. <a class="inline-link" href="setup.html#capabilities">About the plugin</a></p>
+      <p>Source paths stay canonical in <code>skills/&lt;id&gt;/SKILL.md</code>. <a class="inline-link" href="setup.html#commands">All commands</a></p>
+      <p>Version 1.8.0, released on 2026-12-30</p>
     </div>
   </footer>
 

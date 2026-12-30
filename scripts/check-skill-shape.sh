@@ -6,6 +6,17 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 status=0
 description_limit=45
+# Hosts load all descriptions into each session and cut a long list. This is the
+# limit in characters for their sum. Shorten text instead of raising it.
+description_total_limit=13000
+description_total=0
+description_lengths=""
+# An allowed-tools entry is one script of the skill's own scripts/ folder, or the
+# one command below. The script name has no slash, so a path cannot leave that
+# folder. The check does not prove that a script is read-only. See skills/README.md.
+allowed_tools_entry='^ *- Bash\(python3 "\$\{CLAUDE_SKILL_DIR\}/scripts/([A-Za-z0-9_-]+\.py)" \*\)$'
+# Exact text only: a wider git pattern also pre-approves commands that change things.
+allowed_command_entry='^ *- Bash\(git worktree list \*\)$'
 # Routing check: a description should say what the skill is for and what it is
 # not for. It only warns, so existing skills can be fixed over time.
 # Set SKILL_SHAPE_STRICT_ROUTING=1 to make a warning fail the check.
@@ -83,11 +94,58 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
     status=1
   fi
 
-  unexpected_keys="$(printf '%s\n' "$frontmatter" | grep -E '^[A-Za-z0-9_-]+:' | grep -Ev '^(name|description):' || true)"
+  unexpected_keys="$(printf '%s\n' "$frontmatter" | grep -E '^[A-Za-z0-9_-]+:' | grep -Ev '^(name|description|allowed-tools|effort):' || true)"
   if [ -n "$unexpected_keys" ]; then
     echo "! $skill_rel: unexpected frontmatter keys:" >&2
     printf '%s\n' "$unexpected_keys" >&2
     status=1
+  fi
+
+  allowed_count="$(printf '%s\n' "$frontmatter" | grep -c '^allowed-tools:')"
+  if [ "$allowed_count" -gt 1 ]; then
+    echo "! $skill_rel: expected at most one allowed-tools field" >&2
+    status=1
+  elif [ "$allowed_count" -eq 1 ]; then
+    # The text after the key, then each line up to the next top-level key.
+    allowed_lines="$(printf '%s\n' "$frontmatter" | awk '
+      /^allowed-tools:/ { in_field = 1; sub(/^allowed-tools:[[:space:]]*/, ""); if ($0 != "") print; next }
+      /^[A-Za-z0-9_-]+:/ { in_field = 0 }
+      in_field
+    ')"
+    if [ -z "$allowed_lines" ]; then
+      echo "! $skill_rel: allowed-tools has no entry" >&2
+      status=1
+    fi
+    while IFS= read -r line; do
+      [ -n "$allowed_lines" ] || break
+      [[ "$line" =~ $allowed_command_entry ]] && continue
+      if [[ ! "$line" =~ $allowed_tools_entry ]]; then
+        echo "! $skill_rel: allowed-tools takes only list entries of the form - Bash(python3 \"\${CLAUDE_SKILL_DIR}/scripts/<name>.py\" *) or - Bash(git worktree list *), found: $line" >&2
+        status=1
+      elif [ ! -f "$skill_dir/scripts/${BASH_REMATCH[1]}" ]; then
+        echo "! $skill_rel: allowed-tools names a missing script scripts/${BASH_REMATCH[1]}" >&2
+        status=1
+      fi
+    done <<< "$allowed_lines"
+  fi
+
+  # effort is optional, with the values of Claude Code. The value includes any
+  # continuation line or second effort key, so both fail.
+  if printf '%s\n' "$frontmatter" | grep -q '^effort:'; then
+    effort="$(printf '%s\n' "$frontmatter" | awk '
+      { sub(/[[:space:]]+$/, "") }
+      /^effort:/ { in_effort = 1; sub(/^effort:[[:space:]]+/, ""); print; next }
+      /^[[:space:]]*(#|$)/ { next }
+      /^[^[:space:]]/ { in_effort = 0 }
+      in_effort
+    ')"
+    case "$effort" in
+      low|medium|high|xhigh|max) ;;
+      *)
+        echo "! $skill_rel: effort must be one plain value: low, medium, high, xhigh, or max" >&2
+        status=1
+        ;;
+    esac
   fi
 
   description="$(printf '%s\n' "$frontmatter" | sed -n 's/^description:[[:space:]]*//p')"
@@ -119,6 +177,10 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
       echo "! $skill_rel: description has $word_count words, limit is $description_limit" >&2
       status=1
     fi
+    # Count characters, not bytes, in any locale: drop UTF-8 continuation bytes.
+    char_count="$(printf '%s' "$description" | LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' ')"
+    description_total=$((description_total + char_count))
+    description_lengths+="$char_count $skill_rel"$'\n'
   fi
 
   if [ -n "$description" ]; then
@@ -312,6 +374,13 @@ for skill_md in "$ROOT"/skills/*/SKILL.md; do
     fi
   fi
 done
+
+echo "skill descriptions: $description_total characters, limit is $description_total_limit; longest:"
+printf '%s' "$description_lengths" | sort -k1,1nr -k2 | head -n 5 | sed 's/^/  /'
+if [ "$description_total" -gt "$description_total_limit" ]; then
+  echo "! skills: all descriptions have $description_total characters, limit is $description_total_limit; shorten descriptions" >&2
+  status=1
+fi
 
 for ref in "$ROOT"/shared/contracts/references/*.md; do
   [ -f "$ref" ] || continue

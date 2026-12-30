@@ -25,6 +25,20 @@ Use permitted source IDs, locations, and redacted descriptions.
 The project owns access rules, controlled records, approval requirements, and publication authority.
 Preserve those rules when projecting generic findings into project documents.
 
+## Claim tags
+
+In a plan, brief, or design, tag each claim that a decision depends on. Other claims need no tag.
+A tag says where the claim comes from. It does not replace the result labels above.
+
+- `checked in code`: you read the code that shows it, at the revision that you name
+- `from a code index`: a code index gave it, and you did not read the code
+- `reported`: a person, a document, or a tool said it, and you did not check it
+- `inferred`: you concluded it from other evidence
+- `assumed`: no evidence supports it yet
+
+Never tag a guess as `checked in code`.
+A claim that says "measured" names the command and its output. Without them, tag it `reported`.
+
 ## Thresholds and defaults
 
 When a skill sets no threshold, target, default, or status rule, record `Decision needed` or `Not set`, and name the open question.

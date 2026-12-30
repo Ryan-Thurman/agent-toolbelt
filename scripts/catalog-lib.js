@@ -18,6 +18,18 @@ function stripScalar(value) {
   return trimmed;
 }
 
+// The fields that the front matter holds, or {} for a file with no front matter.
+function frontmatterFields(text) {
+  const end = text.startsWith('---\n') ? text.indexOf('\n---', 4) : -1;
+  const fields = {};
+  if (end === -1) return fields;
+  for (const line of text.slice(4, end).split('\n')) {
+    const match = line.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/);
+    if (match) fields[match[1]] = stripScalar(match[2]);
+  }
+  return fields;
+}
+
 function parseFrontmatter(filePath) {
   const text = readText(filePath);
   if (!text.startsWith('---\n')) {
@@ -27,11 +39,7 @@ function parseFrontmatter(filePath) {
   if (end === -1) {
     throw new Error(`${filePath}: unterminated YAML frontmatter`);
   }
-  const fields = {};
-  for (const line of text.slice(4, end).split('\n')) {
-    const match = line.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/);
-    if (match) fields[match[1]] = stripScalar(match[2]);
-  }
+  const fields = frontmatterFields(text);
   for (const key of ['name', 'description']) {
     if (!fields[key]) throw new Error(`${filePath}: frontmatter missing ${key}`);
   }
@@ -86,11 +94,30 @@ function loadCatalog(root = ROOT) {
   return JSON.parse(readText(filePath));
 }
 
+// The stages, the edges between them by stage index, and the next skills that are outside the workflow.
+// The portal and the wiki diagrams draw this graph. Each call returns new objects.
+function workflowGraph(workflow) {
+  const stages = workflow.stages.map((stage) => ({ skill: stage.skill, isGate: stage.gate === 'human' }));
+  const edges = [];
+  const outside = [];
+  workflow.stages.forEach((stage, from) => {
+    if (!stage.next_steps.length && from + 1 < stages.length) edges.push({ from, to: from + 1 });
+    stage.next_steps.forEach((skill) => {
+      const to = stages.findIndex((other) => other.skill === skill);
+      if (to < 0) outside.push({ from, skill });
+      else edges.push({ from, to });
+    });
+  });
+  return { stages, edges, outside };
+}
+
 module.exports = {
   ROOT,
   discoverCanonicalSkills,
+  frontmatterFields,
   loadCatalog,
   parseAgentMetadata,
   parseFrontmatter,
-  readText
+  readText,
+  workflowGraph
 };

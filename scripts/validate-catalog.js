@@ -5,13 +5,61 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, discoverCanonicalSkills, loadCatalog } = require('./catalog-lib');
 
-const EXPECTED_SKILL_COUNT = 53;
+const EXPECTED_SKILL_COUNT = 54;
 const SUPPORTED_HOSTS = new Set(['cursor', 'claude-code', 'codex', 'antigravity', 'pi']);
 const LIFECYCLES = new Set(['still-required', 'optional-compatibility', 'deprecated', 'removable']);
 const DOC_STATUSES = new Set(['complete', 'partial', 'specialized', 'missing']);
-const REQUIRED_SKILL_SCALARS = ['id', 'category', 'primary_purpose', 'preferred_context'];
+const REQUIRED_SKILL_SCALARS = ['id', 'category', 'primary_purpose', 'preferred_context', 'headline_output'];
+// One line on a card: a longer text wraps to a third line and reads as a description.
+const MAX_HEADLINE_LENGTH = 80;
 const REQUIRED_NONEMPTY_ARRAYS = ['tags', 'use_when', 'avoid_when', 'expected_outputs', 'example_prompts'];
 const OPTIONAL_ARRAYS = ['related_skills', 'workflow_membership', 'recommended_changes'];
+
+const TOUCHES_KEYS = ['reads', 'writes', 'runs', 'network', 'posts'];
+// The programs and hosts of each shipped script have one source, the script reach test.
+const SCRIPT_REACH = path.join(__dirname, 'test-script-reach.py');
+
+function loadScriptReach(errors) {
+  try {
+    const block = fs.readFileSync(SCRIPT_REACH, 'utf8').match(/^EXPECTED = (\{\n[\s\S]*?^\})/m);
+    if (!block) throw new Error('the EXPECTED list is not found');
+    // Turn the Python literal into JSON. Strings match first, so their content does not change.
+    const json = block[1].replace(/"(?:\\.|[^"\\])*"|FROM_CALLER|[()]|,(?=\s*[\])}])/g, (token) => {
+      if (token.startsWith('"')) return token;
+      return { FROM_CALLER: '"from caller"', '(': '[', ')': ']', ',': '' }[token];
+    });
+    return Object.entries(JSON.parse(json));
+  } catch (error) {
+    errors.push(`scripts/test-script-reach.py: ${error.message}`);
+    return [];
+  }
+}
+
+// A whole word: "git" is not in "github.com", and "github.com" is not in "api.github.com".
+function namesWord(items, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?<![\\w.-])${escaped}(?![\\w-]|\\.\\w)`);
+  return items.some((item) => pattern.test(item));
+}
+
+function validateTouches(errors, prefix, skill, scriptReach) {
+  const touches = skill.touches;
+  if (!touches || typeof touches !== 'object' || Array.isArray(touches)) {
+    errors.push(`${prefix}: touches must be an object`);
+    return;
+  }
+  const valid = new Set(TOUCHES_KEYS.filter((key) => validateStringArray(errors, prefix, `touches.${key}`, touches[key], true)));
+  if ('note' in touches && !isNonEmptyString(touches.note)) errors.push(`${prefix}: touches.note must be a non-empty string`);
+  for (const [script, [programs, hosts]] of scriptReach) {
+    if (!script.startsWith(`skills/${skill.id}/`)) continue;
+    for (const [key, words] of [['runs', programs], ['network', hosts]]) {
+      if (!valid.has(key)) continue;
+      for (const word of words) {
+        if (!namesWord(touches[key], word)) errors.push(`${prefix}: touches.${key} does not name ${word}, which ${script} names`);
+      }
+    }
+  }
+}
 
 function unique(values) {
   return new Set(values).size === values.length;
@@ -31,6 +79,46 @@ function validateStringArray(errors, prefix, key, value, allowEmpty) {
     return false;
   }
   return true;
+}
+
+function validateChoosers(errors, choosers, canonicalIds) {
+  if (!Array.isArray(choosers)) {
+    errors.push('catalog.choosers must be an array');
+    return;
+  }
+  const titles = new Set();
+  for (const [index, chooser] of choosers.entries()) {
+    if (!chooser || typeof chooser !== 'object') {
+      errors.push(`chooser ${index + 1}: must be an object`);
+      continue;
+    }
+    const prefix = `chooser ${isNonEmptyString(chooser.title) ? chooser.title : index + 1}`;
+    if (!isNonEmptyString(chooser.title)) errors.push(`${prefix}: title must be a non-empty string`);
+    if (titles.has(chooser.title)) errors.push(`${prefix}: duplicate title`);
+    titles.add(chooser.title);
+    const listed = validateStringArray(errors, prefix, 'skills', chooser.skills, false) ? chooser.skills : [];
+    if (!unique(listed)) errors.push(`${prefix}: duplicate skills`);
+    for (const id of listed) {
+      if (!canonicalIds.has(id)) errors.push(`${prefix}: unknown skill ${id}`);
+    }
+    if (!Array.isArray(chooser.rows) || !chooser.rows.length) {
+      errors.push(`${prefix}: rows must be a non-empty array`);
+      continue;
+    }
+    const answered = new Set();
+    for (const [position, row] of chooser.rows.entries()) {
+      if (!row || typeof row !== 'object') {
+        errors.push(`${prefix} row ${position + 1}: must be an object`);
+        continue;
+      }
+      if (!isNonEmptyString(row.question)) errors.push(`${prefix} row ${position + 1}: question must be a non-empty string`);
+      if (!listed.includes(row.skill)) errors.push(`${prefix} row ${position + 1}: skill ${row.skill} is not in the skills of this chooser`);
+      answered.add(row.skill);
+    }
+    for (const id of listed) {
+      if (!answered.has(id)) errors.push(`${prefix}: no row names the skill ${id}`);
+    }
+  }
 }
 
 function validateHostClaim(errors, prefix, claim) {
@@ -202,6 +290,7 @@ function validate(root = ROOT) {
     }
     const categorySet = new Set(categories);
     const aliases = [];
+    const scriptReach = loadScriptReach(errors);
     for (const skill of catalogSkills) {
       if (!skill || typeof skill !== 'object') {
         errors.push('catalog.skills entries must be objects');
@@ -210,7 +299,7 @@ function validate(root = ROOT) {
       const prefix = `skill ${skill.id || '<missing id>'}`;
       const required = [
         'id', 'category', 'tags', 'primary_purpose', 'use_when', 'avoid_when',
-        'preferred_context', 'expected_outputs', 'example_prompts', 'related_skills',
+        'preferred_context', 'headline_output', 'expected_outputs', 'touches', 'example_prompts', 'related_skills',
         'workflow_membership', 'documentation_completeness', 'recommended_changes'
       ];
       for (const key of required) {
@@ -219,6 +308,10 @@ function validate(root = ROOT) {
       for (const key of REQUIRED_SKILL_SCALARS) {
         if (!isNonEmptyString(skill[key])) errors.push(`${prefix}: ${key} must be a non-empty string`);
       }
+      if (isNonEmptyString(skill.headline_output) && skill.headline_output.length > MAX_HEADLINE_LENGTH) {
+        errors.push(`${prefix}: headline_output is longer than ${MAX_HEADLINE_LENGTH} characters`);
+      }
+      validateTouches(errors, prefix, skill, scriptReach);
       if (!categorySet.has(skill.category)) errors.push(`${prefix}: invalid category ${skill.category}`);
       for (const key of REQUIRED_NONEMPTY_ARRAYS) validateStringArray(errors, prefix, key, skill[key], false);
       for (const key of OPTIONAL_ARRAYS) validateStringArray(errors, prefix, key, skill[key], true);
@@ -252,6 +345,8 @@ function validate(root = ROOT) {
     }
   }
 
+  validateChoosers(errors, catalog.choosers, canonicalIds);
+
   const workflows = asArray(catalog.workflows);
   const workflowIds = new Set();
   if (!workflows) {
@@ -283,6 +378,7 @@ function validate(root = ROOT) {
         }
         if (!canonicalIds.has(stage.skill)) errors.push(`${prefix}: broken skill reference ${stage.skill}`);
         if (canonicalIds.has(stage.skill)) stageSkills.push(stage.skill);
+        if ('gate' in stage && stage.gate !== 'human') errors.push(`${prefix}: gate must be "human" when present`);
         if (!isNonEmptyString(stage.rationale)) errors.push(`${prefix}: rationale must be non-empty`);
         if (!isNonEmptyString(stage.example_invocation)) errors.push(`${prefix}: example_invocation must be non-empty`);
         if (!validateStringArray(errors, prefix, 'next_steps', stage.next_steps, true)) continue;
@@ -362,7 +458,7 @@ function main() {
     process.exitCode = 1;
     return;
   }
-  console.log('Catalog validation passed: 53 standard skills, 11 workflows, and tooling audit are consistent.');
+  console.log('Catalog validation passed: 54 standard skills, 11 workflows, and tooling audit are consistent.');
 }
 
 if (require.main === module) main();

@@ -23,6 +23,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Doc drift](#doc-drift): detect-only report of docs that no longer match the code.
 - [UI design direction](#ui-design-direction): a design contract before UI work, and state, polish, and accessibility checks after.
 - [Click path audit](#click-path-audit): read-only trace of UI handlers to find buttons that do nothing.
+- [Screenshot to code](#screenshot-to-code): find the code behind a picture of a screen.
 - [Experiment loop](#experiment-loop): bounded metric tuning on a dedicated branch.
 - [Loop design check](#loop-design-check): decide if a task needs an agent loop, then check its goal and stop rules.
 - [Toolsmith](#toolsmith): reuse saved scripts, save a script at its second use, and promote a tool to a rule.
@@ -272,8 +273,10 @@ multi-session and multi-agent failure). Useful in any lane.
 
 It leads with the single concrete **next action**, references the lane's durable state file (the
 bug-investigation file, the implementation plan, or the retrofit plan) instead of duplicating it,
-captures what has been ruled out, redacts secrets, and stays compact. It is bundled with the
-`bug-to-fix` pack and also installs standalone for the other lanes.
+captures what has been ruled out, redacts secrets, and stays compact. It also copies at most three
+short quotes of the user (the main request, the last correction, and a limit that still holds), and
+these words win over the summary. It is bundled with the `bug-to-fix` pack and also installs
+standalone for the other lanes.
 
 ## Papercuts
 
@@ -360,7 +363,8 @@ The file limit is 5 MB.
 
 The `experiment-loop` skill tunes one number by trial: test time, bundle size, a benchmark score.
 Each round has one hypothesis, one change, one run of a fixed metric command, and a keep or revert decision.
-The agent logs every round and shows a confidence score that compares the gain with the noise of the runs.
+Before the first round, the loop measures a noise band on the unchanged code, and it keeps only a gain larger than that band.
+Guard metrics must not get worse. The agent logs every round. The confidence score is information only.
 
 ```sh
 ./install.sh --harness all experiment-loop /path/to/project
@@ -368,7 +372,7 @@ The agent logs every round and shows a confidence score that compares the gain w
 
 Run `/experiment-loop <goal and metric command>`. The metric command prints a line `METRIC <name>=<number>`.
 The loop needs a clean working tree and works on a branch named `experiment/<goal>`. A helper script refuses `main`, the default branch, `release/*`, a detached HEAD, and a dirty tree.
-It reverts only to commits made in the session. The agent does not edit the metric command, and the loop stops at the condition that you give (default: 20 experiments).
+It reverts only to commits made in the session. The agent does not edit the metric command, and the loop stops at the condition that you give (default: 20 experiments) or after 5 failures in a row.
 The session files are under `.atb-work/experiments/` and stay out of the diff. The skill pushes and merges nothing.
 Before the baseline, the plan names the user outcome, the hard constraints, and if the metric is only a proxy.
 The measure stays frozen for the session, and failed runs stay in the count.
@@ -451,6 +455,20 @@ It checks six patterns: sequential undo, async race, stale closure, missing tran
 The skill has no command and changes no code unless you ask for fixes. Use `webapp-testing` to confirm a finding in a browser.
 A finding that depends on runtime order is reported as `Suspected`.
 
+## Screenshot to code
+
+The `screenshot-to-code` skill finds the code behind a picture of a screen.
+It reads the words in the picture, searches string and translation files and then code,
+and answers with `path:line` and a confidence.
+
+```sh
+./install.sh --harness all screenshot-to-code /path/to/project
+```
+
+The skill has no command and changes no file. Give it the picture and ask where the screen comes from.
+`Not found` means that no searched word led to a line that the agent opened. The answer lists those words
+and the searched places. It does not guess a path.
+
 ## Vet package
 
 The `vet-package` skill checks an outside skill, plugin, or package before you install it.
@@ -463,11 +481,18 @@ It gives APPROVE, CAUTION, or REJECT with reasons and the files to look at.
 The skill has no command. Ask for it by name, or ask if a package is safe to install.
 Give it a repository with a full 40-character commit, a folder, or a zip.
 It needs Python 3.9 or later, Git, and SkillSpector 2.14.0 (`skillspector` on `PATH`).
-Without SkillSpector, each part is listed as not scanned.
+Without SkillSpector, each part is listed as not scanned, and the verdict is at most CAUTION.
+The report gives the scanner version. A version other than 2.14.0 adds a line to the report and does not stop the check.
+
+After you say yes to a package, the agent records the approval with a reason for each finding.
+The record is in `$XDG_STATE_HOME/vet-package/` or `~/.local/state/vet-package/`, outside every repository.
+For a new version, `update` scans it and shows only the new findings and the added, changed, and removed files.
+It says "not compared" when a part was not scanned or the record cannot be read.
 
 The report starts with the hooks, the MCP commands, and the executable files.
 Then it lists what nobody scanned, and the findings with the judgment of a reader that can only read and search.
 The script never runs package code. APPROVE is not possible while a part is neither scanned nor read.
+It is also not possible when the scanner gave no report for any part, even after a full read.
 
 The scanner sends dependency names to `api.osv.dev`.
 When a package tells the agent to fetch instructions from a URL, the scanner also downloads from that address.

@@ -211,6 +211,28 @@ class BlobReader:
             pass
 
 
+def source_key(address):
+    """The name of a repository address in the approval records, or None.
+
+    It holds no user name and no password. A query or a fragment can hold a token, so it gives no key.
+    """
+    if "?" in address or "#" in address:
+        return None
+    url = re.fullmatch(r"(https|ssh)://([^/]*)(/.*)", address, re.DOTALL)
+    if url:
+        scheme, host, path = url.groups()
+        host = host.rsplit("@", 1)[-1]
+        return f"{scheme}://{host}{path}" if host and path.strip("/") else None
+    short = re.fullmatch(r"[\w.-]+@([\w.-]+:[^-].*)", address, re.DOTALL)
+    return short.group(1) if short else None
+
+
+def shown_source(address):
+    """A repository address for people: an https or ssh address without its user name and password."""
+    # All up to the last "@" of the host part, because a password can hold "@".
+    return re.sub(r"^((?:https|ssh)://)[^/]*@", r"\1", address)
+
+
 def fetch_package(args, work):
     """Copy the source into work/package. Return (Package, source record)."""
     package_dir = work / "package"
@@ -225,14 +247,20 @@ def fetch_package(args, work):
             raise InputError("--commit must be a full 40-character commit, not a branch or a tag")
         remote = check_git_source(source)
         copy_commit(remote, commit, work / "git", package)
-        return package, {"kind": "git", "source": re.sub(r"//[^/@]*@", "//", source), "commit": commit}
+        if os.path.isdir(source):
+            shown, key = remote, str(Path(remote).resolve())
+        else:
+            shown, key = shown_source(source), source_key(source)
+        return package, {"kind": "git", "source": shown, "commit": commit, "key": key}
     path = Path(source).expanduser()
     if path.is_dir():
         copy_folder(path.resolve(), package)
-        return package, {"kind": "folder", "source": str(path.resolve()), "commit": None}
+        return package, {"kind": "folder", "source": str(path.resolve()), "commit": None,
+                         "key": str(path.resolve())}
     if path.is_file() and zipfile.is_zipfile(path):
         copy_zip(path, package)
-        return package, {"kind": "zip", "source": str(path.resolve()), "commit": None}
+        return package, {"kind": "zip", "source": str(path.resolve()), "commit": None,
+                         "key": str(path.resolve())}
     raise InputError("the source must be a folder, a zip file, or a repository with --commit")
 
 

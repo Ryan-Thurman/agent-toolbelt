@@ -3,6 +3,7 @@
 Reuse the project's document format when one exists.
 Scale this template to the scoped design and retain reasons for material exclusions.
 Keep unknown targets and unresolved decisions explicit.
+Tag each claim that a decision depends on: `checked in code`, `from a code index`, `reported`, `inferred`, or `assumed`.
 
 ## Document identity and sources
 
@@ -40,6 +41,14 @@ Record each view's source or design revision and rendering limits.
 | --- | --- | --- | --- | --- |
 
 Describe relevant validation, authorization, errors, compatibility, transactions, retention, deletion, and migration behavior.
+
+Use this endpoint table at the Standard and Deep levels, and leave it out at the Light level.
+Add one row for each planned endpoint, and keep the table with no rows when the design plans none.
+Until the owner decides, leave `Who may use it` empty and set Status to `open`. Then set it to `decided`.
+In "Why public", give the reason, or write `not public`.
+
+| Endpoint | `Who may use it` | Why public | Status |
+| --- | --- | --- | --- |
 
 ## Connected behavior and failure cases
 
@@ -97,8 +106,12 @@ Link the reliability review and the reviewed design revision.
 
 ## Open questions and evidence gaps
 
-| ID | Question or missing evidence | Consequence | Owner or Unassigned | Resolution method |
-| --- | --- | --- | --- | --- |
+Use this table at the Standard and Deep levels. At the Light level, leave it out and name open questions in the text.
+In "Affects", name the components or endpoints. "Default" is the choice that applies if nobody answers.
+Set Status to `open` or `decided`.
+
+| ID | Question or missing evidence | Affects | Default | Consequence | Owner or Unassigned | Resolution method | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
 
 ## Readiness, review, and handoff
 

@@ -7,9 +7,11 @@ references/merge.md and passes the SHA that the review read.
   merge-check.py <pr-number-or-url> <reviewed-sha> [--provider github|azure]
                  [--wait SECONDS] [--interval SECONDS] [--allow-no-ci]
 
-Exit 0: the PR head, the local tree, and the CI checks all agree with the SHA.
-Exit 1: a condition failed. Each one is printed on a "NO:" line.
-Exit 2: the script could not run the check (usage, host, or CLI error).
+Exit 0 (merge-if-reviewed): the PR head, the local tree, and the CI checks all agree with the SHA.
+Exit 1 (hold): a condition failed. Each one is printed on a "NO:" line.
+Exit 2 (fix-setup): the script could not run the check (usage, host, or CLI error).
+The last line of the output is "NEXT: <code>", with the code of the exit status.
+--help and a killed run print no code.
 """
 import argparse
 import json
@@ -23,6 +25,7 @@ import time
 for name in subprocess.run(["git", "rev-parse", "--local-env-vars"], capture_output=True, text=True).stdout.split():
     os.unsetenv(name)
 
+NEXT = {0: "merge-if-reviewed", 1: "hold", 2: "fix-setup"}  # by exit status
 LAG_READS = 3  # The host can report the old head for a few seconds after a push.
 # Azure policy types that are about reviews and merge settings, not CI.
 NOT_CI = ("Minimum number of reviewers", "Required reviewers", "Comment requirements", "Work item linking",
@@ -188,8 +191,16 @@ def problems(snap, args):
         yield "all checks were skipped, so no check passed on this commit"
 
 
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        try:
+            super().error(message)  # prints the usage text, then exits 2
+        finally:
+            print("NEXT: " + NEXT[2])
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = Parser(description=__doc__.splitlines()[0])
     parser.add_argument("pr")
     parser.add_argument("sha", help="the full SHA that the review read")
     parser.add_argument("--provider", choices=("github", "azure"))
@@ -224,4 +235,6 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    code = main()
+    print("NEXT: " + NEXT[code])
+    sys.exit(code)

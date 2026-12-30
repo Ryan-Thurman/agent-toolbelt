@@ -34,7 +34,8 @@ files actually inspected, deliberate exclusions, budget-withheld files still
 unread, unavailable content, and selected facets or critic/judge stages that
 failed or returned unusable results. A valid empty findings array means that
 stage completed, but missing output does not. A slice made available on demand is
-covered only if it was actually inspected.
+covered only if it was actually inspected. "Lines read" gives the count for each
+file. A file with 0 lines read is not an inspected file.
 
 Continue useful review of the available scope after a failure. A missing selected
 facet, failed required verification, or unreviewed in-scope file is an
@@ -78,6 +79,31 @@ The orchestrator owns it. Keep it separate from the facet findings arrays.
 - Source or symbol presence alone does not prove runtime behavior. Use `Not verified` in that case.
 - A `Failed` clause also needs a spec-alignment finding with its own bucket.
 - When no intent is available, omit the table and state "No acceptance criteria supplied" in the coverage line.
+- When a change alters a screen and the PR has no before and after pictures, name the gap
+  in the coverage line, also when this table is omitted. This gap does not change the verdict.
+
+## Lines read
+
+Render this table in every report, at every tier, with one row for each changed file. The light tier
+fills it from its own single pass.
+
+```markdown
+### 📖 Lines read (3 files)
+| File | Read | In file |
+|---|---|---|
+| src/auth/session.ts | 180 | 412 |
+| src/legacy/old.ts | n/a | n/a |
+| src/jobs/sync.ts | 0 | 95 |
+```
+
+- `Read` is the highest count that a facet reported (`finding-schema.md` -> "Facet output"). It is the
+  statement of the reviewer, not a measured value.
+- Write `n/a` in both columns for a deleted or binary file, or a file with no text lines to review.
+- Write `not reported` in `Read` when no facet gave a count. Do not call that file checked. This value
+  alone is not a gap.
+- A file with 0 lines read gets no finding. Never call it checked or inspected. An in-scope file with
+  0 lines read is an approval-blocking gap by the rule in "Review coverage and limits", so name it in
+  the coverage line. A deliberate exclusion stays an exclusion and does not block.
 
 ## Markdown report layout
 
@@ -113,13 +139,18 @@ _coverage: <inspected scope · gaps and the next check, or "complete">_
 ### ✅ What's working well
 - <brief, genuine positives, kept short>
 
+### 📖 Lines read (N files)          # table above
+| File | Read | In file |
+|---|---|---|
+| <path> | <count> | <count> |
+
 _review-focus: <none | facet list and/or focus-note summary; focus is priority context only, not a filter>_
 ```
 
 Rules:
 - Order sections by severity. Within a section, sort by severity then file.
 - If clean and the requested review scope is complete: render `**APPROVE**` with
-  "No issues found in the changed lines." and skip empty sections.
+  "No issues found in the changed lines." and skip empty sections. Keep the "Lines read" table.
 - Lead the summary with *what the change does*, then the overall read. Put context before criticism.
 - Keep "What's working well" short and real. Do not pad.
 - With `--benchmark`, append the token-usage footer from `benchmarking.md`. Never post that footer.
@@ -140,12 +171,13 @@ with its tag inline. It is already downranked one bucket:
 _memory: 2 findings downranked (previously rejected) · store: .git/pr-review-rejections.jsonl_
 ```
 
-Candidate ledger. Add this line at standard and deep tier when the critic or the judges dropped or
-merged any candidate (`dropped-recheck.md`). Each dropped candidate needs its counter-evidence in the
-working record. If the recheck did not run, write `recheck: not run`:
+Candidate ledger. Add this line at standard and deep tier when the line check, the critic, or the
+judges dropped or merged any candidate (`dropped-recheck.md`). Each dropped candidate needs its
+counter-evidence in the working record. Give the number of drops that were outside the diff. If the
+recheck did not run, write `recheck: not run`. Do not write it when all drops came from the line check:
 
 ```markdown
-_candidates: 14 raised · 9 kept · 3 merged · 2 dropped (1 restored by recheck, 1 restored by audit)_
+_candidates: 14 raised · 9 kept · 3 merged · 2 dropped, 1 outside the diff (1 restored by recheck, 1 restored by audit)_
 ```
 
 At deep tier, the counts are final after the drop audit (`deep-tier.md` section 4). A restored

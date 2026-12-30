@@ -1,0 +1,4 @@
+interface:
+  display_name: "Screenshot to Code"
+  short_description: "Find the code behind a screenshot from the words in it."
+  default_prompt: "Use $screenshot-to-code to find the files that draw the screen in this picture."

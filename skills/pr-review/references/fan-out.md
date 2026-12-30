@@ -23,6 +23,23 @@ this file.
 > conflicting findings. Sub-agents can still read full files for
 > *surrounding context*, but the **changed-lines set is the frozen snapshot**, identical for all.
 
+**Keep the raw diff.** From the same capture, save the raw unified diff as `diff.raw.patch` beside
+`diff.patch`, and make `diff.patch` from it. The line check in section 3 reads it. Give each of the
+two files a row and a SHA-256 in `index.md`. Capture it with:
+
+- **GitHub PR:** `gh pr diff <n>`.
+- **Other targets:** `git diff --no-color --no-ext-diff --no-textconv --no-relative --src-prefix=a/
+  --dst-prefix=b/ $range`. The prefixes protect against `diff.noprefix` in the user's configuration.
+- **Local working changes:** run that command at the repository root, then append each untracked
+  file, because `git diff` does not show them. Do not use `git add -N`, which changes the index.
+  Exit status 1 is normal for `git diff --no-index`.
+
+```bash
+git ls-files --others --exclude-standard -z | while IFS= read -r -d '' f; do
+  git diff --no-index --no-color --no-ext-diff --no-textconv --src-prefix=a/ --dst-prefix=b/ -- /dev/null "$f"
+done >> <folder>/diff.raw.patch
+```
+
 > **Large diffs: slice, do not dump.** Embedding the full frozen diff in every facet prompt is fine
 > for normal PRs, but the auto-tier deep trigger fires at `> 400 added production lines` or `> 20 production files`
 > (`auto-tier.md`), where the full diff can exhaust a sub-agent's context. Above that threshold, give
@@ -102,17 +119,50 @@ sub-agent gets a prompt composed of:
 - this facet's slice of any in-scope **per-language checklist** (`lang-checklists.md`): the
   language-specific traps for the languages the diff touches.
 
-Instruct each to return **only** its JSON findings array (schema in `finding-schema.md`), `[]` if
-clean. Give them read-only tools (read/grep/glob). Collect all arrays.
+Instruct each to return **only** its JSON object with `findings` and `filesRead` (schema in
+`finding-schema.md`), with an empty `findings` array if clean. Give them read-only tools
+(read/grep/glob). Collect all results. A bare findings array is also valid output, with its lines
+read "not reported".
 
 ## 3. Aggregate + dedup
 
-Merge all facet findings into one list, then dedup:
+**Merge the lines read** first, for each changed file in the frozen diff:
+
+- take the highest `linesRead` that any facet reported. Do not add the counts of different facets.
+- in an object with `filesRead`, a changed file with no entry counts as 0. A bare array, or an object
+  with no `filesRead`, counts as "not reported".
+- if no facet reported a count, record `not reported`, which is not 0.
+- if the facets give different `linesTotal` values or `null`, get the number from the reviewed revision.
+- a deleted or binary file, or a file with no text lines to review, is `n/a` and the next rule does
+  not apply to it.
+- if the highest count is 0, remove each finding on that file before it becomes a candidate, and
+  record the file as a gap (`output-format.md` -> "Lines read"). The candidate ledger does not count
+  such a finding.
+
+Then merge all facet findings into one list, and dedup:
 
 - two findings are duplicates if they target the **same file and overlapping lines** and describe
   the **same underlying issue** (similar title/root cause).
 - on a duplicate, keep one: highest `bucket`, then highest `severity`, then highest `confidence`.
   Record the union of facets that raised it.
+
+**Check the lines** of the merged list. Save it as `findings.json` in the materials folder and run:
+
+```bash
+python3 skills/pr-review/scripts/check-lines.py <folder>/diff.raw.patch <folder>/findings.json <repository root>
+```
+
+- The `kept` and `flagged` findings go on to verification.
+- Quoted code must match text within the supplied line range, with whitespace preserved.
+  A mismatch goes to `flagged`, even when the cited lines are unchanged.
+- Record each `outside` finding in the candidate ledger as dropped, with the reason "outside the diff".
+  The drop audit of the deep tier can restore it (`deep-tier.md` section 4).
+- If an `outside` finding was the target of a merge, run the script on its merged duplicates too, and
+  continue with one that passes.
+- If the script exits with an error, keep all findings and write `line check: not run` in the coverage line.
+- In a run that denies `Write`, such as the review workflow of `review-on-open`, skip this check, because
+  it reads two saved files. Keep all findings and write `line check: not run` in the coverage line. This
+  gap alone does not block approval: the critic or the judges open the cited code again.
 
 ## 4. Self-reflect critic pass (falsify, do not verify)
 
@@ -124,6 +174,9 @@ finding, the critic asks: *can I show this is wrong or unreachable from the diff
   cited code no longer matches the file is **dropped as stale**. Agreement between agents is not
   validation when they shared the same input.
 - **Drop** a finding only if it is demonstrably false, outside the diff, stale, or has no real consequence.
+- **Flagged by the line check:** give the critic (or the deep-tier judges) the reason of each flagged
+  finding. The flag alone is not a reason to drop. A quote of a removed line, or a wrong line number
+  for real code, does not make a finding false. Open the code and decide.
 - **Downgrade** (bucket/severity) or convert to a **question** if it is real but weaker/uncertain
   than claimed (confidence < ~0.5 -> question).
 - **Calibrate severity before thresholding.** Re-apply `review-rubric.md` severity floors to
@@ -169,11 +222,12 @@ Before thresholding, apply the read path in `rejection-memory.md` to the survivi
 
 ## 8. Threshold, verdict, render
 
-- Check the hashes of the intent items and `diff.patch` (`targets-and-diff.md` -> "Acquire intent").
-  Run again each step that a changed item makes not valid.
+- Check the hashes of the intent items, `diff.patch`, and `diff.raw.patch` (`targets-and-diff.md` ->
+  "Acquire intent"). Run again each step that a changed item makes not valid. A changed hash of one of
+  the two diff files starts the review again from the diff.
 - Apply the posting threshold and derive the verdict with `output-format.md`.
 - Render the markdown report (`output-format.md`), including Re-entry notes, acceptance coverage,
-  and any audit footers.
+  the "Lines read" table, and any audit footers.
 - If the user passed `--comment` and the target is a PR, post the findings inline per `posting.md`.
 
 ## Failure handling
@@ -188,6 +242,9 @@ is not a clean result.
 Use this path only when the host has no sub-agent tool. Run each selected facet
 yourself, one pass at a time. Each pass uses the same frozen snapshot, the same
 `facets/<facet>.md` file, and the same reachability sketch that a sub-agent gets.
+Record the lines that you read in each pass, in the same `filesRead` shape, and
+merge them as in section 3. Do not write a count above 0 for a file that you did
+not open and whose diff you did not read.
 Then run the critic step (§4) on the merged list. The verdict rules stay the same.
 
 Label the report `Self-review: facets not independent` in the coverage line,

@@ -88,7 +88,10 @@ To rebuild or open the offline portal:
 open portal/generated/index.html   # macOS; use your browser on other hosts
 ```
 
-The portal has four pages: the skill library (`index.html`), `workflows.html`, `use-cases.html`, and `setup.html`.
+The portal has five pages: the skill library (`index.html`), `workflows.html`, `use-cases.html`, `setup.html`, and `changes.html`.
+The commands table and the optional plugins of the setup page come from `commands/*.md` and `plugins/*/.claude-plugin/plugin.json`, so build the portal again after you edit them.
+The use case views of `use-cases.html` come from `wiki/use-cases/*.md`, so build the portal again after you edit them. A file there can use only headings, paragraphs, `-` and `1.` lists, tables, fenced code, code spans, links, and bold. Other Markdown shows as plain text.
+The "What changed" page comes from the released parts of `CHANGELOG.md`. The build leaves the "Unreleased" part out, so a new entry there needs no build. After you edit a released part, build the portal again. To preview the "Unreleased" entries, run `node scripts/build-portal.js --unreleased`, which writes to the ignored folder `.atb-work/portal/preview`. An entry of "Changed" can have a second line, indented, that starts with `Before:` and states the earlier behavior.
 The build puts each fragment in `portal/src/pages/` into `portal/src/layout.html`, which holds the header, the footer, and the skill dialog.
 To add a page, add a fragment and an entry in `PAGES` in `scripts/build-portal.js`, and a link in the layout navigation.
 
@@ -102,6 +105,7 @@ The [portal workflow](.github/workflows/portal.yml) checks pull requests and pus
 It publishes `portal/generated/` only when the release version increases on `main` and all package checks pass.
 The version in `.cursor-plugin/plugin.json` is the comparison source.
 All seven plugin manifests and the Claude marketplace versions must agree.
+Each portal page shows the version and its release date, so run `./scripts/build-portal.sh` after a version change.
 
 Before the first publication, select **Settings -> Pages -> Build and deployment -> Source -> GitHub Actions** in this repository.
 Only the checked `portal/generated/` directory enters the Pages artifact.
@@ -205,6 +209,7 @@ The [First repository setup](wiki/Installation.md#first-repository-setup) guide 
 | Find the high-impact paths of a repository or a folder of repositories for risk-based testing | `risk-area-mapping` |
 | Design test cases, write tests, or verify a browser flow | `test-case-design`, `cover`, or `webapp-testing` |
 | Trace UI handlers through their state changes to find a button that does nothing | `click-path-audit` |
+| Find the code behind a screenshot when you do not know the file | `screenshot-to-code` |
 | Set the design direction for a UI change, or check its states, polish, design-system fit, and accessibility | `ui-design-direction` |
 | Decide if a repeating task needs an agent loop, or check the goal and stop rules of a loop | `loop-design-check` |
 | Review a pull request or a local diff | `pr-review` |
@@ -295,3 +300,5 @@ Keep `docs/` and `evals/` out of commits and plugin packages.
 Store durable private reports and project handoffs outside this repository.
 Generate disposable maintainer reports under ignored `.atb-work/`.
 Automated package checks and tests remain part of the maintained source.
+
+To report a security fault, follow [SECURITY.md](SECURITY.md). Do not put its details in a public issue.

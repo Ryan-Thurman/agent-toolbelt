@@ -13,7 +13,16 @@ old and new coexist until the sweep finishes:
 - **Adapter**: wrap the new implementation behind the old interface so unconverted consumers keep
   working while you migrate the backend, then migrate consumers off the adapter.
 - **Feature flag**: switch consumers old->new one at a time behind a flag. Flip fully, then remove
-  the flag and the old path.
+  the flag and the old path. Before you remove them, prove that the flag changes nothing when it is off:
+  - Run the test command from "Record the test counts" with the flag off, and then with the flag on.
+    Do not change an old test file. If the project forbids the full suite, run the tests that it allows
+    and name them.
+  - Compare each run with the recorded counts, as `shared/contracts/references/test-count-check.md` says.
+  - If the run with the flag off has a new failure, stop the work. Correct or revert the change.
+    Never edit a test to make this run pass.
+  - If the run with the flag on has a new failure, keep the flag off and do not remove the old path.
+  - Say in one line of the pull request and the final report that both runs passed, or which run failed
+    or did not happen. Never write that both runs passed unless both happened and passed.
 
 For a small, fast sweep you can do in one pass, a single atomic change is fine, but still verify
 each unit.

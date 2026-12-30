@@ -127,6 +127,12 @@ expectValidationFailure(
 );
 
 expectValidationFailure(
+  'unknown stage gate',
+  (root) => { const c = readCatalog(root); c.workflows[0].stages[0].gate = 'robot'; writeCatalog(root, c); },
+  /gate must be "human" when present/
+);
+
+expectValidationFailure(
   'broken workflow membership',
   (root) => { const c = readCatalog(root); c.skills[0].workflow_membership.push('missing-workflow'); writeCatalog(root, c); },
   /broken workflow reference/
@@ -212,7 +218,7 @@ expectValidationFailure(
     fs.rmSync(path.join(root, 'skills', 'cover'), { recursive: true });
     writeCatalog(root, c);
   },
-  /canonical skill count is 52; expected 53/
+  /canonical skill count is 53; expected 54/
 );
 
 expectValidationFailure(
@@ -302,6 +308,64 @@ expectValidationFailure(
   /update_note must be a non-empty string/
 );
 
+function editSkill(root, id, edit) {
+  const c = readCatalog(root);
+  edit(c.skills.find((skill) => skill.id === id));
+  writeCatalog(root, c);
+}
+
+expectValidationFailure(
+  'entry without touches',
+  (root) => editSkill(root, 'bdd-scenarios', (skill) => { delete skill.touches; }),
+  /skill bdd-scenarios: missing required metadata touches/
+);
+
+expectValidationFailure(
+  'touches without posts',
+  (root) => editSkill(root, 'bdd-scenarios', (skill) => { delete skill.touches.posts; }),
+  /skill bdd-scenarios: touches\.posts must be an array/
+);
+
+expectValidationFailure(
+  'host of a skill script not named',
+  (root) => editSkill(root, 'experiment-loop', (skill) => { skill.touches.network = []; }),
+  /skill experiment-loop: touches\.network does not name github\.com/
+);
+
+expectValidationFailure(
+  'command of a skill script not named',
+  (root) => editSkill(root, 'review-queue', (skill) => { skill.touches.runs = []; }),
+  /skill review-queue: touches\.runs does not name sqlite3/
+);
+
+// Five empty lists pass for a skill with no scripts.
+try {
+  editSkill(sharedRoot, 'bdd-scenarios', (skill) => { skill.touches = { reads: [], writes: [], runs: [], network: [], posts: [] }; });
+  assert.deepStrictEqual(validate(sharedRoot), [], 'five empty lists must pass for a skill with no scripts');
+} finally {
+  restoreFixture(sharedRoot);
+}
+
+const editChoosers = (change) => (root) => {
+  const catalog = readCatalog(root);
+  change(catalog.choosers[0]);
+  writeCatalog(root, catalog);
+};
+const editHeadline = (value) => (root) => {
+  const catalog = readCatalog(root);
+  catalog.skills[0].headline_output = value;
+  writeCatalog(root, catalog);
+};
+expectValidationFailure('no headline', editHeadline(undefined), /missing required metadata headline_output/);
+expectValidationFailure('long headline', editHeadline('x'.repeat(81)), /headline_output is longer than 80 characters/);
+expectValidationFailure('unknown chooser skill', editChoosers((chooser) => {
+  chooser.skills.push('no-such-skill');
+  chooser.rows.push({ question: 'Which?', skill: 'no-such-skill' });
+}), /chooser Review a change: unknown skill no-such-skill/);
+expectValidationFailure('chooser skill with no row', editChoosers((chooser) => { chooser.rows.shift(); }), /chooser Review a change: no row names the skill pr-review/);
+expectValidationFailure('row skill that is not listed', editChoosers((chooser) => { chooser.rows[0].skill = 'cover'; }), /row 1: skill cover is not in the skills of this chooser/);
+expectValidationFailure('malformed chooser', editChoosers((chooser) => { chooser.rows = [null]; chooser.skills = 'pr-review'; }), /row 1: must be an object/);
+
 // A change that restoreFixture() does not undo would leak into the later cases.
 assert.deepStrictEqual(validate(sharedRoot), [], 'the shared fixture must be clean after the negative cases');
 
@@ -329,4 +393,4 @@ assert.deepStrictEqual(validate(sharedRoot), [], 'the shared fixture must be cle
   }
 }
 
-console.log('Catalog negative tests passed: required metadata, references, duplicates, hosts, count, and audit freshness/generation failures are detected.');
+console.log('Catalog negative tests passed: required metadata, references, duplicates, hosts, touches, count, and audit freshness/generation failures are detected.');

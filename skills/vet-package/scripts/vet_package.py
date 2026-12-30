@@ -3,17 +3,23 @@
 
   vet_package.py scan SOURCE [--commit SHA] [--osv-db PATH] --out DIR
   vet_package.py report --scan scan.json [--review review.json] --verdict V --reason TEXT --out report.md
+  vet_package.py approve --scan scan.json [--reasons reasons.json]
+  vet_package.py update SOURCE [--commit SHA] [--osv-db PATH] --out DIR
 
 `scan` takes a repository with a full commit, a folder, or a zip. It copies the package into a
 new temporary folder, runs SkillSpector on each part, and writes scan.json and report.md.
-`report` joins a source review with the scan and applies the verdict limits.
+`report` joins a source review with the scan and applies the verdict limits. It also writes verdict.json
+next to scan.json. `approve` records what the owner approved, outside every repository. `update` scans a
+new version and shows what differs from that record. No command but `approve` writes a record.
 references/review-format.md gives the review format.
 
-Exit codes: 0 report written (also when a part was not scanned), 2 bad input or a failed fetch.
+Exit codes: 0 report written (also when a part was not scanned), or record written, or `update` compared
+(also with new findings); 1 `update` did not compare; 2 bad input or a failed fetch.
 Python 3.9 or later, standard library only.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -32,6 +38,8 @@ from vet_package_common import (
     PART_TIMEOUT,
     SCHEMA,
     VERDICTS,
+    folder_hash,
+    package_files,
 )
 from vet_package_fetch import (
     fetch_package,
@@ -41,6 +49,7 @@ from vet_package_scan import (
     fetch_instructions,
     not_scanned_rows,
     scan_parts,
+    scanner_version,
     split_parts,
 )
 from vet_package_facts import (
@@ -53,11 +62,18 @@ from vet_package_report import (
     render,
     write_text,
 )
+from vet_package_record import (
+    VERDICT_SCHEMA,
+    approve,
+    compare,
+    state_folder,
+)
 
 # ---- Commands -----------------------------------------------------------------
 
 
-def command_scan(args):
+def run_scan(args):
+    """Scan the source, and write scan.json and report.md. Return (the scan, the report folder)."""
     out = Path(args.out)
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise InputError("--out must be a new or empty folder")
@@ -78,10 +94,12 @@ def command_scan(args):
         package, source = fetch_package(args, work)
         out.mkdir(parents=True, exist_ok=True)
         out = out.resolve()
+        version = None if scanner is None else scanner_version(scanner, out, work)
         files, unread = classify_files(package.root, args.max_file_bytes)
         parts = split_parts(files, args.part_max_bytes, args.part_max_files)
         fetches = fetch_instructions(package.root, files)
         facts = collect_facts(package.root)
+        hashes = package_files(package.root)
         results, findings, gaps = scan_parts(parts, package.root, work, out, scanner, args.part_timeout, fetches, settings)
     except BaseException:
         shutil.rmtree(work, ignore_errors=True)
@@ -95,6 +113,9 @@ def command_scan(args):
         "schema": SCHEMA,
         "source": source,
         "package_dir": str(package.root),
+        "files": hashes,
+        "folder_hash": folder_hash(hashes),
+        "scanner": {"installed": scanner is not None, "version": version},
         "parts": results,
         "facts": facts,
         "fetch_urls": fetches,
@@ -103,16 +124,51 @@ def command_scan(args):
     }
     (out / "scan.json").write_text(json.dumps(scan, indent=2) + "\n", encoding="utf-8")
     write_text(out / "report.md", render(scan))
-    print(f"package copy: {package.root}")
+    return scan, out
+
+
+def command_scan(args):
+    scan, out = run_scan(args)
+    print(f"package copy: {scan['package_dir']}")
     print(f"scan: {out / 'scan.json'}")
     print(f"report: {out / 'report.md'}")
-    print(f"parts: {len(results)}, not scanned rows: {len(scan['not_scanned'])}, findings: {len(findings)}, "
-          f"hooks: {len(facts['hooks'])}, MCP servers: {len(facts['mcp'])}")
+    print(f"parts: {len(scan['parts'])}, not scanned rows: {len(scan['not_scanned'])}, "
+          f"findings: {len(scan['findings'])}, hooks: {len(scan['facts']['hooks'])}, "
+          f"MCP servers: {len(scan['facts']['mcp'])}")
+
+
+def command_update(args):
+    # Refuse a bad state folder before the long scan, not after it.
+    state_folder()
+    scan, out = run_scan(args)
+    text, status = compare(scan, out / "scan.json")
+    # The host can cut a long output, so the file is there too.
+    write_text(out / "update.md", text)
+    sys.stdout.reconfigure(errors="backslashreplace")
+    print(text, end="")
+    return status
+
+
+def command_approve(args):
+    for line in approve(args.scan, args.reasons):
+        print(line)
+
+
+def write_verdict(path, scan_bytes, verdict, reason, judged):
+    """What `approve` needs from a report. A null verdict says that no report is complete."""
+    judgments = {key: {"judgment": row["verdict"], "reason": row.get("reason")} for key, row in judged.items()}
+    record = {"schema": VERDICT_SCHEMA, "scan_sha256": hashlib.sha256(scan_bytes).hexdigest(),
+              "verdict": verdict, "reason": reason, "judgments": judgments}
+    try:
+        path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    except OSError as exc:
+        raise InputError(f"cannot write {path}: {exc}") from exc
 
 
 def command_report(args):
     try:
-        scan = json.loads(Path(args.scan).read_text(encoding="utf-8"))
+        scan_bytes = Path(args.scan).read_bytes()
+        scan = json.loads(scan_bytes.decode("utf-8"))
         if scan.get("schema") != SCHEMA:
             raise InputError(f"scan.json schema must be {SCHEMA}")
     except (OSError, ValueError, AttributeError) as exc:
@@ -127,25 +183,37 @@ def command_report(args):
                          "A scanner score or an unjudged finding is not enough.")
     if verdict == "APPROVE" and causes:
         verdict = "CAUTION"
-    write_text(args.out, render(scan, review, verdict, args.reason, causes, joined))
+    text = render(scan, review, verdict, args.reason, causes, joined)
+    verdict_path = Path(args.scan).parent / "verdict.json"
+    # First, so that a report that stops halfway leaves no earlier verdict.
+    write_verdict(verdict_path, scan_bytes, None, args.reason, {})
+    write_text(args.out, text)
+    write_verdict(verdict_path, scan_bytes, verdict, args.reason, judged)
     print(f"verdict: {verdict}" + (f" (APPROVE lowered, {len(causes)} causes)" if verdict != args.verdict else ""))
     print(f"report: {args.out}")
+
+
+def add_scan_command(commands, name, text, run):
+    """`scan` and `update` take the same arguments."""
+    command = commands.add_parser(name, help=text)
+    command.add_argument("source", help="a repository (with --commit), a folder, or a zip file")
+    command.add_argument("--commit", help="the full 40-character commit of a repository")
+    command.add_argument("--out", required=True, help="a new or empty folder for scan.json and report.md")
+    command.add_argument("--part-timeout", type=int, default=PART_TIMEOUT, help="seconds for each part")
+    command.add_argument("--max-file-bytes", type=int, default=MAX_FILE_BYTES)
+    command.add_argument("--part-max-bytes", type=int, default=PART_MAX_BYTES)
+    command.add_argument("--part-max-files", type=int, default=PART_MAX_FILES)
+    command.add_argument("--scanner", help="path of the skillspector program (default: from PATH)")
+    command.add_argument("--osv-db", help="path of a local vulnerability list for the scanner")
+    command.set_defaults(run=run)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Check an outside package before you install it.")
     commands = parser.add_subparsers(dest="command", required=True)
-    scan = commands.add_parser("scan", help="copy and scan a package")
-    scan.add_argument("source", help="a repository (with --commit), a folder, or a zip file")
-    scan.add_argument("--commit", help="the full 40-character commit of a repository")
-    scan.add_argument("--out", required=True, help="a new or empty folder for scan.json and report.md")
-    scan.add_argument("--part-timeout", type=int, default=PART_TIMEOUT, help="seconds for each part")
-    scan.add_argument("--max-file-bytes", type=int, default=MAX_FILE_BYTES)
-    scan.add_argument("--part-max-bytes", type=int, default=PART_MAX_BYTES)
-    scan.add_argument("--part-max-files", type=int, default=PART_MAX_FILES)
-    scan.add_argument("--scanner", help="path of the skillspector program (default: from PATH)")
-    scan.add_argument("--osv-db", help="path of a local vulnerability list for the scanner")
-    scan.set_defaults(run=command_scan)
+    add_scan_command(commands, "scan", "copy and scan a package", command_scan)
+    add_scan_command(commands, "update", "scan a new version and compare it with the approval record",
+                     command_update)
     report = commands.add_parser("report", help="join a review and apply the verdict limits")
     report.add_argument("--scan", required=True)
     report.add_argument("--review", help="review.json; without it APPROVE is not possible")
@@ -153,13 +221,17 @@ def main(argv=None):
     report.add_argument("--reason", required=True)
     report.add_argument("--out", required=True)
     report.set_defaults(run=command_report)
+    record = commands.add_parser("approve", help="record what the owner approved")
+    record.add_argument("--scan", required=True)
+    record.add_argument("--reasons", help="reasons.json: an object of finding id to reason")
+    record.set_defaults(run=command_approve)
     args = parser.parse_args(argv)
     try:
-        args.run(args)
+        status = args.run(args)
     except InputError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    return 0
+    return status or 0
 
 
 if __name__ == "__main__":

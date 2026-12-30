@@ -34,7 +34,14 @@ Text after the number in a URL that starts with `/`, `?`, or `#` is ignored. The
 
 For a number, take the host, owner or organization, project, and repository from `git remote get-url origin`. The host must be exactly `github.com`, `dev.azure.com`, `<org>.visualstudio.com`, or one of the Azure SSH hosts `ssh.dev.azure.com` and `vs-ssh.visualstudio.com`. An SSH path of Azure is `v3/<org>/<project>/<repo>`. A `DefaultCollection` part of a path is not the project.
 
-Split the URL path before decoding it. Decode each URL path component exactly once as UTF-8, rejecting malformed escapes and invalid UTF-8. An encoded slash stays inside its component until name validation rejects it. Do not decode the raw path of an SCP-style SSH remote. Apply these name rules to explicit URLs and origin-derived targets, including both Azure URL hosts and SSH hosts:
+Split the path first. Then decode each path component exactly once as UTF-8 percent encoding. Reject malformed escapes and invalid UTF-8. An encoded slash stays inside its component until name validation rejects it.
+
+- This holds for each URL of both hosts, and for each Azure origin in every form: `https://`, `ssh://`, and the SCP style. Azure writes the names in its SSH addresses with percent encoding too. `git@ssh.dev.azure.com:v3/acme/Project%20One/store` names the project `Project One`.
+- The one exception is a GitHub origin in the SCP style, `git@github.com:<owner>/<repo>`. Its path is plain text, so do not decode it.
+
+Every later step uses only the decoded names: the name rules, the comparison with the answer of the host, the CLI arguments, and the links.
+
+Apply these name rules to explicit URLs and origin-derived targets, including both Azure URL hosts and SSH hosts:
 
 - GitHub owner/repository and Azure organization: letters, digits, `.`, `_`, and `-`, excluding `.` and `..`.
 - Azure project/repository: 1–64 Unicode characters, no control or surrogate characters, and none of `\ / : * ? " < > ; # $ { } , + = [ ] |`. A project also excludes `'`. Neither name starts with `_` or `.`, or ends with `.`.
@@ -99,7 +106,7 @@ Use the argument handling above. Name the host in each call, so that `GH_HOST` c
 - In the GraphQL queries, pass `owner` and `name` with `-f`, not `-F`. `-F` turns a name such as `2048` into a number.
 - Run the second query for each thread whose comments have `hasNextPage` true.
 - Expect a PR object from `pr view`, arrays from reviews/checks, and one metadata array per page from files. Threads require the queried GraphQL objects, `nodes` arrays, and boolean `pageInfo.hasNextPage` for threads and comments. Each file needs a string `filename` and `status`. Each review needs its state, and each check needs its name and state. An absent check bucket remains open. Nullable authors and optional links do not make a part unread.
-- The files query projects each page before it reaches the reader. The allowlist excludes `patch` and unknown fields that could contain code. Keep the call's exit status and every page array. Do not use a shell pipe or read a raw response to repair a failed projection.
+- The files query projects each page before it reaches the reader. The allowlist excludes `patch` and unknown fields, because these can contain code. Keep the call's exit status and every page array. Do not use a shell pipe or read a raw response to repair a failed projection.
 - The number of files must equal `changedFiles`. If it does not, the list was cut. Do not use `gh pr view --json files`: it stops at 100 files with no sign.
 - `gh pr checks` exit status 1 with the text "no checks reported on the" means that the checks were read and the host reports none. Each other failure means that the checks were not read. Do not use `statusCheckRollup`: it also holds older runs of a check.
 - A list of review requests or assignees with exactly 100 entries counts as cut.
@@ -122,9 +129,9 @@ Pass `--organization https://dev.azure.com/<org>` (or `https://<org>.visualstudi
 Apply these rules to both Azure organization URL forms and to every page, including the first and last:
 
 - Require an object with an explicit `changeEntries` array. Each entry needs a string `changeType` and a string `item.path`. Missing or null collections, missing entry fields, error objects, failed calls, and cut reads remain unread.
-- If present, `nextSkip` must be a nonnegative integer; reject null, strings, booleans, negative numbers, and fractions. Only an omitted `nextSkip` defaults to 0, and only on an otherwise valid page from a successful, fully read call. An explicit 0 or this omitted default ends pagination, even with exactly 2000 entries or an empty array.
-- `nextTop` may be omitted; if present, it must be a nonnegative integer. It does not replace `nextSkip` or prove that a missing collection is empty. Continue to request `$top=2000`.
-- For a positive `nextSkip`, fetch the next page with `$skip` set to that value. Reject repeated positive cursors. A failed or skipped page means the part is unread; an omitted cursor on another page does not repair it. Keep the general count and full-read checks above.
+- If present, `nextSkip` must be a nonnegative integer. Reject null, strings, booleans, negative numbers, and fractions. Only an omitted `nextSkip` defaults to 0, and only on an otherwise valid page from a successful, fully read call. An explicit 0 or this omitted default ends pagination, even with exactly 2000 entries or an empty array.
+- `nextTop` is optional. If present, it must be a nonnegative integer. It does not replace `nextSkip` or prove that a missing collection is empty. Continue to request `$top=2000`.
+- For a positive `nextSkip`, fetch the next page with `$skip` set to that value. Reject repeated positive cursors. A failed or skipped page means the part is unread. An omitted cursor on another page does not repair it. Keep the general count and full-read checks above.
 
 As of 2026-12-29, Azure's [serialization contract](https://learn.microsoft.com/en-us/dotnet/api/microsoft.teamfoundation.sourcecontrol.webapi.gitpullrequestiterationchanges.nextskip?view=azure-devops-dotnet) omits the default zero, and the [REST examples](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-request-iteration-changes/get?view=azure-devops-rest-7.1) omit terminal pagination fields. This documented default is why an absent cursor differs from a missing collection.
 
@@ -159,14 +166,14 @@ When more than one is true, give each name with its reason. For a merged, closed
 
 ## Write the summary
 
-Write each line as one list item. Use one statement or one open point per item when space permits; group open points as described below when needed. In this order:
+Write each line as one list item. Use one statement or one open point per item when space permits. Group open points as described below when needed. In this order:
 
 1. Repository and number with the link, title, and state: draft, open, merged, closed, or abandoned.
 2. What the change does, from the title, the body, and the file names. This command does not read the code diff, so write "The description says ..." and never confirm that the code does it. With no description, say so and name changed files.
 3. The open points, each with its link: checks first, then reviews, then threads.
 4. Who must act.
 
-When the open points do not fit in the limit, shorten their descriptions first. Group compact linked points on one line, separated by semicolons; this applies to all three lengths and both hosts. Keep checks before reviews before threads, also within a group. Each grouped point keeps its own identity (name or thread ID), host state, and link; keep the "anchor moved" note for outdated threads. For duplicate check names, include the workflow/event; for reviews or votes, include the reviewer and a review ID if needed. Escape Markdown in labels and flatten line breaks so free text cannot break the grouped links.
+When the open points do not fit in the limit, shorten their descriptions first. Group compact linked points on one line, separated by semicolons. This applies to all three lengths and both hosts. Keep checks before reviews before threads, also within a group. Each grouped point keeps its own identity (name or thread ID), host state, and link. Keep the "anchor moved" note for outdated threads. For duplicate check names, include the workflow/event. For reviews or votes, include the reviewer and a review ID if needed. Escape Markdown in labels and flatten line breaks so free text cannot break the grouped links.
 
 Use each point's usable individual URL, with the canonical fallback only when that URL is unavailable, as defined under "Links for open points". For example: `Threads: [thread 12 — unresolved](<url-12>); [thread 19 — unresolved, anchor moved](<url-19>)`. A fallback link still has a separate label with that point's identity and state. Never replace points with only a count or a shared PR link. One line more than the limit is better than dropping an identity or link.
 

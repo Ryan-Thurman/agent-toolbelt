@@ -28,7 +28,7 @@ The command makes sure that each cited file and line exists in the package copy.
 `vet_package.py approve --reasons` reads one JSON object from finding id to reason:
 
 ```json
-{"F1": "The owner accepts this read of the .env file.", "F2": "A test fixture."}
+{"F1": "The owner accepts this read of the settings file.", "F2": "A test fixture."}
 ```
 
 Each finding needs a reason. A finding that is judged `false` takes the `reason` of its judgment, so give each

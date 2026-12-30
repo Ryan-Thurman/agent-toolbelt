@@ -527,7 +527,7 @@ hooks:
         source = self.package({"SKILL.md": "a", "guard.py": "x\n", "ISSUES": [self.issue()]})
         self.scan(source)
         self.report(self.review())
-        self.assertIn("No approval record for this source. Nothing was compared.",
+        self.assertIn("Nothing is recorded for this source, so nothing was compared.",
                       self.update(source, code=1))
         self.assertFalse((self.root / "state").exists())
         self.scan(source)
@@ -774,7 +774,7 @@ hooks:
         scan = self.scan(relative, "--commit", commit)
         self.assertEqual(scan["source"]["source"], str(repo))
         archive = self.zip_of([("SKILL.md", "a", 0o100644)])
-        self.assertIn("No approval record", self.update(archive, code=1))
+        self.assertIn("Nothing is recorded", self.update(archive, code=1))
 
     def test_record_stays_outside_git(self):
         source = self.approved({"SKILL.md": "a"})

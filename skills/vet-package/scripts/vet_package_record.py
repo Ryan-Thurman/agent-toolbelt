@@ -16,7 +16,7 @@ RECORD_SCHEMA = 1
 VERDICT_SCHEMA = 1
 APPROVED = ("APPROVE", "CAUTION")
 SHOWN_LIMIT = 4096
-NO_RECORD = "No approval record for this source. Nothing was compared."
+NO_RECORD = "Nothing is recorded for this source, so nothing was compared."
 
 
 def state_folder():

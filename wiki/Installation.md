@@ -331,7 +331,7 @@ one shared `skills/` tree with 54 on-demand skills, and these manifests:
 | Antigravity | `plugin.json` | None |
 | Pi | The `pi` key in `package.json` | None |
 
-The Claude Code and Grok Build plugins also load 36 commands from `commands/`: each command that has no skill of
+The Claude Code and Grok Build plugins also load 37 commands from `commands/`: each command that has no skill of
 the same name. A command starts one mode or step of a skill. Claude Code adds a prefix, for example
 `/agent-toolbelt:code-smell`. Grok Build uses `/code-smell`. When a project has its own command of the same name,
 Grok Build shows the project command. Grok Build reads `.cursor-plugin/plugin.json` before the Claude Code manifest,
@@ -424,7 +424,7 @@ Notes:
 - **Rules are omitted by default**: the routing rule is `alwaysApply: true`,
   and a user-scoped plugin will fire it in *every* project. Pass `--with-rules` only
   if you want that. For scoped, per-project rules, use the per-repo `install.sh` instead.
-- **Commands** are the 36 that the manifest lists. For project files with
+- **Commands** are the 37 that the manifest lists. For project files with
   `.agents/` paths, use `install.sh --harness cursor`.
 
 To update, run the build again. It refuses a folder with content that is not from a build.

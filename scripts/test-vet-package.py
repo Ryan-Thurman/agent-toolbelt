@@ -115,6 +115,9 @@ class VetPackageTest(unittest.TestCase):
                     "ANTHROPIC_API_KEY": "made-up-secret-7f3a",
                     # The records go here, so that no test writes to the home folder.
                     "XDG_STATE_HOME": str(self.root / "state")}
+        # Git configuration cases supply their own overrides, independent of the test runner.
+        self.env = {name: value for name, value in self.env.items()
+                    if name != "GIT_CONFIG" and not name.startswith("GIT_CONFIG_")}
         self.count = 0
 
     def package(self, files):
@@ -942,6 +945,87 @@ hooks:
                     self.approve({"F1": "確認済み"})
                     [record_path] = (self.root / "state/vet-package").glob("*.json")
                     self.assertIsNone(records.load(record_path, original["source"]["key"])[1])
+
+    def test_state_guard_refuses_configuration_overrides_before_scan_or_write(self):
+        source = self.approved({"SKILL.md": "a"})
+        approved_out = self.out
+        scan = json.loads((approved_out / "scan.json").read_text())
+        original_env = self.env.copy()
+        before = self.records()
+        calls = self.calls()
+        metadata = self.root / "metadata"
+        subprocess.run(["git", "init", "--bare", "--quiet", str(metadata)], env=self.env, check=True)
+        subprocess.run(["git", "--git-dir", str(metadata), "config", "core.bare", "false"],
+                       env=self.env, check=True)
+        project = self.package({"a": "x"})
+        alias = self.root / "alias"
+        alias.symlink_to(project, target_is_directory=True)
+
+        def counted(*entries):
+            result = {"GIT_CONFIG_COUNT": str(len(entries))}
+            for i, (key, value) in enumerate(entries):
+                result.update({f"GIT_CONFIG_KEY_{i}": key, f"GIT_CONFIG_VALUE_{i}": value})
+            return result
+
+        configurations = [
+            counted(("core.worktree", str(project))),
+            counted(("core.worktree", str(alias))),
+            counted(("core.workTree", str(project))),
+            {"GIT_CONFIG_PARAMETERS": f"'core.worktree={project}'"},
+            {"GIT_CONFIG_PARAMETERS": f"'core.worktree'='{project}'"},
+            counted(("core.bare", "false"), ("core.worktree", str(project))),
+        ]
+        cases = [(config, project / name, True) for config in configurations
+                 for name in ("state", "state with spaces", "別名")]
+        include = self.root / "included.config"
+        include.write_text(f'[core]\nworktree = "{project}"\n')
+        more = [
+            counted(("CORE.WORKTREE", str(project))),
+            counted(("core.worktree", os.path.relpath(project, metadata))),
+            counted(("include.path", str(include))),
+            counted((f"includeIf.gitdir:{metadata}/.path", str(include))),
+            counted(("core.worktree", str(project)), ("core.worktree", str(alias))),
+            {"GIT_CONFIG_COUNT": "0"},
+            {"GIT_CONFIG_COUNT": ""},
+            {"GIT_CONFIG_COUNT": "-1"},
+            {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.worktree"},
+            {"GIT_CONFIG_KEY_0": "core.worktree", "GIT_CONFIG_VALUE_0": str(project)},
+            {"GIT_CONFIG_PARAMETERS": ""},
+            {"GIT_CONFIG_PARAMETERS": "'unclosed"},
+            {"GIT_CONFIG_GLOBAL": str(include)},
+            {"GIT_CONFIG_SYSTEM": str(include)},
+            {"GIT_CONFIG_NOSYSTEM": "1"},
+            {"GIT_CONFIG": str(include)},
+            counted(*[("example.value", "x" * 100) for _ in range(1000)]),
+        ]
+        cases += [(config, self.root / "outside", False) for config in more]
+        for i, (config, state, check_git) in enumerate(cases):
+            with self.subTest(case=i):
+                state.mkdir(parents=True, exist_ok=True)
+                env = {**original_env, "GIT_DIR": str(metadata), **config, "XDG_STATE_HOME": str(state)}
+                if check_git:
+                    probe = subprocess.run(["git", "-C", str(state), "rev-parse", "--is-inside-work-tree"],
+                                           env=env, check=True, capture_output=True, text=True)
+                    self.assertEqual(probe.stdout.strip(), "true")
+                for explicit_repository in (True, False):
+                    if not explicit_repository:
+                        env.pop("GIT_DIR")
+                    with patch.dict(os.environ, env, clear=True):
+                        for _ in range(2):
+                            with self.assertRaisesRegex(InputError, "Git configuration overrides"):
+                                records.state_folder()
+                        with self.assertRaisesRegex(InputError, "Git configuration overrides"):
+                            records.compare(scan, approved_out / "scan.json")
+                    self.env = env
+                    self.out = approved_out
+                    result = self.approve(code=2)
+                    self.assertIn("Git configuration overrides", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.update(source, code=2)
+                    self.assertFalse(self.out.exists())
+                    self.assertFalse((state / "vet-package").exists())
+                    self.assertEqual(self.records(), before)
+                    self.assertEqual(self.calls(), calls)
 
     def test_state_guard_matches_git_repository_layouts(self):
         source = self.approved({"SKILL.md": "a"})

@@ -97,6 +97,10 @@ For a local vulnerability list of the scanner, give its path with `--osv-db`.
     next to `scan.json`. The record goes to `$XDG_STATE_HOME/vet-package/`, or to
     `~/.local/state/vet-package/`, outside Git work trees and repository metadata, including bare repositories.
     This check also covers paths selected by `GIT_DIR`, `GIT_WORK_TREE`, and `GIT_COMMON_DIR`.
+    Both `approve` and `update` refuse caller environment variables named `GIT_CONFIG` or starting
+    with `GIT_CONFIG_`, including empty values, before scanning or writing. These overrides can select
+    other worktrees through Git configuration. Unset them before either command, even for a state path
+    outside Git. Git and the scanner still run with an isolated environment.
     A new approval of the same source replaces the old record. Malformed approval data leaves the old record unchanged.
     The script cannot know who ran `approve`.
 

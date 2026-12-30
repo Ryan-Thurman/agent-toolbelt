@@ -22,6 +22,11 @@ NO_RECORD = "No approval record for this source. Nothing was compared."
 
 def state_folder():
     """The folder of the records. It is outside Git work trees and metadata directories."""
+    # Config can redirect worktrees through includes as well as core.worktree. Refuse
+    # its whole environment namespace rather than parse only some forms or pass it to isolated Git.
+    if any(name == "GIT_CONFIG" or name.startswith("GIT_CONFIG_") for name in os.environ):
+        raise InputError("Git configuration overrides are not supported when checking the state folder. "
+                         "Unset GIT_CONFIG and GIT_CONFIG_* before approve or update.")
     state = os.environ.get("XDG_STATE_HOME")
     try:
         base = Path(state).expanduser() if state else Path.home() / ".local" / "state"

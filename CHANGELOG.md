@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `vet-package` records what you approved and checks a new version against it. `approve` needs a report with the verdict APPROVE or CAUTION and a reason for each finding that is not judged false, and writes the record to `$XDG_STATE_HOME/vet-package/` or `~/.local/state/vet-package/`, outside every repository. `update` scans the new version and shows only new findings and added, changed, and removed files. It says "not compared" when the scan is not complete or the record cannot be read. A finding in each place of `occurrences` in the scanner report is now listed, not only the one in `location`.
+
 ### Changed
 
 - All text of the portal is at least 12 pixels. To make room, a task card on the home page puts its category below the icon when both do not fit in one line, the cards go to two columns where three do not fit, and the workflow strip of a skill dialog scrolls on a phone. Its boxes use the workflow box width so skill names fit at 12 pixels. `scripts/check-portal.js` fails on a smaller font size.

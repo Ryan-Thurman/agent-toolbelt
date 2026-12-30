@@ -12,7 +12,8 @@ Toolbelt paths: a path that starts with `shared/`, `skills/`, `templates/`, or `
 
 The script collects facts and runs a static scan. A reader with only read and search tools checks the source.
 The entry point is `scripts/vet_package.py`. Its sibling modules separate package copying, fact collection,
-static scanning, program starts, shared helpers, and report generation. Keep these files together when you copy the script.
+static scanning, program starts, shared helpers, report generation, and approval records (`scripts/vet_package_record.py`).
+Keep these files together when you copy the script.
 The entry point turns off Python bytecode writes so helper imports leave no generated files in the skill folder.
 The script then applies the verdict limits. The scanner score alone gives neither REJECT nor APPROVE.
 
@@ -81,6 +82,44 @@ For a local vulnerability list of the scanner, give its path with `--osv-db`.
 
 9. **Answer.** Give the verdict that the command prints, the reasons, the files to look at, and the report path.
    Then delete the package copy, unless the user wants to read it.
+10. **Record the approval.** Do this only after the user said yes to this package in this conversation.
+    A CAUTION needs the same yes. A REJECT is never recorded.
+    First show the user each finding that is not judged `false`, and ask for a reason for each.
+    Save only reasons that the user gave or confirmed in `reasons.json` in the report folder
+    (`references/review-format.md` gives the format). Then run:
+
+    ```sh
+    python3 scripts/vet_package.py approve --scan <report folder>/scan.json \
+      --reasons <report folder>/reasons.json
+    ```
+
+    Leave out `--reasons` when no finding needs one. `approve` needs the `verdict.json` that step 8 wrote
+    next to `scan.json`. The record goes to `$XDG_STATE_HOME/vet-package/`, or to
+    `~/.local/state/vet-package/`, and not into a Git work tree. A new approval of the same source
+    replaces the old record. The script cannot know who ran `approve`.
+
+## Check an update
+
+Use this for a new version of a package that has a record. The source must be the same address
+(the user name and password do not count) or the same local path.
+
+1. Fix the target and make a new report folder, as in steps 1 and 2.
+2. Run the scan and the comparison, in the background as in step 3:
+
+   ```sh
+   python3 scripts/vet_package.py update <source> --commit <sha> --out <report folder>
+   ```
+
+3. Read `update.md` in the report folder. It gives the new findings and the added, changed, and removed files.
+4. Exit code 0: judge the new findings and the changed files with steps 4 to 8 on this report folder.
+   Exit code 1: the script did not compare. This is so when there is no record, the record cannot be read,
+   the source has no record name, or the scan is not complete. Do the full check, steps 4 to 9.
+5. Ask the user again before you run `approve`, as in step 10. `approve` needs a reason for each finding of
+   the new scan, also for the old ones, and the script does not copy the reasons of the old record.
+
+`update` installs nothing, and exit code 0 is not an approval. A finding counts as old when its path,
+category, pattern, and matched text are equal to those of one recorded finding. The lines around it and
+the severity are not compared.
 
 ## Verdicts
 

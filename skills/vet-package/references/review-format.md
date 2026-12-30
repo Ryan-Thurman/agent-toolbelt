@@ -22,3 +22,15 @@ The command makes sure that each cited file and line exists in the package copy.
 - A hook judgment with a location that does not exist cannot lower the result of the script.
 - A `yes` from the script or the reader stays `yes`. A hook file that does not parse stays `unknown`.
 - REJECT needs a finding judged `true`, or an observation or a manual-read entry with a location that exists.
+
+## Reasons for an approval
+
+`vet_package.py approve --reasons` reads one JSON object from finding id to reason:
+
+```json
+{"F1": "The owner accepts this read of the .env file.", "F2": "A test fixture."}
+```
+
+Each finding needs a reason. A finding that is judged `false` takes the `reason` of its judgment, so give each
+`false` judgment a `reason`, or `approve` asks for one. A reason is text with at least one letter or digit.
+An unknown id ends the command with exit code 2.

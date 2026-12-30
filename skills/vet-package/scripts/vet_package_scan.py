@@ -1,5 +1,6 @@
 """Split package files and collect bounded static scan results."""
 
+import hashlib
 import json
 import os
 import re
@@ -165,6 +166,9 @@ def coverage_gaps(report, part_files):
     listed = {c.get("path") for c in report["components"] if isinstance(c, dict)}
     gaps = [(rel, "the scanner did not list this file") for rel in part_files if rel not in listed]
     named = bool(gaps)
+    # findings_of leaves such an entry out, so the scan must not count as complete.
+    if not all(isinstance(issue, dict) for issue in report["issues"]):
+        gaps.append((None, "the scanner report has an issue that cannot be read"))
     for key in ("ledger_exceptions", "scope_exclusions"):
         for row in completeness.get(key) or []:
             if not isinstance(row, dict):
@@ -181,26 +185,74 @@ def coverage_gaps(report, part_files):
     return gaps
 
 
+PROVENANCE = ("source_url", "source_identity", "source_digest", "transitive_depth")
+
+
+def digest(text):
+    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()
+
+
+def has_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def fingerprint(issue):
+    """A short fingerprint of the matched text, which does not depend on the line, or None."""
+    match = issue.get("match_fingerprint")
+    if has_text(match):
+        return match[:16] if re.fullmatch(r"[0-9a-f]{16,}", match) else digest(match)[:16]
+    finding = issue.get("finding")
+    return digest(finding)[:16] if has_text(finding) else None
+
+
+def places_of(issue):
+    """Return (place, usable) for each place of an issue. A place that cannot be read has no identity."""
+    location = issue.get("location") if isinstance(issue.get("location"), dict) else {}
+    occurrences = issue.get("occurrences")
+    if occurrences is not None and not isinstance(occurrences, list):
+        return [(location, False)]
+    places = [(o, True) if isinstance(o, dict) else (location, False) for o in occurrences or []]
+    covered = any(usable and (place.get("file"), place.get("start_line")) ==
+                  (location.get("file"), location.get("start_line")) for place, usable in places)
+    if not places or location and not covered:
+        places.append((location, True))
+    return places
+
+
 def findings_of(report, part):
+    """One row for each place of each issue. Equal rows stay, because a record counts them."""
     found = []
     for issue in report["issues"]:
         if not isinstance(issue, dict):
             continue
-        location = issue.get("location") if isinstance(issue.get("location"), dict) else {}
-        file = location.get("file")
-        local = file in part["files"]
-        found.append({
-            "part": part["name"],
-            "severity": str(issue.get("severity", "")).upper(),
-            "rule": clean(issue.get("id", ""), 40),
-            "category": clean(issue.get("category", ""), 80),
-            "pattern": clean(issue.get("pattern", ""), 120),
-            "file": join(part["base"], file) if local else clean(file or "", 300),
-            "in_package": local,
-            "line": location.get("start_line"),
-            "message": clean(issue.get("finding") or issue.get("explanation") or "", 300),
-            "possible_split_result": part["split"] and issue.get("pattern") == SPLIT_PATTERN,
-        })
+        category, pattern, match = issue.get("category"), issue.get("pattern"), fingerprint(issue)
+        for place, usable in places_of(issue):
+            file = place.get("file")
+            # The scanner gives a downloaded file its relative name, so it can look like a package file.
+            downloaded = any(place.get(k) or issue.get(k) for k in PROVENANCE)
+            local = file in part["files"] and not downloaded
+            path = join(part["base"], file) if local else [
+                "external", part["name"], *(place.get(k) or issue.get(k)
+                                            for k in ("source_url", "source_identity")), file]
+            key = None
+            # A place without a file name has no path that could be equal to an approved one.
+            if usable and match and has_text(file) and has_text(category) and has_text(pattern):
+                # The raw values, not the shown ones: those are cut, so two findings could become equal.
+                key = digest(json.dumps([path, category, pattern, match]))
+            found.append({
+                "part": part["name"],
+                "severity": str(issue.get("severity", "")).upper(),
+                "rule": clean(issue.get("id", ""), 40),
+                "category": clean(issue.get("category", ""), 80),
+                "pattern": clean(issue.get("pattern", ""), 120),
+                "file": path if local else clean(file or "", 300),
+                "in_package": local,
+                "line": place.get("start_line"),
+                "message": clean(issue.get("finding") or issue.get("explanation") or "", 300),
+                "possible_split_result": part["split"] and issue.get("pattern") == SPLIT_PATTERN,
+                "fingerprint": match,
+                "key": key,
+            })
     return found
 
 

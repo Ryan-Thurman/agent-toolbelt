@@ -484,6 +484,11 @@ It needs Python 3.9 or later, Git, and SkillSpector 2.14.0 (`skillspector` on `P
 Without SkillSpector, each part is listed as not scanned, and the verdict is at most CAUTION.
 The report gives the scanner version. A version other than 2.14.0 adds a line to the report and does not stop the check.
 
+After you say yes to a package, the agent records the approval with a reason for each finding.
+The record is in `$XDG_STATE_HOME/vet-package/` or `~/.local/state/vet-package/`, outside every repository.
+For a new version, `update` scans it and shows only the new findings and the added, changed, and removed files.
+It says "not compared" when a part was not scanned or the record cannot be read.
+
 The report starts with the hooks, the MCP commands, and the executable files.
 Then it lists what nobody scanned, and the findings with the judgment of a reader that can only read and search.
 The script never runs package code. APPROVE is not possible while a part is neither scanned nor read.

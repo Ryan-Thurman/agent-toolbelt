@@ -439,12 +439,13 @@ for (const [id, hasLicenseText] of Object.entries(copiedSkills)) {
 // llms.txt tells an agent which pages matter, so no link in it can be dead. Closed rule: a line is blank,
 // the "# " title on line 1, a "## " heading, a "> " summary, or "- [name](link): text". Names and text hold
 // no brackets and no address. A link is a blob/main address of a file or a tree/main address of a folder.
-// Each part of its path is the exact name, in the same case, and does not start with a dot.
+// Each part of its path is the exact name, in the same case, and does not start with a dot. An anchor is
+// allowed and not checked.
 // Every other form fails.
 const llmsText = "(?:(?!://)[^\\[\\]<>])+";
 const llmsPlainLine = new RegExp(`^(?:## |> )${llmsText}$`);
 const llmsLinkLine = new RegExp(`^- \\[${llmsText}\\]\\(https://github\\.com/Ryan-Thurman/agent-toolbelt/`
-  + `(blob|tree)/main/([A-Za-z0-9._/-]+)\\): ${llmsText}$`);
+  + `(blob|tree)/main/([A-Za-z0-9._/-]+)(?:#[A-Za-z0-9_-]+)?\\): ${llmsText}$`);
 
 function existsInRepo(kind, linkPath) {
   const parts = linkPath.split("/");

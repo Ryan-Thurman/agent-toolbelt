@@ -11,7 +11,6 @@ from collections import Counter
 from pathlib import Path
 
 from vet_package_common import InputError, SCHEMA, clean, code, folder_hash
-from vet_package_fetch import git
 
 RECORD_SCHEMA = 1
 VERDICT_SCHEMA = 1
@@ -21,41 +20,29 @@ NO_RECORD = "No approval record for this source. Nothing was compared."
 
 
 def state_folder():
-    """The folder of the records. It is outside Git work trees and metadata directories."""
-    # Config can redirect worktrees through includes as well as core.worktree. Refuse
-    # its whole environment namespace rather than parse only some forms or pass it to isolated Git.
-    if any(name == "GIT_CONFIG" or name.startswith("GIT_CONFIG_") for name in os.environ):
-        raise InputError("Git configuration overrides are not supported when checking the state folder. "
-                         "Unset GIT_CONFIG and GIT_CONFIG_* before approve or update.")
+    """The folder of the records. It is outside Git work trees and metadata directories.
+
+    A repository is found by the folders above, as Git does it. With one of the variables below, the
+    caller says where the repository or its work tree is, so the folders above say nothing: refuse.
+    Without them, Git takes `core.worktree` only from the repository itself.
+    """
+    if any(os.environ.get(name) is not None for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR")):
+        raise InputError("the state folder cannot be checked while GIT_DIR, GIT_WORK_TREE or GIT_COMMON_DIR "
+                         "is set. Unset them before approve or update.")
     state = os.environ.get("XDG_STATE_HOME")
     try:
         base = Path(state).expanduser() if state else Path.home() / ".local" / "state"
         folder = (base / "vet-package").resolve()
     except (OSError, RuntimeError) as exc:
         raise InputError(f"cannot find the state folder: {exc}") from exc
-    def exclude(root):
-        if folder == root or root in folder.parents:
-            raise InputError(f"the state folder {folder} is inside the Git work tree or repository {root}. "
-                             "Set XDG_STATE_HOME to a folder outside Git.")
-
     try:
         for parent in (folder, *folder.parents):
             metadata = (parent / "HEAD").is_file() and (
                 ((parent / "objects").is_dir() and (parent / "refs").is_dir())
                 or (parent / "commondir").is_file())
             if os.path.lexists(parent / ".git") or metadata:
-                exclude(parent)
-        for name in ("GIT_WORK_TREE", "GIT_DIR", "GIT_COMMON_DIR"):
-            if os.environ.get(name):
-                exclude(Path(os.environ[name]).resolve())
-        if os.environ.get("GIT_DIR"):
-            git_dir = Path(os.environ["GIT_DIR"]).resolve()
-            settings = {name: os.environ[name] for name in ("GIT_WORK_TREE", "GIT_COMMON_DIR")
-                        if os.environ.get(name)}
-            # Let Git parse core.worktree and includes instead of maintaining a second config parser.
-            if git(git_dir, "rev-parse", "--is-bare-repository", settings=settings).strip() == b"false":
-                root = git(git_dir, "rev-parse", "--show-toplevel", settings=settings)
-                exclude(Path(os.fsdecode(root[:-1])).resolve())
+                raise InputError(f"the state folder {folder} is inside the Git work tree or repository {parent}. "
+                                 "Set XDG_STATE_HOME to a folder outside Git.")
     except (OSError, RuntimeError) as exc:
         raise InputError(f"cannot check the state folder: {exc}") from exc
     return folder

@@ -6,7 +6,7 @@
 
 - `vet-package` records what you approved and checks a new version against it. `approve` needs a report with the verdict APPROVE or CAUTION and a reason for each finding that is not judged false, and writes the record to `$XDG_STATE_HOME/vet-package/` or `~/.local/state/vet-package/`, outside every repository. `update` scans the new version and shows only new findings and added, changed, and removed files. It says "not compared" when the scan is not complete or the record cannot be read. A finding in each place of `occurrences` in the scanner report is now listed, not only the one in `location`.
   Locations from different sources stay distinct even at the same filename and line, including nested and split packages. Uncertain source identities stay new.
-  Both commands refuse state paths in bare repositories or worktrees configured through Git environment variables. They also refuse caller `GIT_CONFIG` and `GIT_CONFIG_*` overrides before scanning or writing, since those can select other worktrees. Unset these overrides before either command, even for a state path outside Git. Approval validates persisted fields before replacing a record.
+  Both commands refuse a state path in a work tree or a bare repository, and they stop while `GIT_DIR`, `GIT_WORK_TREE`, or `GIT_COMMON_DIR` is set. Approval validates persisted fields before replacing a record.
 
 ### Changed
 

@@ -773,6 +773,7 @@ hooks:
         inside = self.package({"a": "1"})
         (inside / ".git").write_text("gitdir: elsewhere")
         (self.root / "into").symlink_to(inside)
+        approved_out = self.out
         for state in (inside / "state", self.root / "into"):
             with self.subTest(state=state):
                 self.env["XDG_STATE_HOME"] = str(state)
@@ -780,6 +781,7 @@ hooks:
                 self.update(source, code=2)
                 self.assertFalse(self.out.exists())
                 self.assertEqual(list(inside.rglob("*.json")), [])
+        self.out = approved_out
         (self.root / "a-file").write_text("")
         self.env["XDG_STATE_HOME"] = str(self.root / "a-file")
         self.assertIn("cannot write the record", self.approve(code=2).stderr)

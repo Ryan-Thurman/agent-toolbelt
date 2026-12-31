@@ -517,7 +517,7 @@ For a private repository, clone it and give the local folder with the commit.
 The hook facts come from text matching, and a reader can be wrong. A clean result is not proof that a package is safe.
 In a host that cannot limit the tools of a sub-agent, the verdict stops at CAUTION.
 
-## Simple English length check
+## Sentence length check
 
 `skills/simple-english/scripts/check_length.py` reads Markdown or plain text from files or standard
 input. It reports each sentence over 25 words and each paragraph over 6 sentences with its line. It

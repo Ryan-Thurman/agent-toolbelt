@@ -27,7 +27,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Experiment loop](#experiment-loop): bounded metric tuning on a dedicated branch.
 - [Loop design check](#loop-design-check): decide if a task needs an agent loop, then check its goal and stop rules.
 - [Toolsmith](#toolsmith): reuse saved scripts, save a script at its second use, and promote a tool to a rule.
-- [Simple English length check](#simple-english-length-check): report long sentences and paragraphs.
+- [Sentence length check](#sentence-length-check): report long sentences and paragraphs.
 - [Ticket Sync](#ticket-sync): publish tickets to a tracker.
 - [Vet package](#vet-package): check an outside skill, plugin, or package before you install it.
 

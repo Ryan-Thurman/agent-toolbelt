@@ -255,7 +255,7 @@ Project-specific delivery processes belong to their project repositories.
 See [What belongs here](#what-belongs-here) for ownership.
 
 Run `./install.sh --list` to see each pack and its purpose.
-The catalog lists every skill and the 10 cross-skill workflows. `workflows/README.md` lists every playbook file.
+The catalog lists every skill and the 11 cross-skill workflows. `workflows/README.md` lists every playbook file.
 
 ## Repository layout
 

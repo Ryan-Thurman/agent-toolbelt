@@ -21,6 +21,8 @@ Read this file after `/rca` completes the reasoning checkpoint, when you write t
 1. **Write the fix brief** from `templates/bug-agent-brief.md`: current and desired behavior, the
    approach that addresses the root cause, key interfaces, acceptance criteria, and an explicit
    **out of scope** fence. Use names, not line numbers, and describe behavior.
+   Read `shared/contracts/references/closed-rule.md` and ask if it applies to the fix. When it does,
+   write the whole rule in the brief, not a patch for only the reported form.
 2. **Bound the blast radius.** Complete the **Scope self-check**: files touched and why, lines you
    will not add, cases you will not defend, abstractions rejected, diff size, whether it can be
    smaller, and follow-ups not done. For a live incident, keep the applied mitigation separate

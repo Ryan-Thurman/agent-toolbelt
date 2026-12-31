@@ -45,7 +45,7 @@ You must deliver CON-12 so that a person can review each step. A phase is one sl
 
 The obvious alternative is one branch and one PR for the whole ticket. That is the common default, and it is faster to start. In this ticket the PR holds a new table, a migration, three endpoints, and a paging rule. It also holds a flag in seven places that build an article response. A reviewer reads all of it in one diff. The skill states the goal: it turns approved scope into small, verifiable PRs, and a human reviews the plan and each PR. The review cost of the single PR is practice, not a skill claim.
 
-The skill also checks scope before it plans. For approved tickets, one ticket maps to one phase. A ticket that is too broad for one PR needs a human decision. The story itself says it likely fits one PR and proposes a two-slice split if it does not. The run used the two slices as a default and marked the split as a decision for a person.
+The skill also checks scope before it plans. For approved tickets, one ticket maps to one phase, except for a group of small tickets that the owner of the plan approves. A ticket that is too broad for one PR needs a human decision. The story itself says it likely fits one PR and proposes a two-slice split if it does not. The run used the two slices as a default and marked the split as a decision for a person.
 
 Two siblings cover other starting points. Use `/dev-intake` when you have a raw requirement and no approved ticket. It stops after the acceptance criteria, so you run `/dev-plan` after it. Use `/shape-up` when the idea has open product decisions. After a PR opens, `pr-review` gives code findings. It does not check the phase against the acceptance criteria of its ticket. The phase review in this skill checks the phase against the acceptance criteria of its ticket.
 
@@ -73,7 +73,7 @@ This run stopped before step 10. It opened no PR and pushed nothing.
 - If the story verdict is `Not ready` or a question blocks the start, stop and get the owner's answers first.
 - If the repository has no test runner, ask the owner how to set one up. The skill needs a runner for the red and green evidence.
 - If the ticket fits one PR, use one phase. The skill says a small request can need only one phase.
-- If a ticket is too broad for one PR, stop. Stop also when it needs another ticket's work. Stop when it has missing or conflicting criteria, or an unclear stack base. A person must decide the scope. Do not split or combine tickets to make the workflow fit.
+- If a ticket is too broad for one PR, stop. Stop also when it needs another ticket's work. Stop when it has missing or conflicting criteria, or an unclear stack base. A person must decide the scope. Do not split or combine tickets to make the workflow fit. A group of 3 to 7 small, independent tickets can share one PR only when the owner of the plan approves it.
 - If you have no approved ticket or plan, run `/dev-intake` first. If the ticket is too vague to test, go to [Refine a vague story](qa-refine-a-vague-story.md).
 - If `/plan-review` returns `Needs revision`, it changes nothing. Edit the plan file yourself, or run `/dev-plan <plan-file>` again, to fix the technical gaps inside the scope. Then run `/plan-review` again. After 5 rounds without two clean rounds in a row, report the open findings and stop.
 - If a warning row stays open, such as test levels, negative cases, reliability, or right size, continue. Those rows are warnings, not gates, unless your project instructions make them a gate.

@@ -452,6 +452,15 @@
         "ticket-discovery",
         "vet-package"
       ]
+    },
+    {
+      "path": "references/closed-rule.md",
+      "owner": "shared/contracts",
+      "consumers": [
+        "bug-to-fix",
+        "shape-up",
+        "story-refinement"
+      ]
     }
   ],
   "artifacts": [

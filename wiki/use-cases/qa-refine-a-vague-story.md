@@ -75,7 +75,7 @@ The run behind this page used its own folder names, because the skill did not na
 - If a person is present, use `--live`. The skill then asks the open decisions in rounds of at most five.
 - If an open item can no longer change the scope, the plan, or the criteria, stop asking.
 - If the verdict is `Ready`, or `Ready with defaults` and the owners confirmed the defaults, go to step 8.
-- If the verdict is `Not ready`, you can still hand the criteria to `bdd-scenarios`. The skill treats the verdict as a warning, unless your project makes the Definition of Ready a gate. If your project has its own Definition of Ready, the skill uses it in place of its default list.
+- If the verdict is `Not ready`, you can still hand the criteria to `bdd-scenarios`. The skill treats the verdict as a warning, unless your project makes the Definition of Ready a gate. If your project has its own Definition of Ready, the skill uses it in place of its default list. The closed-rule check still runs.
 - Wait for the blocking answer before anyone builds. In the run below, Q-1 is the question whether a bookmark is separate from a favorite.
   The answer to Q-1 can remove the new table and shrink the story to a client label.
 - If the repository has no BDD runner, the skill proposes the default for the stack and marks it `Proposed`.

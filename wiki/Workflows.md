@@ -96,6 +96,8 @@ Phased Delivery turns a raw requirement or existing approved plan into
 human-reviewed PRs. It reuses supplied approved tickets:
 **one ticket = one phase = one PR**. The agent fills in technical context such
 as files, interfaces, tests, and checks without changing ticket scope.
+The one exception is a group of 3 to 7 small, independent tickets that the owner of the plan approves.
+It is one phase and one PR with one commit for each ticket.
 
 Behavior changes use the [shared TDD procedure](../shared/contracts/references/test-driven-development.md).
 Each selected behavior starts with an observed failing test, then the smallest implementation that passes it.
@@ -396,6 +398,8 @@ Use `shape-up` for three jobs:
 - Shape a vague request into a brief that you approve.
 - Slice an approved brief into vertical-slice tickets (`/to-issues`).
 
+A ticket that reads or judges input gets a [closed rule](../shared/contracts/references/closed-rule.md), and small independent tickets can get a proposed group.
+
 The [skill](../skills/shape-up/SKILL.md) owns the modes and the approval gate.
 An approved brief goes to `$phased-delivery` or `/dev-plan`.
 Use `/dev-intake` for an unclear raw request that has no approved brief, plan, or ticket.
@@ -434,7 +438,7 @@ Run `/story-refinement <ticket> --scan` before the refinement meeting.
 The scan settles facts from the repository, states defaults, and writes one question packet for each owner.
 It also writes Given/When/Then criteria with failure paths and checks the negative-testing families.
 When the story adds a dependency, a job, or a data change, it answers the reliability checklist.
-Every mode ends with a readiness verdict. `--check` gives the verdict without changing the item. The depth level sets the reviewers. Every level runs the builder check and a QA review. The SRE lens runs when the reliability story tier applies, and a security lens runs for authentication, personal data, or money. Deep runs the product, developer, QA, and SRE lenses.
+Every mode ends with a readiness verdict. A story that reads or judges input fails the review without a [closed rule](../shared/contracts/references/closed-rule.md), and a story that is too small to stand alone gets a warning. `--check` gives the verdict without changing the item. The depth level sets the reviewers. Every level runs the builder check and a QA review. The SRE lens runs when the reliability story tier applies, and a security lens runs for authentication, personal data, or money. Deep runs the product, developer, QA, and SRE lenses.
 The verdict is a warning, and a project can make it a gate.
 It also raises knowledge that nobody can reach (for example a partner API contract) as an open item, and it repeats the review on a fixed draft until two passes in a row find no material change.
 The item, its comments, and its linked sources are saved in a local, git-ignored materials folder

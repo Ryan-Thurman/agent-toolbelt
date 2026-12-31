@@ -23,6 +23,10 @@ What must happen after the fix, in observable terms.
 The smallest change that addresses the **root cause** (not the symptom). If a live incident needed
 mitigation first (rollback / flag / failover), note it separately from the real fix.
 
+## Closed rule
+
+Optional: fill it when `shared/contracts/references/closed-rule.md` applies to the fix.
+
 ## Key interfaces
 
 Types, signatures, config shapes, or contracts the fix must respect. (Names, not line numbers.)

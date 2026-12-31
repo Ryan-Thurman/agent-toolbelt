@@ -9,6 +9,7 @@ and can load one of the five web React specialist packs (see
 conditional and never override repository policy or measured evidence.
 
 - [PR Review](#pr-review): the tiered review engine.
+- [PR Summary](#pr-summary): the state of a pull request in a few lines.
 - [Code Quality Gate](#code-quality-gate): a policy- or risk-driven pre-PR quality verdict.
 - [PR Improve](#pr-improve): bounded fix-and-rereview loop.
 - [PR Review Reply](#pr-review-reply): answer a human reviewer's threads.
@@ -31,6 +32,14 @@ The `pr-review` tool reviews a PR, branch, or local diff with escalating depth:
 When a diff removes or weakens a check, such as a null check, a retry, or a
 timeout, the review reads Git history to find why the check was added. It reports
 a finding only when that reason still applies.
+
+At standard and deep tier, a script sorts the findings after the merge step into kept, outside the
+changed lines, and flagged. At every tier the report has a "Lines read" table that shows how many
+lines of each changed file the review read. When a change alters a screen and the pull request
+has no before and after pictures, the review names that gap. The gap does not change the verdict.
+
+In Claude Code, the skill pre-approves its two read-only scripts, `tier-signals.py` and
+`fingerprint.py`, so these commands run without a permission question.
 
 Install it into a project for Cursor, Claude Code, and Codex skill use:
 
@@ -84,6 +93,12 @@ Draft the section with `/risk-areas` (see the
 When a review runs in a repo
 without one and hits a situation a config solves, the report footer
 nudges once toward the generator.
+
+## PR summary
+
+`/pr-summary <pr-number|pr-url> [--length=short|medium|long]` prints what a pull request does, its
+state, its open points with a link for each, and who must act, in 5, 15, or 40 lines. It works for
+GitHub and Azure Repos. It is read-only and posts nothing. The Codex plugin loads no commands.
 
 ## Code quality gate
 

@@ -27,6 +27,7 @@ test authoring, BDD scenarios, release, codebase-wide change, handoff, and track
 - [Experiment loop](#experiment-loop): bounded metric tuning on a dedicated branch.
 - [Loop design check](#loop-design-check): decide if a task needs an agent loop, then check its goal and stop rules.
 - [Toolsmith](#toolsmith): reuse saved scripts, save a script at its second use, and promote a tool to a rule.
+- [Sentence length check](#sentence-length-check): report long sentences and paragraphs.
 - [Ticket Sync](#ticket-sync): publish tickets to a tracker.
 - [Vet package](#vet-package): check an outside skill, plugin, or package before you install it.
 
@@ -74,7 +75,12 @@ Unit TDD cycles run inside that loop. The skill also reviews feature files and p
 
 `security-audit` performs a bounded read-only review of code, configuration, dependencies, and
 secret exposure. It redacts sensitive values and requires written authorization immediately before
-any active test or probe.
+any active test or probe. It also reviews tool approvals and literal secrets in the MCP, Codex, and
+Claude Code settings files of a repository. It runs its own Git commands with options that turn
+off some programs that the configuration of the target can name, such as hooks and the file system
+monitor. These options alone do not make every Git command safe. So for a target from outside, it reads
+the files directly and runs no `git status`, `git diff`, checkout, or submodule command there. For a target that
+listens on a loopback address, it also reads how the code checks `Host` and `Origin`.
 
 ```sh
 ./install.sh --harness all security-audit /path/to/project
@@ -192,6 +198,9 @@ deploy steps, and it frames the monitor plan as the watch-list for after the pip
 *you* own the deploy, it walks the staged rollout and proposes the exact commands, never executing
 a deploy without explicit confirmation. Project-owned release and document approvals remain with the target repository.
 
+For a change behind a feature flag, it asks for proof that the flag does nothing when it is off: the old
+tests run with the flag off and then on, and no old test file changes.
+
 ## Retrofit
 
 The `retrofit` tool applies **one defined change across every site that needs it**: a library
@@ -209,7 +218,8 @@ zero references to the old path before it is removed, then a full suite that pas
 unchanged baseline failures under [the shared test count rule](../shared/contracts/references/test-count-check.md).
 New failures block completion, and the report lists existing failures. Every site ends
 `done` or `skipped (reason)`, with no silent truncation.
-It compares the test counts before the first edit and after the last edit.
+It compares the test counts before the first edit and after the last edit. For a change behind a feature
+flag, it asks for the same flag-off proof as [Ship It](#ship-it).
 
 It is a deterministic fan-out, so it maps onto the `Workflow` orchestration tool and is **explicitly
 opt-in** (it can spawn many agents). Distinct from `/simplify-code`, which makes many small *different*
@@ -231,7 +241,8 @@ explicit name errors if taken). Worktrees live **outside** the repos at
 `<parent>/.worktrees/<repo>/<branch-slug>`, so repos stay clean and `worktree list --all` shows every
 agent's checkout across every repo. `worktree rm <branch> --delete-branch` tears one down (refusing a
 dirty tree or ignored files such as `.env`, and keeping an unmerged branch, unless you pass
-`--force`). Pure bash + git, with no runtime.
+`--force`). Pure bash + git, with no runtime. In Claude Code, the skill shows the current worktrees when
+it loads, at most 20 lines.
 
 Scope boundary: this is for **cross-session** work the harness cannot coordinate. For parallel fan-out
 *inside a single `Workflow` run*, use the tool's `isolation: 'worktree'` (auto-cleanup)
@@ -277,6 +288,11 @@ captures what has been ruled out, redacts secrets, and stays compact. It also co
 short quotes of the user (the main request, the last correction, and a limit that still holds), and
 these words win over the summary. It is bundled with the `bug-to-fix` pack and also installs
 standalone for the other lanes.
+
+In a Git repository it also writes each handoff to one fixed file, `~/.agent-handoffs/<slug>.md`, so
+that the next session can find it. All worktrees of a repository share the file. Its first two lines
+hold the time and the commit, and a new handoff replaces it. A repository with no commit gets no fixed
+file.
 
 ## Papercuts
 
@@ -500,6 +516,12 @@ For a private repository, clone it and give the local folder with the commit.
 
 The hook facts come from text matching, and a reader can be wrong. A clean result is not proof that a package is safe.
 In a host that cannot limit the tools of a sub-agent, the verdict stops at CAUTION.
+
+## Sentence length check
+
+`skills/simple-english/scripts/check_length.py` reads Markdown or plain text from files or standard
+input. It reports each sentence over 25 words and each paragraph over 6 sentences with its line. It
+skips code blocks, inline code, tables, headings, and quotes.
 
 ## Ticket sync
 

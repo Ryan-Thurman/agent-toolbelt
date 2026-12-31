@@ -44,7 +44,8 @@ Optional: choices that are left to the builder.
 
 ## Closed rule
 
-Required when the slice detects, recognizes, parses, matches, classifies, or guesses input, or when you are not sure.
+Required when the slice detects, recognizes, parses, matches, classifies, or guesses input,
+does the same act under another word, such as `import` or `validate`, or when you are not sure.
 Give the accepted forms as a short list, and the one safe answer for all else, as `shared/contracts/references/closed-rule.md` says.
 
 ## Acceptable mistake

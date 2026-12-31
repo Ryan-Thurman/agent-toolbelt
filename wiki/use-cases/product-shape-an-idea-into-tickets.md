@@ -77,7 +77,7 @@ Publishing comes last because `ticket-sync` previews by default and changes the 
 - If you already have a ticket that is almost ready, skip shaping and use `story-refinement`. The page [Refine a vague story](qa-refine-a-vague-story.md) shows that path.
 - If the request spans several independent subsystems, accept the skill's proposal to split it first. Shape each part as its own brief.
 - If you want only the brief, stop after step 7. Skip steps 8 to 10.
-- If you do not use a tracker, skip step 9. Give the ordered tickets to the developer who runs `phased-delivery` (`/dev-plan`). That skill maps each ticket to one phase and one pull request.
+- If you do not use a tracker, skip step 9. Give the ordered tickets to the developer who runs `phased-delivery` (`/dev-plan`). That skill maps each ticket to one phase and one pull request. A group of small tickets that the owner of the plan approves shares one.
 - Do not skip the approval in step 7. The skill does not start planning without it.
 - If the preview shows a project that you do not own, stop. In this run the sample copy kept the upstream GitHub remote, so the inferred project was the public upstream repository.
 - If the preview shows a changed tracker config (`.tickets.md`), ask the owner to confirm the new target. The skill loads that file from the base branch, so an edit in a work branch does not retarget publishing silently.
@@ -206,7 +206,7 @@ gothinkster/node-express-realworld-example-app | NOT POSTED | dry run)
 What you must check in the output:
 
 - The brief says who sees the list, how it relates to favorites, and what is out of scope. Each decision that changes privacy or scope has your answer, not the default.
-- Each ticket has all template sections, `Blocked by` set to an earlier ticket or `None`, and no ticket delivers one layer only.
+- Each ticket has all required template sections, `Blocked by` set to an earlier ticket or `None`, and no ticket delivers one layer only.
 - The requirement map has no requirement without a ticket and a way to verify it. Each criterion has a verification row, including a criterion that the map added.
 - The preview names the provider and the project, and you agree with both. This run inferred both from the git remote, and no person confirmed them.
 - No ticket file has a `Tracker:` line. The run compared the ticket files before and after the preview, and nothing changed.

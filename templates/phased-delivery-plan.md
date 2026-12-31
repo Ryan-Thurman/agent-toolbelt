@@ -26,7 +26,8 @@ Preserve source scope and approved project ticket boundaries.
 ## Phase / PR map
 
 One row is one PR. When approved tickets are supplied, one row is exactly one
-ticket. Implementation tasks can be added within the row, but ticket scope must
+ticket, or one approved group. A group row lists each ticket ID and who approved
+the group. Implementation tasks can be added within the row, but ticket scope must
 not be silently expanded. Use one row for a small standalone request.
 
 Keep the source ID and acceptance link with the phase outcome. State the work
@@ -71,6 +72,8 @@ measurable form. When the source gives no number for a trigger, write
 - Feature ID / target release / source master record (if applicable):
 - Dependencies and parent ticket / PR (if stacked):
 - Scope boundary and exclusions:
+- Closed rule and acceptable mistake from the ticket, unchanged, or "none":
+- Tickets of a group, each with its commit, or "none":
 - Agent-added implementation context: affected files, interfaces, migrations,
   sequencing, technical assumptions, and risks. Distinguish these from source
   requirements.
@@ -101,7 +104,7 @@ measurable form. When the source gives no number for a trigger, write
 
 Include the owner and prerequisite within the action when they are not obvious.
 
-Duplicate the phase block for each additional approved phase or ticket. Do not
+Duplicate the phase block for each additional approved phase, ticket, or group. Do not
 add separate Foundation, Polish, or Test phases to a ticket-scoped plan.
 When a parent PR merges, verify each dependent PR's base and diff before
 continuing. Record any authorized retarget or history rewrite here.

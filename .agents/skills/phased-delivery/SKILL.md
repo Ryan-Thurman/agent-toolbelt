@@ -32,7 +32,16 @@ This is the interactive delivery lane, not the unattended Auto Agent runner.
   expectations traceable. The ticket is the scope authority. Add file and
   interface discovery, steps, checks, risks, and technical context. Do not add
   product requirements or work from another ticket. Keep the project's own
-  readiness and evidence requirements.
+  readiness and evidence requirements. Keep the ticket's decisions, closed rule,
+  and acceptable mistake unchanged.
+  One exception is a group of small tickets:
+  3 to 7 tickets of size S, in one repository, with no dependency between them and no file that two of them change, can be one phase and one PR with one commit for each ticket.
+  Size S is one behavior with at most three acceptance criteria and no migration or public interface change.
+  Judge the size from the ticket content. Propose the group in the phase map.
+  The owner of the plan approves it by name, and a project rule wins. When a
+  condition is not met or not known, or nobody approves the group, use one PR for
+  each ticket. When a ticket of the group later gains a dependency or a shared
+  file, or stops being size S, move it to its own phase and tell the owner.
 - **Refined story:** Use the story's Given/When/Then criteria, dependencies, and QA
   trace from the `story-refinement` record. Its
   `Readiness` value sets the next step. `Ready` or `Ready with defaults`: use the
@@ -53,12 +62,13 @@ Stop for a human scope decision in these conditions:
   question in the plan. Plan the other tickets only when they do not depend on it.
 
 Do not quietly split, combine, or expand tickets to make the workflow fit.
+An approved group keeps each ticket and its criteria, so it is not a quiet combination.
 Continue through ordinary code, file, and test discovery without a stop.
 
 ## Delivery loop
 
 1. **Plan the PR units.** Derive the smallest useful sequence of phases from the
-   source of truth. In ticket mode, use the ticket boundaries. Do not invent
+   source of truth. In ticket mode, use the ticket boundaries or a proposed group. Do not invent
    Foundation, Polish, or Testing phases. For each phase, record its source,
    scope, acceptance evidence, dependencies, branch and PR target, checks,
    risks, and human review point. Include unit-test targets, observable

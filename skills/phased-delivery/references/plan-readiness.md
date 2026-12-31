@@ -6,7 +6,7 @@ Assess whether planned work covers them without adding product scope.
 | Check | Required evidence |
 | --- | --- |
 | Coverage | Each requirement maps to implementation work and an observable verification method. |
-| Decisions | The plan preserves agreed choices and exclusions. Delegated technical choices remain explicit. |
+| Decisions | The plan preserves agreed choices and exclusions, and each ticket's closed rule and acceptable mistake. Delegated technical choices remain explicit. |
 | Dependencies | Prerequisites are available or unresolved. Dependency order has no cycles or hidden cross-ticket work. |
 | Integration | Components connect through specified interfaces. Tests cover the complete behavior where feasible. |
 | Unit tests | Source criteria map to observable interfaces, important branches, boundaries, and error cases. Test commands and material gaps are identified. |
@@ -15,7 +15,7 @@ Assess whether planned work covers them without adding product scope.
 | Negative cases | Each family in `shared/contracts/references/negative-testing.md` that applies has a planned case, or `Not applicable` with a reason. |
 | Reliability | Work that adds a trigger in `shared/contracts/references/reliability-checklist.md` answers its story tier. Failure scenarios map to tests. |
 | Execution | Steps identify important files, owners, interfaces, source constraints, and checkable results. |
-| Scope | Each supplied ticket retains its approved phase and PR boundary. |
+| Scope | Each supplied ticket retains its approved phase and PR boundary. A group of tickets in one phase meets the group rule in the skill, and the owner of the plan approved it by name. In a draft plan, the group can still wait for that approval. |
 | Reasoning ladder | The plan has a "Reasoning ladder" section for its level, as `reasoning-ladder.md` defines. It has one line for each rung of that level, and `n/a: reason` for each other rung. It names the invariant and, at Standard and Deep, the downstream implications. At Deep it also names the blind-spot answer and the cold-user simulation. |
 | Right size | Each service, store, queue, job, abstraction, or rollout phase that the plan adds has a ground from `shared/contracts/references/right-sizing.md`. Deferred parts have a trigger. |
 

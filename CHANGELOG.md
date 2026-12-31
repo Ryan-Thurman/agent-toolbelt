@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `shape-up`, `story-refinement`, and `bug-to-fix` ask for a closed rule when the software detects, recognizes, parses, matches, classifies, or guesses input: a short list of accepted forms and one safe answer for all else. The new shared reference `closed-rule.md` explains it.
+- `shape-up` tickets have optional parts for decisions, what the builder may choose, the closed rule, the acceptable mistake, the size, and tickets that can share a pull request. The refined story template has the closed rule and the acceptable mistake.
+- `story-refinement` has two more readiness checks. An item that needs a closed rule and has none is `Not ready`, also with a project's own Definition of Ready. A warning names a proposed group for an item that is too small to stand alone.
+
+### Changed
+
+- `phased-delivery` can put 3 to 7 small, independent tickets of one repository into one phase and one PR with one commit for each ticket, when the owner of the plan approves the group. `shape-up` proposes such groups.
+  Before: each ticket was one phase and one PR.
+
 ## v1.8.0 - 2026-12-30
 
 ### Added

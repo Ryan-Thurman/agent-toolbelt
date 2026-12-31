@@ -11,6 +11,7 @@ pack_bug_to_fix() {
   shared_contract references/operation-retries.md
   shared_contract references/posting.md
   shared_contract references/providers.md
+  shared_contract references/closed-rule.md
   shared_contract scripts/validate-execution.py
   local c
   for c in bug-intake reproduce rca fix-plan; do

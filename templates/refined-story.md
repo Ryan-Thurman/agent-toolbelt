@@ -50,6 +50,16 @@ Rule: <rule>
 | --- | --- | --- |
 | Input values | Covered, Not applicable, or Gap |  |
 
+## Closed rule
+
+Required when the slice detects, recognizes, parses, matches, classifies, or guesses input, or when you are not sure.
+Give the accepted forms as a short list, and the one safe answer for all else, as `shared/contracts/references/closed-rule.md` says.
+Remove this part and the next one when they do not apply.
+
+## Acceptable mistake
+
+With a closed rule: one mistake that is fine, and one that is not fine.
+
 ## Reliability
 
 Complete when the story adds a remote call, a queue, a job, a data store, a migration, or deployment configuration.

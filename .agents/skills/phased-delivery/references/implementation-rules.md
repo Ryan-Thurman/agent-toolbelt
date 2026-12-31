@@ -38,6 +38,8 @@
 Commit at coherent, reviewable boundaries.
 A phase can have one or more commits.
 A task does not need its own commit.
+An approved group of tickets has one commit for each ticket, with the ticket ID in the message.
+A later fix commit of the group names its ticket.
 Write concise messages, such as `feat: add saved filter` or `test: cover duplicate names`.
 Inspect the staged diff before each commit.
 

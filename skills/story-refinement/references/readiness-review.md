@@ -12,8 +12,8 @@ run the lenses yourself one after another, and label the result `Self-review`.
 | Lens | Checks |
 | --- | --- |
 | Product | The outcome is observable. Scope and exclusions are clear. The item solves the stated problem. Each term has one meaning. |
-| Developer | The code supports the item. Integration points, data changes, and migrations are named. Source conflicts are settled. The item fits one PR or is sliced. Code that makes the change hard is named, and a preparatory refactor is a separate first slice. |
-| QA | Each criterion is testable and has its failure path. Each family in `shared/contracts/references/negative-testing.md` is covered or marked `Not applicable` with a reason. Criteria do not conflict. |
+| Developer | The code supports the item. Integration points, data changes, and migrations are named. Source conflicts are settled. The item fits one PR or is sliced, and it is not too small to stand alone (check 13). Code that makes the change hard is named, and a preparatory refactor is a separate first slice. |
+| QA | Each criterion is testable and has its failure path. Each family in `shared/contracts/references/negative-testing.md` is covered or marked `Not applicable` with a reason. Criteria do not conflict. When `shared/contracts/references/closed-rule.md` applies, the item has a closed rule (check 12). |
 | SRE | The story tier of `shared/contracts/references/reliability-checklist.md` is answered when it applies. Non-functional requirements have units and sources, or `Unknown` with an owner. Rollout and rollback are stated. |
 
 Run the lenses that the depth level allows:
@@ -71,6 +71,7 @@ Sort each finding into one group:
 ## Definition of ready checks
 
 If the project has its own Definition of Ready, use it in place of this list.
+Check 12 still runs with a project definition.
 
 1. The outcome is observable.
 2. Scope and exclusions are stated.
@@ -84,6 +85,16 @@ If the project has its own Definition of Ready, use it in place of this list.
 9. Dependencies are known and have no cycle.
 10. The item fits one PR, or it is sliced.
 11. The builder check returned nothing important.
+12. When `shared/contracts/references/closed-rule.md` applies, the item states a short, finite list of accepted forms,
+    one safe answer for all else, and the mistake that is not fine. The safe answer does not cause that mistake.
+    A smaller promise that leaves no input form to judge also passes, when the item states it as a decision.
+    Judge the content, not the heading. A rule under another heading passes, and an empty heading fails.
+    When the reference does not apply, report nothing.
+13. The item is not too small to stand alone. This check only warns, and a warning passes it.
+    When known tickets meet this group rule with the item, list a warning that names the proposed group:
+    3 to 7 tickets of size S, in one repository, with no dependency between them and no file that two of them change, can be one phase and one PR with one commit for each ticket.
+    Size S is one behavior with at most three acceptance criteria and no migration or public interface change.
+    Judge the size from the content, also when the item has no size field. A project rule wins.
 
 ## Verdict
 

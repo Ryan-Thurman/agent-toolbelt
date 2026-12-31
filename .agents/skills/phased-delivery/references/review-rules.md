@@ -10,6 +10,7 @@ Check in this order:
 
 1. Every phase or ticket acceptance clause is met or explicitly unresolved,
    with test or manual evidence. Distinguish verified, failed, and `Not verified`.
+   For a group, check the criteria of every ticket in it.
    Trace behavior through implementation and component connections.
    File existence, symbol presence, and implementer summaries do not prove runtime behavior.
    Record the observation and revision. Retain `Not verified` when execution evidence is unavailable.
@@ -22,7 +23,7 @@ Check in this order:
    When the phase has feature-file scenarios, check outer red and outer green evidence,
    and check that no scenario of this phase still has `@wip`.
    Distinguish passing tests from measured coverage and checks that did not run.
-4. Branch and PR metadata are correct: ticket/phase ID, parent ticket and PR,
+4. Branch and PR metadata are correct: ticket/phase ID (each ticket ID of a group), parent ticket and PR,
    base/head, target, merge order, checks, risks, and rollback or migration notes
    where relevant.
 5. Apply the project's required document, QA, release, and evidence checks.

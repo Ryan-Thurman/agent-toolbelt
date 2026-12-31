@@ -35,8 +35,8 @@ a finding only when that reason still applies.
 
 At standard and deep tier, a script sorts the findings after the merge step into kept, outside the
 changed lines, and flagged. At every tier the report has a "Lines read" table that shows how many
-lines of each changed file the review read. When a change alters a screen, the review asks for a
-picture before, a picture after, and the steps to reach the screen, and names a missing picture.
+lines of each changed file the review read. When a change alters a screen and the pull request
+has no before and after pictures, the review names that gap. The gap does not change the verdict.
 
 In Claude Code, the skill pre-approves its two read-only scripts, `tier-signals.py` and
 `fingerprint.py`, so these commands run without a permission question.

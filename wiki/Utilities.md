@@ -76,9 +76,10 @@ Unit TDD cycles run inside that loop. The skill also reviews feature files and p
 `security-audit` performs a bounded read-only review of code, configuration, dependencies, and
 secret exposure. It redacts sensitive values and requires written authorization immediately before
 any active test or probe. It also reviews tool approvals and literal secrets in the MCP, Codex, and
-Claude Code settings files of a repository. It runs its own Git commands with options that stop
-programs named by the configuration of the target. For a target from outside, it reads the files
-directly and runs no `git status`, `git diff`, checkout, or submodule command there. For a target that
+Claude Code settings files of a repository. It runs its own Git commands with options that turn
+off some programs that the configuration of the target can name, such as hooks and the file system
+monitor. These options alone do not make every Git command safe. So for a target from outside, it reads
+the files directly and runs no `git status`, `git diff`, checkout, or submodule command there. For a target that
 listens on a loopback address, it also reads how the code checks `Host` and `Origin`.
 
 ```sh
